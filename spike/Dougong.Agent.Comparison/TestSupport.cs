@@ -48,3 +48,37 @@ internal sealed class DirectionalMeterListener : IDisposable
     public void Start() => _listener.Start();
     public void Dispose() => _listener.Dispose();
 }
+
+/// <summary>
+/// 路径比较辅助：逐段展开符号链接，避免 macOS 下 <c>/var</c> → <c>/private/var</c>
+/// 之类祖先目录符号链接导致 <c>pwd</c> 与 <see cref="Path.GetTempPath"/> 字面不等。
+/// </summary>
+internal static class TestPaths
+{
+    public static bool SameDirectory(string reported, string expected) =>
+        Path.IsPathFullyQualified(reported) &&
+        string.Equals(Canonicalize(reported), Canonicalize(expected),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    private static string Canonicalize(string path, int remainingLinks = 64)
+    {
+        var full = Path.GetFullPath(path);
+        var current = Path.GetPathRoot(full)!;
+        var segments = full[current.Length..].Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var segment in segments)
+        {
+            current = Path.Combine(current, segment);
+            var target = Directory.ResolveLinkTarget(current, returnFinalTarget: false);
+            if (target is null) continue;
+            if (remainingLinks == 0) throw new IOException($"目录符号链接嵌套过深：{current}");
+
+            // 目标本身的上级目录也可能是链接，例如 /tmp/real 中的 /tmp。
+            current = Canonicalize(target.FullName, remainingLinks - 1);
+        }
+
+        return current;
+    }
+}

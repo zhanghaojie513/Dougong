@@ -25,6 +25,7 @@ public static class PersistentShellChecks
         failures += await CheckAsync("shell-failure-does-not-break-session", SurvivesFailureAsync);
         failures += await CheckAsync("shell-output-has-no-prompt-noise", NoPromptAsync);
         failures += await CheckAsync("shell-reports-current-directory", ReportsCwdAsync);
+        failures += await CheckAsync("initial-directory-rejects-wrong-subdirectory", WrongInitialDirectoryAsync);
         failures += await CheckAsync("shell-times-out-instead-of-hanging", TimeoutAsync);
         failures += await CheckAsync("shell-recovers-after-timeout", RecoversAfterTimeoutAsync);
         failures += await CheckAsync("shell-output-has-no-leading-blank", NoLeadingBlankAsync);
@@ -163,17 +164,33 @@ public static class PersistentShellChecks
 
         using var shell = new PersistentShell(env.Root);
 
-        var before = await shell.GetCurrentDirectoryAsync();
-        if (!before.Contains("sub", StringComparison.Ordinal)
-            && !SamePath(before, env.Root))
-            return $"初始目录不对：{before}";
+        var failure = await CheckInitialDirectoryAsync(shell, env.Root);
+        if (failure is not null) return failure;
 
         await shell.RunAsync("cd sub");
         var after = await shell.GetCurrentDirectoryAsync();
 
-        return SamePath(after, sub)
+        return TestPaths.SameDirectory(after, sub)
             ? null
             : $"cd 之后报的目录不对：{after}（应为 {sub}）";
+    }
+
+    private static async Task<string?> CheckInitialDirectoryAsync(PersistentShell shell, string expected)
+    {
+        var reported = await shell.GetCurrentDirectoryAsync();
+        return TestPaths.SameDirectory(reported, expected)
+            ? null
+            : $"初始目录应为 '{expected}'，实际 '{reported}'";
+    }
+
+    private static async Task<string?> WrongInitialDirectoryAsync()
+    {
+        using var env = new Env();
+        var sub = Directory.CreateDirectory(Path.Combine(env.Root, "sub"));
+        using var shell = new PersistentShell(sub.FullName);
+        return await CheckInitialDirectoryAsync(shell, env.Root) is null
+            ? "误将 sub 子目录当成预期的初始目录"
+            : null;
     }
 
     /// <summary>超时后返回错误而不是一直挂着。</summary>
@@ -296,23 +313,6 @@ public static class PersistentShellChecks
 
     private static string Os(string windows, string posix) =>
         OperatingSystem.IsWindows() ? windows : posix;
-
-    private static bool SamePath(string a, string b)
-    {
-        try
-        {
-            var na = Path.GetFullPath(a).TrimEnd(Path.DirectorySeparatorChar);
-            var nb = Path.GetFullPath(b).TrimEnd(Path.DirectorySeparatorChar);
-            return string.Equals(na, nb,
-                OperatingSystem.IsWindows()
-                    ? StringComparison.OrdinalIgnoreCase
-                    : StringComparison.Ordinal);
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
 
     private static int CountOccurrences(string text, string needle)
     {

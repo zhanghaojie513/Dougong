@@ -22,6 +22,8 @@ public static class ShellChecks
         failures += await CheckAsync("stdout-and-stderr-are-separate", StreamsAsync);
         failures += await CheckAsync("args-are-not-shell-interpreted", ArgsNotInterpretedAsync);
         failures += await CheckAsync("working-directory-is-workspace", WorkingDirectoryAsync);
+        if (!OperatingSystem.IsWindows())
+            failures += await CheckAsync("workspace-link-target-has-linked-parent", LinkedWorkspaceAsync);
         failures += await CheckAsync("host-secrets-are-not-inherited", NoSecretInheritanceAsync);
         failures += await CheckAsync("declares-workspace-exclusive", DeclaresExclusiveAsync);
         failures += await CheckAsync("cancellation-kills-process-tree", CancelKillsTreeAsync);
@@ -111,17 +113,36 @@ public static class ShellChecks
         var root = NewRoot();
         try
         {
-            var tool = new ShellTool(root, TimeSpan.FromSeconds(30));
-            var result = await tool.ExecuteAsync(
-                Invocation("s1", OperatingSystem.IsWindows() ? "cd" : "pwd"), default);
-
-            var stdout = (result.Content.GetProperty("stdout").GetString() ?? string.Empty).Trim();
-            var expected = Path.GetFullPath(root);
-            return string.Equals(stdout, expected, StringComparison.OrdinalIgnoreCase)
-                ? null
-                : $"工作目录应为 '{expected}'，实际 '{stdout}'";
+            return await CheckWorkingDirectoryAsync(root, root);
         }
         finally { TryDelete(root); }
+    }
+
+    private static async Task<string?> LinkedWorkspaceAsync()
+    {
+        var root = NewRoot();
+        try
+        {
+            var real = Directory.CreateDirectory(Path.Combine(root, "real", "workspace")).FullName;
+            var parentLink = Path.Combine(root, "parent-link");
+            Directory.CreateSymbolicLink(parentLink, Path.Combine(root, "real"));
+            var workspaceLink = Path.Combine(root, "workspace-link");
+            Directory.CreateSymbolicLink(workspaceLink, Path.Combine(parentLink, "workspace"));
+            return await CheckWorkingDirectoryAsync(real, workspaceLink);
+        }
+        finally { TryDelete(root); }
+    }
+
+    private static async Task<string?> CheckWorkingDirectoryAsync(string workspace, string expected)
+    {
+        var tool = new ShellTool(workspace, TimeSpan.FromSeconds(30));
+        var result = await tool.ExecuteAsync(
+            Invocation("s1", OperatingSystem.IsWindows() ? "cd" : "pwd"), default);
+
+        var reported = (result.Content.GetProperty("stdout").GetString() ?? string.Empty).Trim();
+        return TestPaths.SameDirectory(reported, expected)
+            ? null
+            : $"工作目录应为 '{expected}'，实际 '{reported}'";
     }
 
     // 宿主密钥不能出现在子进程环境里：否则模型可以执行一条命令把它读走。

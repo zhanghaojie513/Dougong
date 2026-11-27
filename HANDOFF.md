@@ -114,10 +114,11 @@ permission：默认不广播；多界面场景（Dock 浮动窗）发 permission
 
 | 套件 | 失败项 | 状态 |
 |---|---|---|
-| `shell` / `persistent-shell` | `*-reports-current-directory` | **macOS 既有**。`/var` 是 `/private/var` 的符号链接，断言比的是未规范化路径。在未改动的 HEAD 上也能复现。 |
-| `tool-package-checks` | `version-not-already-published` | **预期**。`0.2.0-alpha.1` 已发布；下次改动前升号即可。 |
+| `tool-package-checks` | `version-not-already-published` | **预期**。`0.2.0-alpha.1` 已发布；准备下一版发布时升号。 |
 
-其余 78 套全绿（共 82 套）。
+最近一次全量自检通过 81/82 套。单文件探针在 `osx-arm64` / `net11.0` 上单独验证通过。
+
+本次修复后，在 macOS 默认临时目录和嵌套符号链接临时目录下分别复验，`shell` 均通过 12/12 项，`persistent-shell` 均通过 11/11 项。回归用例覆盖链接目标的父目录也是链接，以及将 `sub` 子目录误报为初始工作目录。
 
 ### ⚠️ CI 目前是停摆的
 
