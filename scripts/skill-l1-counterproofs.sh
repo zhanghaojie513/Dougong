@@ -59,7 +59,7 @@ run_case() {
     if ! cmp -s "$f" "$BACKUP_DIR/$(basename "$f")"; then changed=1; break; fi
   done
   if [ "$changed" -eq 0 ]; then
-    echo "SETUP-FAIL $name（改动函数没有修改任何文件，目标文本未匹配）"
+    echo "SETUP-FAIL ${name}（改动函数没有修改任何文件，目标文本未匹配）"
     FAIL_LIST="$FAIL_LIST $name"
     return
   fi
@@ -70,7 +70,7 @@ run_case() {
   # 构建失败必须先分开：那样连套件都没跑起来，
   # 报"没变红"会把构建问题误诊成"检查无效"。
   if echo "$out" | grep -qE "生成失败|Build FAILED|error CS"; then
-    echo "BUILD-FAIL $name（改动导致编译失败，反证未执行）"
+    echo "BUILD-FAIL ${name}（改动导致编译失败，反证未执行）"
     echo "$out" | grep -E "error CS" | head -3 | sed 's/^/           /'
     FAIL_LIST="$FAIL_LIST $name"
     return

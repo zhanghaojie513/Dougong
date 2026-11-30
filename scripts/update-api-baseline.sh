@@ -48,7 +48,7 @@ fi
 for pkg in "${PACKAGES[@]}"; do
   src="src/$pkg/bin/Release/$pkg.$VERSION.nupkg"
   if [ ! -f "$src" ]; then
-    echo "找不到 $src——打包步骤是否失败？" >&2
+    echo "找不到 ${src}——打包步骤是否失败？" >&2
     exit 1
   fi
   cp "$src" "artifacts/baseline/$pkg.nupkg"

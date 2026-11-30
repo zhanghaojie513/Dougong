@@ -28,7 +28,7 @@ need() {
   read -rs value
   echo
   if [ -z "$value" ]; then
-    echo "未输入 $name，中止。"
+    echo "未输入 ${name}，中止。"
     exit 2
   fi
   export "$name=$value"

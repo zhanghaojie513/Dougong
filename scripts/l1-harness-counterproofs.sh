@@ -35,7 +35,7 @@ run_case() {
     if ! cmp -s "$f" "$BACKUP_DIR/$(basename "$f")"; then changed=1; break; fi
   done
   if [ "$changed" -eq 0 ]; then
-    echo "SETUP-FAIL $name（改动函数没有修改任何文件）"
+    echo "SETUP-FAIL ${name}（改动函数没有修改任何文件）"
     FAIL_LIST="$FAIL_LIST $name"
     return
   fi
@@ -44,7 +44,7 @@ run_case() {
   out="$(dotnet run --project spike/Dougong.Agent.Comparison -c Release -- l1-harness 2>&1)"
 
   if echo "$out" | grep -qE "生成失败|Build FAILED|error CS"; then
-    echo "BUILD-FAIL $name（改动导致编译失败）"
+    echo "BUILD-FAIL ${name}（改动导致编译失败）"
     echo "$out" | grep -E "error CS" | head -3 | sed 's/^/           /'
     FAIL_LIST="$FAIL_LIST $name"
     return
