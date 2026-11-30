@@ -68,13 +68,26 @@ internal static class TestPaths
             [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
             StringSplitOptions.RemoveEmptyEntries);
 
-        foreach (var segment in segments)
+        for (var i = 0; i < segments.Length; i++)
         {
-            current = Path.Combine(current, segment);
-            var target = Directory.ResolveLinkTarget(current, returnFinalTarget: false);
+            current = Path.Combine(current, segments[i]);
+
+            FileSystemInfo? target;
+            try
+            {
+                target = Directory.ResolveLinkTarget(current, returnFinalTarget: false);
+            }
+            catch (IOException)
+            {
+                // 这一段不存在：后面没有链接可解析，按字面接上剩余各段。
+                // 不能抛——比较的结论应是「不相等」，异常会盖住 shell 实际报了什么。
+                return Path.Combine([current, .. segments[(i + 1)..]]);
+            }
+
             if (target is null) continue;
             if (remainingLinks == 0) throw new IOException($"目录符号链接嵌套过深：{current}");
 
+            // target.FullName 已按「链接所在目录」解析相对目标。
             // 目标本身的上级目录也可能是链接，例如 /tmp/real 中的 /tmp。
             current = Canonicalize(target.FullName, remainingLinks - 1);
         }

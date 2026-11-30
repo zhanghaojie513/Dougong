@@ -23,7 +23,11 @@ public static class ShellChecks
         failures += await CheckAsync("args-are-not-shell-interpreted", ArgsNotInterpretedAsync);
         failures += await CheckAsync("working-directory-is-workspace", WorkingDirectoryAsync);
         if (!OperatingSystem.IsWindows())
+        {
             failures += await CheckAsync("workspace-link-target-has-linked-parent", LinkedWorkspaceAsync);
+            failures += await CheckAsync("workspace-relative-link-target-is-resolved", RelativeLinkedWorkspaceAsync);
+        }
+        failures += await CheckAsync("missing-reported-directory-compares-unequal", MissingReportedDirectoryAsync);
         failures += await CheckAsync("host-secrets-are-not-inherited", NoSecretInheritanceAsync);
         failures += await CheckAsync("declares-workspace-exclusive", DeclaresExclusiveAsync);
         failures += await CheckAsync("cancellation-kills-process-tree", CancelKillsTreeAsync);
@@ -129,6 +133,55 @@ public static class ShellChecks
             var workspaceLink = Path.Combine(root, "workspace-link");
             Directory.CreateSymbolicLink(workspaceLink, Path.Combine(parentLink, "workspace"));
             return await CheckWorkingDirectoryAsync(real, workspaceLink);
+        }
+        finally { TryDelete(root); }
+    }
+
+    // 相对目标的链接：目标要相对「链接所在目录」解析，而不是进程当前目录。
+    // 两层都用相对目标，任一层按错基准解析都会得到不存在的路径。
+    private static async Task<string?> RelativeLinkedWorkspaceAsync()
+    {
+        var root = NewRoot();
+        try
+        {
+            var real = Directory.CreateDirectory(Path.Combine(root, "real", "workspace")).FullName;
+            Directory.CreateSymbolicLink(Path.Combine(root, "parent-link"), "real");
+            var workspaceLink = Path.Combine(root, "workspace-link");
+            Directory.CreateSymbolicLink(workspaceLink, Path.Combine("parent-link", "workspace"));
+
+            var linkTarget = new DirectoryInfo(workspaceLink).LinkTarget;
+            if (linkTarget is null || Path.IsPathRooted(linkTarget))
+                return $"前置条件不成立：链接目标应为相对路径，实际 '{linkTarget}'";
+
+            return await CheckWorkingDirectoryAsync(real, workspaceLink);
+        }
+        finally { TryDelete(root); }
+    }
+
+    // 尺子本身的检查：shell 报出一个不存在的目录时，比较应得出「不相等」，
+    // 而不是抛异常——异常会让失败信息变成 IOException 文本，看不出实际报了什么。
+    private static async Task<string?> MissingReportedDirectoryAsync()
+    {
+        await Task.CompletedTask;
+        var root = NewRoot();
+        try
+        {
+            var missing = Path.Combine(root, "gone", "deeper");
+            if (Directory.Exists(missing)) return "前置条件不成立：目录不应存在";
+
+            bool same;
+            try { same = TestPaths.SameDirectory(missing, root); }
+            catch (Exception ex)
+            {
+                return $"比较不存在的目录时抛出了 {ex.GetType().Name}：{ex.Message}";
+            }
+
+            if (same) return "不存在的目录被判成与工作区相同";
+
+            // 同一个不存在的路径与自己比较仍应相等：规范化不能丢掉未解析的尾段。
+            return TestPaths.SameDirectory(missing, missing)
+                ? null
+                : "不存在的目录与自身比较不相等——规范化丢了尾段";
         }
         finally { TryDelete(root); }
     }
