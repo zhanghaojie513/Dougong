@@ -78,7 +78,7 @@ mut03() { perl -0pi -e 's/var tail = content\[\^tailChars\.\.\];/var tail = "";/
 
 # ── 裁剪没接上主路径：直接返回原文（模拟"能力只在测试里"） ──
 mut04() {
-  perl -0pi -e 's/var content = ToolResultLimits\.Clamp\(raw, out var truncated\);/var content = raw; var truncated = false;/' "$RT"
+  perl -0pi -e 's/var content = ToolResultLimits\.Clamp\(raw, out var truncated, spillPath\);/_ = spillPath; var content = raw; var truncated = false;/' "$RT"
 }
 
 # ── 裁剪污染了持久化：在提交记录前就裁 ────────────────────
@@ -113,12 +113,12 @@ mut09() {
 
 # ── OverheadTokens 太小：工具声明超出预留，压缩会系统性低估 ──
 mut10() {
-  perl -0pi -e 's/public int OverheadTokens \{ get; init; \} = 512;/public int OverheadTokens { get; init; } = 100;/' "$BUDGET"
+  perl -0pi -e 's/public const int DefaultOverheadTokens = 512;/public const int DefaultOverheadTokens = 100;/' "$BUDGET"
 }
 
 # ── OverheadTokens 太大：预留是实测值的 42 倍，会过早压缩 ──
 mut11() {
-  perl -0pi -e 's/public int OverheadTokens \{ get; init; \} = 512;/public int OverheadTokens { get; init; } = 8000;/' "$BUDGET"
+  perl -0pi -e 's/public const int DefaultOverheadTokens = 512;/public const int DefaultOverheadTokens = 8000;/' "$BUDGET"
 }
 
 run_case clamp-limit-removed          context-hygiene  long-result-clamped              mut01

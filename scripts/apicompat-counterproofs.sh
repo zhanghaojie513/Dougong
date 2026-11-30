@@ -61,7 +61,7 @@ run_case() {
 
 # 1. 基线脚本漏掉一个包 → 那个包永远没有基线，等于没有保护
 mut01() {
-  perl -0pi -e 's/PACKAGES=\(Dougong\.Kernel Dougong\.Agent Dougong\.Ai Dougong\.Mcp Dougong\.Acp\)/PACKAGES=(Dougong.Kernel Dougong.Agent)/' "$SCRIPT"
+  perl -0pi -e 's/^PACKAGES=\([^\n]+\)/PACKAGES=(Dougong.Kernel Dougong.Agent)/m' "$SCRIPT"
 }
 
 # 2. 关掉 Ai 包的校验 → 破坏性变更不再被检出

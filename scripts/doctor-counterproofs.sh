@@ -91,9 +91,9 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 old = """            if (r.Next is { Length: > 0 })
-                Console.WriteLine($"         下一步：{r.Next}");"""
+                Output.Line($"         下一步：{r.Next}");"""
 new = """            if (r.Next is { Length: > 0 } && r.Detail.Length < 0)
-                Console.WriteLine($"         下一步：{r.Next}");"""
+                Output.Line($"         下一步：{r.Next}");"""
 assert old in s
 open(p, 'w', encoding='utf-8').write(s.replace(old, new))
 PY
@@ -105,8 +105,8 @@ mut03() {
 import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
-old = 'var detail = $"base={baseUrl}  model={model}  protocol={protocol}  key=已设置({key!.Length} 字符)";'
-new = 'var detail = $"base={baseUrl}  model={model}  protocol={protocol}  key={key}";'
+old = '+ $"protocol={selected.Protocol}  base={selected.BaseUrl}  key={keyState}"'
+new = '+ $"protocol={selected.Protocol}  base={selected.BaseUrl}  key={ChatClientFactory.ResolveApiKey(selected)}"'
 assert old in s
 open(p, 'w', encoding='utf-8').write(s.replace(old, new))
 PY

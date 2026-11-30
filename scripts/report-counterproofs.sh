@@ -98,7 +98,7 @@ s = open(p, encoding='utf-8').read()
 block = """        // 信息包也排在 provider 配置检查之前：它要能用于"配置不完整"的场景。
         if (args.Contains("--report"))
         {
-            Console.WriteLine(await DiagnosticBundle.BuildAsync());
+            Output.Line(await DiagnosticBundle.BuildAsync());
             return 0;
         }
 
@@ -109,7 +109,7 @@ anchor = '        var workspace = Environment.GetEnvironmentVariable("DOUGONG_WO
 assert anchor in s
 s = s.replace(anchor, """        if (args.Contains("--report"))
         {
-            Console.WriteLine(await DiagnosticBundle.BuildAsync());
+            Output.Line(await DiagnosticBundle.BuildAsync());
             return 0;
         }
 

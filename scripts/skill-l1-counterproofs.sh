@@ -22,8 +22,9 @@ STORE="src/Dougong.Agent/MemoryStore.cs"
 RT="src/Dougong.Agent/LoopAgentRuntime.cs"
 CLI="src/Dougong.Cli/Program.cs"
 COMP="src/Dougong.Cli/SessionComposition.cs"
+PREF="src/Dougong.Ai/UserPreferences.cs"
 
-FILES=("$INJ" "$ART" "$STORE" "$RT" "$CLI" "$COMP")
+FILES=("$INJ" "$ART" "$STORE" "$RT" "$CLI" "$COMP" "$PREF")
 
 BACKUP_DIR="$(mktemp -d)"
 trap 'restore; rm -rf "$BACKUP_DIR"' EXIT
@@ -137,11 +138,11 @@ mut08() {
 # ── 9. CLI：空值也被当作开启（默认不该开的数据流开了）────────
 # 拦下它的是 memory-cannot-be-switched-on-accidentally 而不是 memory-off-by-default：
 # 后者喂的是"变量不存在"，这里改的是"变量存在但为空"。
-# 破坏方式要让空串**走到启用分支**：把 "" 从关闭分支移到启用分支。
-# 上一版让 null 也走到关闭分支，行为完全没变，等于没改。
+# 破坏方式要让空串**走到启用分支**：变量为 null 时仍按配置默认关闭，
+# 为空串 "" 时落入启用分支（现在开关解析集中在 SecuritySwitches.Load）。
 mut09() {
-  perl -0pi -e 's/null or "" or "0" or "false" => null,/null or "0" or "false" => null,/' "$COMP"
-  perl -0pi -e 's/"1" or "true" => Path\.Combine\(sessionDirectory, "\.\.", "memory"\),/"1" or "true" or "" => Path.Combine(sessionDirectory, "..", "memory"),/' "$COMP"
+  perl -0pi -e 's/if \(string\.IsNullOrWhiteSpace\(raw\)\) return configured;/if (raw is null) return configured;/' "$PREF"
+  perl -0pi -e 's/return raw is "1" or "true" or "TRUE" or "True";/return raw is "" or "1" or "true" or "TRUE" or "True";/' "$PREF"
 }
 
 # ── 10. CLI：不生效项不报具体原因 ───────────────────────────
