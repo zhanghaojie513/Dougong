@@ -459,6 +459,9 @@ public sealed class SessionComposition : IDisposable
     /// <summary>本次会话的上下文窗口；0 表示不压缩。</summary>
     public int ContextWindow => _contextWindow;
 
+    /// <summary>本次会话的推理强度档位；null 表示未设置。</summary>
+    public string? ReasoningEffort => _reasoningEffort;
+
     /// <summary>本次会话配置的 MCP server 列表。</summary>
     public IReadOnlyList<McpServerSpec> McpServers => _mcpServers;
 

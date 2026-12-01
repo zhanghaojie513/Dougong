@@ -221,9 +221,8 @@ public static class Banner
         var left = StartupPanel.RenderLeft(
             summary, YungongArt.Compact, right.Count, Frame.LeftColumnWidth);
 
-        var box = Frame.TryRender(
-            $"dougong {summary.Version} · {summary.Model}",
-            left, right, width);
+        var title = $"dougong {summary.Version} · {summary.Model}";
+        var box = Frame.TryRender(title, left, right, width);
         if (box is null) return false;
 
         // 盒子 + 末尾空行是必须占的；字标是"有位置才画"。
@@ -237,10 +236,91 @@ public static class Banner
         // PrintWordmark 自己会按剩余高度判，这里只传要留的行数。
         PrintWordmark(width, height, required + reservedBottom);
 
-        foreach (var line in box) Output.Line(line);
+        PrintStyledBox(title, left, right, width, rightWidth, YungongArt.Compact.Count);
 
         Output.Line();
         return true;
+    }
+
+    /// <summary>
+    /// 按与 <see cref="Frame.TryRender"/> 完全一致的几何尺寸输出带视觉层级的启动面板：
+    /// 边框与页脚弱化，标题、形象、分组标题突出，MCP 连接状态带语义色。
+    /// 直接用 ANSI SGR + <see cref="Output.Line"/> 输出，避免 Spectre 按不同字符宽表二次折行。
+    /// </summary>
+    private static void PrintStyledBox(
+        string title,
+        IReadOnlyList<string> left,
+        IReadOnlyList<string> right,
+        int width,
+        int rightWidth,
+        int artRows)
+    {
+        var inner = width - 2;
+        var label = $" {title} ";
+        if (DisplayWidth.Of(label) >= inner)
+        {
+            Output.Line(AnsiStyle.Paint("┌" + new string('─', inner) + "┐", Palette.Muted));
+        }
+        else
+        {
+            var remaining = Math.Max(0, inner - DisplayWidth.Of(label) - 1);
+            Output.Line(
+                AnsiStyle.Paint("┌─", Palette.Muted)
+                + AnsiStyle.Paint(label, Palette.Accent, bold: true)
+                + AnsiStyle.Paint(new string('─', remaining) + "┐", Palette.Muted));
+        }
+
+        var border = AnsiStyle.Paint("│", Palette.Muted);
+        var pad = new string(' ', Frame.InnerPadding);
+        var gap = new string(' ', Frame.ColumnGap);
+        var rows = Math.Max(left.Count, right.Count);
+        var modelMetaRow = left.Count - 4; // RenderLeft 末尾四行：Model / Provider / Workspace / Session
+
+        for (var i = 0; i < rows; i++)
+        {
+            var leftRaw = i < left.Count ? left[i] : string.Empty;
+            var rightRaw = i < right.Count ? right[i] : string.Empty;
+
+            var leftCell = StyleLeftCell(Frame.PadCell(leftRaw, Frame.LeftColumnWidth), i, artRows, modelMetaRow);
+            var rightCell = StyleRightCell(Frame.PadCell(rightRaw, rightWidth), rightRaw, i == right.Count - 1);
+
+            Output.Line($"{border}{pad}{leftCell}{gap}{rightCell}{pad}{border}");
+        }
+
+        Output.Line(AnsiStyle.Paint("└" + new string('─', inner) + "┘", Palette.Muted));
+    }
+
+    private static string StyleLeftCell(string padded, int row, int artRows, int modelMetaRow)
+    {
+        if (string.IsNullOrWhiteSpace(padded)) return padded;
+        if (row < artRows) return AnsiStyle.Paint(padded, Palette.Accent);
+        if (row == modelMetaRow) return AnsiStyle.Paint(padded, Palette.Accent, bold: true);
+        return AnsiStyle.Paint(padded, Palette.Muted);
+    }
+
+    private static string StyleRightCell(string padded, string raw, bool isFooter)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return padded;
+
+        if (raw is "Available Tools" or "MCP Servers" or "Available Skills")
+            return AnsiStyle.Paint(padded, Palette.Accent, bold: true);
+
+        if (isFooter || raw.StartsWith('（'))
+            return AnsiStyle.Paint(padded, Palette.Muted);
+
+        var dash = padded.IndexOf(" — ", StringComparison.Ordinal);
+        if (dash >= 0)
+        {
+            var head = padded[..(dash + 3)];
+            var status = padded[(dash + 3)..];
+            var statusColor = raw.Contains("未连接", StringComparison.Ordinal)
+                || raw.Contains("失败", StringComparison.Ordinal)
+                    ? Palette.Warn
+                    : Palette.Ok;
+            return head + AnsiStyle.Paint(status, statusColor);
+        }
+
+        return padded;
     }
 
     /// <summary>

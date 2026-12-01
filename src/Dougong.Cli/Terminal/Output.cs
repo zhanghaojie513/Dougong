@@ -25,6 +25,7 @@ public static class Output
     private static TerminalCapability _capability = TerminalCapability.Detect();
 
     private static LiveRegion? _region;
+    private static ActivityReporter? _activity;
 
     /// <summary>当前终端能力。测试与诊断可读。</summary>
     public static TerminalCapability Capability => _capability;
@@ -41,6 +42,42 @@ public static class Output
     {
         get => _region;
         set => _region = value;
+    }
+
+    /// <summary>当前会话的活动上报器，供交互审批/提问期间临时暂停后台重绘。</summary>
+    public static ActivityReporter? Activity
+    {
+        get => _activity;
+        set => _activity = value;
+    }
+
+    /// <summary>
+    /// 暂停后台活动重绘直到释放。控制台等待用户输入（如审批 y/N、提问）时调用，
+    /// 避免后台 100ms 刷新循环在窄终端相对模式下覆盖输入提示。
+    /// </summary>
+    public static IDisposable PauseActivity()
+    {
+        var reporter = _activity;
+        if (reporter is null) return NullScope.Instance;
+
+        reporter.Pause();
+        return new ActivityPauseScope(reporter);
+    }
+
+    private sealed class NullScope : IDisposable
+    {
+        public static readonly NullScope Instance = new();
+        public void Dispose() { }
+    }
+
+    private sealed class ActivityPauseScope(ActivityReporter reporter) : IDisposable
+    {
+        private int _disposed;
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) == 0)
+                reporter.Resume();
+        }
     }
 
     /// <summary>
@@ -121,6 +158,89 @@ public static class Output
         WriteStyled(value, Palette.Accent, decorate: true);
     }
 
+    /// <summary>主色文本，不换行（交互提示符等）。</summary>
+    public static void AccentText(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        WriteStyledInline(value, Palette.Accent, bold: true);
+    }
+
+    /// <summary>分节标题：富终端下粗体主色，Plain 档原样输出。</summary>
+    public static void SectionTitle(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        if (!_capability.SupportsDecoration)
+        {
+            Guard(() => Console.WriteLine(value));
+            return;
+        }
+
+        Guard(() => CreateConsole().MarkupLine($"[bold {Palette.Accent}]{Escape(value)}[/]"));
+    }
+
+    /// <summary>
+    /// 带彩色徽章的一行：富终端下给徽章上色，Plain 档输出 <paramref name="prefix"/> + <paramref name="badge"/> + <paramref name="rest"/> 原文。
+    /// </summary>
+    public static void Badge(string prefix, string badge, string badgeColor, string rest, bool boldBadge = false)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(badge);
+        ArgumentNullException.ThrowIfNull(rest);
+
+        if (!_capability.SupportsDecoration)
+        {
+            Guard(() => Console.WriteLine(prefix + badge + rest));
+            return;
+        }
+
+        var style = boldBadge ? $"bold {badgeColor}" : badgeColor;
+        Guard(() => CreateConsole().MarkupLine(
+            $"{Escape(prefix)}[{style}]{Escape(badge)}[/]{Escape(rest)}"));
+    }
+
+    /// <summary>
+    /// 键值对行：富终端下键名弱化、值突出（可选语义色）；Plain 档保持原样文本。
+    /// </summary>
+    public static void KeyValue(string prefix, string key, string value, string? valueColor = null)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(value);
+
+        if (!_capability.SupportsDecoration)
+        {
+            Guard(() => Console.WriteLine($"{prefix}{key}: {value}"));
+            return;
+        }
+
+        var escapedVal = Escape(value);
+        var valMarkup = string.IsNullOrEmpty(valueColor)
+            ? escapedVal
+            : $"[{valueColor}]{escapedVal}[/]";
+        Guard(() => CreateConsole().MarkupLine(
+            $"{Escape(prefix)}[{Palette.Muted}]{Escape(key)}:[/] {valMarkup}"));
+    }
+
+    /// <summary>
+    /// 输出一段已转义的 Spectre markup（仅 Rich/Narrow）；Plain 档输出 <paramref name="plainFallback"/> 原文。
+    /// </summary>
+    public static void RichLine(string markup, string plainFallback)
+    {
+        ArgumentNullException.ThrowIfNull(markup);
+        ArgumentNullException.ThrowIfNull(plainFallback);
+
+        if (!_capability.SupportsDecoration)
+        {
+            Guard(() => Console.WriteLine(plainFallback));
+            return;
+        }
+
+        Guard(() => CreateConsole().MarkupLine(markup));
+    }
+
+    /// <summary>转义文本用于拼装 <see cref="RichLine"/> 的 markup。</summary>
+    public static string EscapeMarkup(string value) => Escape(value);
+
     /// <summary>
     /// 用指定颜色输出一行。**只给字标用**——它的颜色逐行不同（渐变）。
     /// </summary>
@@ -143,6 +263,13 @@ public static class Output
     {
         ArgumentNullException.ThrowIfNull(value);
         WriteStyled(value, Palette.Muted, decorate: true);
+    }
+
+    /// <summary>次要文本，不换行（用于流式推理等增量输出）。</summary>
+    public static void MutedText(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        WriteStyledInline(value, Palette.Muted);
     }
 
     /// <summary>成功标记。</summary>
@@ -310,6 +437,19 @@ public static class Output
         // 之后 Console.SetOut 换流对它无效——表现为"第一次输出正常，之后全部丢失"。
         // 实测确认（2026-10-29）。这里每次新建实例并绑定当前 Console.Out。
         Guard(() => CreateConsole().MarkupLine($"[{color}]{Escape(value)}[/]"));
+    }
+
+    /// <summary>带样式输出片段，不换行。Plain 档原样写出。</summary>
+    private static void WriteStyledInline(string value, string color, bool bold = false)
+    {
+        if (!_capability.SupportsDecoration)
+        {
+            Guard(() => Console.Write(value));
+            return;
+        }
+
+        var style = bold ? $"bold {color}" : color;
+        Guard(() => CreateConsole().Markup($"[{style}]{Escape(value)}[/]"));
     }
 
     /// <summary>

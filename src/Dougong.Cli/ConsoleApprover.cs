@@ -21,26 +21,31 @@ public sealed class ConsoleApprover : IToolApprover
             : request.NormalizedArguments.GetRawText();
 
         Output.Line();
-        Output.Line($"── 需要审批 ──────────────────────────────");
-        Output.Line($"  工具    : {request.Tool.Name} (v{request.Tool.Version})");
-        Output.Line($"  参数    : {Truncate(args, 200)}");
-        Output.Line($"  工作区  : {request.Workspace}");
-        Output.Line($"  并发    : {request.Execution.Concurrency}");
+        if (!request.Permission.IsKnown)
+            Output.Error($"── 需要审批 ──────────────────────────────");
+        else
+            Output.Warn($"── 需要审批 ──────────────────────────────");
+
+        Output.KeyValue("  ", "工具    ", $"{request.Tool.Name} (v{request.Tool.Version})", Palette.Accent);
+        Output.KeyValue("  ", "参数    ", Truncate(args, 200));
+        Output.KeyValue("  ", "工作区  ", request.Workspace, Palette.Muted);
+        Output.KeyValue("  ", "并发    ", request.Execution.Concurrency.ToString());
 
         if (!request.Permission.IsKnown)
         {
             // 未知权限不能被当作无风险：显式警告，仍然询问而非放行。
-            Output.Line("  ⚠ 权限未知：该工具无法可靠描述自身访问范围。");
+            Output.Warn("  ⚠ 权限未知：该工具无法可靠描述自身访问范围。");
         }
         else
         {
-            Output.Line($"  权限    : {request.Permission.Access}");
+            Output.KeyValue("  ", "权限    ", request.Permission.Access.ToString());
             if (request.Permission.Paths.Count > 0)
-                Output.Line($"  路径    : {string.Join(", ", request.Permission.Paths)}");
+                Output.KeyValue("  ", "路径    ", string.Join(", ", request.Permission.Paths));
         }
 
-        Output.Line($"  到期    : {request.Binding.ExpiresAt:HH:mm:ss}");
-        Output.Text("  批准？[y/N] ");
+        Output.KeyValue("  ", "到期    ", $"{request.Binding.ExpiresAt:HH:mm:ss}", Palette.Muted);
+        using var pause = Output.PauseActivity();
+        Output.AccentText("  批准？[y/N] ");
         Console.Out.Flush();
 
         var answer = await ReadLineAsync(cancellationToken).ConfigureAwait(false);

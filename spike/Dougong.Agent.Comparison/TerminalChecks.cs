@@ -156,6 +156,21 @@ public static class TerminalChecks
         failures += Check("startup-never-exceeds-terminal-height", StartupFitsHeight);
         failures += Check("startup-without-panel-fits-height", StartupWithoutPanelFits);
 
+        // CLI 全面优化回归：缩放重设滚动区、长输入转录、切模型同步底栏、流式推理不换行、行编辑与补全、历史顺序。
+        failures += Check("live-region-resize-updates-scroll-region-and-rows", LiveRegionResizeUpdatesScroll);
+        failures += Check("commit-prompt-preserves-long-input-without-truncating", CommitPromptNoTruncate);
+        failures += Check("activity-reporter-updates-model-and-pauses-cleanly", ActivityReporterUpdateAndPause);
+        failures += Check("muted-text-does-not-append-newline", MutedTextNoNewline);
+        failures += Check("line-edit-buffer-history-and-editing", LineEditBufferHistoryAndEditing);
+        failures += Check("line-edit-buffer-slash-completion", LineEditBufferSlashCompletion);
+        failures += Check("repl-appends-user-before-assistant-in-history", ReplHistoryOrderUserFirst);
+
+        // UI 升级回归：启动面板语义分层、状态栏预警色、幽灵补全预览、Plain 档逐字不变。
+        failures += Check("banner-styled-panel-preserves-exact-geometry", BannerStyledPanelGeometry);
+        failures += Check("live-region-status-colors-context-pressure", LiveRegionStatusPressureColors);
+        failures += Check("line-edit-buffer-ghost-suffix-preview", LineEditBufferGhostSuffix);
+        failures += Check("output-ui-primitives-stay-verbatim-in-plain", OutputUiPrimitivesPlainVerbatim);
+
         Console.WriteLine(failures == 0
             ? "TERMINAL: ALL PASS"
             : $"TERMINAL: {failures} FAILURE(S)");
@@ -1835,6 +1850,10 @@ public static class TerminalChecks
                     _column = Math.Clamp(column - 1, 0, columns - 1);
                     break;
                 }
+
+                case 'm':
+                    // SGR：颜色/粗体/复位，不占列也不移动光标。
+                    break;
 
                 case 's':
                     // **故意不支持**。ESC[s/ESC[u 是 SCO 私有序列，
@@ -3822,6 +3841,363 @@ public static class TerminalChecks
             return "结束后 TurnElapsed 应为零";
 
         return null;
+    }
+
+    private static string? LiveRegionResizeUpdatesScroll()
+    {
+        var cap = new TerminalCapability(TerminalTier.Rich, 100, IsRedirected: false, Height: 24);
+        var output = CaptureRegionOutput(cap, region =>
+        {
+            if (region.BodyBottom != 21 || region.StatusRow != 24)
+                throw new InvalidOperationException($"初始锚定不对：Body={region.BodyBottom} Status={region.StatusRow}");
+
+            region.SetStatus("STATUS-A");
+            if (!region.Resize(120, 30))
+                throw new InvalidOperationException("尺寸变化时 Resize 应返回 true");
+            if (region.Width != 120 || region.BodyBottom != 27 || region.PromptRow != 29 || region.StatusRow != 30)
+                throw new InvalidOperationException($"放大后坐标不对：W={region.Width} Body={region.BodyBottom} Status={region.StatusRow}");
+
+            // 相同尺寸再次调用不重绘
+            if (region.Resize(120, 30))
+                throw new InvalidOperationException("相同尺寸调用 Resize 应返回 false");
+
+            // 缩到低于最小高度：应退回非锚定并复原滚动区
+            if (!region.Resize(80, 4))
+                throw new InvalidOperationException("缩小到 4 行时 Resize 应返回 true");
+            if (region.IsAnchored)
+                throw new InvalidOperationException("高度 4 行时应退出锚定模式");
+        });
+
+        if (!output.Contains("\u001b[1;27r", StringComparison.Ordinal))
+            return $"放大到 30 行后未重设 DECSTBM 为 1..27：{DescribeControl(output)}";
+        if (!output.Contains("\u001b[r", StringComparison.Ordinal))
+            return $"缩到 4 行后未复原滚动区：{DescribeControl(output)}";
+
+        return null;
+    }
+
+    private static string? CommitPromptNoTruncate()
+    {
+        var cap = new TerminalCapability(TerminalTier.Rich, 40, IsRedirected: false, Height: 16);
+        var longInput = new string('A', 65) + "-TAIL-MARKER";
+        var output = CaptureRegionOutput(cap, region =>
+        {
+            region.BeginPrompt("> ");
+            region.CommitPrompt(longInput);
+        });
+
+        return output.Contains("TAIL-MARKER", StringComparison.Ordinal)
+            ? null
+            : $"CommitPrompt 把长输入截断了：{DescribeControl(output)}";
+    }
+
+    private static string? ActivityReporterUpdateAndPause()
+    {
+        var cap = new TerminalCapability(TerminalTier.Rich, 100, IsRedirected: false, Height: 20);
+        var originalOut = Console.Out;
+        var originalCap = Output.Capability;
+        using var writer = new StringWriter();
+        try
+        {
+            Output.OverrideCapability(cap);
+            Console.SetOut(writer);
+            using var region = LiveRegion.Create(cap);
+            var reporter = new ActivityReporter(region, "old-model", 32_000, () => null);
+            reporter.ShowIdle();
+
+            reporter.UpdateModel("new-model-x", 128_000);
+            var afterUpdate = writer.ToString();
+            if (!afterUpdate.Contains("new-model-x", StringComparison.Ordinal)
+                || !afterUpdate.Contains("128.0K", StringComparison.Ordinal))
+            {
+                return $"UpdateModel 后状态栏未同步：{DescribeControl(afterUpdate)}";
+            }
+
+            reporter.Pause();
+            var lenBefore = writer.ToString().Length;
+            reporter.UpdateModel("paused-model", 64_000);
+            if (writer.ToString().Length != lenBefore)
+                return "Pause 期间不应继续往终端重绘";
+
+            reporter.Resume();
+            if (!writer.ToString().Contains("paused-model", StringComparison.Ordinal))
+                return "Resume 后应立即补刷最新状态";
+
+            return null;
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Output.OverrideCapability(originalCap);
+        }
+    }
+
+    private static string? MutedTextNoNewline()
+    {
+        var originalOut = Console.Out;
+        var originalCap = Output.Capability;
+        try
+        {
+            foreach (var cap in new[]
+            {
+                new TerminalCapability(TerminalTier.Plain, 0, IsRedirected: true),
+                new TerminalCapability(TerminalTier.Rich, 100, IsRedirected: false, Height: 20),
+            })
+            {
+                using var writer = new StringWriter();
+                Output.OverrideCapability(cap);
+                Console.SetOut(writer);
+
+                Output.MutedText("推理一");
+                Output.MutedText("推理二");
+
+                var text = writer.ToString();
+                if (text.Contains('\n') || text.Contains('\r'))
+                    return $"{cap.Tier} 档下 MutedText 写出了换行：{DescribeControl(text)}";
+                if (!text.Contains("推理一", StringComparison.Ordinal) || !text.Contains("推理二", StringComparison.Ordinal))
+                    return $"{cap.Tier} 档下 MutedText 丢了内容：{text}";
+            }
+
+            return null;
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Output.OverrideCapability(originalCap);
+        }
+    }
+
+    private static string? LineEditBufferHistoryAndEditing()
+    {
+        var buf = new LineEditBuffer();
+        buf.Insert("你好世界");
+        buf.MoveLeft();
+        buf.Backspace(); // 删 "世" → "你好界"
+        if (buf.Text != "你好界" || buf.Cursor != 2)
+            return $"中文退格不对：'{buf.Text}' cursor={buf.Cursor}";
+
+        buf.MoveHome();
+        buf.Delete(); // 删 "你" → "好界"
+        buf.MoveEnd();
+        buf.Insert(" alpha beta");
+        buf.KillPreviousWord(); // 删 "beta"
+        if (buf.Text != "好界 alpha ")
+            return $"Ctrl+W 删词不对：'{buf.Text}'";
+
+        buf.AddHistory("first cmd");
+        buf.AddHistory("first cmd"); // 连续重复不记第二条
+        buf.AddHistory("second cmd");
+        if (buf.HistoryCount != 2)
+            return $"去重后历史条数应为 2，实际 {buf.HistoryCount}";
+
+        buf.Reset();
+        buf.Insert("draft");
+        if (!buf.HistoryPrevious() || buf.Text != "second cmd")
+            return $"上翻第一条不对：'{buf.Text}'";
+        if (!buf.HistoryPrevious() || buf.Text != "first cmd")
+            return $"上翻第二条不对：'{buf.Text}'";
+        if (!buf.HistoryNext() || buf.Text != "second cmd")
+            return $"下翻回第二条不对：'{buf.Text}'";
+        if (!buf.HistoryNext() || buf.Text != "draft")
+            return $"下翻回草稿不对：'{buf.Text}'";
+
+        // 视口裁剪：长输入不得超过 width - 1 列，光标列合法。
+        buf.Reset();
+        buf.Insert("一二三四五六七八九十abcdef");
+        var (display, col) = buf.RenderViewport("> ", width: 16);
+        if (DisplayWidth.Of(display) > 15)
+            return $"视口宽度超限：{DisplayWidth.Of(display)} > 15（'{display}'）";
+        if (col < 1 || col > 15)
+            return $"视口光标列越界：{col}";
+
+        return null;
+    }
+
+    private static string? LineEditBufferSlashCompletion()
+    {
+        var catalog = Dougong.Ai.ProviderCatalog.Create(
+            [
+                new Dougong.Ai.ChatProviderConfig { Name = "deepseek", BaseUrl = "https://api.deepseek.com", Model = "deepseek-chat", ApiKeyName = "DEEPSEEK_API_KEY" },
+                new Dougong.Ai.ChatProviderConfig { Name = "openai", BaseUrl = "https://api.openai.com/v1", Model = "gpt-4o", ApiKeyName = "OPENAI_API_KEY" },
+            ],
+            selectedName: "deepseek");
+        var presets = PermissionPresets.CreateDefault(ApprovalPolicy.AskOnRisk);
+        var buf = new LineEditBuffer(prefix => Dougong.Cli.SlashCommands.Complete(prefix, catalog, presets));
+
+        // 唯一命中直接补全
+        buf.Insert("/st");
+        if (!buf.Complete() || buf.Text != "/status")
+            return $"/st 应补全为 /status，实际 '{buf.Text}'";
+
+        // 多命中连续 Tab 轮换
+        buf.Reset();
+        buf.Insert("/p");
+        buf.Complete();
+        var first = buf.Text;
+        buf.Complete();
+        var second = buf.Text;
+        if (first == second || !(first is "/permission" or "/plan") || !(second is "/permission" or "/plan"))
+            return $"/p 轮换补全不对：'{first}' → '{second}'";
+
+        // 参数补全：/model 与 /permission
+        buf.Reset();
+        buf.Insert("/model d");
+        if (!buf.Complete() || buf.Text != "/model deepseek")
+            return $"/model d 应补全为 /model deepseek，实际 '{buf.Text}'";
+
+        buf.Reset();
+        buf.Insert("/permission u");
+        if (!buf.Complete() || buf.Text != "/permission unattended")
+            return $"/permission u 应补全为 /permission unattended，实际 '{buf.Text}'";
+
+        return null;
+    }
+
+    private static string? ReplHistoryOrderUserFirst()
+    {
+        var file = Path.Combine(FindRepoRoot(), "src", "Dougong.Cli", "Program.cs");
+        if (!File.Exists(file)) return "Program.cs not found";
+
+        var text = File.ReadAllText(file);
+        var userIdx = text.IndexOf("messages.Add(new AgentMessage(AgentRole.User, input))", StringComparison.Ordinal);
+        var assistantIdx = text.IndexOf("messages.Add(new AgentMessage(AgentRole.Assistant,", StringComparison.Ordinal);
+        if (userIdx < 0 || assistantIdx < 0)
+            return "Program.cs 找不到回合历史追加点";
+
+        return userIdx < assistantIdx
+            ? null
+            : "Program.cs 先追加了 Assistant 再追加 User，多轮对话历史顺序会倒置";
+    }
+
+    private static string? BannerStyledPanelGeometry()
+    {
+        var summary = SampleSummary(
+            tools: ["read_file", "write_file", "grep"],
+            mcp: [new McpServerStatus("docs", "stdio", true, 2, null)],
+            skillGroups: [new SkillSourceGroup("project", ["review"])],
+            skillCount: 1);
+
+        var originalCap = Output.Capability;
+        try
+        {
+            const int width = 100;
+            Output.OverrideCapability(new TerminalCapability(TerminalTier.Rich, width, IsRedirected: false, Height: 30));
+
+            var captured = CaptureStdout(() => Banner.Print(
+                version: "0.2.0-test",
+                model: "deepseek-chat",
+                protocol: "OpenAi",
+                workspace: "/work/my/dougong",
+                plainLines: ["plain"],
+                summary: summary));
+
+            if (!captured.Contains("\u001b[38;2;", StringComparison.Ordinal))
+                return "Rich 档启动面板未输出任何 ANSI 颜色层级";
+
+            var boxLines = captured.Split('\n')
+                .Select(l => Regex.Replace(l, @"\u001b\[[0-9;]*[A-Za-z]", string.Empty).TrimEnd('\r'))
+                .Where(l => l.StartsWith('┌') || l.StartsWith('│') || l.StartsWith('└'))
+                .ToList();
+
+            if (boxLines.Count < 4)
+                return $"未找到启动面板边框行（仅 {boxLines.Count} 行）";
+
+            foreach (var line in boxLines)
+            {
+                var w = DisplayWidth.Of(line);
+                if (w != width)
+                    return $"面板某行可见宽 {w} ≠ {width}：'{line}'";
+            }
+
+            return null;
+        }
+        finally
+        {
+            Output.OverrideCapability(originalCap);
+        }
+    }
+
+    private static string? LiveRegionStatusPressureColors()
+    {
+        var cap = new TerminalCapability(TerminalTier.Rich, 100, IsRedirected: false, Height: 20);
+        var warnOut = CaptureRegionOutput(cap, r =>
+            r.SetStatus("  deepseek-chat │ 80.0K/100.0K [████████░░] 80%", contextPercent: 80));
+        var errOut = CaptureRegionOutput(cap, r =>
+            r.SetStatus("  deepseek-chat │ 95.0K/100.0K [█████████░] 95%", contextPercent: 95));
+
+        var warnSgr = AnsiStyle.Foreground(Palette.Warn);
+        var errSgr = AnsiStyle.Foreground(Palette.Error);
+
+        if (!warnOut.Contains(warnSgr, StringComparison.Ordinal))
+            return "80% 上下文占用未切到 Warn 语义色";
+        if (!errOut.Contains(errSgr, StringComparison.Ordinal))
+            return "95% 上下文占用未切到 Error 语义色";
+
+        return null;
+    }
+
+    private static string? LineEditBufferGhostSuffix()
+    {
+        var catalog = Dougong.Ai.ProviderCatalog.Create(
+            [new Dougong.Ai.ChatProviderConfig { Name = "deepseek", BaseUrl = "https://api.deepseek.com", Model = "deepseek-chat" }],
+            selectedName: "deepseek");
+        var presets = PermissionPresets.CreateDefault(ApprovalPolicy.AskOnRisk);
+        var buf = new LineEditBuffer(prefix => Dougong.Cli.SlashCommands.Complete(prefix, catalog, presets));
+
+        buf.Insert("/st");
+        if (buf.GetGhostSuffix() != "atus")
+            return $"/st 幽灵提示应为 'atus'，实际 '{buf.GetGhostSuffix()}'";
+
+        // 光标不在行尾时不出幽灵提示
+        buf.MoveLeft();
+        if (buf.GetGhostSuffix() is not null)
+            return "光标不在行尾时不应显示幽灵提示";
+
+        // 普通文本不出幽灵提示
+        buf.Reset();
+        buf.Insert("hello");
+        if (buf.GetGhostSuffix() is not null)
+            return "普通文本不应显示斜杠幽灵提示";
+
+        return null;
+    }
+
+    private static string? OutputUiPrimitivesPlainVerbatim()
+    {
+        var originalOut = Console.Out;
+        var originalCap = Output.Capability;
+        using var writer = new StringWriter();
+        try
+        {
+            Output.OverrideCapability(new TerminalCapability(TerminalTier.Plain, 0, IsRedirected: true));
+            Console.SetOut(writer);
+
+            Output.SectionTitle("标题");
+            Output.Badge("  ", "[通过]", Palette.Ok, " 运行时：ok");
+            Output.KeyValue("  ", "模型", "deepseek", Palette.Accent);
+            Output.RichLine("[bold red]markup[/]", "plain-exact");
+
+            var output = writer.ToString();
+            if (output.Contains('\u001b'))
+                return $"Plain 档 UI 原语泄漏了 ANSI 序列：{DescribeControl(output)}";
+
+            var lines = output.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
+            if (lines.Length != 4
+                || lines[0] != "标题"
+                || lines[1] != "  [通过] 运行时：ok"
+                || lines[2] != "  模型: deepseek"
+                || lines[3] != "plain-exact")
+            {
+                return $"Plain 档逐字输出不对：{string.Join(" | ", lines)}";
+            }
+
+            return null;
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Output.OverrideCapability(originalCap);
+        }
     }
 
 }

@@ -132,6 +132,8 @@ public static class Frame
     /// <b>超宽必须截断而不是溢出</b>：溢出会让这一行写到边框之外，
     /// 表现为右边框被"推开"一格——整块框的右边缘从此参差。
     /// </remarks>
+    internal static string PadCell(string text, int width) => PadTo(text, width);
+
     private static string PadTo(string text, int width)
     {
         ArgumentNullException.ThrowIfNull(text);

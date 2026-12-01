@@ -656,6 +656,17 @@ public static class DoctorChecks
                 return $"{form} 值（空格分隔）被误判为未知参数。stderr={Trim(space.Stderr)}";
         }
 
+        // --branch 配合 --at 也不得被判未知参数（此前 --at 漏在 ValuedArguments 外）。
+        var branchAtSpace = await RunWithArgsAsync(
+            ["--branch", "/nonexistent-probe.jsonl", "--at", "5"], FullProviderEnvironment());
+        if (branchAtSpace.Stderr.Contains("未知参数", StringComparison.Ordinal))
+            return $"--branch ... --at 5 被误判为未知参数。stderr={Trim(branchAtSpace.Stderr)}";
+
+        var branchAtEq = await RunWithArgsAsync(
+            ["--branch=/nonexistent-probe.jsonl", "--at=5"], FullProviderEnvironment());
+        if (branchAtEq.Stderr.Contains("未知参数", StringComparison.Ordinal))
+            return $"--branch=... --at=5 被误判为未知参数。stderr={Trim(branchAtEq.Stderr)}";
+
         return null;
     }
 

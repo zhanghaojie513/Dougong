@@ -209,6 +209,7 @@ public sealed class ConsoleAskUserHost(Func<string?>? readLine) : IAskUserHost
     public ValueTask<AskResult> AskAsync(
         IReadOnlyList<AskedQuestion> questions, CancellationToken cancellationToken = default)
     {
+        using var pause = Output.PauseActivity();
         var answers = new List<AskAnswer>(questions.Count);
 
         foreach (var question in questions)

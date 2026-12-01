@@ -62,12 +62,12 @@ public static class Doctor
         var version = Environment.Version;
         var framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
 
-        // 低于 .NET 10 会因运行时版本不匹配而加载失败，先于其它检查报告。
-        if (version.Major < 10)
+        // 低于 .NET 11 会因运行时版本不匹配而加载失败，先于其它检查报告。
+        if (version.Major < 11)
         {
             return new(Level.Fail, "运行时",
                 $"{framework}（{version}）",
-                "本项目面向 .NET 10。请安装 .NET 10 SDK，并确认没有任何 global.json 把版本钉在更低的版本。");
+                "本项目面向 .NET 11。请安装 .NET 11 SDK，并确认没有任何 global.json 把版本钉在更低的版本。");
         }
 
         return new(Level.Pass, "运行时", $"{framework}（{version}）");
@@ -95,7 +95,7 @@ public static class Doctor
                 + "        [providers.deepseek]\n"
                 + "        base_url = \"https://api.deepseek.com\"\n"
                 + "        model = \"deepseek-chat\"\n"
-                + "        key = \"DEEPSEEK_API_KEY\"\n"
+                + "        key_env = \"DEEPSEEK_API_KEY\"\n"
                 + "    · 或者只是想临时试试某个端点：设 DOUGONG_PROVIDER_BASE / MODEL / KEY");
         }
 
@@ -570,22 +570,22 @@ public static class Doctor
 
     private static void Print(IReadOnlyList<CheckResult> results)
     {
-        Output.Line("dougong 启动自检");
+        Output.SectionTitle("dougong 启动自检");
         Output.Line();
 
         foreach (var r in results)
         {
-            var mark = r.Level switch
+            var (mark, color) = r.Level switch
             {
-                Level.Pass => "通过",
-                Level.Warn => "警告",
-                _ => "失败",
+                Level.Pass => ("通过", Palette.Ok),
+                Level.Warn => ("警告", Palette.Warn),
+                _ => ("失败", Palette.Error),
             };
 
-            Output.Line($"  [{mark}] {r.Name}：{r.Detail}");
+            Output.Badge("  ", $"[{mark}]", color, $" {r.Name}：{r.Detail}", boldBadge: r.Level is Level.Fail);
 
             if (r.Next is { Length: > 0 })
-                Output.Line($"         下一步：{r.Next}");
+                Output.Muted($"         下一步：{r.Next}");
         }
 
         Output.Line();
@@ -599,11 +599,11 @@ public static class Doctor
         }
         else if (warned > 0)
         {
-            Output.Line($"结论：可以启动，但有 {warned} 项警告。");
+            Output.Warn($"结论：可以启动，但有 {warned} 项警告。");
         }
         else
         {
-            Output.Line("结论：全部通过。可以直接运行 dougong 开始对话。");
+            Output.Ok("结论：全部通过。可以直接运行 dougong 开始对话。");
         }
     }
 }

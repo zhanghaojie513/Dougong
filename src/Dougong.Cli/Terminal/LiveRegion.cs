@@ -77,7 +77,9 @@ public sealed class LiveRegion : IDisposable
     private const int MinimumAnchoredHeight = BlockRows + 2;
 
     private readonly bool _enabled;
-    private readonly int _width;
+    private readonly bool _canAnchorBottom;
+    private readonly Func<(int Width, int Height)?>? _sizeProbe;
+    private int _width;
 
     /// <summary>
     /// 锚定到的屏幕行（1-based）；0 表示**不锚定**，仍画在光标下方。
@@ -88,15 +90,21 @@ public sealed class LiveRegion : IDisposable
     /// 已经被 46 个套件和真机验过。只在 <see cref="TerminalCapability.CanAnchorBottom"/>
     /// 且高度够放下块时用锚定。
     /// </remarks>
-    private readonly int _anchorBottom;
+    private int _anchorBottom;
 
     private readonly object _sync = new();
 
     /// <summary>活动行内容；null 表示该行留空。</summary>
     private string? _activity;
 
+    /// <summary>当前活动阶段，供活动行选色（失败红、重试橙、其余主色）。</summary>
+    private ActivityPhase _activityPhase = ActivityPhase.Idle;
+
     /// <summary>状态栏内容；null 表示该行留空。</summary>
     private string? _status;
+
+    /// <summary>当前上下文占用百分比（0–100）；null 表示未知或未启用压缩。</summary>
+    private int? _contextPercent;
 
     /// <summary>输入行内容（含提示符）。null 表示该行留空。</summary>
     private string? _promptLine;
@@ -117,11 +125,18 @@ public sealed class LiveRegion : IDisposable
 
     private bool _disposed;
 
-    private LiveRegion(bool enabled, int width, int anchorBottom)
+    private LiveRegion(
+        bool enabled,
+        int width,
+        int anchorBottom,
+        bool canAnchorBottom,
+        Func<(int Width, int Height)?>? sizeProbe)
     {
         _enabled = enabled;
         _width = width;
         _anchorBottom = anchorBottom;
+        _canAnchorBottom = canAnchorBottom;
+        _sizeProbe = sizeProbe;
     }
 
     /// <summary>是否真的在重绘（不可用时为 false）。</summary>
@@ -150,7 +165,11 @@ public sealed class LiveRegion : IDisposable
     /// </summary>
     /// <param name="capability">终端能力。</param>
     /// <param name="force">true 强制启用、false 强制禁用、null 按能力自动判断。</param>
-    public static LiveRegion Create(TerminalCapability capability, bool? force = null)
+    /// <param name="sizeProbe">可选的终端尺寸探测器；提供后 <see cref="RefreshSize"/> 可动态适配窗口缩放。</param>
+    public static LiveRegion Create(
+        TerminalCapability capability,
+        bool? force = null,
+        Func<(int Width, int Height)?>? sizeProbe = null)
     {
         var enabled = force ?? capability.SupportsDecoration;
 
@@ -165,9 +184,176 @@ public sealed class LiveRegion : IDisposable
                 ? capability.Height
                 : 0;
 
-        var region = new LiveRegion(enabled, capability.Width, anchor);
+        var region = new LiveRegion(enabled, capability.Width, anchor, capability.CanAnchorBottom, sizeProbe);
         region.EnterScrollRegion();
         return region;
+    }
+
+    /// <summary>
+    /// 窗口尺寸变化后重算宽度、底部锚定行与 DECSTBM 滚动区。
+    /// </summary>
+    /// <returns>尺寸确实发生变化并完成调整返回 true，否则返回 false。</returns>
+    public bool Resize(int width, int height)
+    {
+        if (!_enabled || _disposed || width <= 0) return false;
+
+        lock (_sync)
+        {
+            if (!_enabled || _disposed) return false;
+
+            var newAnchor = _canAnchorBottom && height >= MinimumAnchoredHeight
+                ? height
+                : 0;
+
+            if (width == _width && newAnchor == _anchorBottom) return false;
+
+            try
+            {
+                var oldAnchor = _anchorBottom;
+                var builder = new System.Text.StringBuilder();
+
+                // 先保存真实正文光标（_atPrompt 时 DECSC 槽里存的就是正文位置，不能覆写）。
+                if (oldAnchor > 0 && !_atPrompt)
+                    builder.Append(SaveCursor);
+
+                // 清掉旧坐标上的行，避免窗口变大/变小时留下残影。
+                if (oldAnchor > 0)
+                {
+                    for (var row = oldAnchor - BlockRows + 1; row <= oldAnchor; row++)
+                        builder.Append(CursorTo(row)).Append(ClearLine);
+                }
+                else
+                {
+                    ErasePaintedRows();
+                }
+
+                _width = width;
+                _anchorBottom = newAnchor;
+
+                if (newAnchor > 0)
+                {
+                    if (oldAnchor == 0 && !_atPrompt)
+                        builder.Append(SaveCursor);
+
+                    builder.Append(ScrollRegion(newAnchor - BlockRows));
+                    _scrollRegionSet = true;
+
+                    if (_atPrompt)
+                    {
+                        builder.Append(RenderBlockRows());
+                        builder.Append(CursorTo(newAnchor - 1));
+                        builder.Append(ClearLine).Append(StylePromptText(Truncate(_promptLine ?? string.Empty, _width)));
+                    }
+                    else
+                    {
+                        builder.Append(RenderBlockRows());
+                        builder.Append(RestoreCursor);
+                    }
+
+                    Output.Control(builder.ToString());
+                }
+                else
+                {
+                    if (_scrollRegionSet)
+                    {
+                        builder.Append(ResetScrollRegion);
+                        _scrollRegionSet = false;
+                    }
+
+                    if (oldAnchor > 0)
+                        builder.Append(RestoreCursor);
+
+                    if (builder.Length > 0)
+                        Output.Control(builder.ToString());
+
+                    _atPrompt = false;
+                    Repaint();
+                }
+
+                return true;
+            }
+            catch (Exception)
+            {
+                _disposed = true;
+                _scrollRegionSet = false;
+                return false;
+            }
+        }
+    }
+
+    /// <summary>通过已注入的探测器检测当前终端尺寸并在变化时重设滚动区。</summary>
+    public bool RefreshSize()
+    {
+        if (!_enabled || _disposed || _sizeProbe is null) return false;
+
+        (int Width, int Height)? measured;
+        try { measured = _sizeProbe(); }
+        catch (Exception) { return false; }
+
+        if (measured is not { Width: > 0 } size) return false;
+        return Resize(size.Width, size.Height);
+    }
+
+    /// <summary>
+    /// 在等待输入期间更新输入行显示内容、光标列与可选淡灰补全幽灵提示（供交互式行编辑器使用）。
+    /// </summary>
+    /// <param name="displayLine">已视口裁剪后的完整输入行文本（含提示符）。</param>
+    /// <param name="cursorColumn">光标 1-based 显示列。</param>
+    /// <param name="ghostSuffix">光标后显示的淡灰补全预览后缀；null 表示无提示。</param>
+    internal void RenderPromptEdit(string displayLine, int cursorColumn, string? ghostSuffix = null)
+    {
+        if (!_enabled || _disposed || _anchorBottom <= 0) return;
+
+        lock (_sync)
+        {
+            if (!_atPrompt || _anchorBottom <= 0) return;
+
+            try
+            {
+                var safeCol = Math.Clamp(cursorColumn, 1, Math.Max(1, _width - 1));
+                var styled = FormatPromptWithGhost(displayLine, ghostSuffix, _width);
+                Output.Control(
+                    CursorTo(_anchorBottom - 1)
+                    + ClearLine
+                    + styled
+                    + $"\u001b[{_anchorBottom - 1};{safeCol}H");
+            }
+            catch (Exception)
+            {
+                _disposed = true;
+            }
+        }
+    }
+
+    internal static string FormatPromptWithGhost(string displayLine, string? ghostSuffix, int width)
+    {
+        var truncated = Truncate(displayLine, width);
+        var styledLine = StylePromptText(truncated);
+
+        if (string.IsNullOrEmpty(ghostSuffix) || width <= 1)
+            return styledLine;
+
+        var remaining = (width - 1) - DisplayWidth.Of(truncated);
+        if (remaining <= 0) return styledLine;
+
+        var ghost = ClipToCols(ghostSuffix, remaining);
+        return ghost.Length == 0
+            ? styledLine
+            : styledLine + AnsiStyle.Paint(ghost, Palette.Muted);
+    }
+
+    private static string ClipToCols(string text, int maxCols)
+    {
+        var builder = new System.Text.StringBuilder(text.Length);
+        var used = 0;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var w = DisplayWidth.Of(rune);
+            if (used + w > maxCols) break;
+            builder.Append(rune.ToString());
+            used += w;
+        }
+        return builder.ToString();
     }
 
     /// <summary>
@@ -204,27 +390,29 @@ public sealed class LiveRegion : IDisposable
     /// 它属于"正在发生的事"，用户视线从正文落到输入行之前先看到它；
     /// 状态栏是常驻参考信息，贴最底。
     /// </remarks>
-    public void SetActivity(string? activity)
+    public void SetActivity(string? activity, ActivityPhase phase = ActivityPhase.Thinking)
     {
         var value = string.IsNullOrEmpty(activity) ? null : activity;
 
         lock (_sync)
         {
-            if (string.Equals(_activity, value, StringComparison.Ordinal)) return;
+            if (string.Equals(_activity, value, StringComparison.Ordinal) && _activityPhase == phase) return;
             _activity = value;
+            _activityPhase = phase;
             Repaint();
         }
     }
 
     /// <summary>设置状态栏；null 或空串表示隐藏。</summary>
-    public void SetStatus(string? status)
+    public void SetStatus(string? status, int? contextPercent = null)
     {
         var value = string.IsNullOrEmpty(status) ? null : status;
 
         lock (_sync)
         {
-            if (string.Equals(_status, value, StringComparison.Ordinal)) return;
+            if (string.Equals(_status, value, StringComparison.Ordinal) && _contextPercent == contextPercent) return;
             _status = value;
+            _contextPercent = contextPercent;
             Repaint();
         }
     }
@@ -270,7 +458,7 @@ public sealed class LiveRegion : IDisposable
 
                 builder.Append(RenderBlockRows());
                 builder.Append(CursorTo(_anchorBottom - 1));
-                builder.Append(ClearLine).Append(Truncate(prompt, _width));
+                builder.Append(ClearLine).Append(StylePromptText(Truncate(prompt, _width)));
 
                 Output.Control(builder.ToString());
 
@@ -325,9 +513,12 @@ public sealed class LiveRegion : IDisposable
                 // 不能再 ESC 8——那个槽位已经过期了。
                 var prefix = _atPrompt ? RestoreCursor : string.Empty;
 
+                // 正文区允许自然折行：不要截断用户的长输入，否则转录里会丢掉后半句。
+                // 粗体主色 `> ` 让用户提问在长对话里一眼与助手回复区分开。
                 Output.Control(
                     prefix
-                    + Truncate($"> {input}", _width)
+                    + AnsiStyle.Paint("> ", Palette.Accent, bold: true)
+                    + input
                     + Environment.NewLine);
 
                 _atPrompt = false;
@@ -572,17 +763,76 @@ public sealed class LiveRegion : IDisposable
 
         var builder = new System.Text.StringBuilder();
 
-        AppendRow(builder, _anchorBottom - 2, _activity);
-        AppendRow(builder, _anchorBottom - 1, _promptLine);
-        AppendRow(builder, _anchorBottom, _status);
+        AppendRow(builder, _anchorBottom - 2, _activity, StyleActivityText);
+        AppendRow(builder, _anchorBottom - 1, _promptLine, StylePromptText);
+        AppendRow(builder, _anchorBottom, _status, StyleStatusText);
 
         return builder.ToString();
     }
 
-    private void AppendRow(System.Text.StringBuilder builder, int row, string? content)
+    private void AppendRow(
+        System.Text.StringBuilder builder,
+        int row,
+        string? content,
+        Func<string, string> style)
     {
         builder.Append(CursorTo(row)).Append(ClearLine);
-        if (!string.IsNullOrEmpty(content)) builder.Append(Truncate(content, _width));
+        if (!string.IsNullOrEmpty(content)) builder.Append(style(Truncate(content, _width)));
+    }
+
+    private string StyleActivityText(string text)
+    {
+        if (_activityPhase == ActivityPhase.Failed)
+            return AnsiStyle.Paint(text, Palette.Error, bold: true);
+        if (_activityPhase == ActivityPhase.Retrying)
+            return AnsiStyle.Paint(text, Palette.Warn);
+
+        var dot = text.LastIndexOf(" · ", StringComparison.Ordinal);
+        if (dot > 0)
+        {
+            return AnsiStyle.Paint(text[..dot], Palette.Accent)
+                + AnsiStyle.Paint(text[dot..], Palette.Muted);
+        }
+
+        return AnsiStyle.Paint(text, Palette.Accent);
+    }
+
+    private static string StylePromptText(string text)
+    {
+        if (text.StartsWith("> ", StringComparison.Ordinal))
+            return AnsiStyle.Paint("> ", Palette.Accent, bold: true) + text[2..];
+        return text;
+    }
+
+    private string StyleStatusText(string text)
+    {
+        var parts = text.Split(" │ ");
+        if (parts.Length == 1)
+            return AnsiStyle.Paint(text, Palette.Accent, bold: true);
+
+        var sep = AnsiStyle.Paint(" │ ", Palette.Muted);
+        var builder = new System.Text.StringBuilder(text.Length + 64);
+        builder.Append(AnsiStyle.Paint(parts[0], Palette.Accent, bold: true));
+
+        for (var i = 1; i < parts.Length; i++)
+        {
+            builder.Append(sep);
+            var seg = parts[i];
+            var color = Palette.Muted;
+            if (seg.Contains('[') || seg.Contains("tok", StringComparison.Ordinal))
+            {
+                color = _contextPercent switch
+                {
+                    >= 90 => Palette.Error,
+                    >= 75 => Palette.Warn,
+                    _ => Palette.Muted,
+                };
+            }
+
+            builder.Append(AnsiStyle.Paint(seg, color));
+        }
+
+        return builder.ToString();
     }
 
     /// <summary>擦掉相对模式下画过的行（锚定模式下块由重画覆盖，无需擦）。</summary>

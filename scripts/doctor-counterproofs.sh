@@ -91,9 +91,9 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 old = """            if (r.Next is { Length: > 0 })
-                Output.Line($"         下一步：{r.Next}");"""
+                Output.Muted($"         下一步：{r.Next}");"""
 new = """            if (r.Next is { Length: > 0 } && r.Detail.Length < 0)
-                Output.Line($"         下一步：{r.Next}");"""
+                Output.Muted($"         下一步：{r.Next}");"""
 assert old in s
 open(p, 'w', encoding='utf-8').write(s.replace(old, new))
 PY

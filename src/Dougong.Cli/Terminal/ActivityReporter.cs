@@ -24,10 +24,11 @@ public sealed class ActivityReporter : IAsyncDisposable
 
     private readonly LiveRegion _region;
     private readonly ActivityState _state = new();
-    private readonly string _model;
-    private readonly int _contextWindow;
+    private string _model;
+    private int _contextWindow;
     private readonly Func<int?> _tokensUsed;
     private readonly TimeProvider _clock;
+    private bool _paused;
 
     /// <summary>
     /// 保护 <see cref="_state"/>。泵线程每 100ms 调 <c>Tick</c>，事件循环同时调
@@ -79,6 +80,44 @@ public sealed class ActivityReporter : IAsyncDisposable
 
     /// <summary>底层状态机，供诊断与测试读取。</summary>
     public ActivityState State => _state;
+
+    /// <summary>会话内切换模型后同步状态栏显示的模型名与上下文窗口。</summary>
+    public void UpdateModel(string model, int contextWindow)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        lock (_sync)
+        {
+            _model = model;
+            _contextWindow = contextWindow;
+            if (_region.IsActive && !_paused) Render();
+        }
+    }
+
+    /// <summary>
+    /// 暂停后台重绘（如控制台审批或提问等待用户输入期间），避免相对模式下覆盖提示行。
+    /// </summary>
+    public void Pause()
+    {
+        lock (_sync)
+        {
+            if (_paused) return;
+            _paused = true;
+            if (_region.IsActive && !_region.IsAnchored)
+                _region.Clear();
+        }
+    }
+
+    /// <summary>恢复后台重绘并立刻刷新一次。</summary>
+    public void Resume()
+    {
+        lock (_sync)
+        {
+            if (!_paused) return;
+            _paused = false;
+            if (_region.IsActive) Render();
+        }
+    }
 
     /// <summary>
     /// 立刻画一次空闲底栏。
@@ -164,7 +203,7 @@ public sealed class ActivityReporter : IAsyncDisposable
             }
 
             // 事件到来立刻刷一次，状态切换即时可见（定时器最多再补 100ms）。
-            Render();
+            if (!_paused) Render();
         }
     }
 
@@ -266,7 +305,7 @@ public sealed class ActivityReporter : IAsyncDisposable
             lock (_sync)
             {
                 _state.Tick(_clock.GetUtcNow());
-                Render();
+                if (!_paused) Render();
                 idle = _state.Phase == ActivityPhase.Idle;
             }
 
@@ -309,17 +348,24 @@ public sealed class ActivityReporter : IAsyncDisposable
         _region.SetActivity(
             _state.Phase is ActivityPhase.Streaming
                 ? null
-                : StatusLine.RenderActivity(_state, now, _region.Width));
+                : StatusLine.RenderActivity(_state, now, _region.Width),
+            _state.Phase);
 
         // 状态栏与忙闲无关，始终在。
         // 耗时只在空闲时由它补上——忙时活动行已经在报。
         // 空闲时用 `_lastTurnElapsed`：状态机在轮末已把计时清零（见那个字段的注释）。
+        var usedTokens = _tokensUsed();
+        int? contextPercent = _contextWindow > 0 && usedTokens is { } used
+            ? Math.Min(100, used * 100 / _contextWindow)
+            : null;
+
         _region.SetStatus(
             StatusLine.RenderStatus(
                 _model,
-                _tokensUsed(),
+                usedTokens,
                 _contextWindow,
                 _region.Width,
-                idleTurnElapsed: busy ? null : _lastTurnElapsed));
+                idleTurnElapsed: busy ? null : _lastTurnElapsed),
+            contextPercent);
     }
 }
