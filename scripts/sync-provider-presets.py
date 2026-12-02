@@ -27,6 +27,8 @@
 
 产物：src/Dougong.Ai/ProviderPresets.g.cs
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import sys
@@ -44,13 +46,19 @@ MODELS_DEV = "https://models.dev/api.json"
 #
 # 新增一家前先确认三件事：端点可解析、协议在三种之内、密钥走环境变量。
 INCLUDE = {
-    # 国内
-    "deepseek", "zai", "zhipuai", "moonshotai", "moonshotai-cn",
-    "xiaomi", "minimax", "minimax-cn", "alibaba", "volcengine",
+    # 国内（含标准端点与 Coding/Token Plan）
+    "deepseek", "zai", "zai-coding-plan", "zhipuai", "zhipuai-coding-plan",
+    "moonshotai", "moonshotai-cn", "kimi-code-plan-cn", "kimi-code-plan-global",
+    "xiaomi", "xiaomi-token-plan-cn", "xiaomi-token-plan-sgp", "xiaomi-token-plan-ams",
+    "minimax", "minimax-cn", "minimax-coding-plan", "minimax-cn-coding-plan",
+    "alibaba", "alibaba-cn", "alibaba-coding-plan", "alibaba-coding-plan-cn",
+    "alibaba-token-plan", "alibaba-token-plan-cn",
+    "volcengine", "volcengine-coding-plan", "tencent-coding-plan",
     "stepfun", "baichuan", "hunyuan",
-    # 国际
+    # 国际（对齐 DSH pi-ai 常用 OpenAI/Anthropic 兼容提供商）
     "openai", "anthropic", "google", "xai", "groq", "mistral",
-    "together", "deepinfra", "cerebras", "perplexity",
+    "togetherai", "fireworks-ai", "nvidia", "huggingface", "baseten",
+    "deepinfra", "cerebras", "perplexity",
     # 聚合
     "openrouter", "vercel-ai-gateway",
 }
@@ -65,10 +73,10 @@ BASE_URL_FALLBACK = {
     "anthropic": "https://api.anthropic.com",
     "xai": "https://api.x.ai/v1",
     "groq": "https://api.groq.com/openai/v1",
-    "mistral": "https://api.mistral.ai/v1",
     "cerebras": "https://api.cerebras.ai/v1",
     "deepinfra": "https://api.deepinfra.com/v1/openai",
-    "together": "https://api.together.xyz/v1",
+    "togetherai": "https://api.together.xyz/v1",
+    "fireworks-ai": "https://api.fireworks.ai/inference/v1",
     "perplexity": "https://api.perplexity.ai",
     "volcengine": "https://ark.cn-beijing.volces.com/api/v3",
     "stepfun": "https://api.stepfun.com/v1",
@@ -105,6 +113,8 @@ PROTOCOL_OVERRIDE = {
     # MiniMax 只提供 Anthropic Messages 兼容端点（路径里带 /anthropic）。
     "minimax": "AnthropicMessages",
     "minimax-cn": "AnthropicMessages",
+    "minimax-coding-plan": "AnthropicMessages",
+    "minimax-cn-coding-plan": "AnthropicMessages",
 }
 
 # models.dev 的 provider id -> 我们对外暴露的名字。
@@ -113,11 +123,24 @@ PROVIDER_ALIASES = {
     # 名字要一眼认得出是哪家。models.dev 的 id 有些是缩写或旧称，改掉。
     "moonshotai": "kimi",
     "moonshotai-cn": "kimi-cn",
+    "kimi-code-plan-cn": "kimi-coding",
+    "kimi-code-plan-global": "kimi-coding-global",
     "zai": "glm",          # Z.AI 国际站
+    "zai-coding-plan": "glm-coding",
     "zhipuai": "glm-cn",   # 智谱国内站
+    "zhipuai-coding-plan": "glm-coding-cn",
     "xiaomi": "mimo",
     "alibaba": "qwen",
+    "alibaba-cn": "qwen-cn",
+    "alibaba-coding-plan": "qwen-coding",
+    "alibaba-coding-plan-cn": "qwen-coding-cn",
+    "alibaba-token-plan": "qwen-token-plan",
+    "alibaba-token-plan-cn": "qwen-token-plan-cn",
     "volcengine": "doubao",
+    "volcengine-coding-plan": "doubao-coding",
+    "tencent-coding-plan": "hunyuan-coding",
+    "togetherai": "together",
+    "fireworks-ai": "fireworks",
     "vercel-ai-gateway": "vercel-gateway",
 }
 
@@ -304,11 +327,20 @@ def main() -> int:
             if model.get("tool_call") is False:
                 continue
 
+            modalities = model.get("modalities") or {}
+            input_mods = modalities.get("input") if isinstance(modalities, dict) else None
+            supports_image = isinstance(input_mods, list) and any(
+                isinstance(x, str) and x.lower() == "image" for x in input_mods)
+            model_name = model.get("name")
+            display_name = model_name.strip() if isinstance(model_name, str) and model_name.strip() else None
+
             models.append({
                 "id": model["id"],
+                "displayName": display_name,
                 "contextWindow": context,
                 "maxOutputTokens": SafeOutputLimit(context, output),
                 "supportsReasoning": bool(model.get("reasoning")),
+                "supportsImageInput": supports_image,
                 "reasoningField": reasoning_field_of(model),
                 "reasoningEfforts": effort_map_of(model),
             })
@@ -343,21 +375,26 @@ def main() -> int:
             continue
 
         # 密钥变量名：models.dev 的 env 字段直接给，不用猜。
-        # 取第一个——它是上游列的优先项，多值的情况通常是同一家的新旧变量名。
-        env = entry.get("env") or []
+        # ApiKeyName 保持首选变量名向后兼容；ApiKeyNames 保留全部候选环境变量名供宿主检测。
+        env = [e for e in (entry.get("env") or []) if isinstance(e, str) and e.strip()]
+        raw_display_name = entry.get("name")
+        provider_display_name = raw_display_name.strip() if isinstance(raw_display_name, str) and raw_display_name.strip() else None
 
         providers[name] = {
+            "displayName": provider_display_name,
             "protocol": protocol,
             "baseUrl": base_url,
             "apiKeyEnv": env[0] if env else None,
+            "apiKeyEnvs": env,
             "models": models,
         }
 
     for name, base_url, protocol in LOCAL_PRESETS:
         # 本地服务不鉴权：apiKeyEnv 为 None，列表里显示"无需密钥"。
         providers[name] = {
+            "displayName": "Ollama" if name == "ollama" else "LM Studio" if name == "lmstudio" else name,
             "protocol": protocol, "baseUrl": base_url,
-            "apiKeyEnv": None, "models": [],
+            "apiKeyEnv": None, "apiKeyEnvs": [], "models": [],
         }
 
     if not providers:
@@ -370,6 +407,7 @@ def main() -> int:
     for name, entry in providers.items():
         for model in entry["models"]:
             ctx = model["contextWindow"]
+            out = model["maxOutputTokens"]
             # **用请求预留而不是输出容量**：输出容量与窗口同大是合法的
             # （那是模型能力），真正决定预算是单次请求预留。
             if ctx - COMPACTION_OVERHEAD_TOKENS <= 0:
@@ -388,7 +426,8 @@ def main() -> int:
         print("数据有更新，需要重新运行本脚本（去掉 --check）。")
         return 2
 
-    OUTPUT.write_text(source, encoding="utf-8", newline="\n")
+    with OUTPUT.open("w", encoding="utf-8", newline="\n") as out_file:
+        out_file.write(source)
 
     model_count = sum(len(p["models"]) for p in providers.values())
     print()
@@ -479,13 +518,28 @@ def render(providers: dict, digest: str) -> str:
 
             field_expr = cs(model["reasoningField"]) if model["reasoningField"] else "null"
 
+            inits = []
+            if model.get("displayName") and model["displayName"] != model["id"]:
+                inits.append(f"DisplayName = {cs(model['displayName'])}")
+            if model.get("supportsImageInput"):
+                inits.append("SupportsImageInput = true")
+            init_suffix = f" {{ {', '.join(inits)} }}" if inits else ""
+
             lines.append(
                 f"                    new({cs(model['id'])}, {model['contextWindow']}, "
                 f"{model['maxOutputTokens']}, "
                 f"{'true' if model['supportsReasoning'] else 'false'}, "
-                f"{field_expr}, {efforts_expr}),")
+                f"{field_expr}, {efforts_expr}){init_suffix},")
 
-        lines.append("                ]),")
+        p_inits = []
+        if entry.get("displayName"):
+            p_inits.append(f"DisplayName = {cs(entry['displayName'])}")
+        envs = entry.get("apiKeyEnvs") or []
+        if envs:
+            envs_expr = ", ".join(cs(e) for e in envs)
+            p_inits.append(f"ApiKeyNames = [{envs_expr}]")
+        p_init_suffix = f" {{ {', '.join(p_inits)} }}" if p_inits else ""
+        lines.append(f"                ]){p_init_suffix},")
 
     lines += [
         "        };",
@@ -502,14 +556,21 @@ def render(providers: dict, digest: str) -> str:
         "/// <param name=\"BaseUrl\">默认端点。</param>",
         "/// <param name=\"Protocol\">默认线协议。</param>",
         "/// <param name=\"ApiKeyName\">",
-        "/// 密钥变量名。null 表示不鉴权（本地服务）。",
+        "/// 首选密钥变量名。null 表示不鉴权（本地服务）。",
         "/// </param>",
         "/// <param name=\"Models\">该端点下的模型能力表；本地服务为空（模型由用户填）。</param>",
         "public sealed record ProviderPresetData(",
         "    string BaseUrl,",
         "    ChatProtocol Protocol,",
         "    string? ApiKeyName,",
-        "    IReadOnlyList<ModelCapabilities> Models);",
+        "    IReadOnlyList<ModelCapabilities> Models)",
+        "{",
+        "    /// <summary>人类可读的提供商名称（来自 models.dev，例如 DeepSeek / Zhipu AI Coding Plan）。</summary>",
+        "    public string? DisplayName { get; init; }",
+        "",
+        "    /// <summary>全部候选密钥环境变量名（按优先级排列，例如 Google 的 GOOGLE_API_KEY / GEMINI_API_KEY）。</summary>",
+        "    public IReadOnlyList<string>? ApiKeyNames { get; init; }",
+        "}",
         "",
         "/// <summary>一个模型的能力数据。</summary>",
         "/// <param name=\"Id\">模型标识。</param>",
@@ -553,7 +614,14 @@ def render(providers: dict, digest: str) -> str:
         "    int MaxOutputTokens,",
         "    bool SupportsReasoning,",
         "    string? ReasoningField,",
-        "    IReadOnlyDictionary<string, string>? ReasoningEfforts);",
+        "    IReadOnlyDictionary<string, string>? ReasoningEfforts)",
+        "{",
+        "    /// <summary>人类可读的模型展示名（来自 models.dev；未提供时为 null，调用方回退到 <see cref=\"Id\"/>）。</summary>",
+        "    public string? DisplayName { get; init; }",
+        "",
+        "    /// <summary>模型是否支持图片多模态输入（来自 models.dev <c>modalities.input</c>）。</summary>",
+        "    public bool SupportsImageInput { get; init; }",
+        "}",
         "",
     ]
 
