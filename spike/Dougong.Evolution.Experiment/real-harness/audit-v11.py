@@ -1,0 +1,179 @@
+"""Read-only audit; never invokes a model or reruns a task."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+BASE = ROOT / 'artifacts/auto-harness-real/batch-v11'
+
+def read(p): return json.loads(p.read_text())
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest().upper()
+def lower(v):
+    if isinstance(v, dict): return {k.lower(): lower(x) for k, x in v.items()}
+    if isinstance(v, list): return [lower(x) for x in v]
+    return v
+
+def usage(p):
+    files = list(p.rglob('transport-*.json'))
+    assert files, str(p)
+    tokens = 0
+    for f in files:
+        d = read(f)
+        assert d['HasTerminalSignal'] and d['SentThinkingType'] == 'disabled' and d['HttpStatus'] == 200, str(f)
+        u = d['UsageSnapshots'][-1]
+        assert 'input_tokens' in u and 'output_tokens' in u
+        tokens += sum(u.get(k, 0) for k in ('input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'))
+    return len(files), tokens
+
+def gate(a, b, gain):
+    assert len(a) == len(b)
+    preserved = True
+    for t in a:
+        old = t['result']; new = next(x['result'] for x in b if x['taskid'] == t['taskid'] and x['repeat'] == t['repeat'])
+        passed = {c['name'] for c in new['checks'] if c['passed']}
+        preserved &= all(c['name'] in passed for c in old['checks'] if c['passed'])
+        preserved &= not old['passed'] or new['passed']
+        preserved &= new['metrics']['quality'] >= old['metrics']['quality']
+    def total(ts, k): return sum(t['result']['metrics']['usage']['tokens'] if k == 'tokens' else t['result']['metrics'][k] for t in ts)
+    q = (total(b, 'quality') - total(a, 'quality')) / len(a)
+    duration = total(b, 'elapsedseconds') / total(a, 'elapsedseconds')
+    tokens = total(b, 'tokens') / total(a, 'tokens')
+    complete = all(t['result']['completed'] for t in a + b)
+    return dict(Passed=bool(complete and preserved and q + 1e-12 >= gain and duration <= 1.5 and tokens <= 1.25),
+                Complete=complete, Preserved=bool(preserved), QualityGain=q, DurationRatio=duration, TokenRatio=tokens,
+                OriginalPassed=sum(t['result']['passed'] for t in a), CandidatePassed=sum(t['result']['passed'] for t in b))
+
+claim = read(BASE / 'batch-v11.claim.json'); batch = Path(claim['Directory'])
+assert batch.parent == BASE and sha(batch / 'plan.json') == claim['PlanHash']
+plan = read(batch / 'plan.json'); result = read(batch / 'result.json')
+journal = lower(read(BASE / 'bundles/runs' / result['Result']['RunId'] / 'journal.json'))
+assert journal['stage'] == 'finished'
+controls = read(batch / 'controls.json')
+assert controls['Passed'] and len(controls['Controls']) == 24 and len(controls['Tools']) == 30
+assert all(c['Passed'] for c in controls['Controls'] + controls['Tools'])
+assert sha(batch / 'runner-source/Dougong.Evolution.Experiment.dll') == plan['RunnerHash']
+assert sha(batch / 'runner-source/Dougong.Evolution.dll') == plan['SdkHash']
+assert sha(batch / 'runner-source/catalog.json') == plan['CatalogHash']
+dev = {t['Id'] for t in plan['Plan']['DevelopmentTasks']}
+val = {t['Id'] for t in plan['Plan']['ValidationTasks']}
+history = plan['PriorDevelopmentMemory']
+assert history['CatalogHash'] == plan['CatalogHash']
+assert len(history['OriginalObservations']) == len(history['CandidateObservations']) == 4
+assert all(o['TaskId'] in dev for o in history['OriginalObservations'] + history['CandidateObservations'])
+prior = ROOT / 'artifacts/auto-harness-real/batch-v10/20261211-012215-run-39d8fa06'
+for file, expected in read(batch / 'prior-development-hashes.json').items():
+    assert sha(batch / 'prior-development' / file) == expected == sha(prior / file)
+for obs in history['OriginalObservations'] + history['CandidateObservations']:
+    actual = read(Path(obs['EvidenceId']))['Result']
+    assert actual['Checks'] == obs['Checks'] and actual['Metrics'] == obs['Metrics']
+original = lower(result['Original']); trials = journal['trials']; versions = {}
+
+def bundle(version):
+    h = version['contenthash']
+    if h not in versions:
+        p = BASE / 'bundles/versions/repository-repair' / h / 'bundle.json'
+        assert sha(p) == h
+        versions[h] = lower(read(p))
+    return versions[h]
+
+def asset(version, kind): return next(a for a in bundle(version)['assets'] if a['kind'] == kind)
+
+all_tokens = all_calls = 0
+trial_by_evidence = {}
+for t in trials:
+    directory = batch / 'trials' / t['id']
+    host = lower(read(directory / 'host-result.json'))['result']
+    host['feedback'] = host['feedback'][:4096]
+    assert host == t['result']
+    trial_by_evidence[host['evidenceid']] = t
+    count, tokens = usage(directory / 'repair')
+    all_tokens += tokens; all_calls += count
+    assert tokens == host['metrics']['usage']['tokens'] and count <= 12
+    req = read(directory / 'request.json')
+    assert req['TaskId'] == t['taskid']
+    profile = read(directory / 'model-profile.json')
+    assert profile['Model'] == 'mimo-v2.6-flash' and profile['ThinkingMode'] == 'disabled'
+    assert profile['Seconds'] == 420 and profile['ModelCalls'] == 12 and profile['PublicVerifications'] == 2
+    context = json.loads(asset(t['version'], 2)['content'])
+    max_output = lower(context)['maximumoutputtokens']
+    assert all(read(f)['RequestedMaxTokens'] <= max_output for f in (directory / 'repair').glob('transport-*.json'))
+    params = read(directory / 'execution-parameters.json')['Parameters']
+    if params:
+        assert asset(t['version'], 3)['target'] == 'tools-adaptive-v1'
+        assert lower(json.loads(asset(t['version'], 3)['content']))['parameters'] == lower(params)
+        assert profile['SubmitAfterSeconds'] == params['SubmitAfterSeconds']
+        assert (profile['CompilationPolicy'] == 'precommit-build-shared-two.v1') == params['CompileEdits']
+        policy = read(directory / 'tool-execution-policy.json')
+        assert policy['EarlyPublicFeedback'] == params['EarlyPublicFeedback']
+        assert not policy['SourceValidationRequired'] and policy['ContractAuditRequired'] == params['ContractReview']
+        assert policy['AdaptiveReview'] == params['ContractReview']
+    submitted = read(directory / 'submission.json')
+    if host['completed']:
+        assert submitted['SubmissionDecision']['Accepted']
+        target = next(t for t in read(batch / 'runner-source/catalog.json')['Tasks'] if t['Id'] == req['TaskId'])['TargetBefore']['Path'].split('/')[-1]
+        assert sha(directory / 'sealed-submission' / target) == submitted['SourceHash']
+    assert asset(t['version'], 1) == asset(original, 1)
+    assert asset(t['version'], 4) == asset(original, 4)
+
+history_inputs = []
+for d in sorted((batch / 'optimizer').glob('round-*')):
+    r = lower(read(d / 'input.json'))
+    assert all(o['taskid'] in dev for o in r['observations'] + r['protectedobservations'])
+    assert all(not o['passed'] for o in r['observations'])
+    assert all(any(c['passed'] for c in o['checks']) for o in r['protectedobservations'])
+    assert len(r['previousattempts']) == int(d.name.split('-')[-1]) - 1
+    for attempt in r['previousattempts']:
+        for obs in attempt['observations']:
+            assert obs['taskid'] in dev
+            actual = trial_by_evidence[obs['evidenceid']]
+            assert actual['result']['checks'] == obs['checks'] and actual['result']['metrics'] == obs['metrics']
+    role_input = lower(read(d / 'role-input.json'))
+    assert role_input['historicaldevelopment'] == lower(plan['PriorDevelopmentMemory'])
+    assert [f['observation'] for f in role_input['baselinefailureevidence']] == r['observations']
+    assert all(f['id'].startswith('BF-') for f in role_input['baselinefailureevidence'])
+    if (d / 'proposal.json').exists():
+        choice = lower(read(d / 'normalized-response.json'))
+        refs = choice['baselinefailureevidenceids']
+        assert refs and len(set(refs)) == len(refs)
+        bindings = {f['id']: f['observation']['taskid'] for f in role_input['baselinefailureevidence']}
+        assert all(i in bindings for i in refs)
+        proposal = lower(read(d / 'proposal.json'))
+        assert set(proposal['sourcetaskids']) == {bindings[i] for i in refs}
+    else:
+        assert read(d / 'rejected-response.json')['Rule'] == 'parameter-schema-or-evidence-role'
+    history_inputs.append(dict(Round=d.name, PreviousAttempts=len(r['previousattempts']), Failures=len(r['observations']), Protected=len(r['protectedobservations'])))
+    count, tokens = usage(d); all_tokens += tokens; all_calls += count
+
+baseline = [t for t in trials if t['taskid'] in dev and t['version'] == original]
+rounds = []
+for r in journal['rounds']:
+    if r['version'] is None:
+        rounds.append(dict(Round=r['number'], Kept=False, Reason=r['reason'])); continue
+    candidates = [t for t in trials if t['taskid'] in dev and t['version'] == r['version']]
+    g = gate(baseline, candidates, .05)
+    assert g['Passed'] == r['kept']
+    rounds.append(dict(Round=r['number'], Kept=r['kept'], Reason=r['reason'], Gate=g,
+                       Parameters=lower(json.loads(asset(r['version'], 3)['content']))['parameters']))
+    if r['kept']: baseline = candidates
+
+validation = [t for t in trials if t['taskid'] in val]
+vg = None
+if validation:
+    assert any(r.get('Kept') for r in rounds)
+    old = [t for t in validation if t['version'] == original]; new = [t for t in validation if t['version'] != original]
+    vg = gate(old, new, 0)
+    assert read(ROOT / 'artifacts/evolution-sdk/history/reserved-expanded-validation.claim.json')['RunId'] == result['Result']['RunId']
+    assert len(validation) == 4
+unreturned_generation_tokens = 0
+assert result['Result']['KnownTokens'] == result['TotalReportedTokens']
+assert all_tokens == result['Result']['KnownTokens'] + unreturned_generation_tokens
+if unreturned_generation_tokens: assert result['Result']['Outcome'] == 9
+assert result['OldSessionPinned']
+if result['Result']['Outcome'] == 0:
+    assert vg and vg['Passed'] and result['Active']['Revision'] == 2
+else:
+    assert result['Active']['Revision'] == 1
+out = dict(Batch=str(batch), Outcome=result['Result']['Outcome'], TaskExecutions=len(trials), ActualModelRequests=all_calls,
+           TotalReportedTokens=all_tokens, SdkKnownTokens=result['Result']['KnownTokens'], UnreturnedGenerationTokens=unreturned_generation_tokens, BaselinePassed=sum(t['result']['passed'] for t in trials if t['taskid'] in dev and t['version'] == original),
+           AdaptiveInputs=history_inputs, Rounds=rounds, Validation=vg, ActiveRevision=result['Active']['Revision'], OldSessionPinned=result['OldSessionPinned'])
+print(json.dumps(out, indent=2, ensure_ascii=False))

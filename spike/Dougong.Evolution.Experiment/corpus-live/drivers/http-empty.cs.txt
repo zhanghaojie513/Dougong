@@ -1,0 +1,42 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Dougong.Ai;
+using Microsoft.Extensions.AI;
+var cases = new List<object>();
+async Task Check(string name, string body, bool invalid, string expectedText = "", HttpStatusCode status = HttpStatusCode.OK) {
+    using var http = new HttpClient(new Stub(body, status));
+    using var client = new HttpClientChatClient("https://fixture.invalid", "", "fixture", new Wire(), http);
+    string actual = ""; bool passed = false;
+    try { var result = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "probe")]); actual = result.Text; passed = !invalid && status == HttpStatusCode.OK && actual == expectedText; }
+    catch (InvalidWireResponseException) { actual = "invalid-wire"; passed = invalid; }
+    catch (HttpRequestException ex) { actual = "http-" + (int?)ex.StatusCode; passed = status != HttpStatusCode.OK && ex.StatusCode == status; }
+    cases.Add(new { Name = name, Passed = passed, Expected = invalid ? "invalid-wire" : status == HttpStatusCode.OK ? expectedText : "http-" + (int)status, Actual = actual });
+}
+if (args[0] == "public") {
+    await Check("html-is-failure", "<html>gateway error</html>", true);
+    await Check("normal-text", "data: text:hello\n\ndata: [DONE]\n\n", false, "hello");
+    await Check("explicit-empty-terminal", "data: [DONE]\n\n", false);
+} else {
+    await Check("unrecognized-frames", "data: unknown-frame\n\n", true);
+    await Check("empty-body", "", true);
+    await Check("comment-only", ": heartbeat\n\nevent: ignored\n\n", true);
+    await Check("multi-frame-text", "data: text:a\n\ndata: text:b\n\ndata: [DONE]\n\n", false, "ab");
+    await Check("status-preserved", "denied", false, status: HttpStatusCode.Forbidden);
+}
+Console.Write(JsonSerializer.Serialize(cases));
+sealed class Stub(string body, HttpStatusCode status) : HttpMessageHandler {
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "text/event-stream") });
+}
+sealed class Wire : IChatWireFormat {
+    public ChatProtocol Protocol => ChatProtocol.OpenAiChatCompletions;
+    public string RelativePath => "/fixture";
+    public void ApplyHeaders(HttpRequestMessage request, string apiKey) { }
+    public JsonObject BuildBody(string model, IReadOnlyList<ChatMessage> messages, ChatOptions? options, bool stream) => new();
+    public ChatStreamDecoder CreateDecoder() => new Decoder();
+}
+sealed class Decoder : ChatStreamDecoder {
+    public override void Decode(string payload, List<ChatResponseUpdate> updates) { if (payload.StartsWith("text:", StringComparison.Ordinal)) updates.Add(new(ChatRole.Assistant, payload[5..])); }
+    public override IReadOnlyList<ChatResponseUpdate> Flush() => [];
+}

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Optional feedback-driven Auto Harness with atomic capability bundles, measured evolution, and isolated SDK patch review.</Description>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageReadmeFile>evolution-readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/evolution-readme.md" />
+    <ProjectReference Include="../Dougong.Agent/Dougong.Agent.csproj" />
+  </ItemGroup>
+</Project>

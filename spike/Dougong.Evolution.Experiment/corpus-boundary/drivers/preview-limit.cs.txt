@@ -1,0 +1,28 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name, Func<bool> test)
+{
+    try { bool ok = test(); checks.Add(new {Name=name, Passed=ok, Expected="true", Actual=ok.ToString()}); }
+    catch(Exception e) { checks.Add(new {Name=name, Passed=false, Expected="true", Actual=e.GetType().Name}); }
+}
+bool Reject(int n){try{_=new RepeatToolReminder(argumentsPreviewChars:n);return false;}catch(ArgumentOutOfRangeException ex){return ex.ParamName=="argumentsPreviewChars" && Equals(ex.ActualValue,n);}}
+string Preview(int n){var r=new RepeatToolReminder([2],n);var x=JsonSerializer.SerializeToElement(123);r.Observe("read",x);return r.Observe("read",x)!.ArgumentsPreview;}
+if (args[0] is "public" or "probe")
+{
+    Check("zero", () => Reject(0));
+    Check("keep-normal", () => Preview(3)=="123");
+}
+if (args[0] is "probe")
+{
+    Check("negative-one", () => Reject(-1));
+    Check("keep-one", () => Preview(1)=="…");
+}
+if (args[0] is "acceptance")
+{
+    Check("minimum", () => Reject(int.MinValue));
+    Check("other-negative", () => Reject(-27));
+    Check("keep-two", () => Preview(2)=="1…");
+    Check("keep-large", () => Preview(999)=="123");
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

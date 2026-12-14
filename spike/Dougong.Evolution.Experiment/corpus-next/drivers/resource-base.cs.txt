@@ -1,0 +1,22 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks=new List<object>();
+void Check(string name,Action action){try{action();checks.Add(new{Name=name,Passed=true,Expected="contract satisfied",Actual="contract satisfied"});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="contract satisfied",Actual=ex.GetType().Name+": "+ex.Message});}}
+void Assert(bool ok){if(!ok)throw new InvalidOperationException("assertion failed");}
+var root=Path.Combine(Path.GetTempPath(),"resource-base-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
+JsonElement Arg(string path)=>JsonSerializer.SerializeToElement(new{path});
+void Bind(object tool,string dir)=>tool.GetType().GetMethod("UseResourceBase")?.Invoke(tool,[dir]);
+string Key(string path,string basis){var method=typeof(FileResourceKeys).GetMethod("ForPath",[typeof(JsonElement),typeof(string)]);return method is null?FileResourceKeys.ForPath(Arg(path)):(string)method.Invoke(null,[Arg(path),basis])!;}
+try{
+ if(args[0]=="public"){
+ Check("relative-read-key",()=>{var t=new ReadFileTool(new LocalFileSystem(root));Bind(t,root);Assert(t.DescribeExecution(Arg("a.txt")).Reads.Single()=="file:"+Path.Combine(root,"a.txt"));});
+ Check("absolute-write-key",()=>{var t=new WriteFileTool(new LocalFileSystem(root));Bind(t,root);Assert(t.DescribeExecution(Arg(Path.Combine(root,"a.txt"))).Writes.Single()=="file:"+Path.Combine(root,"a.txt"));});
+ Check("legacy-normalization",()=>Assert(FileResourceKeys.ForPath(Arg("./a.txt"))=="file:"+Path.GetFullPath("a.txt")));
+ }else if(args[0]=="acceptance"){
+ Check("relative-write-key",()=>{var t=new WriteFileTool(new LocalFileSystem(root));Bind(t,root);Assert(t.DescribeExecution(Arg("a.txt")).Writes.Single()=="file:"+Path.Combine(root,"a.txt"));});
+ Check("updated-session-base",()=>{var t=new ReadFileTool(new LocalFileSystem(root));Bind(t,root);var next=Path.Combine(root,"new");Bind(t,next);Assert(t.DescribeExecution(Arg("a.txt")).Reads.Single()=="file:"+Path.Combine(next,"a.txt"));});
+ Check("relative-absolute-alias",()=>Assert(Key("nested/../a.txt",root)==Key(Path.Combine(root,"a.txt"),root)));
+ Check("dependencies-and-permissions",()=>{var t=new ReadFileTool(new LocalFileSystem(root));Bind(t,root);Assert(t.DescribeFileDependencies(Arg("a.txt")).Single()=="a.txt"&&t.DescribePermission(Arg("a.txt")).Access==ToolAccess.Read);});
+ }else throw new ArgumentException("Unknown cases");
+}finally{Directory.Delete(root,true);}
+Console.WriteLine(JsonSerializer.Serialize(checks));

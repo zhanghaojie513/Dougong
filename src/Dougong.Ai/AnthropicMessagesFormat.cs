@@ -268,7 +268,18 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
                         IsTerminal = true;
                         StopReason = reason;
                     }
-                    if (ReadUsage(evt["usage"]) is { } usage) Usage = usage;
+                    if (ReadUsage(evt["usage"]) is { } usage)
+                    {
+                        // Anthropic splits input usage into message_start and output usage into message_delta.
+                        // A missing field is not zero and must not erase an earlier provider snapshot.
+                        Usage = new UsageDetails
+                        {
+                            InputTokenCount = usage.InputTokenCount ?? Usage?.InputTokenCount,
+                            OutputTokenCount = usage.OutputTokenCount ?? Usage?.OutputTokenCount,
+                            CachedInputTokenCount = usage.CachedInputTokenCount ?? Usage?.CachedInputTokenCount,
+                            AdditionalCounts = usage.AdditionalCounts ?? Usage?.AdditionalCounts,
+                        };
+                    }
                     break;
                 }
             }
@@ -281,9 +292,8 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
             var contents = new List<AIContent>();
             foreach (var block in _blocks.Values)
             {
-                contents.Add(new FunctionCallContent(
-                    block.Id, block.Name,
-                    WireFormatHelpers.ParseArguments(block.Args.ToString())));
+                contents.Add(WireFormatHelpers.CreateFunctionCall(
+                    block.Id, block.Name, block.Args.ToString()));
             }
 
             _blocks.Clear();
@@ -294,8 +304,11 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
             ? null
             : new UsageDetails
             {
-                InputTokenCount = usage["input_tokens"]?.GetValue<long>() ?? 0,
-                OutputTokenCount = usage["output_tokens"]?.GetValue<long>() ?? 0,
+                InputTokenCount = usage["input_tokens"]?.GetValue<long>(),
+                OutputTokenCount = usage["output_tokens"]?.GetValue<long>(),
+                CachedInputTokenCount = usage["cache_read_input_tokens"]?.GetValue<long>(),
+                AdditionalCounts = usage["cache_creation_input_tokens"] is { } creation
+                    ? new AdditionalPropertiesDictionary<long> { ["anthropic.cache_creation_input_tokens"] = creation.GetValue<long>() } : null,
             };
     }
 }

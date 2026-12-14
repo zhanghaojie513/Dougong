@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/Dougong.Evolution/Dougong.Evolution.csproj" />
+    <ProjectReference Include="../../samples/evolution-manual/evolution-manual.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

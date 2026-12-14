@@ -1,0 +1,27 @@
+using System.Text.Json;
+using Dougong.Cli.Terminal;
+var checks = new List<object>();
+void Check(string name, Func<bool> test)
+{
+    try { bool ok = test(); checks.Add(new {Name=name, Passed=ok, Expected="true", Actual=ok.ToString()}); }
+    catch(Exception e) { checks.Add(new {Name=name, Passed=false, Expected="true", Actual=e.GetType().Name}); }
+}
+string Line(string model,int w)=>StatusLine.RenderStatus(model,null,0,TimeSpan.Zero,w);
+if (args[0] is "public" or "probe")
+{
+    Check("emoji-no-half", () => Line("😀xyz",4)=="  …");
+    Check("keep-ascii", () => Line("abc",5)=="  ab…");
+}
+if (args[0] is "probe")
+{
+    Check("zero-width-joiner", () => Line("a\u200dbcd",5)=="  a\u200db…");
+    Check("keep-emoji-fit", () => Line("😀xyz",5)=="  😀…");
+}
+if (args[0] is "acceptance")
+{
+    Check("mixed", () => Line("A😀abc",5)=="  A…");
+    Check("variation-selector", () => Line("x\ufe0fyza",5)=="  x\ufe0fy…");
+    Check("keep-wide", () => Line("中a",5)=="  中…");
+    Check("keep-unlimited", () => Line("abcdef",0).StartsWith("  abcdef"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -1,0 +1,51 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+async Task Check(string name,Func<Task> action){try{await action();checks.Add(new{Name=name,Passed=true,Expected="contract satisfied",Actual="contract satisfied"});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="contract satisfied",Actual=ex.GetType().Name+": "+ex.Message});}}
+void Assert(bool ok){if(!ok)throw new InvalidOperationException("assertion failed");}
+var root=Path.Combine(Path.GetTempPath(),"gate-fixture-"+Guid.NewGuid().ToString("N"));
+async Task Blocks(string first,string second,bool cross,bool serial){using var a=new ToolResourceGate();using var b=new ToolResourceGate();var held=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),first);Task<IDisposable> pending=(cross?b:a).EnterAsync(new(serial?ToolConcurrency.Serial:ToolConcurrency.WorkspaceExclusive),second).AsTask();var done=await Task.WhenAny(pending,Task.Delay(120));bool blocked=done!=pending;held.Dispose();using var lease=await pending.WaitAsync(TimeSpan.FromSeconds(2));Assert(blocked);}
+if(args[0]=="public"){
+ await Check("cross-instance-same-workspace",()=>Blocks(root,root,true,false));
+ await Check("different-workspace-independent",async()=>{using var a=new ToolResourceGate();using var b=new ToolResourceGate();using var held=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root);using var other=await b.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-other").AsTask().WaitAsync(TimeSpan.FromSeconds(2));});
+ await Check("cancelled-wait-releases",async()=>{using var a=new ToolResourceGate();using var held=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root);using var stop=new CancellationTokenSource(100);try{using var unexpected=await a.EnterAsync(new(ToolConcurrency.Serial),root,stop.Token);throw new InvalidOperationException("wait not cancelled");}catch(OperationCanceledException){} held.Dispose();using var next=await a.EnterAsync(new(ToolConcurrency.Serial),root).AsTask().WaitAsync(TimeSpan.FromSeconds(2));});
+
+ await Check("serial-lease-ownership",async()=>{
+  using var g=new ToolResourceGate();using var first=await g.EnterAsync(new(ToolConcurrency.Serial),root+"-serial");
+  using(var other=await g.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-exclusive")){}
+  using var stop=new CancellationTokenSource();var pending=g.EnterAsync(new(ToolConcurrency.Serial),root+"-next",stop.Token).AsTask();
+  bool early=pending.IsCompletedSuccessfully;
+  if(early){using var acquired=await pending;}else{stop.Cancel();try{using var unexpected=await pending;throw new InvalidOperationException("wait not cancelled");}catch(OperationCanceledException){}}
+  Assert(!early);
+ });
+ await Check("single-instance-multiple-workspaces-reclaimed",async()=>{
+  int Count()=>typeof(ToolResourceGate).GetFields(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).Select(f=>f.GetValue(null)).OfType<System.Collections.IDictionary>().Sum(d=>d.Count);
+  int before=Count();var g=new ToolResourceGate();
+  for(int i=0;i<8;i++){using var held=await g.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-multi-"+i);}
+  g.Dispose();Assert(Count()==before);
+ });
+}else if(args[0]=="acceptance"){
+ await Check("normalized-cross-instance",()=>Blocks(root,Path.Combine(root,"child",".."),true,false));
+ await Check("mixed-serial-exclusive",()=>Blocks(root,root,true,true));
+ await Check("same-instance-path-alias",()=>Blocks(root,Path.Combine(root,"."),false,false));
+ await Check("dispose-peer-keeps-shared-gate",async()=>{var a=new ToolResourceGate();using var b=new ToolResourceGate();using(var l=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root)){} using(var l=await b.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root)){} a.Dispose();using var final=await b.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root).AsTask().WaitAsync(TimeSpan.FromSeconds(2));});
+ await Check("shared-bookkeeping-reclaimed",async()=>{int Count()=>typeof(ToolResourceGate).GetFields(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).Select(f=>f.GetValue(null)).OfType<System.Collections.IDictionary>().Sum(d=>d.Count);int before=Count();for(int i=0;i<8;i++){using var g=new ToolResourceGate();using var l=await g.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-"+i);}Assert(Count()==before);});
+
+ await Check("dispose-peer-while-held",async()=>{
+  var peer=new ToolResourceGate();using var holder=new ToolResourceGate();using var waiter=new ToolResourceGate();
+  using(var warm=await peer.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-held")){}
+  using var held=await holder.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-held");peer.Dispose();
+  var pending=waiter.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-held").AsTask();
+  var done=await Task.WhenAny(pending,Task.Delay(120));bool blocked=done!=pending;held.Dispose();
+  using var next=await pending.WaitAsync(TimeSpan.FromSeconds(2));Assert(blocked);
+ });
+ await Check("dispose-peer-while-waiting",async()=>{
+  var peer=new ToolResourceGate();using var holder=new ToolResourceGate();using var waiter=new ToolResourceGate();
+  using(var warm=await peer.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-waiting")){}
+  using var held=await holder.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-waiting");
+  var pending=waiter.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-waiting").AsTask();
+  var done=await Task.WhenAny(pending,Task.Delay(120));bool blocked=done!=pending;peer.Dispose();held.Dispose();
+  using var next=await pending.WaitAsync(TimeSpan.FromSeconds(2));Assert(blocked);
+ });
+}else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

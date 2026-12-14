@@ -323,6 +323,8 @@ public static class Program
             return 3;
         }
 
+        runtime = composition.ObserveLongTasks(runtime);
+
         if (Output.Capability.Tier is not TerminalTier.Plain)
         {
             Banner.Print(

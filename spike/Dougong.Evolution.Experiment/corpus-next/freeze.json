@@ -1,0 +1,13 @@
+{
+  "Schema": "expanded-corpus-freeze.v1",
+  "CatalogSha256": "04EF70826E743F7CC80A5F3E7FFFA1E180BAF77A7DA05388BE02B581462C90B6",
+  "DevelopmentTasks": 4,
+  "ReservedEvaluationTasks": 2,
+  "BaselineRepeats": 2,
+  "ExpectedBaselineTrials": 8,
+  "CandidateGeneration": false,
+  "OldCatalogUnchanged": true,
+  "Policy": "Old/reference qualification and fixture repair only before any model calls. No adaptive task selection/reassignment or retries based on model outcomes.",
+  "FixtureRevision": 2,
+  "PriorCatalogSha256": "C39D6C54339F986AC6B02C7EE71A5304BFECE56B4C9F304DE5013EE147B10EA0"
+}

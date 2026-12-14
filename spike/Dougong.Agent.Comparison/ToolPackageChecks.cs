@@ -66,11 +66,11 @@ public static class ToolPackageChecks
 
         using var zip = ZipFile.OpenRead(nupkg);
 
-        // 这五个是 CLI 直接或间接引用的，缺任何一个运行时都会崩。
+        // 这些是 CLI 直接或间接引用的，缺任何一个运行时都会崩。
         string[] required =
         [
             "Dougong.Cli.dll", "Dougong.Kernel.dll", "Dougong.Agent.dll",
-            "Dougong.Ai.dll", "Dougong.Mcp.dll", "Dougong.Acp.dll",
+            "Dougong.Evolution.dll", "Dougong.Ai.dll", "Dougong.Mcp.dll", "Dougong.Acp.dll",
         ];
 
         var present = zip.Entries

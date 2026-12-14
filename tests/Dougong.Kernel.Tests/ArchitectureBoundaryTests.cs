@@ -43,6 +43,7 @@ public sealed class ArchitectureBoundaryTests
         ["Dougong.Kernel"] = 0,
         ["Dougong.Agent"] = 1,
         ["Dougong.Hosting"] = 2,
+        ["Dougong.Evolution"] = 2,
         ["Dougong.Ai"] = 3,
         ["Dougong.Mcp"] = 3,
         ["Dougong.Acp"] = 3,

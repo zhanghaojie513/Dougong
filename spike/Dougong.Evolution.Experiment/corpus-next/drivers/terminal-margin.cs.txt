@@ -1,0 +1,18 @@
+using Dougong.Cli.Terminal;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+var checks=new List<object>();
+void Check(string name,Action action){try{action();checks.Add(new{Name=name,Passed=true,Expected="contract satisfied",Actual="contract satisfied"});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="contract satisfied",Actual=ex.GetType().Name+": "+ex.Message});}}
+void Assert(bool ok){if(!ok)throw new InvalidOperationException("assertion failed");}
+string Paint(string text,int width){var saved=Console.Out;using var w=new StringWriter();try{Console.SetOut(w);using var r=LiveRegion.Create(new TerminalCapability(TerminalTier.Rich,width,false),true);r.SetLines([text]);return Regex.Replace(w.ToString(),@"\x1b(?:\[[0-9;]*[A-Za-z]|[78])","");}finally{Console.SetOut(saved);}}
+if(args[0]=="public"){
+ Check("long-ascii-margin",()=>Assert(Paint("AAAAAAAAAAAA",10)=="AAAAAAAAA"));
+ Check("short-ascii",()=>Assert(Paint("abc",10)=="abc"));
+ Check("redirected-plain",()=>{using var r=LiveRegion.Create(new(TerminalTier.Rich,10,true),true);Assert(!r.IsActive);});
+}else if(args[0]=="acceptance"){
+ Check("minimal-two-column-margin",()=>Assert(Paint("ABCD",2)=="A"));
+ Check("wide-character-margin",()=>Assert(Paint("中文界",6)=="中文"));
+ Check("mixed-width-margin",()=>Assert(Paint("a中bc",5)=="a中b"));
+ Check("already-fitting-text",()=>Assert(Paint("abc",4)=="abc"));
+}else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

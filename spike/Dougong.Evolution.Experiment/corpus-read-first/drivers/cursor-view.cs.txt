@@ -1,0 +1,50 @@
+using System.Text.Json;
+using Dougong.Kernel;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string View(string mode){
+    var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+    var ctor=typeof(KernelStateView).GetConstructors(flags).Single();
+    var sub=new MemoryStream();
+    if(mode=="dispose"){
+        using(var view=new KernelStateView(9,[],null!,sub)){}
+        return sub.CanRead.ToString();
+    }
+    if(mode=="nullable")return new System.Reflection.NullabilityInfoContext().Create(typeof(KernelStateView).GetProperty("Snapshot")!).ReadState.ToString();
+    if(mode=="default")return typeof(KernelStateView).GetProperty("RequiresResync")?.GetValue(new KernelStateView(1,[],null!,sub))?.ToString()??"missing";
+    if(mode=="cursor"){
+        var view=(KernelStateView)ctor.Invoke([12L,null,null,sub,true]);
+        return $"{view.Revision}|{view.Snapshot==null}|{typeof(KernelStateView).GetProperty("RequiresResync")?.GetValue(view)}";
+    }
+    if(mode=="optional")return ctor.GetParameters().Last().DefaultValue?.ToString()??"missing";
+    var d=typeof(StateDelta).GetConstructors().Single();
+    if(mode=="legacy")return new StateDelta(3,null,true).ResyncRequired.ToString();
+    if(mode=="none")return d.GetParameters().Last().DefaultValue==null?"null":"other";
+    var delta=(StateDelta)d.Invoke([3L,null,true,new PluginId("p")]);
+    if(mode=="equality")return delta.Equals(new StateDelta(3,null,true)).ToString();
+    return $"{delta.ResyncRequired}|{typeof(StateDelta).GetProperty("Partition")?.GetValue(delta)}";
+}
+if (args[0] is "public" or "probe")
+{
+    Check("cursor","View(\"cursor\")","12|True|True",()=>View("cursor"));
+    Check("partition","View(\"partition\")","True|p",()=>View("partition"));
+    Check("keep-flag","View(\"legacy\")","True",()=>View("legacy"));
+}
+if (args[0] is "probe")
+{
+    Check("nullable","View(\"nullable\")","Nullable",()=>View("nullable"));
+    Check("default","View(\"default\")","False",()=>View("default"));
+}
+if (args[0] is "acceptance")
+{
+    Check("optional","View(\"optional\")","False",()=>View("optional"));
+    Check("none","View(\"none\")","null",()=>View("none"));
+    Check("equality","View(\"equality\")","False",()=>View("equality"));
+    Check("keep-dispose","View(\"dispose\")","False",()=>View("dispose"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -1,0 +1,43 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+async Task Check(string name, ApprovalPolicy policy, bool known, ToolAccess access, bool innerAllows, bool expectedAllowed, int expectedInnerCalls)
+{
+    var inner = new ProbeApprover(innerAllows);
+    var presets = PermissionPresets.CreateDefault(policy);
+    var approver = new PresetApprover(inner, presets);
+    var permission = new ToolPermission(access, known, [], [], []);
+    var schema = JsonSerializer.SerializeToElement(new { type = "object" });
+    var tool = new ToolDescriptor("probe", "probe", "1", "probe", schema);
+    var args = JsonSerializer.SerializeToElement(new { });
+    var binding = ArgumentCanonicalizer.Bind("s", "t", "i", tool, args, permission, "workspace", TimeSpan.FromMinutes(1));
+    var request = new ToolApprovalRequest("s", "t", "i", tool, args, permission, ToolExecutionPlan.Serial, "workspace", binding);
+    var actual = await approver.RequestApprovalAsync(request);
+    checks.Add(new { Name = name, Passed = actual.Approved == expectedAllowed && inner.Calls == expectedInnerCalls,
+        Expected = $"allowed={expectedAllowed};inner={expectedInnerCalls}", Actual = $"allowed={actual.Approved};inner={inner.Calls}" });
+}
+if (args[0] == "public")
+{
+    await Check("unknown-unattended-delegated", ApprovalPolicy.Never, false, ToolAccess.None, false, false, 1);
+    await Check("known-unattended-skipped", ApprovalPolicy.Never, true, ToolAccess.Read, false, true, 0);
+    await Check("always-asks-inner", ApprovalPolicy.AskAlways, true, ToolAccess.None, false, false, 1);
+}
+else if (args[0] == "acceptance")
+{
+    await Check("unknown-execute-delegated", ApprovalPolicy.Never, false, ToolAccess.Execute, false, false, 1);
+    await Check("unknown-inner-can-allow", ApprovalPolicy.Never, false, ToolAccess.Network, true, true, 1);
+    await Check("known-write-skipped", ApprovalPolicy.Never, true, ToolAccess.Write, false, true, 0);
+    await Check("interactive-inert-skipped", ApprovalPolicy.AskOnRisk, true, ToolAccess.None, false, true, 0);
+    await Check("interactive-read-delegated", ApprovalPolicy.AskOnRisk, true, ToolAccess.Read, false, false, 1);
+}
+else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));
+sealed class ProbeApprover(bool allow) : IToolApprover
+{
+    public int Calls { get; private set; }
+    public ValueTask<ToolApprovalDecision> RequestApprovalAsync(ToolApprovalRequest request, CancellationToken cancellationToken = default)
+    {
+        Calls++;
+        return ValueTask.FromResult(allow ? ToolApprovalDecision.Allow() : ToolApprovalDecision.Deny("probe"));
+    }
+}

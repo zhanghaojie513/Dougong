@@ -1,0 +1,30 @@
+using Dougong.Agent.Comparison;
+using Microsoft.Extensions.AI;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+var checks=new List<object>();
+async Task Check(string name,Func<Task> action){try{await action();checks.Add(new{Name=name,Passed=true,Expected="complete unique calls",Actual="complete unique calls"});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="complete unique calls",Actual=ex.GetType().Name+": "+ex.Message});}}
+string Frame(object[] tools,string? finish)=>"data: "+JsonSerializer.Serialize(new{choices=new[]{new{delta=new{tool_calls=tools},finish_reason=finish}}})+"\n\n";
+object Tool(int index,string? id,string? name,string arguments)=>new{index,id,function=new{name,arguments}};
+async Task Run(bool emptyIdentity,bool emptyFinish,bool final,int count){
+ var tools=Enumerable.Range(0,count).Select(i=>Tool(i,"call-"+i,"tool-"+i,"{\"x\":")).ToArray();
+ var continuation=Enumerable.Range(0,count).Select(i=>Tool(i,emptyIdentity?"":null,emptyIdentity?"":null,"7}")).ToArray();
+ var body=Frame(tools,emptyFinish?"":null)+Frame(continuation,emptyFinish?"":null)+(final?Frame([],"tool_calls"):"")+"data: [DONE]\n\n";
+ using var http=new HttpClient(new FixtureHttp(body));using var client=new OpenAiCompatibleChatClient("https://fixture.invalid","fixture","fixture",http);
+ var calls=new List<FunctionCallContent>();await foreach(var u in client.GetStreamingResponseAsync([new(ChatRole.User,"fixture")]))calls.AddRange(u.Contents.OfType<FunctionCallContent>());
+ if(calls.Count!=count)throw new InvalidOperationException("wrong call count "+calls.Count);
+ foreach(var i in Enumerable.Range(0,count)){var c=calls.Single(x=>x.CallId=="call-"+i);if(c.Name!="tool-"+i||c.Arguments is null||!c.Arguments.TryGetValue("x",out var x)||x?.ToString()!="7")throw new InvalidOperationException("identity/arguments mismatch");}
+}
+if(args[0]=="public"){
+ await Check("empty-continuation-identity",()=>Run(true,false,true,1));
+ await Check("ordinary-omitted-identity",()=>Run(false,false,true,1));
+ await Check("ordinary-stream-fallback",()=>Run(false,false,false,1));
+}else if(args[0]=="acceptance"){
+ await Check("empty-nonfinal-finish",()=>Run(false,true,true,1));
+ await Check("combined-sentinels",()=>Run(true,true,true,1));
+ await Check("multiple-indices",()=>Run(true,true,true,2));
+ await Check("sentinels-end-fallback",()=>Run(true,false,false,1));
+}else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));
+sealed class FixtureHttp(string body):HttpMessageHandler{protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(body,Encoding.UTF8,"text/event-stream")});}

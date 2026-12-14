@@ -1,0 +1,56 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+var root = Path.Combine(Path.GetTempPath(), "corpus-session-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    void Check(string name, bool passed, string expected, string actual) => checks.Add(new { Name = name, Passed = passed, Expected = expected, Actual = actual });
+    string Write(string name, int[] sequences)
+    {
+        var path = Path.Combine(root, name + ".jsonl");
+        File.WriteAllText(path, string.Join("\n", sequences.Select(n => JsonSerializer.Serialize(new { Sequence = n, Kind = "UserInput", Payload = new { } }))) + "\n");
+        return path;
+    }
+    var normal = Write("normal", [1, 2]);
+    var gap = Write("gap", [1, 3]);
+    var busy = Write("busy", [1]);
+    using (var lease = new FileStream(busy, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+    {
+        // Require real sharing failure; unsupported filesystem semantics invalidate this fixture.
+        var blocked = false;
+        try { using var probe = new FileStream(busy, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); }
+        catch (IOException) { blocked = true; }
+        if (!blocked) throw new PlatformNotSupportedException("Exclusive file sharing is not enforced here");
+        var summaries = SessionBranch.List(root);
+        var current = summaries.Single(s => s.Path == busy);
+        var unreadable = (bool?)current.GetType().GetProperty("IsUnreadable")?.GetValue(current) ?? false;
+        if (args[0] == "public")
+        {
+            Check("busy-not-gap", !current.HasSequenceGap, "False", current.HasSequenceGap.ToString());
+            Check("busy-marked-unreadable", unreadable, "True", unreadable.ToString());
+            var valid = summaries.Single(s => s.Path == normal);
+            Check("normal-log", !valid.HasSequenceGap && valid.RecordCount == 2, "gap=False;records=2", $"gap={valid.HasSequenceGap};records={valid.RecordCount}");
+        }
+        else if (args[0] == "acceptance")
+        {
+            var broken = summaries.Single(s => s.Path == gap);
+            Check("real-sequence-gap", broken.HasSequenceGap, "True", broken.HasSequenceGap.ToString());
+            Check("busy-still-listed", summaries.Count == 3, "3", summaries.Count.ToString());
+            Check("busy-zero-records-without-corruption", current.RecordCount == 0 && !current.HasSequenceGap && unreadable,
+                "records=0;gap=False;unreadable=True", $"records={current.RecordCount};gap={current.HasSequenceGap};unreadable={unreadable}");
+        }
+        else throw new ArgumentException("Unknown cases");
+    }
+    if (args[0] == "acceptance")
+    {
+        var released = SessionBranch.List(root).Single(s => s.Path == busy);
+        var unreadable = (bool?)released.GetType().GetProperty("IsUnreadable")?.GetValue(released) ?? false;
+        Check("released-log-readable", !unreadable && !released.HasSequenceGap && released.RecordCount == 1,
+            "records=1;gap=False;unreadable=False", $"records={released.RecordCount};gap={released.HasSequenceGap};unreadable={unreadable}");
+        var ctor = new SessionSummary("p", "s", DateTime.UtcNow, 1, 1, 1, 1, false);
+        Check("summary-constructor-preserved", ctor.SessionId == "s", "s", ctor.SessionId);
+    }
+}
+finally { Directory.Delete(root, true); }
+Console.WriteLine(JsonSerializer.Serialize(checks));

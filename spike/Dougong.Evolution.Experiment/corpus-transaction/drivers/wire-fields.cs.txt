@@ -1,0 +1,55 @@
+using System.Text.Json;
+using Dougong.Ai;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+OpenAiChatCompletionsFormat Format(string field,string? cap){
+    var ctor=typeof(OpenAiChatCompletionsFormat).GetConstructor([typeof(WireCompat)]);
+    return ctor==null?new OpenAiChatCompletionsFormat():(OpenAiChatCompletionsFormat)ctor.Invoke([new WireCompat{ReasoningField=field,MaxTokensField=cap}]);
+}
+string Out(string field,string? cap,int? n){
+    var msg=new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant,"ok"){
+        AdditionalProperties=new(){[Dougong.Agent.AgentPropertyKeys.Reasoning]="abc"}};
+    var body=Format(field,cap).BuildBody("demo",[msg],new(){MaxOutputTokens=n},true);
+    var item=body["messages"]![0]!;
+    if(item["content"]?.ToString()!="ok")return "lost";
+    if(field!="reasoning_content" && item["reasoning_content"]!=null)return "duplicate";
+    return (item[field]?.ToString()??"-")+"|"+(body[cap??"max_tokens"]?.ToString()??"-");
+}
+string In(string field){
+    var decoder=Format(field,null).CreateDecoder();
+    var updates=new List<Microsoft.Extensions.AI.ChatResponseUpdate>();
+    foreach(var part in new[]{"a","bc"}){
+        var delta=new Dictionary<string,string>{{field,part}};
+        decoder.Decode(JsonSerializer.Serialize(new{choices=new[]{new{index=0,delta}}}),updates);
+    }
+    updates.AddRange(decoder.Flush());
+    return string.Concat(updates.Select(u=>u.AdditionalProperties?.TryGetValue(Dougong.Agent.AgentPropertyKeys.Reasoning,out var x)==true?x?.ToString():""));
+}
+string Plain(){
+    var body=new OpenAiChatCompletionsFormat().BuildBody("demo",[new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User,"ok")],new(){MaxOutputTokens=42},false);
+    return body["max_tokens"]==null?body["messages"]![0]!["content"]!.ToString():"unexpected";
+}
+if (args[0] is "public" or "probe")
+{
+    Check("custom","Out(\"meta\",\"max_tokens\",31)","abc|31",()=>Out("meta","max_tokens",31));
+    Check("receive","In(\"meta\")","abc",()=>In("meta"));
+    Check("keep-plain","Plain()","ok",()=>Plain());
+}
+if (args[0] is "probe")
+{
+    Check("default","Out(\"reasoning_content\",null,31)","abc|-",()=>Out("reasoning_content",null,31));
+    Check("no-limit","Out(\"private_note\",\"limit\",null)","abc|-",()=>Out("private_note","limit",null));
+}
+if (args[0] is "acceptance")
+{
+    Check("empty","Out(\"analysis_note\",\"\",19)","abc|-",()=>Out("analysis_note","",19));
+    Check("other","Out(\"note\",\"max_completion_tokens\",77)","abc|77",()=>Out("note","max_completion_tokens",77));
+    Check("neutral","In(\"reasoning_content\")","abc",()=>In("reasoning_content"));
+    Check("rename","In(\"aux\")","abc",()=>In("aux"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

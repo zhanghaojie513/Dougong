@@ -1,0 +1,15 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks=new List<object>();
+void Check(string name,Func<bool> action){try{var ok=action();checks.Add(new{Name=name,Passed=ok,Expected="True",Actual=ok.ToString()});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="True",Actual=ex.GetType().Name});}}
+if(args[0]=="public"){
+ Check("result-query-allowed",()=>PlanModePolicy.IsAllowed("subagent_result"));
+ Check("read-tool-allowed",()=>PlanModePolicy.IsAllowed("read_file"));
+ Check("write-tool-blocked",()=>!PlanModePolicy.IsAllowed("write_file"));
+}else if(args[0]=="acceptance"){
+ Check("workspace-query-allowed",()=>PlanModePolicy.IsAllowed("working_directory"));
+ Check("existing-memory-queries",()=>new[]{"get_goal","subagent_list","skill","ask_user","job_list","job_output","glob","grep","exit_plan_mode"}.All(PlanModePolicy.IsAllowed));
+ Check("unknown-and-execution-blocked",()=>new[]{"unknown_tool","shell","edit_file","job_start"}.All(x=>!PlanModePolicy.IsAllowed(x)));
+ Check("mode-transitions",()=>{var m=new PlanMode();if(m.IsActive)return false;m.Enable();if(!m.IsActive)return false;m.Disable();return !m.IsActive;});
+}else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

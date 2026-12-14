@@ -1,0 +1,19 @@
+using Dougong.Cli.Terminal;
+using System.Reflection;
+using System.Text.Json;
+var checks=new List<object>();
+void Check(string name,Action action){try{action();checks.Add(new{Name=name,Passed=true,Expected="contract satisfied",Actual="contract satisfied"});}catch(Exception ex){checks.Add(new{Name=name,Passed=false,Expected="contract satisfied",Actual=ex.GetType().Name+": "+ex.Message});}}
+void Assert(bool ok){if(!ok)throw new InvalidOperationException("assertion failed");}
+LiveRegion Region()=> (LiveRegion)Activator.CreateInstance(typeof(LiveRegion),BindingFlags.Instance|BindingFlags.NonPublic,null,[true,80],null)!;
+string Capture(Action<StringWriter> action){var saved=Console.Out;using var w=new StringWriter();try{Console.SetOut(w);action(w);return w.ToString();}finally{Console.SetOut(saved);}}
+if(args[0]=="public"){
+ Check("clear-body-no-resurrection",()=>{var text=Capture(w=>{using var r=Region();r.SetLines(["OLD-LABEL"]);r.Clear();w.GetStringBuilder().Clear();r.RunExclusive(()=>Console.Write("BODY"));});Assert(text.Contains("BODY")&&!text.Contains("OLD-LABEL"));});
+ Check("redirected-plain-body",()=>{var text=Capture(w=>{using var r=LiveRegion.Create(new(TerminalTier.Rich,80,true),true);r.SetLines(["HIDDEN"]);r.RunExclusive(()=>Console.Write("BODY"));});Assert(text=="BODY");});
+ Check("new-content-after-clear",()=>{var text=Capture(w=>{using var r=Region();r.SetLines(["OLD"]);r.Clear();w.GetStringBuilder().Clear();r.SetLines(["NEW"]);});Assert(text.Contains("NEW")&&!text.Contains("OLD"));});
+}else if(args[0]=="acceptance"){
+ Check("repeated-clear-idempotent",()=>{var text=Capture(w=>{using var r=Region();r.SetActivity("STALE");r.Clear();r.Clear();w.GetStringBuilder().Clear();r.RunExclusive(()=>Console.Write("body-one\nbody-two"));});Assert(text.Contains("body-one\nbody-two")&&!text.Contains("STALE"));});
+ Check("dispose-does-not-repaint",()=>{var text=Capture(w=>{var r=Region();r.SetLines(["STALE"]);r.Dispose();w.GetStringBuilder().Clear();r.RunExclusive(()=>Console.Write("BODY"));r.Dispose();});Assert(text=="BODY");});
+ Check("dec-compatible-cursor",()=>{var text=Capture(w=>{using var r=Region();r.SetLines(["STATUS"]);r.Clear();});Assert(!text.Contains("\u001b[s")&&!text.Contains("\u001b[u")&&text.Contains("STATUS"));});
+ Check("body-action-exactly-once",()=>{int n=0;Capture(w=>{using var r=Region();r.SetLines(["S"]);r.RunExclusive(()=>{n++;Console.Write("BODY");});});Assert(n==1);});
+}else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

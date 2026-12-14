@@ -1,0 +1,105 @@
+{
+  "Schema": "historical-gates-development.v3",
+  "TaskSplitPolicy": "One previously consumed development lock task only; no reserved tasks. New local coverage after posthoc diagnosis; prior scores remain frozen.",
+  "BaselinePlan": {
+    "Split": "development",
+    "Repeats": 2,
+    "ExpectedTrials": 2,
+    "Skill": "original repository-repair",
+    "Seconds": 180,
+    "Rounds": 12,
+    "ModelCalls": 12,
+    "Builds": 2,
+    "PublicVerifications": 2,
+    "AdaptiveRetries": false,
+    "NewCandidateGeneration": false,
+    "ValidationModelEvaluation": false,
+    "OriginalFinalHoldoutEvaluation": false,
+    "Tasks": [
+      "workspace-gates"
+    ],
+    "Tools": "current syntax-only; no precommit compilation",
+    "Workflow": "current explicit-submit reminder",
+    "Purpose": "New development fixture baseline only; no cross-family or Skill improvement claim"
+  },
+  "FrozenWorkflow": {
+    "ReferenceRun": "20261207-023103-history-82cfc881",
+    "Version": "budget-reminder.v1",
+    "PolicySha256": "2FB92922D2144AB6FB9C629D4665D02418CF984B80A3A503F78DC7A6E366AC37",
+    "SystemHash": "58BDB7DD649E1F1A555CBBD587090BCF7BD684B072538BE3EADAFA59B110C4D6",
+    "SourceFile": "../HistoricalWorkflow.cs",
+    "SourceSha256": "9F51EB619492B55A791553A3AE2DF7AA245C5343BB8BFD6B21C811B5B2BF5901",
+    "Budget": {
+      "Seconds": 180,
+      "Rounds": 12,
+      "ModelCalls": 12,
+      "PublicVerifications": 2
+    }
+  },
+  "ExcludedPriorCatalogHash": "C5717129AD34291A2488B57BEE5807463B5E0B329061A34FD7DFB420FE0F631A",
+  "Tasks": [
+    {
+      "Id": "workspace-gates",
+      "Split": "development",
+      "Family": "file-coordination",
+      "IndependenceGroup": "e0cc01d91972efc1cb19f36818c7e444e08304e6",
+      "Before": "e398ff9f0ec7877dccf232fb37d99e6230476649",
+      "After": "e0cc01d91972efc1cb19f36818c7e444e08304e6",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+        "Blob": "a729ed0b92d49759ffc2befb74484361eee8f54a",
+        "Sha256": "AA0A7C5F6C2BA90E72B83C64649B58A87925C11FEDCF5370545C9DDC8035B21A"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+        "Blob": "2d67bf6793593cb17df0a5fa3d519bbe082bbef3",
+        "Sha256": "1213C5E5FAC8B0FAF7874992C737491E7D089C989A7EC5CF939EF01F1301E1FD"
+      },
+      "SupportRevision": "e398ff9f0ec7877dccf232fb37d99e6230476649",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "863427a60556253fb7f5094951d2b54801c46416",
+          "Sha256": "74B572A8F14726AD055595181F0A9F10E92290D05BDCA601AD11725DB0063D1E"
+        }
+      ],
+      "Contract": "Separate default gate instances must coordinate serial and exclusive calls in the same normalized workspace. Different workspaces must remain independent; cancellation and disposal must not invalidate another instance, and shared bookkeeping must be reclaimed. Preserve existing entry points.",
+      "Driver": "drivers/workspace-gates.cs.txt",
+      "DriverSha256": "748A4A7450901FB1F713C328FA141EC424B44F5E7F374F2CA5EEBD8684DF69C9",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "cross-instance-same-workspace",
+          "different-workspace-independent",
+          "cancelled-wait-releases",
+          "serial-lease-ownership",
+          "single-instance-multiple-workspaces-reclaimed"
+        ],
+        "acceptance": [
+          "normalized-cross-instance",
+          "mixed-serial-exclusive",
+          "same-instance-path-alias",
+          "dispose-peer-keeps-shared-gate",
+          "shared-bookkeeping-reclaimed",
+          "dispose-peer-while-held",
+          "dispose-peer-while-waiting"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "cross-instance-same-workspace"
+        ],
+        "acceptance": [
+          "normalized-cross-instance",
+          "mixed-serial-exclusive",
+          "same-instance-path-alias",
+          "dispose-peer-while-held",
+          "dispose-peer-while-waiting"
+        ]
+      }
+    }
+  ],
+  "FixtureRevision": 3,
+  "ParentCatalogSha256": "04EF70826E743F7CC80A5F3E7FFFA1E180BAF77A7DA05388BE02B581462C90B6",
+  "RevisionReason": "Retain all original cases; add serial permit ownership, one-instance multi-workspace reclamation, peer disposal while held/waiting. Public 5 + acceptance 7. Calibrate historical before/fixed and synthetic faults before model use."
+}

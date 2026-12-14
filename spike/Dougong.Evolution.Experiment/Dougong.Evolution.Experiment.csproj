@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Dougong.Evolution/Dougong.Evolution.csproj" />
+    <ProjectReference Include="../../src/Dougong.Agent/Dougong.Agent.csproj" />
+    <ProjectReference Include="../../src/Dougong.Ai/Dougong.Ai.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Use the parser shipped with the pinned SDK; this project is not packaged. -->
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.dll</HintPath></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

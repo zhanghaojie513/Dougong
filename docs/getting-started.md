@@ -55,12 +55,12 @@ Visual Studio Code：<https://code.visualstudio.com/>
 
 ---
 
-### 0.4 只想用，不想看代码？（可选）
+### 0.4 安装当前版本（可选）
 
-如果你不想克隆仓库，只想装上命令行工具用起来——两条命令：
+当前版本 `.6` 已发布到 nuget.org；可直接安装：
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.1
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.6
 dougong --help
 ```
 
@@ -73,7 +73,7 @@ dougong --help
 > **装的是包 `Dougong.Cli`，命令是 `dougong`。** 两个名字不一样是刻意的：
 > 包名跟项目命名约定（`Dougong.*`），命令名短，方便敲。
 
-**`0.2.0-alpha.1` 发布到 NuGet 后**，上面的命令可以直接用。
+`0.2.0-alpha.6` 已可从 nuget.org 安装。
 
 > **关于 `alpha` 的预期**：命令行功能是完整的——`--doctor`、`--report`、
 > `--help`、REPL、`--acp` 都实测过，行为由 46 个自检套件钉住。

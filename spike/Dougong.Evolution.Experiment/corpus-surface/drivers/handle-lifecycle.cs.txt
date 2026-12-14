@@ -1,0 +1,57 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Observe(string mode){
+    var registry=new SubagentRegistry();
+    using var handle=new SubagentHandle("i","label");
+    object? Get(string key)=>typeof(SubagentHandle).GetProperty(key)?.GetValue(handle);
+    if(mode=="new")return $"{handle.IsCompleted}|{Get("CurrentStatus")}|{Get("IsRunning")}";
+    if(mode=="stamp")return Get("StartedAt") is DateTimeOffset stamp && stamp.Offset==TimeSpan.Zero && stamp<=DateTimeOffset.UtcNow?"utc":"missing";
+    if(mode=="cancel"){handle.Cancel();return Get("IsCancellationRequested")?.ToString()??"missing";}
+    if(mode=="enum")return string.Join(",",Enum.GetNames<SubagentStatus>());
+    if(mode=="identity")return handle.Id+"|"+handle.Label;
+    var order=new List<string>();
+    Action<SubagentHandle> start=h=>order.Add("start");
+    Action<SubagentHandle> stop=h=>order.Add("stop");
+    Action<SubagentHandle> change=h=>{
+        order.Add(h.IsCompleted && h.Result!=null?"ready":"early");
+        if(mode=="throw")throw new InvalidOperationException();
+    };
+    typeof(SubagentRegistry).GetEvent("Started")?.AddEventHandler(registry,start);
+    typeof(SubagentRegistry).GetEvent("Completed")?.AddEventHandler(registry,stop);
+    registry.RegisterAsync(handle).GetAwaiter().GetResult();
+    if(mode=="detached")registry.UnregisterAsync(handle.Id).GetAwaiter().GetResult();
+    typeof(SubagentHandle).GetEvent("Changed")?.AddEventHandler(handle,change);
+    var finish=typeof(SubagentHandle).GetMethod("Complete");
+    void End()=>finish?.Invoke(handle,[new SubagentResult(handle.Id,SubagentStatus.Completed,"ok",null,1)]);
+    End();
+    if(mode=="twice")End();
+    if(mode=="status")return $"{Get("CurrentStatus")}|{Get("IsRunning")}";
+    return string.Join(",",order.Order());
+}
+if (args[0] is "public" or "probe")
+{
+    Check("new","Observe(\"new\")","False|Running|True",()=>Observe("new"));
+    Check("normal","Observe(\"normal\")","ready,start,stop",()=>Observe("normal"));
+    Check("keep-id","Observe(\"identity\")","i|label",()=>Observe("identity"));
+}
+if (args[0] is "probe")
+{
+    Check("detached","Observe(\"detached\")","ready,start",()=>Observe("detached"));
+    Check("status","Observe(\"status\")","Completed|False",()=>Observe("status"));
+    Check("enum","Observe(\"enum\")","Completed,Failed,Cancelled,Running",()=>Observe("enum"));
+}
+if (args[0] is "acceptance")
+{
+    Check("duplicate","Observe(\"twice\")","ready,start,stop",()=>Observe("twice"));
+    Check("observer","Observe(\"throw\")","ready,start,stop",()=>Observe("throw"));
+    Check("cancel","Observe(\"cancel\")","True",()=>Observe("cancel"));
+    Check("stamp","Observe(\"stamp\")","utc",()=>Observe("stamp"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

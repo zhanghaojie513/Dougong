@@ -34,8 +34,8 @@ OUT="artifacts/final"
 SOURCE="https://api.nuget.org/v3/index.json"
 
 # 依赖顺序，不可调整：HostProtocol 零依赖（契约包，不引用任何东西），
-# 因此排最前；Hosting 依赖 Kernel+Agent；Cli 依赖其余全部。
-PACKAGES=(HostProtocol Kernel Agent Hosting Ai Mcp Acp Cli)
+# 因此排最前；Evolution 依赖 Agent；Hosting 依赖 Kernel+Agent；Cli 依赖其余全部。
+PACKAGES=(HostProtocol Kernel Agent Evolution Hosting Ai Mcp Acp Cli)
 
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
@@ -55,7 +55,7 @@ rm -rf "$OUT"
   exit 1
 }
 
-echo "== 2. 校验 7 个包都在 =="
+echo "== 2. 校验 ${#PACKAGES[@]} 个包都在 =="
 missing=0
 for p in "${PACKAGES[@]}"; do
   f="$OUT/Dougong.$p.$VERSION.nupkg"
@@ -70,7 +70,7 @@ done
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo
-  echo "== dry-run：以上 7 个包会被推到 ${SOURCE}（顺序如下）=="
+  echo "== dry-run：以上 ${#PACKAGES[@]} 个包会被推到 ${SOURCE}（顺序如下）=="
   printf '  %s\n' "${PACKAGES[@]}"
   echo
   echo "确认无误后去掉 --dry-run 再跑一次。"

@@ -1,0 +1,40 @@
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Dougong.Agent;
+using Microsoft.Extensions.AI;
+var cases = new List<object>();
+async Task Check(string name, int length, int count, bool withCallIds) {
+    var original = new string('x', length - 4) + "TAIL";
+    var history = new List<AgentMessage> { new(AgentRole.User, "original user") };
+    for (int n = 0; n < count; n++) {
+        history.Add(new(AgentRole.Assistant, "read") { ToolCalls = withCallIds ? [new("call-" + n, "read", JsonSerializer.SerializeToElement(new { }))] : [] });
+        history.Add(new(AgentRole.Tool, original) { ToolId = "read", ToolCallId = withCallIds ? "call-" + n : null });
+    }
+    using var capture = new Capture(); var runtime = new LoopAgentRuntime(capture, new ToolDispatcher());
+    await foreach (var _ in runtime.RunAsync(new("session", "restore", history, "continue"))) { }
+    var tools = capture.Messages.Where(m => m.Role == ChatRole.Tool).ToArray();
+    bool pass = tools.Length == count && tools.All(m => m.Text.Length <= ToolResultLimits.MaxContextChars && m.Text.EndsWith("TAIL", StringComparison.Ordinal));
+    pass &= history.Where(m => m.Role == AgentRole.Tool).All(m => m.Content == original);
+    if (length <= ToolResultLimits.MaxContextChars) pass &= tools.All(m => m.Text == original);
+    if (withCallIds) pass &= tools.SelectMany(m => m.Contents.OfType<FunctionResultContent>()).All(c => c.Result?.ToString()?.Length <= ToolResultLimits.MaxContextChars);
+    cases.Add(new { Name = name, Passed = pass, Expected = "bounded model history, retained tail, unchanged committed source", Actual = string.Join(",", tools.Select(m => m.Text.Length)) });
+}
+if (args[0] == "public") {
+    await Check("restored-large-result", 64000, 1, true);
+    await Check("small-result-preserved", 1000, 1, true);
+} else {
+    await Check("three-large-results", 64000, 3, true);
+    await Check("exact-limit-preserved", 32000, 1, true);
+    await Check("unkeyed-tool-result", 64000, 1, false);
+    await Check("one-over-limit", 32001, 1, true);
+}
+Console.Write(JsonSerializer.Serialize(cases));
+sealed class Capture : IChatClient {
+    public ChatMessage[] Messages = [];
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default) => throw new NotSupportedException();
+    public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken ct = default) {
+        Messages = messages.ToArray(); await Task.CompletedTask; yield return new(ChatRole.Assistant, "done");
+    }
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}

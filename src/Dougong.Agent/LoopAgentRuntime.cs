@@ -50,6 +50,10 @@ public sealed class LoopAgentRuntime : IAgentRuntime
     /// </remarks>
     public IMemoryInjector? Memory { get; init; }
 
+    /// <summary>Builds temporary user context once per RunAsync. Never persisted or summarized.
+    /// Exceptions stop the run; cancellation propagates. Retries reuse the same snapshot.</summary>
+    public Func<AgentRunRequest, CancellationToken, ValueTask<string?>>? UserContext { get; init; }
+
     /// <summary>
     /// 当前工作区。memory 注入按它过滤作用域。
     /// </summary>
@@ -297,7 +301,25 @@ public sealed class LoopAgentRuntime : IAgentRuntime
         // 在一次 run 里白白复制整个历史数组——5000 条时约 40KB 的无谓分配。
         // 后续所有读取都是只读，压缩路径也是返回新列表再赋值，因此原数组不会被改。
         IReadOnlyList<AgentMessage> baseline = request.History;
-        var history = BuildHistory(baseline, request.UserInput);
+        string? userContext = null;
+        Exception? contextFailure = null;
+        try
+        {
+            if (UserContext is not null)
+                userContext = await UserContext(request, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception ex) { contextFailure = ex; }
+        if (contextFailure is not null)
+        {
+            yield return await FinishAsync(AgentRunOutcome.Failed,
+                "本轮上下文组装失败：" + contextFailure.Message, cancellationToken).ConfigureAwait(false);
+            yield break;
+        }
+        var contextMessageCount = string.IsNullOrWhiteSpace(userContext) ? 0 : 1;
+        var temporaryTokens = contextMessageCount == 0 ? 0 : TokenBudget.Estimate(userContext!) + TokenBudget.Estimate(request.UserInput);
+        var history = BuildHistory(baseline, request.UserInput, userContext);
         // 循环内追加的交互从这一下标开始；压缩时只替换它之前的前缀。
         var tailStart = history.Count;
 
@@ -344,7 +366,8 @@ public sealed class LoopAgentRuntime : IAgentRuntime
                     .ConfigureAwait(false);
 
                 var breakdown = ContextBreakdown.Measure(
-                    systemPrompt, tools, baseline);
+                    systemPrompt, tools, contextMessageCount == 0 ? baseline :
+                        baseline.Concat(new[] { new AgentMessage(AgentRole.User, userContext!), new AgentMessage(AgentRole.User, request.UserInput) }).ToArray());
 
                 // 提示规模变了就作废旧锚点：provider 的 inputTokens 包含
                 // 系统提示与工具 schema，两者任一变化都让它不再是同一份测量的基准。
@@ -389,7 +412,7 @@ public sealed class LoopAgentRuntime : IAgentRuntime
             // 每轮调用模型前检查预算。压缩失败不中断运行——见类型注释。
             if (_limits is not null && _compactor is not null)
             {
-                var compaction = await TryCompactAsync(baseline, cancellationToken)
+                var compaction = await TryCompactAsync(baseline, cancellationToken, temporaryTokens: temporaryTokens)
                     .ConfigureAwait(false);
                 if (compaction.Event is not null) yield return compaction.Event;
 
@@ -402,10 +425,10 @@ public sealed class LoopAgentRuntime : IAgentRuntime
                     // 只替换前缀：[基线转换后...] + [本轮用户输入 ... 尾部追加]
                     // 尾部（循环内产生的 assistant/tool 交互）原样保留，
                     // 它们是当前工作上下文，且必须成对存在。
-                    var rebuilt = BuildHistory(baseline, request.UserInput);
+                    var rebuilt = BuildHistory(baseline, request.UserInput, userContext);
                     rebuilt.AddRange(history.Skip(tailStart));
                     history = rebuilt;
-                    tailStart = baseline.Count + 1;
+                    tailStart = baseline.Count + 1 + contextMessageCount;
                 }
             }
             // 聚合本轮流式输出：文本直接投影，函数调用按 ID 收集完整参数。
@@ -586,7 +609,7 @@ public sealed class LoopAgentRuntime : IAgentRuntime
                         if (overflowFailure is not null)
                         {
                             var recovered = await TryOverflowRecoveryAsync(
-                                overflowFailure, baseline, cancellationToken, overflowRecoveryUsed)
+                                overflowFailure, baseline, cancellationToken, overflowRecoveryUsed, temporaryTokens)
                                 .ConfigureAwait(false);
 
                             if (recovered.Event is not null) yield return recovered.Event;
@@ -603,10 +626,10 @@ public sealed class LoopAgentRuntime : IAgentRuntime
                                 // 这个坑实测踩到过，日志里表现为"重试只发生了一次"。
                                 overflowRecoveryUsed = true;
                                 baseline = shrunk;
-                                var rebuilt = BuildHistory(baseline, request.UserInput);
+                                var rebuilt = BuildHistory(baseline, request.UserInput, userContext);
                                 rebuilt.AddRange(history.Skip(tailStart));
                                 history = rebuilt;
-                                tailStart = baseline.Count + 1;
+                                tailStart = baseline.Count + 1 + contextMessageCount;
                                 round--;
                                 restartRound = true;
                                 break;
@@ -689,9 +712,10 @@ public sealed class LoopAgentRuntime : IAgentRuntime
                                     // 因此这里保留"最近一次完整字典快照"的序列化原文，
                                     // 并在派发前重新解析——语义等价于拼接后解析。
                                     var id = functionCall.CallId;
-                                    if (string.IsNullOrEmpty(id))
+                                    // A wire mapping error must not become an empty no-argument call.
+                                    if (string.IsNullOrEmpty(id) || functionCall.Exception is not null)
                                     {
-                                        calls.Add(new PendingCall(string.Empty, functionCall.Name,
+                                        calls.Add(new PendingCall(id ?? string.Empty, functionCall.Name,
                                             [], IsMalformed: true, Fragments: null));
                                         break;
                                     }
@@ -1320,10 +1344,11 @@ public sealed class LoopAgentRuntime : IAgentRuntime
     /// 见 <see cref="BuildRequestMessages"/>。
     /// </remarks>
     private static List<ChatMessage> BuildHistory(
-        IReadOnlyList<AgentMessage> baseline, string userInput)
+        IReadOnlyList<AgentMessage> baseline, string userInput, string? userContext = null)
     {
         var history = new List<ChatMessage>(baseline.Count + 1);
         foreach (var message in baseline) history.Add(ToChatMessage(message));
+        if (!string.IsNullOrWhiteSpace(userContext)) history.Add(new ChatMessage(ChatRole.User, userContext));
         history.Add(new ChatMessage(ChatRole.User, userInput));
         return history;
     }
@@ -1548,7 +1573,7 @@ public sealed class LoopAgentRuntime : IAgentRuntime
             ContextOverflowException overflow,
             IReadOnlyList<AgentMessage> baseline,
             CancellationToken cancellationToken,
-            bool alreadyUsed)
+            bool alreadyUsed, int temporaryTokens = 0)
     {
         // 原始错误文本：默认就用它，任何一步失败都以它为最终说明。
         var providerText = overflow.ProviderError is { } original
@@ -1571,7 +1596,7 @@ public sealed class LoopAgentRuntime : IAgentRuntime
         var before = TokenBudget.Estimate(baseline);
         // **force: true**——provider 已判定溢出，说明窗口配置不可信。
         // 按那个窗口算阈值会得出"不需要压"，恢复就成了空转。
-        var compaction = await TryCompactAsync(baseline, cancellationToken, force: true)
+        var compaction = await TryCompactAsync(baseline, cancellationToken, force: true, temporaryTokens: temporaryTokens)
             .ConfigureAwait(false);
 
         // 压缩没成功：报原始错误，并带上压缩为何没成功（作为附加信息，不是主因）。
@@ -1603,11 +1628,13 @@ public sealed class LoopAgentRuntime : IAgentRuntime
         TryCompactAsync(
             IReadOnlyList<AgentMessage> baseline,
             CancellationToken cancellationToken,
-            bool force = false)
+            bool force = false, int temporaryTokens = 0)
     {
         try
         {
-            var plan = _compactor!.Plan(_limits!.ToInput(baseline), force);
+            var input = _limits!.ToInput(baseline);
+            input = input with { EstimateErrorTokens = checked(input.EstimateErrorTokens + temporaryTokens) };
+            var plan = _compactor!.Plan(input, force);
             if (plan is null) return (null, null);
 
             if (_summarize is null)

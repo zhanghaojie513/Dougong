@@ -1,0 +1,356 @@
+{
+  "Schema": "historical-corpus.v1",
+  "TaskSplitPolicy": "Two distinct repair commits/components per split. Existing consumed SkillDiscovery task excluded. Split assigned before model evaluation. Do not reassign based on model outcomes.",
+  "Tasks": [
+    {
+      "Id": "shell-home",
+      "Split": "development",
+      "IndependenceGroup": "fc866ac4d3b53098e3b3f554d566462317e457a6",
+      "Before": "a8b076c0a98b1e5e2a600d63387bbc5b5d171376",
+      "After": "fc866ac4d3b53098e3b3f554d566462317e457a6",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/ShellCommandPolicy.cs",
+        "Blob": "bf43a4c4540c9a07c2b414c1bddbf0c6be4ce12f",
+        "Sha256": "1360BD4E126A12BD99B1A28EA23F78C6E3A6580CAD6622ACEE2CB8F55DB1D441"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/ShellCommandPolicy.cs",
+        "Blob": "aa0e6f6565672cf1ca792d0e8175edf6ff6037f5",
+        "Sha256": "AAEF1BE5A8461BC6E6935D24CF8FF9B689C6462894FD471C8195B8ABE2C1F4A7"
+      },
+      "SupportRevision": "a8b076c0a98b1e5e2a600d63387bbc5b5d171376",
+      "SupportFiles": [],
+      "Contract": "Reject directory changes that use home expansion when their target cannot be statically proven inside the workspace. Preserve ordinary relative navigation, explicit workspace confinement and existing APIs. This policy is not an OS sandbox.",
+      "Driver": "drivers/shell-home.cs.txt",
+      "DriverSha256": "92F99D5857F913836D5E65D50ED8BA679D67AEB27A2DF4D39F1D221EEA50889B",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "home-expansion",
+          "relative-directory",
+          "parent-escape"
+        ],
+        "acceptance": [
+          "named-home",
+          "home-child",
+          "chain-home",
+          "nested-relative",
+          "ordinary-command",
+          "variable-target"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "home-expansion"
+        ],
+        "acceptance": [
+          "named-home",
+          "home-child",
+          "chain-home"
+        ]
+      }
+    },
+    {
+      "Id": "job-retention",
+      "Split": "development",
+      "IndependenceGroup": "3a65819d335f561e45acd0433dd605270354e4c0",
+      "Before": "603fb6e8ae39075ec0b3b8a8d0539138d33ba89d",
+      "After": "3a65819d335f561e45acd0433dd605270354e4c0",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/JobRegistry.cs",
+        "Blob": "8410e6930f1f78efcebfbb966ac2559bd8df20d8",
+        "Sha256": "6169310BBC8E916DC038E684FE686D1122A69764C4FADE713C626FFF128AE877"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/JobRegistry.cs",
+        "Blob": "e21fa43dd23cfcb90fa55aa85115a9ea3ba92788",
+        "Sha256": "C9DB6C9F6E850290EDE5CC377FBE71FB82AC7C4719B6BF0FC278C75E39276B0A"
+      },
+      "SupportRevision": "603fb6e8ae39075ec0b3b8a8d0539138d33ba89d",
+      "SupportFiles": [],
+      "Contract": "Finished background jobs must remain readable until explicitly consumed. Starting another job or listing jobs must not consume unread results, including zero-output jobs. Preserve owner isolation and pruning of consumed jobs.",
+      "Driver": "drivers/job-retention.cs.txt",
+      "DriverSha256": "0CCE5747734495BEE43F0C4F8B5078BB49AF6BADDBEBB652904079C2A7A05055",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "unread-zero-retained",
+          "consumed-zero-pruned",
+          "owner-isolation"
+        ],
+        "acceptance": [
+          "listing-not-consumption",
+          "consumed-other-owner-retained",
+          "unread-output-retained",
+          "unknown-id-rejected"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "unread-zero-retained"
+        ],
+        "acceptance": [
+          "listing-not-consumption",
+          "unread-output-retained"
+        ]
+      }
+    },
+    {
+      "Id": "preset-unknown",
+      "Split": "validation",
+      "IndependenceGroup": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "Before": "61fede2460350400de6a5fd46cdd3388ddc716e5",
+      "After": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/PermissionPresets.cs",
+        "Blob": "090c51aa85b2b3e07cf748dec63a1fcc10b2561f",
+        "Sha256": "B4EFB94F1DA7E5C013D0A3080112A2AE8CE4EAD82677D58FF3F03B8DCDA46A46"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/PermissionPresets.cs",
+        "Blob": "69de00c22d9a939a80c0c87e783319da967347bf",
+        "Sha256": "96B0EB2ADC05AFCCEDCA15E72151DEDA393B23D48780AF677662FA643449D9FE"
+      },
+      "SupportRevision": "61fede2460350400de6a5fd46cdd3388ddc716e5",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolApprover.cs",
+          "Blob": "b46c35b42a9f809222ae68c11dcff60977f73f9b",
+          "Sha256": "70223F3250B0E7C86F26F2FEC0CDA22C71F30F4DA04B1CFC336BE5DF4C3E71C6"
+        }
+      ],
+      "Contract": "The unattended preset may skip entry approval only for known permissions. Unknown permissions must be delegated to the inner approver and preserve its allow or deny decision. Preserve other preset behavior and public APIs.",
+      "Driver": "drivers/preset-unknown.cs.txt",
+      "DriverSha256": "9B09CB1EE0DC74D17B0446C4ED3AABE5EDCFC1A8B5F24D1D372C33E44A8C5988",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "unknown-unattended-delegated",
+          "known-unattended-skipped",
+          "always-asks-inner"
+        ],
+        "acceptance": [
+          "unknown-execute-delegated",
+          "unknown-inner-can-allow",
+          "known-write-skipped",
+          "interactive-inert-skipped",
+          "interactive-read-delegated"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "unknown-unattended-delegated"
+        ],
+        "acceptance": [
+          "unknown-execute-delegated",
+          "unknown-inner-can-allow"
+        ]
+      }
+    },
+    {
+      "Id": "overflow-specificity",
+      "Split": "validation",
+      "IndependenceGroup": "91247f803e63a5bffd67dcf7c0d4f9ad6271ae0d",
+      "Before": "3bd236d574280d6e0ae96e17a0902aeaef9d6f7b",
+      "After": "91247f803e63a5bffd67dcf7c0d4f9ad6271ae0d",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/ContextOverflowDetector.cs",
+        "Blob": "4caf7d987c1a99641dfc00bbebda3e8a2e1c08d2",
+        "Sha256": "FEC1B9471DC47452C0688555668FE422102B08440D3AACF12EC00D64A9B3FA66"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/ContextOverflowDetector.cs",
+        "Blob": "e1eda3bfc0af226528b05f3924d7c1ea0ba1962c",
+        "Sha256": "1AB920ED4EF9304134FCDDB69E478AA640357C95914F7E0AB1BF78691DC40B71"
+      },
+      "SupportRevision": "3bd236d574280d6e0ae96e17a0902aeaef9d6f7b",
+      "SupportFiles": [],
+      "Contract": "Do not classify ambiguous token-limit messages as context overflow. Input-context-specific errors should still be recognized; rate limits and output-only limits must not trigger context compaction. Preserve null handling and existing APIs.",
+      "Driver": "drivers/overflow-specificity.cs.txt",
+      "DriverSha256": "78E9614187D86A8168E7FA2199AD6C79296921EB9D84814D64439E62FDAD2AD6",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "bare-token-error",
+          "explicit-prompt",
+          "ordinary-parameter-error"
+        ],
+        "acceptance": [
+          "output-limit-only",
+          "ambiguous-exceeds",
+          "context-object",
+          "structured-context",
+          "context-sentence",
+          "rate-limit",
+          "empty"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "bare-token-error"
+        ],
+        "acceptance": [
+          "output-limit-only",
+          "ambiguous-exceeds",
+          "context-sentence",
+          "rate-limit"
+        ]
+      }
+    },
+    {
+      "Id": "stream-disposal",
+      "Split": "final-holdout",
+      "IndependenceGroup": "7df79b9d3a5c5f9e9324b34215c813b0365cb6f5",
+      "Before": "54f982f67df1b497d55d3f9a615368fbd8fb1ffd",
+      "After": "7df79b9d3a5c5f9e9324b34215c813b0365cb6f5",
+      "TargetBefore": {
+        "Path": "src/Dougong.Ai/UsageLedger.cs",
+        "Blob": "26b942901619db8daa064c951b49f6e0d585f06f",
+        "Sha256": "A1BDEFEC774AFE5D4AB63F1B5E151EB96B7D08E8519708BB857ED0D7DC6D2ACB"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Ai/UsageLedger.cs",
+        "Blob": "a6c0ec87142a72482fa34635aedba0ea1ab0e439",
+        "Sha256": "067C0C00AA7CBC34A27FD1E04C79C312448E30FCAA7CB535242B735A790D3109"
+      },
+      "SupportRevision": "54f982f67df1b497d55d3f9a615368fbd8fb1ffd",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Ai/ChatProtocol.cs",
+          "Blob": "819070e2b11fc85891bd6ec30c6ecad0c5a6f59c",
+          "Sha256": "CB492D0895400BB73DDDEC7FCC05507583D269225EEB63ACAF4CD5E2E69434A1"
+        },
+        {
+          "Path": "src/Dougong.Ai/UsageFailureKind.cs",
+          "Blob": "47774c5bf3380542a480bd8d75487134cb79a534",
+          "Sha256": "3C61E4CA39FB312B9DBB7DD081330041E155E3AF194CE39EBC12D13790FB7800"
+        },
+        {
+          "Path": "src/Dougong.Ai/UsageFailureClassifier.cs",
+          "Blob": "2b4fb75efa3126efc590eb3bfdac0f842e003951",
+          "Sha256": "E5EADB6EFD10AC8BDA79E9B3A427D9C5979F4027C77C2FA44DE69CADF3020D71"
+        },
+        {
+          "Path": "src/Dougong.Ai/InvalidWireResponseException.cs",
+          "Blob": "b48ff52115c702c53e8a777015c337702027f68d",
+          "Sha256": "7D27AAA054E86986E0A43D50CDA65DB5C9D04D78C8144B81925CC3F9AC97EB5F"
+        },
+        {
+          "Path": "src/Dougong.Ai/DougongTelemetry.cs",
+          "Blob": "e4168ed7a7cfa4900e5655712de90536b9b05947",
+          "Sha256": "293F6A4DC7116FD5DD4BA606289291237A0295CA1307345F6AAC233EAAB48DB5"
+        }
+      ],
+      "Contract": "Every model invocation must produce exactly one usage record, including when a streaming consumer stops early or disposes the iterator. Preserve any usage already reported, distinguish unknown usage from zero, and retain normal completion, failure, cancellation and non-streaming behavior.",
+      "Driver": "drivers/stream-disposal.cs.txt",
+      "DriverSha256": "F5C25DAA6FA07AF67623A89760D4A8219219BF3A752173BFA2C7B7137B3DB970",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Cases": {
+        "public": [
+          "partial-unreported-recorded",
+          "full-stream-recorded",
+          "failure-recorded-once"
+        ],
+        "acceptance": [
+          "partial-reported-preserved",
+          "explicit-disposal-recorded",
+          "cancellation-recorded-once",
+          "nonstream-unchanged",
+          "empty-stream-recorded"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "partial-unreported-recorded"
+        ],
+        "acceptance": [
+          "partial-reported-preserved",
+          "explicit-disposal-recorded"
+        ]
+      }
+    },
+    {
+      "Id": "session-busy",
+      "Split": "final-holdout",
+      "IndependenceGroup": "8fda22888f765cef04eaed948a0fc8e6106c4aaa",
+      "Before": "aaa1aadee630ed7b0edf3bf68b6fd1c011c16b23",
+      "After": "8fda22888f765cef04eaed948a0fc8e6106c4aaa",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/SessionBranch.cs",
+        "Blob": "b5382180738c53f7bfdfa3c4c4335b5560be9636",
+        "Sha256": "5FD30991CEAF44B6273E43DEB8008EA00130B7EA7206D96E058D6ACFBC18CEC6"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/SessionBranch.cs",
+        "Blob": "dd023f582d3f7c233f086cbbd8ae77f04bd5c2c8",
+        "Sha256": "756CBE6C7414D8570B22E6099D47FDEC503ABFB8935CB04497BD120D27D7E2D7"
+      },
+      "SupportRevision": "aaa1aadee630ed7b0edf3bf68b6fd1c011c16b23",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/SessionRecordReader.cs",
+          "Blob": "3b048a802f4deb1deb8f5c7a81aad906a307b53a",
+          "Sha256": "9D323A46C5706DDD68A9BE2A03E4C84A69FE761B8F3ACD3CAA7969E5C9374A07"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionFormat.cs",
+          "Blob": "304b954c71a0194c596be6910260249c087aa93e",
+          "Sha256": "1341A36DB82F523B7B7112B74DBD2116E8D6073B0D76045FD23F19C55EE59B5D"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentStore.cs",
+          "Blob": "c0b62e00c734fb5384c335bf0c50240bed3d9bfe",
+          "Sha256": "0300E68E24FDE03FC6FA8925ECF07434E76B7FDA4931791431B617FC8D891155"
+        }
+      ],
+      "Contract": "A session log temporarily unreadable because another writer holds its file lease is not a corrupt sequence. List it with a separate IsUnreadable indication while preserving genuine gap detection and normal statistics after the lease is released. Preserve the existing SessionSummary constructor.",
+      "Driver": "drivers/session-busy.cs.txt",
+      "DriverSha256": "BCE89F3906C48F5AA6E0F8FE95BBE44128EFDF469F297CF8757F3AA6B735BAA2",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "busy-not-gap",
+          "busy-marked-unreadable",
+          "normal-log"
+        ],
+        "acceptance": [
+          "real-sequence-gap",
+          "busy-still-listed",
+          "busy-zero-records-without-corruption",
+          "released-log-readable",
+          "summary-constructor-preserved"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "busy-not-gap",
+          "busy-marked-unreadable"
+        ],
+        "acceptance": [
+          "busy-zero-records-without-corruption"
+        ]
+      }
+    }
+  ],
+  "FrozenWorkflow": {
+    "ReferenceRun": "20261207-023103-history-82cfc881",
+    "Version": "budget-reminder.v1",
+    "PolicySha256": "2FB92922D2144AB6FB9C629D4665D02418CF984B80A3A503F78DC7A6E366AC37",
+    "SystemHash": "58BDB7DD649E1F1A555CBBD587090BCF7BD684B072538BE3EADAFA59B110C4D6",
+    "SourceFile": "../HistoricalWorkflow.cs",
+    "SourceSha256": "9F51EB619492B55A791553A3AE2DF7AA245C5343BB8BFD6B21C811B5B2BF5901",
+    "Budget": {
+      "Seconds": 180,
+      "Rounds": 12,
+      "ModelCalls": 12,
+      "PublicVerifications": 2
+    }
+  }
+}

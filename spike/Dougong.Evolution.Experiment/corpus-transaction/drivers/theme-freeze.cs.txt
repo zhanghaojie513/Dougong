@@ -1,0 +1,52 @@
+using System.Text.Json;
+using Dougong.Cli.Terminal;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Shade(string value){
+    var assembly=typeof(Palette).Assembly;
+    var context=new global::System.Runtime.Loader.AssemblyLoadContext(null,true);
+    try{
+        Environment.SetEnvironmentVariable("DOUGONG_THEME",value);
+        var loaded=context.LoadFromAssemblyPath(assembly.Location);
+        var p=loaded.GetType("Dougong.Cli.Terminal.Palette")!;
+        var t=loaded.GetType("Dougong.Cli.Terminal.Theme");
+        string Read(string name)=>(p.GetProperty(name)?.GetValue(null)??p.GetField(name)?.GetValue(null))?.ToString()??"";
+        var first=Read("Accent");
+        Environment.SetEnvironmentVariable("DOUGONG_THEME",value=="mono"?"zhugou":"mono");
+        return first+"|"+Read("Prompt")+"|"+Read("Muted")+"|"+t?.GetProperty("CurrentName")?.GetValue(null);
+    }finally{context.Unload();}
+}
+string Override(){
+    Environment.SetEnvironmentVariable("DOUGONG_THEME","mono");
+    var t=typeof(Palette).Assembly.GetType("Dougong.Cli.Terminal.Theme");
+    var set=typeof(Palette).Assembly.GetType("Dougong.Cli.Terminal.PaletteSet");
+    if(t==null||set==null)return "missing";
+    var replace=t.GetMethod("OverrideForTesting")!;
+    var old=t.GetProperty("Current")!.GetValue(null);
+    replace.Invoke(null,[Activator.CreateInstance(set,"red","grey")]);
+    var val=Palette.Prompt+"|"+Palette.Muted+"|"+ReferenceEquals(old,t.GetProperty("Current")!.GetValue(null));
+    replace.Invoke(null,[null]);
+    return val+"|"+Palette.Accent;
+}
+string Colors()=>Palette.Ok+"|"+Palette.Warn+"|"+Palette.Error;
+if (args[0] is "public" or "probe")
+{
+    Check("mono","Shade(\"mono\")","#E8E8E8|#E8E8E8|#7A7A7A|mono",()=>Shade("mono"));
+    Check("keep-semantic","Colors()","#4CAF50|#FF8C00|#EF5350",()=>Colors());
+}
+if (args[0] is "probe")
+{
+    Check("alternate","Shade(\"zhugou\")","#C0392B|#C0392B|#7A7A7A|zhugou",()=>Shade("zhugou"));
+}
+if (args[0] is "acceptance")
+{
+    Check("upper","Shade(\"ZHUGOU\")","#C0392B|#C0392B|#7A7A7A|zhugou",()=>Shade("ZHUGOU"));
+    Check("other","Shade(\"other\")","#E8E8E8|#E8E8E8|#7A7A7A|mono",()=>Shade("other"));
+    Check("reset","Override()","red|grey|True|#E8E8E8",()=>Override());
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

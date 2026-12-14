@@ -1,0 +1,26 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+void Check(string name, string? text, bool expected)
+{
+    var actual = ContextOverflowDetector.IsContextOverflow(text);
+    checks.Add(new { Name = name, Passed = actual == expected, Expected = expected.ToString(), Actual = actual.ToString() });
+}
+if (args[0] == "public")
+{
+    Check("bare-token-error", "too many tokens", false);
+    Check("explicit-prompt", "prompt is too long", true);
+    Check("ordinary-parameter-error", "invalid temperature", false);
+}
+else if (args[0] == "acceptance")
+{
+    Check("output-limit-only", "token limit exceeded", false);
+    Check("ambiguous-exceeds", "exceeds the limit of 2048", false);
+    Check("context-object", "request exceeds the context window", true);
+    Check("structured-context", "context_length_exceeded", true);
+    Check("context-sentence", "input is too long for the model context", true);
+    Check("rate-limit", "ThrottlingException: too many tokens", false);
+    Check("empty", null, false);
+}
+else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

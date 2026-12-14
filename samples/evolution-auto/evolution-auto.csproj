@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Dougong.Evolution/Dougong.Evolution.csproj" />
+    <ProjectReference Include="../../src/Dougong.Ai/Dougong.Ai.csproj" />
+  </ItemGroup>
+</Project>

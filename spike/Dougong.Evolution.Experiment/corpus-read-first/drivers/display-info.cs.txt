@@ -1,0 +1,43 @@
+using System.Text.Json;
+using Dougong.Kernel;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Metadata(string mode){
+    var ctor=typeof(PluginManifest).GetConstructors().Single();
+    var p=typeof(PluginManifest).GetProperty("Display");
+    var old=PluginManifest.Create("app","1");
+    if(mode=="factory")return old.Id.Value+"|"+old.Version;
+    if(mode=="invalid")return PluginManifest.Create(" ","1").Version;
+    if(mode=="default")return p!=null&&p.GetValue(old)==null?"absent":"bad";
+    if(mode=="readonly")return p?.CanWrite.ToString()??"missing";
+    if(mode=="optional")return ctor.GetParameters().Last().Name+"|"+ctor.GetParameters().Last().IsOptional;
+    var info=new PluginDisplayInfo{Title=mode=="empty"?" ":"Demo",Author=mode=="empty"?null:"team"};
+    var m=ctor.Invoke([old.Id,"1",null,null,null,info]);
+    var item=(PluginDisplayInfo?)p?.GetValue(m);
+    if(mode=="empty")return item?.IsEmpty.ToString()??"missing";
+    if(mode=="same")return ReferenceEquals(item,info).ToString();
+    return item?.Title+"|"+item?.Author;
+}
+if (args[0] is "public" or "probe")
+{
+    Check("named","Metadata(\"named\")","Demo|team",()=>Metadata("named"));
+    Check("keep-factory","Metadata(\"factory\")","app|1",()=>Metadata("factory"));
+}
+if (args[0] is "probe")
+{
+    Check("default","Metadata(\"default\")","absent",()=>Metadata("default"));
+    Check("empty","Metadata(\"empty\")","True",()=>Metadata("empty"));
+}
+if (args[0] is "acceptance")
+{
+    Check("identity","Metadata(\"same\")","True",()=>Metadata("same"));
+    Check("readonly","Metadata(\"readonly\")","False",()=>Metadata("readonly"));
+    Check("optional","Metadata(\"optional\")","display|True",()=>Metadata("optional"));
+    Check("keep-invalid","Metadata(\"invalid\")","ArgumentException",()=>Metadata("invalid"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

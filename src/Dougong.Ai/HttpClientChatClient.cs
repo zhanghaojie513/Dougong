@@ -53,10 +53,14 @@ public sealed class HttpClientChatClient : IChatClient
         // 不会出现流式正确、非流式漏字段的双实现漂移。
         var contents = new List<AIContent>();
         UsageDetails? usage = null;
+        ChatFinishReason? finish = null;
+        AdditionalPropertiesDictionary? metadata = null;
 
         await foreach (var update in GetStreamingResponseAsync(messages, options, cancellationToken)
             .ConfigureAwait(false))
         {
+            if (update.FinishReason is { } reason) finish = reason;
+            if (update.AdditionalProperties is { } properties) metadata = properties;
             foreach (var content in update.Contents)
             {
                 // 用量走标准的 UsageContent，而不是自定义附加属性：
@@ -70,7 +74,7 @@ public sealed class HttpClientChatClient : IChatClient
         }
 
         var message = new ChatMessage(ChatRole.Assistant, contents);
-        return new ChatResponse(message) { Usage = usage };
+        return new ChatResponse(message) { Usage = usage, FinishReason = finish, ModelId = _model, AdditionalProperties = metadata };
     }
 
     public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -168,6 +172,31 @@ public sealed class HttpClientChatClient : IChatClient
         foreach (var update in flushed) yield return update;
         decodedContentCount += flushed.Count;
 
+        // Terminal facts must reach standard middleware, including when later validation rejects an empty response.
+        // This update carries no assistant text or tool calls and never changes the request's output limit.
+        if (sawTerminalSignal || decoder.IsTerminal)
+        {
+            var raw = decoder.StopReason;
+            ChatFinishReason? finish = raw switch
+            {
+                "max_tokens" or "length" => ChatFinishReason.Length,
+                "tool_use" or "tool_calls" => ChatFinishReason.ToolCalls,
+                "end_turn" or "stop" or "stop_sequence" => ChatFinishReason.Stop,
+                "content_filter" => ChatFinishReason.ContentFilter,
+                null => null,
+                _ => new ChatFinishReason(raw),
+            };
+            int? requested = null;
+            foreach (var name in new[] { "max_tokens", "max_output_tokens", "max_completion_tokens" })
+                if (body[name] is JsonValue value && value.TryGetValue<int>(out var limit)) { requested = limit; break; }
+            yield return new ChatResponseUpdate(ChatRole.Assistant, decoder.Usage is { } terminalUsage ? [new UsageContent(terminalUsage)] : [])
+            {
+                ModelId = _model, FinishReason = finish,
+                AdditionalProperties = new() { ["dougong.stop-reason"] = raw, ["dougong.terminal-signal"] = true,
+                    ["dougong.maximum-output-tokens"] = requested, ["dougong.protocol"] = Protocol.ToString() },
+            };
+        }
+
         // **一条 SSE 负载都没看到** 且没有终结信号 ⇒ 响应体不是 SSE。
         // 常见的 200 + HTML 错误页、被中间设备改写的响应都属于这一类。
         // 有终结信号时允许零内容（模型确实可以什么都不说）。
@@ -189,7 +218,7 @@ public sealed class HttpClientChatClient : IChatClient
                 + "协议实现与该 provider 的实际输出不符。");
         }
 
-        if (decoder.Usage is { } usage)
+        if (!sawTerminalSignal && !decoder.IsTerminal && decoder.Usage is { } usage)
         {
             // 用量用标准的 UsageContent 承载：M.E.AI 的聚合与中间件认这个类型，
             // 自定义附加属性对它们不可见，账目会静默丢失。

@@ -3,7 +3,7 @@
 > **给下一个会话的起点。** 只写"现在在哪、差什么、怎么接"。
 > 设计理由看代码注释，不要去翻旧对话。
 >
-> 最后更新：2026-11-26，`main` @ `cbc499f`，工作区干净、与远端同步。
+> 最后更新：2026-12-14。`0.2.0-alpha.6` 已发布并通过发布后验证，详见末尾。
 
 ---
 
@@ -11,12 +11,12 @@
 
 ```bash
 cd /Users/zhanghaojie/项目/my/dougong
-git status                 # 应当干净
+git status                 # 提交后应干净
 dotnet --version           # 应当 11.0.100
 bash scripts/all-checks.sh # 见第四节"已知红项"
 ```
 
-**当前版本：`0.2.0-alpha.1`，目标框架 `net11.0`，已发到 nuget.org。**
+**当前源码版本：`0.2.0-alpha.6`，目标框架 `net11.0`。Auto Harness / `Dougong.Evolution` 已接入，9 个包已发布到 nuget.org 且发布后验证通过。若动版本号或 API 基线，仍先遵循用户授权。**
 
 ### 必须先做的决定
 
@@ -110,15 +110,9 @@ permission：默认不广播；多界面场景（Dock 浮动窗）发 permission
 
 ---
 
-## 四、已知红项
+## 四、本地验证状态
 
-| 套件 | 失败项 | 状态 |
-|---|---|---|
-| `tool-package-checks` | `version-not-already-published` | **预期**。`0.2.0-alpha.1` 已发布；准备下一版发布时升号。 |
-
-最近一次全量自检通过 81/82 套，单文件探针在 `osx-arm64` / `net11.0` 上单独验证通过，全部 8 个反证脚本（53/53 条用例）均已按预期变红。
-
-本次修复后，在 macOS 默认临时目录和嵌套符号链接临时目录下分别复验，`shell` 均通过 14/14 项（Windows 上跳过两条建链接的用例，为 12 项），`persistent-shell` 均通过 11/11 项。回归用例覆盖：链接目标的父目录也是链接、链接目标为相对路径、将 `sub` 子目录误报为初始工作目录，以及 shell 报出不存在的目录时比较得出"不相等"而不是抛异常。工作目录改成父目录、相对目标按进程当前目录解析这两种破坏均已反证会变红。
+2026-12-03 本地全量通过 83/83 套、198 项内核测试、ApiCompat 和 osx-arm64 单文件发布探针。该记录对应 `.3` 发布前验证；`.3` 现已发布，当前工作版本为 `.4`。
 
 ### ⚠️ CI 目前是停摆的
 
@@ -197,3 +191,79 @@ perl `setpgrp` + 按组杀，写完也在 macOS 验过。然后做决定性实�
 2. **Windows / Linux 平台上 net11 未验证**（因 CI 停摆）。
 3. **能力清单里剩下的 ⬜/🟡 都等具体场景**——见
    `docs/dsh-capability-progress.md` 表头的说明。没有真实需求时不要按清单硬推。
+
+## 2026-12-03 项目决策记忆
+
+用户已明确批准将 SDK 源码与桌面端依赖升到 0.2.0-alpha.3，API 兼容检查继续使用既有发布基线。
+
+新增 ProjectDecisionMemoryStore、来源与修订模型，以及 project_memory_search/read/propose 工具。候选修订在审核前保留旧的有效决策，停用后退出召回。历史保留原文摘录，写入使用修订号前置条件和独占写租约。默认召回上限为 5 条、6000 字符。
+
+SDK 全量检查 83 套通过，内核测试 198/198，通过 ApiCompat 和单文件探针。新 project-memory 套件有 9 组检查，覆盖生命周期、并发、隔离、恢复、取消与真实工具派发。SDK 包位于 artifacts/project-memory；`.3` 已公开发布并由桌面端从 nuget.org 恢复验证。
+
+同组桌面端通过 NuGet 包接入，管理入口为设置的通用分区。用法见 docs/project-decision-memory.md。
+
+## 2026-12-04 结构化任务交接
+
+用户已批准 SDK 源码和桌面端依赖升至 `0.2.0-alpha.4`；API 基线保持原值，本轮未发布 NuGet，也未提交现有工作区改动。
+
+新增 TaskHandoffStore、TaskHandoffDraftBuilder、TaskHandoffWorkspace、TaskHandoffContinuation 及内容/快照/修订模型。真实会话生成草稿，用户补齐完成条件与下一步后确认。接续前比较 Git、文件摘要及精确决策修订，生成有界新会话输入。草稿不可接续，历史检查不代表本轮执行，引用资料不授予权限。
+
+ProjectDecisionMemoryStore 改为复用内部 RevisionJournal；公共 API 与日志格式保持兼容。已用公开 `.3` 写入启用/候选修订，再用 `.4` 读取并校验摘要及状态，兼容检查通过。
+
+`.4` 的 scripts/all-checks.sh 全量通过：84/84 套自检、198/198 项内核测试、ApiCompat、osx-arm64 单文件加载/卸载探针。新增 task-handoff 8 项，project-memory 9 项回归通过。正式版本本地包在 artifacts/task-handoff，早期 local 预览包留在 artifacts/handoff-preview，发布时勿混用。使用与边界见 docs/task-handoff.md。
+
+### `.4` 发布后核验（2026-12-04）
+
+用户已发布 `0.2.0-alpha.4`。8 个包均可从 nuget.org 下载，scripts/verify-release.sh 通过索引、公开 API 与行为检查；公开包各主程序集与 artifacts/task-handoff 中本地验证过的 DLL 摘要一致。README、入门安装命令与 Changelog 已更新为已发布状态。
+
+.4 版本已占用；在该旧版本下运行 all-checks.sh 时 `tool-package-checks/version-not-already-published` 报红属于已发布版本的预期提醒，不可为了让检查全绿而自动升版本。源码版本与 API 基线仍须遵守前述用户授权规则。
+
+桌面端发布后集成验证亦通过：使用独立临时包缓存与 HTTP 缓存、清除其他 NuGet 源及回退目录后，仅从 nuget.org 恢复完整 solution；已核实 Dougong 依赖的 `.nupkg.metadata` 来源均为公开源。随后 Release 构建 0 警告/0 错误，任务交接 21 项与项目决策记忆 13 项回归全通过。桌面端现可直接恢复公开 `.4` 依赖，无需本地 SDK 包源。
+
+## 2026-12-04 按任务自动上下文（本地预览，未选正式版本）
+
+新增 `TaskContextAssembler`，按非空当前任务检索当前工作区有效决策；候选不替代有效修订，停用退出召回。交接仅按显式精确关联读取并每轮复核，优先于自动决策；交接内容与复核保持原子完整，超预算整项省略。决策按最终包装+JSON的实际 UTF-16 长度二分裁剪，保留来源与省略原因、预算读数。见 `docs/task-context.md`。
+
+`LoopAgentRuntime.UserContext` 新增可选 init 钩子，每个 RunAsync 只取一次临时 user 消息，不持久化、不送入摘要，重试和工具轮复用本轮快照，压缩重建不会重复，压缩预算和用量估算计入它。异常明确失败，取消传播。
+
+同组桌面端已接通真实模型请求、IPC 和既有右栏上下文页；可排除精确修订、显式关联交接并查看来源/预算。接续路径只预填简短请求，交接正文每轮临时注入；只关联键/排除项/预算写入会话元数据。SDK 正式版本与 API 基线未动，桌面端正式依赖仍为公开 `.4`。本地集成需独立 `.5-local.1` 预览包与 `DougongSdkPreviewVersion` 参数，桌面端 `scripts/check-task-context-local.sh` 可复现。
+
+本机验证：独立预览 feed + 全新 NuGet 缓存恢复/Release构建退出0，7库 pack/ApiCompat退出0；上下文36项、桌面交接21项与记忆13项通过；SDK context-usage7、compaction20、overflow9、retry9、task-handoff8通过；SDK Release solution构建退出0，内核198/198通过。上下文原生界面已渲染检查浅/深主题和两种accent。测试模型为脚本模型，不宣称在线调用。
+
+云端曾成功收到 assembler v1/v2 全源码及SHA，但测试会话因模型配置503停止；最终v3转送遭 session not running，尚无独立云端通过结论。最终源码SHA与完整源码转运文件在 `/tmp/dougong-task-context-sdk-transfer.json`，需协调者恢复云端后继续验收。未提交、push或发布，保留全部原有WIP与Evolution实验目录。
+
+
+## 2026-12-07 按任务上下文最终复验
+
+此前“云端尚未通过”记录已由新结果取代：新 Cloud workspace 入口通过任务 task_148_0924 恢复验收，原样 assembler SHA198f4994…263fd6 对公开Agent `.4`，21/21通过；两次成功编译的mutation分别使5项与2项行为断言失败，恢复后21/21通过。详见 docs/task-context-cloud-verification.json 与 docs/task-context-parallel-plan.md。
+
+Mac 修复迟到响应/配置失败一致性后，追加接续必需交接预算边界：超预算创建拒绝，空会话重放重新验证与安装关联，运行前再次检查，必需策略随元数据保存。初始短输入不会在没有交接资料时静默送往模型。独立 `.5-local.2` feed/cache的整套solution Release构建0警告/0错误；上下文49、交接27、记忆13项通过，真实Host处理/IPC/Loop使用脚本模型验证。正式版本选择正在按第23行规则请求用户，未自动更改正式版本/API基线、发布或提交。
+
+## 2026-12-07 用户批准移除外接集成后升级 `.5`
+
+用户指示“先移除外接 PowerContext，再升级”，已执行：桌面专用面板、连接/Scope校验、远端工具注册、配置字段、测试IPC和测试工程均已移除；旧配置仅保留迁移过滤，不会按通用MCP启用。本地决策记忆、任务交接与按任务上下文继续保留；SDK本身的通用Mcp包不移除。完成移除后的预览54+27+13项通过后，将SDK源码与桌面实际依赖统一升到`0.2.0-alpha.5`，API基线保持原值。
+
+`.5` SDK scripts/all-checks.sh全量通过：84套自检、198项内核、ApiCompat及osx-arm64单文件探针。完整8包位于artifacts/task-context-release，尚未公开发布；桌面端已从该正式版本本地源恢复并构建，独立缓存位于artifacts/task-context-desktop-cache。未提交或push，不改Evolution实验。桌面移除适配器后不再直接依赖Dougong.Mcp，其通用MCP配置入口和本地记忆能力保留。
+
+桌面端最终scripts/all-checks.sh退出0：273项正向（上下文54、交接27、记忆13、架构94、UI85），148项反例全部符合预期。正式`.5`恢复图与实际Agent DLL/本地包一致，无外接记忆客户端依赖。SDK脚本/桌面脚本均完成，不存在待跑项。版本与发布状态说明已同步README、入门文档、任务上下文及交接指南；`.5`包尚未公开发布，API基线未动，未提交或push。
+
+### `.5` 用户手动推送包准备
+
+用户要求“打包好我推送”。已运行 publish-nuget.sh --dry-run（exit0，仅打包），8个正式`.5`包位于artifacts/final；逐一核对ID/版本/SDK依赖、SHA256，Agent DLL与此前验证的release包一致。准备时nuget.org的8个`.5`版本均未占用。未实际执行push。
+
+artifacts/final/push-nuget.sh只推送当前SHA256SUMS校验通过的8包，按依赖顺序，不重建、不重打；从NUGET_API_KEY环境变量取key，支持--skip-duplicate重试。release-manifest.json保留包摘要与源码状态。用户在仓库根目录执行bash artifacts/final/push-nuget.sh即可；推送后再运行bash scripts/verify-release.sh 0.2.0-alpha.5核验公开源。修正发布脚本提示中的旧“7个包”为动态8包计数，发布流程逻辑未变。
+
+## 2026-12-14 发布完成
+
+当前版本统一升到 `0.2.0-alpha.6`。NuGet 上原有 8 个包的 `.5` 已占用，因此本次整套版本升级，而不是复用旧号；`Dougong.Evolution` 是首次发布的新包。
+
+发布脚本和验证脚本已加入 Evolution，依赖顺序为 HostProtocol → Kernel → Agent → Evolution → Hosting → Ai → Mcp → Acp → Cli。正式产物位于 `artifacts/final`，共 9 个包，并生成 `SHA256SUMS`、`release-manifest.json` 与只推送不重打的 `push-nuget.sh`。源码头为 `1f972a4`，打包时工作区含 53 个未提交条目。
+
+本地校验结果：
+
+- `bash scripts/publish-nuget.sh --dry-run` 通过，9 个包齐全。
+- `bash scripts/check-evolution.sh` 通过；Evolution 测试 155/155，独立包消费与程序集摘要校验通过。
+- CLI 从 `artifacts/final` 独立安装成功，`dougong --version` 输出 `0.2.0-alpha.6`。
+- `tool-package-checks` 全部通过；nuget.org 上 9 个 `.6` 版本均未被占用。
+
+用户已自行将 9 个包推送到 nuget.org。随后运行 `bash scripts/verify-release.sh 0.2.0-alpha.6 --wait`，索引、包内容、公开 API 与 `DougongHome` 行为检查全部通过；最终结果为 `RELEASE-VERIFY: ALL PASS`。

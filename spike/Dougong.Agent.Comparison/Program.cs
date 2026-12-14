@@ -56,6 +56,8 @@ public static class Program
         "mcp-reload",
         "mcp-server",
         "memory-cli",
+        "project-memory",
+        "task-handoff",
         "parity",
         "preference",
         "perf",
@@ -210,6 +212,12 @@ public static class Program
 
         if (args.FirstOrDefault() == "skill-l1")
             return await SkillL1Checks.RunAsync();
+
+        if (args.FirstOrDefault() == "task-handoff")
+            return await TaskHandoffChecks.RunAsync();
+
+        if (args.FirstOrDefault() == "project-memory")
+            return await ProjectMemoryChecks.RunAsync();
 
         if (args.FirstOrDefault() == "memory-cli")
             return await MemoryCliChecks.RunAsync();

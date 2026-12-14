@@ -1,0 +1,27 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+var policy = new ShellCommandPolicy();
+var root = Path.Combine(Path.GetTempPath(), "corpus-shell");
+void Check(string name, string command, bool expected)
+{
+    var actual = policy.Evaluate(command, root).Allowed;
+    checks.Add(new { Name = name, Passed = actual == expected, Expected = expected.ToString(), Actual = actual.ToString() });
+}
+if (args[0] == "public")
+{
+    Check("home-expansion", "cd ~", false);
+    Check("relative-directory", "cd child", true);
+    Check("parent-escape", "cd ..", false);
+}
+else if (args[0] == "acceptance")
+{
+    Check("named-home", "cd ~someone", false);
+    Check("home-child", "cd ~/child", false);
+    Check("chain-home", "cd child && cd ~", false);
+    Check("nested-relative", "cd child && cd nested", true);
+    Check("ordinary-command", "git status", true);
+    Check("variable-target", "cd $HOME", false);
+}
+else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

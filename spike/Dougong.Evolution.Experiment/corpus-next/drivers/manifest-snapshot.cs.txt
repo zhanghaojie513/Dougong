@@ -1,0 +1,17 @@
+using Dougong.Kernel;
+using System.Text.Json;
+var checks = new List<object>();
+void Check(string name, Action action) { try { action(); checks.Add(new { Name=name, Passed=true, Expected="contract satisfied", Actual="contract satisfied" }); } catch(Exception ex) { checks.Add(new { Name=name, Passed=false, Expected="contract satisfied", Actual=ex.GetType().Name+": "+ex.Message }); } }
+void Assert(bool value) { if (!value) throw new InvalidOperationException("assertion failed"); }
+void Unmodifiable<T>(IReadOnlyList<T> list,T replacement) { if(list is IList<T> mutable) { try { mutable[0]=replacement; } catch(NotSupportedException) { return; } throw new InvalidOperationException("exposed collection permits mutation"); } }
+if(args[0]=="public") {
+ Check("dependency-list-snapshot",()=>{ var source=new List<PluginId>{new("dep")};var m=new PluginManifest(new("p"),"1",dependsOn:source);source.Clear();Assert(m.DependsOn.Count==1); });
+ Check("null-collections",()=>{var m=new PluginManifest(new("p"),"1");Assert(m.DependsOn.Count==0&&m.RequiredServices.Count==0&&m.ContractVersions.Count==0);});
+ Check("version-validation",()=>{try{_ = new PluginManifest(new("p"),"");}catch(ArgumentException){return;}throw new InvalidOperationException("invalid version accepted");});
+} else if(args[0]=="acceptance") {
+ Check("service-array-snapshot",()=>{var a=new[]{new ServiceRequirement(typeof(string))};var m=new PluginManifest(new("p"),"1",a);a[0]=new(typeof(int));Assert(m.RequiredServices[0].ServiceType==typeof(string));});
+ Check("contract-list-snapshot",()=>{var a=new List<ContractVersion>{new("host","1.2")};var m=PluginManifest.CreateWithContracts("p","1",a);a.Clear();Assert(m.ContractVersions.Count==1&&m.ContractVersions[0].IsSatisfiedBy(new Version(1,3)));});
+ Check("exposed-dependencies-readonly",()=>{var m=new PluginManifest(new("p"),"1",dependsOn:new[]{new PluginId("dep")});Unmodifiable(m.DependsOn,new PluginId("other"));});
+ Check("factory-service-snapshot",()=>{var a=new[]{new ServiceRequirement(typeof(string))};var m=PluginManifest.Create("p","1",a);a[0]=new(typeof(int));Unmodifiable(m.RequiredServices,new ServiceRequirement(typeof(int)));Assert(m.RequiredServices[0].ServiceType==typeof(string));});
+} else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));

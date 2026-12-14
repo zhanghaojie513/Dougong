@@ -1,0 +1,414 @@
+{
+  "Schema": "historical-corpus-next.v1",
+  "TaskSplitPolicy": "Six new real defects from six commits; four development and two reserved validation tasks. Related file-coordination tasks share the development split. Assignment fixed before controls/model outcomes; no task reassignment based on results. Original consumed tasks and final holdout are excluded.",
+  "BaselinePlan": {
+    "Split": "development",
+    "Repeats": 2,
+    "ExpectedTrials": 8,
+    "Skill": "original repository-repair",
+    "Seconds": 180,
+    "Rounds": 12,
+    "ModelCalls": 12,
+    "Builds": 2,
+    "PublicVerifications": 2,
+    "AdaptiveRetries": false,
+    "NewCandidateGeneration": false,
+    "ValidationModelEvaluation": false,
+    "OriginalFinalHoldoutEvaluation": false
+  },
+  "FrozenWorkflow": {
+    "ReferenceRun": "20261207-023103-history-82cfc881",
+    "Version": "budget-reminder.v1",
+    "PolicySha256": "2FB92922D2144AB6FB9C629D4665D02418CF984B80A3A503F78DC7A6E366AC37",
+    "SystemHash": "58BDB7DD649E1F1A555CBBD587090BCF7BD684B072538BE3EADAFA59B110C4D6",
+    "SourceFile": "../corpus/../HistoricalWorkflow.cs",
+    "SourceSha256": "9F51EB619492B55A791553A3AE2DF7AA245C5343BB8BFD6B21C811B5B2BF5901",
+    "Budget": {
+      "Seconds": 180,
+      "Rounds": 12,
+      "ModelCalls": 12,
+      "PublicVerifications": 2
+    }
+  },
+  "ExcludedPriorCatalogHash": "C5717129AD34291A2488B57BEE5807463B5E0B329061A34FD7DFB420FE0F631A",
+  "Tasks": [
+    {
+      "Id": "manifest-snapshot",
+      "Split": "development",
+      "Family": "kernel-manifest",
+      "IndependenceGroup": "c65f5f6c4021fd7c4ce730886a5594ff0e471206",
+      "Before": "9daf81f1245c37071a5619ec5f3859b30199b6b3",
+      "After": "c65f5f6c4021fd7c4ce730886a5594ff0e471206",
+      "TargetBefore": {
+        "Path": "src/Dougong.Kernel/PluginManifest.cs",
+        "Blob": "68c1054f6a8156ee263a23f30d5d18e7d0cc98ae",
+        "Sha256": "F8D41170D6A6B730FF3A205B8521F1E456E4ED0FD321C656FD7F16DA00AF43B1"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Kernel/PluginManifest.cs",
+        "Blob": "fb6edf6953a140ee7b519bc08da6c4b63535f252",
+        "Sha256": "BEDF13A34C5ADEFB0C70BA35D46F4D2A073F4D83413C738937C0EC9857331F01"
+      },
+      "SupportRevision": "9daf81f1245c37071a5619ec5f3859b30199b6b3",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Kernel/PluginId.cs",
+          "Blob": "32078f0d4bbd25269747a326980c7d352bbc714c",
+          "Sha256": "2AF4FEA72E52FC0DC05E4863D1BD5226AD460667B709BFAC0084966B48007293"
+        }
+      ],
+      "Contract": "Plugin manifests must retain immutable snapshots of caller-supplied service requirements, dependencies and contract ranges. Later source collection mutations and mutations through exposed collections must not change the manifest. Preserve validation and factory behavior.",
+      "Driver": "drivers/manifest-snapshot.cs.txt",
+      "DriverSha256": "1C8D8CCF219702C299FB70EB8BB6540E46DAC66C454AE02B889ECBDB5CD33CD4",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "dependency-list-snapshot",
+          "null-collections",
+          "version-validation"
+        ],
+        "acceptance": [
+          "service-array-snapshot",
+          "contract-list-snapshot",
+          "exposed-dependencies-readonly",
+          "factory-service-snapshot"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "dependency-list-snapshot"
+        ],
+        "acceptance": [
+          "service-array-snapshot",
+          "contract-list-snapshot",
+          "exposed-dependencies-readonly",
+          "factory-service-snapshot"
+        ]
+      }
+    },
+    {
+      "Id": "workspace-gates",
+      "Split": "development",
+      "Family": "file-coordination",
+      "IndependenceGroup": "e0cc01d91972efc1cb19f36818c7e444e08304e6",
+      "Before": "e398ff9f0ec7877dccf232fb37d99e6230476649",
+      "After": "e0cc01d91972efc1cb19f36818c7e444e08304e6",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+        "Blob": "a729ed0b92d49759ffc2befb74484361eee8f54a",
+        "Sha256": "AA0A7C5F6C2BA90E72B83C64649B58A87925C11FEDCF5370545C9DDC8035B21A"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+        "Blob": "2d67bf6793593cb17df0a5fa3d519bbe082bbef3",
+        "Sha256": "1213C5E5FAC8B0FAF7874992C737491E7D089C989A7EC5CF939EF01F1301E1FD"
+      },
+      "SupportRevision": "e398ff9f0ec7877dccf232fb37d99e6230476649",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "863427a60556253fb7f5094951d2b54801c46416",
+          "Sha256": "74B572A8F14726AD055595181F0A9F10E92290D05BDCA601AD11725DB0063D1E"
+        }
+      ],
+      "Contract": "Separate default gate instances must coordinate serial and exclusive calls in the same normalized workspace. Different workspaces must remain independent; cancellation and disposal must not invalidate another instance, and shared bookkeeping must be reclaimed. Preserve existing entry points.",
+      "Driver": "drivers/workspace-gates.cs.txt",
+      "DriverSha256": "25031E7E02A7D6DDB7EA9AF8138F9DA16E641C808A8ADD865BF6D909DFEBA818",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "cross-instance-same-workspace",
+          "different-workspace-independent",
+          "cancelled-wait-releases"
+        ],
+        "acceptance": [
+          "normalized-cross-instance",
+          "mixed-serial-exclusive",
+          "same-instance-path-alias",
+          "dispose-peer-keeps-shared-gate",
+          "shared-bookkeeping-reclaimed"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "cross-instance-same-workspace"
+        ],
+        "acceptance": [
+          "normalized-cross-instance",
+          "mixed-serial-exclusive",
+          "same-instance-path-alias"
+        ]
+      }
+    },
+    {
+      "Id": "resource-base",
+      "Split": "development",
+      "Family": "file-coordination",
+      "IndependenceGroup": "5c7a2dadf4fd67cfab4c58cf33385f2f97bf1c45",
+      "Before": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "After": "5c7a2dadf4fd67cfab4c58cf33385f2f97bf1c45",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/FileTools.cs",
+        "Blob": "2a677696a892695a7e4dadb30702accc52519d72",
+        "Sha256": "CEDFC85A1CCEEA8D1AD915D6FBF538D91C0AFAEB501DB154603F333E699F3D7F"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/FileTools.cs",
+        "Blob": "232086ce9268179e28ac44adda53b1d8c55328f7",
+        "Sha256": "BD89BD434C39B4483B24B2AA9C4FF1C2E3446116CBB86908EAA95322944C375B"
+      },
+      "SupportRevision": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/IFileSystem.cs",
+          "Blob": "b62043501a779313af609bb277f1acd211b1e7c1",
+          "Sha256": "9F4DAA8C0776968B069648209E4C0B66E9FFD1CE682165482D97DF0960CDD02F"
+        },
+        {
+          "Path": "src/Dougong.Agent/LocalFileSystem.cs",
+          "Blob": "6da165d07ff7660c303e1fbbaeba268520fff2d8",
+          "Sha256": "336C367A3D6AAAB01B2575CB9DBE04109D61ABBF723BFA630955D13B2F6E989D"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolArguments.cs",
+          "Blob": "39f1bc4bdc27442470b1d9ae2c5649a819c423b2",
+          "Sha256": "CAAF2C43954223D4CC0DC0FF632CC9A9633890A486CC1061D306EA2ED29B4B79"
+        }
+      ],
+      "Contract": "Read/write file resource keys must identify the same file that the session filesystem accesses when process and session directories differ. Support updating the resource base, keep absolute-path and legacy-call behavior, and preserve existing tool constructors and permission/dependency behavior. Additive APIs are allowed.",
+      "Driver": "drivers/resource-base.cs.txt",
+      "DriverSha256": "5502AC01FF7CAB754E323E4DBFDAB8398A6B487FD9186EC49229E07D0617F1DD",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "relative-read-key",
+          "absolute-write-key",
+          "legacy-normalization"
+        ],
+        "acceptance": [
+          "relative-write-key",
+          "updated-session-base",
+          "relative-absolute-alias",
+          "dependencies-and-permissions"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "relative-read-key"
+        ],
+        "acceptance": [
+          "relative-write-key",
+          "updated-session-base",
+          "relative-absolute-alias"
+        ]
+      }
+    },
+    {
+      "Id": "terminal-margin",
+      "Split": "development",
+      "Family": "terminal-region",
+      "IndependenceGroup": "69ff4eecbb1e7c930d568b45f031fa3645276d14",
+      "Before": "f7a8da7f0f081e5a55cfa788dfcfc44420fe599a",
+      "After": "69ff4eecbb1e7c930d568b45f031fa3645276d14",
+      "TargetBefore": {
+        "Path": "src/Dougong.Cli/Terminal/LiveRegion.cs",
+        "Blob": "a11c122b788fb379d416b764ae51a1b4e648e1c1",
+        "Sha256": "C7CEB9EF28100CD09DDB860D50F80661B04B9C1BC6653B1CB0C0C8297B5233C6"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Cli/Terminal/LiveRegion.cs",
+        "Blob": "0757a8b200e65401a8df48ccfa22fb98200abeb7",
+        "Sha256": "C1536CBE10568113586857F5A3C7BB750C29F5922E80A4370F93642DC3997FF7"
+      },
+      "SupportRevision": "f7a8da7f0f081e5a55cfa788dfcfc44420fe599a",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Cli/Terminal/Capability.cs",
+          "Blob": "be48ec471f52a0a6610ca6bcd2cb82d538f135f6",
+          "Sha256": "7C2215759828EC82FC7827DC6D6F45E3DC0F32F747F67AAEE485D602FFD76E34"
+        },
+        {
+          "Path": "src/Dougong.Cli/Terminal/Output.cs",
+          "Blob": "0d679a77444095ded166d32c84621ed1fd334fd9",
+          "Sha256": "B938CE01A9AA1A1D5A1EC4FE9006B1087F3A79A35AA4B304117ABE274617E99E"
+        },
+        {
+          "Path": "src/Dougong.Cli/Terminal/Palette.cs",
+          "Blob": "4e1f04dc5f8e0b5d2e6e3691aa1890fbdcbefc0c",
+          "Sha256": "51FA71F8742C4AD90160ED4D9733228471B51E0DCE0CE1F5CAD2CFA4FD81C342"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "1781eedeb329a97d1a4ee0f8f29905af98e6b0dc",
+          "Sha256": "8412B8442E6005C4CE0D54415C8E74A89A5962DCACAEE736B0CF3F7D7158514A"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolDispatcher.cs",
+          "Blob": "d5a5c891bedd872ce7cb83b62333a7d24be17eeb",
+          "Sha256": "FE049D9F5E2F10489E3D31C64DC8BB8380406197534DFFB8D1E5F76DED85FACF"
+        }
+      ],
+      "Contract": "For decorated terminal widths of at least two columns, leave the rightmost column unused so that live region content cannot trigger automatic wrapping. Preserve short ASCII and wide-character text, redirection/plain behavior and existing APIs.",
+      "Driver": "drivers/terminal-margin.cs.txt",
+      "DriverSha256": "0126A5F7B2ABCF20F07EA52EE9B8BFACCF0A51461CF3760AC286AE1A4319473D",
+      "Packages": {
+        "Spectre.Console": "0.57.2"
+      },
+      "Cases": {
+        "public": [
+          "long-ascii-margin",
+          "short-ascii",
+          "redirected-plain"
+        ],
+        "acceptance": [
+          "minimal-two-column-margin",
+          "wide-character-margin",
+          "mixed-width-margin",
+          "already-fitting-text"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "long-ascii-margin"
+        ],
+        "acceptance": [
+          "minimal-two-column-margin",
+          "wide-character-margin",
+          "mixed-width-margin"
+        ]
+      }
+    },
+    {
+      "Id": "plan-readonly",
+      "Split": "validation",
+      "Family": "planning-permissions",
+      "IndependenceGroup": "39c097e224213d1b781ae23fe15e1caeba07d6d7",
+      "Before": "d0b0c855e2da74a32d60be2b25165d91646b1efa",
+      "After": "39c097e224213d1b781ae23fe15e1caeba07d6d7",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/PlanMode.cs",
+        "Blob": "63131ea9bc790b940fdc555334742490a7c55a8c",
+        "Sha256": "D12A446D389A87D5037FCD81C2271DE3870431853EEC3114FD670ADB43490A21"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/PlanMode.cs",
+        "Blob": "9270a3c7c10e41de03be34667be1fa7e63ce72e5",
+        "Sha256": "84AEB416C75FF0B47056E57517EA1DCD9CAD18075CE8068354CB7165730851D6"
+      },
+      "SupportRevision": "d0b0c855e2da74a32d60be2b25165d91646b1efa",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolArguments.cs",
+          "Blob": "39f1bc4bdc27442470b1d9ae2c5649a819c423b2",
+          "Sha256": "CAAF2C43954223D4CC0DC0FF632CC9A9633890A486CC1061D306EA2ED29B4B79"
+        },
+        {
+          "Path": "src/Dougong.Agent/SystemPrompt.cs",
+          "Blob": "abaeb621d84cd87d748b8ed3df949aa2d351b5c2",
+          "Sha256": "6E7F177F710FEC2369CF33DEE7884508C5F850E5C1FAE3713EC7D85D2D40E445"
+        },
+        {
+          "Path": "src/Dougong.Agent/AskUser.cs",
+          "Blob": "5a35852ec0ab28e8f720e0d98256b9fc334d48fc",
+          "Sha256": "4F0608116D8A15B0850B66DA91B06E552154AC2E2966DF5D74369C5F9403E3BA"
+        }
+      ],
+      "Contract": "Plan mode must permit the already available read-only or memory-only result and workspace query tools, while rejecting writes, execution and unknown tools. Preserve mode transitions, approval rules, existing APIs and all previously permitted read-only tools.",
+      "Driver": "drivers/plan-readonly.cs.txt",
+      "DriverSha256": "13534B32FEFF63D25B67EB137514CFAFD025FB231F65A74CEB49665D7ECB459F",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "result-query-allowed",
+          "read-tool-allowed",
+          "write-tool-blocked"
+        ],
+        "acceptance": [
+          "workspace-query-allowed",
+          "existing-memory-queries",
+          "unknown-and-execution-blocked",
+          "mode-transitions"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "result-query-allowed"
+        ],
+        "acceptance": [
+          "workspace-query-allowed"
+        ]
+      }
+    },
+    {
+      "Id": "stream-sentinels",
+      "Split": "validation",
+      "Family": "protocol-deltas",
+      "IndependenceGroup": "139ceadbe1809a788386da9571995914e8f4e076",
+      "Before": "63bd2770dbb5b9118a1f8b8fde1d0c4389fe02dd",
+      "After": "139ceadbe1809a788386da9571995914e8f4e076",
+      "TargetBefore": {
+        "Path": "spike/Dougong.Agent.Comparison/OpenAiCompatibleChatClient.cs",
+        "Blob": "a89c2dcd5b99c5a8d6f4fefee205ee5c40cbccfd",
+        "Sha256": "BA10DAE866D85747C4561298A16B80F5B594671AFFE716AF152FCF78D495F1E2"
+      },
+      "TargetAfter": {
+        "Path": "spike/Dougong.Agent.Comparison/OpenAiCompatibleChatClient.cs",
+        "Blob": "5b65f896785c9fa87c6d9b792b6d96bb34af2a5e",
+        "Sha256": "A3DC03CEAD3B20DF425781B9A3EAD626A1681F56E05D4F330C1A6C414A498160"
+      },
+      "SupportRevision": "63bd2770dbb5b9118a1f8b8fde1d0c4389fe02dd",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "c734103bc9ca3e8b078d8e297174159d365df82d",
+          "Sha256": "6217C677FBE42FA3413B8CAB83C983C232480D67742FD38C06398B9EAFE027DB"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDeclarations.cs",
+          "Blob": "b584b287b4e8b5e0991d2f3e785bb1fb3bb2472d",
+          "Sha256": "35E370E4A95166CD4FC35773BEA343EA0B389B69956650B5C075FD90878F1E00"
+        }
+      ],
+      "Contract": "The comparison connector must assemble streamed tool calls when continuation frames use empty-string sentinels for identifiers, names or nonfinal finish reasons. Emit complete calls exactly once, retaining established identity and arguments. Preserve ordinary null/omitted fields, multiple call indices and end-of-stream fallback.",
+      "Driver": "drivers/stream-sentinels.cs.txt",
+      "DriverSha256": "BE4E49DB9502D96AC2E3FF6C16C34188520744361D950466080EBCE577127B4C",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Cases": {
+        "public": [
+          "empty-continuation-identity",
+          "ordinary-omitted-identity",
+          "ordinary-stream-fallback"
+        ],
+        "acceptance": [
+          "empty-nonfinal-finish",
+          "combined-sentinels",
+          "multiple-indices",
+          "sentinels-end-fallback"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "empty-continuation-identity"
+        ],
+        "acceptance": [
+          "empty-nonfinal-finish",
+          "combined-sentinels",
+          "multiple-indices",
+          "sentinels-end-fallback"
+        ]
+      }
+    }
+  ]
+}

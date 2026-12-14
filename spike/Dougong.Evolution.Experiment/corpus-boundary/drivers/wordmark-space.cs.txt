@@ -1,0 +1,28 @@
+using System.Text.Json;
+using Dougong.Cli.Terminal;
+var checks = new List<object>();
+void Check(string name, Func<bool> test)
+{
+    try { bool ok = test(); checks.Add(new {Name=name, Passed=ok, Expected="true", Actual=ok.ToString()}); }
+    catch(Exception e) { checks.Add(new {Name=name, Passed=false, Expected="true", Actual=e.GetType().Name}); }
+}
+int W=BigText.SingleLineWidth, S=BigText.StackedLineWidth;
+if (args[0] is "public" or "probe")
+{
+    Check("zero-height", () => BigText.TryRender(W,0) is null);
+    Check("keep-wide", () => BigText.TryRender(W,50)?.Count==5);
+}
+if (args[0] is "probe")
+{
+    Check("stacked-exact-11", () => BigText.TryRender(S,11)?.Count==11);
+    Check("single-default-6", () => BigText.TryRender(W,6)?.Count==5);
+    Check("keep-unknown", () => BigText.TryRender(S,-1)?.Count==11);
+}
+if (args[0] is "acceptance")
+{
+    Check("stacked-with-reserve", () => BigText.TryRender(S+1,14,3)?.Count==11);
+    Check("keep-short", () => BigText.TryRender(S,12,2) is null);
+    Check("keep-narrow", () => BigText.TryRender(S-1,-2) is null);
+    Check("default-surplus", () => BigText.TryRender(W+2,8)?.Count==5);
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

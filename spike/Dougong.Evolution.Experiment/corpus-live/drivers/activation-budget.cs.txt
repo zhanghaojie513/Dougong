@@ -1,0 +1,28 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Dougong.Kernel;
+var cases = new List<object>();
+void Check(string name, bool passed, string actual) => cases.Add(new { Name = name, Passed = passed, Expected = "budget enforced and lifecycle preserved", Actual = actual });
+var kernel = new DougongKernel { ActivationTimeout = TimeSpan.FromMilliseconds(200) };
+var clock = Stopwatch.StartNew();
+var blocked = await kernel.RegisterAsync(() => new Probe("blocked", _ => { Thread.Sleep(1800); return ValueTask.CompletedTask; }));
+clock.Stop();
+if (args[0] == "public") {
+    Check("sync-activation-budget", clock.ElapsedMilliseconds < 1200, clock.ElapsedMilliseconds + "ms");
+    var healthy = await kernel.RegisterAsync(() => new Probe("healthy", _ => ValueTask.CompletedTask));
+    Check("ordinary-activation", healthy.State == PluginState.Active, healthy.State.ToString());
+} else {
+    Check("sync-generation-isolated", blocked.State == PluginState.Failed, blocked.State.ToString());
+    var healthy = await kernel.RegisterAsync(() => new Probe("healthy", _ => ValueTask.CompletedTask));
+    Check("other-plugin-still-activates", healthy.State == PluginState.Active, healthy.State.ToString());
+    bool refused = false; try { await kernel.ActivateAsync(blocked.Id); } catch (InvalidOperationException) { refused = true; }
+    Check("isolated-cannot-reactivate", refused, refused.ToString());
+    var asyncBlocked = await kernel.RegisterAsync(() => new Probe("async-blocked", async _ => await Task.Delay(1800)));
+    Check("async-timeout-preserved", asyncBlocked.State == PluginState.Failed, asyncBlocked.State.ToString());
+}
+try { await kernel.DisposeAsync(); } catch (InvalidOperationException) { }
+Console.Write(JsonSerializer.Serialize(cases));
+sealed class Probe(string id, Func<PluginContext, ValueTask> callback) : IPlugin {
+    public PluginManifest Manifest => PluginManifest.Create(id, "1.0.0");
+    public ValueTask ActivateAsync(PluginContext context, CancellationToken ct) => callback(context);
+}

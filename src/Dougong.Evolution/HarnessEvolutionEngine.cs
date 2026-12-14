@@ -1,0 +1,236 @@
+namespace Dougong.Evolution;
+
+/// <summary>Whole-bundle, development-only optimization with one-use validation and unified promotion gates.</summary>
+public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBundleOptimizer optimizer, IHarnessBundleEvaluator evaluator)
+{
+    private sealed record Trial(string Id, string TaskId, int Repeat, HarnessBundleVersion Version, HarnessTaskEvaluation Result);
+    private sealed record Round(int Number, HarnessBundleVersion? Version, bool Kept, string Hypothesis, string Reason);
+    private sealed class BudgetException(string reason) : Exception(reason);
+    public async Task<HarnessEvolutionResult> RunAsync(HarnessEvolutionPlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(store); ArgumentNullException.ThrowIfNull(optimizer); ArgumentNullException.ThrowIfNull(evaluator);
+        plan = Freeze(plan);
+        var active = await store.GetActiveAsync(plan.BundleName, cancellationToken) ?? throw new InvalidOperationException("Activate an initial bundle first.");
+        var original = await store.ReadAsync(active.Version, cancellationToken);
+        var required = HarnessBundleRules.Policy<HarnessCompletionPolicy>(original, HarnessAssetKind.CompletionCheck).RequiredChecks;
+        var best = active.Version; var bestBundle = original;
+        var attempts = new List<HarnessOptimizationAttempt>();
+        var id = store.NewRun(); var trials = new List<Trial>(); var rounds = new List<Round>();
+        int executions = 0; long tokens = 0; decimal cost = 0;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(plan.Timeout); var ct = deadline.Token;
+        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, id, stage, plan, active, executions, tokens, cost, trials, rounds, result });
+        async Task<HarnessEvolutionResult> Finish(HarnessEvolutionOutcome outcome, string reason)
+        {
+            var result = new HarnessEvolutionResult(id, outcome, active.Version, best == active.Version ? null : best, executions, rounds.Count, tokens, cost, reason);
+            try { await Journal("finished", result); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { result = result with { Reason = reason + "; final journal unavailable: " + ex.GetType().Name }; }
+            return result;
+        }
+        void AddUsage(HarnessResourceUsage usage)
+        {
+            if (usage is null || usage.Tokens < 0 || usage.Cost < 0 || usage.Currency != plan.Currency) throw new BudgetException("Invalid or incompatible usage currency.");
+            if (plan.MaximumCampaignTokens is not null && usage.Tokens is null || plan.MaximumCampaignCost is not null && usage.Cost is null)
+                throw new BudgetException("Usage missing; campaign budget cannot be verified.");
+            tokens = checked(tokens + (usage.Tokens ?? 0)); cost += usage.Cost ?? 0;
+            if (plan.MaximumCampaignTokens is { } t && tokens > t || plan.MaximumCampaignCost is { } c && cost > c) throw new BudgetException("Campaign token/cost budget exceeded.");
+        }
+        async Task<List<Trial>> Evaluate(IReadOnlyList<HarnessEvaluationTask> tasks, HarnessBundleVersion version, HarnessBundle bundle, int repeat, string stage)
+        {
+            var batch = new List<Trial>();
+            var bundleChecks = HarnessBundleRules.Policy<HarnessCompletionPolicy>(bundle, HarnessAssetKind.CompletionCheck).RequiredChecks;
+            foreach (var task in tasks)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (executions >= plan.MaximumTaskExecutions) throw new BudgetException("Task execution budget exhausted.");
+                var trialId = Guid.NewGuid().ToString("N"); executions++; await Journal(stage + ":starting:" + trialId);
+                var response = await evaluator.EvaluateAsync(new(id, trialId, task, version, bundle), ct).WaitAsync(ct);
+                if (response is null) throw new InvalidDataException("Missing evaluation.");
+                var excerpt = response.ExecutionEvidence;
+                if (excerpt is { ValueKind: not System.Text.Json.JsonValueKind.Null } jsonEvidence
+                    && (jsonEvidence.ValueKind is not (System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array) || jsonEvidence.GetRawText().Length > 16384))
+                    throw new InvalidDataException("Execution evidence must be a bounded JSON object/array.");
+                var result = response with { ExecutionEvidence = excerpt is { ValueKind: not System.Text.Json.JsonValueKind.Null } value ? value.Clone() : null, Checks = Array.AsReadOnly(response.Checks.ToArray()), Feedback = response.Feedback is null ? "" : response.Feedback[..Math.Min(response.Feedback.Length, 4096)] };
+                if (string.IsNullOrWhiteSpace(result.EvidenceId) || result.EvidenceId.Length > 2048 || result.Checks.Any(c => c is null || string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.EvidenceId))
+                    || result.Checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != result.Checks.Count) throw new InvalidDataException("Invalid host evidence/checks.");
+                var trial = new Trial(trialId, task.Id, repeat, version, result); trials.Add(trial); batch.Add(trial);
+                await Journal(stage + ":completed:" + trialId);
+                if (result.Metrics is { } metrics)
+                {
+                    if (metrics.Quality is < 0 or > 1 || metrics.ElapsedSeconds < 0) throw new InvalidDataException("Invalid quality/time metrics.");
+                    AddUsage(metrics.Usage);
+                }
+                else if (plan.MaximumCampaignTokens is not null || plan.MaximumCampaignCost is not null) throw new BudgetException("Evaluation usage missing.");
+                if (result.Completed && (result.Metrics is null || bundleChecks.Any(r => !result.Checks.Any(c => c.Name == r))
+                    || result.Passed != result.Checks.All(c => c.Passed))) throw new InvalidDataException("Completed evaluation lacks mandatory checks or consistent outcome.");
+            }
+            return batch;
+        }
+        async Task<List<Trial>> Repeated(IReadOnlyList<HarnessEvaluationTask> tasks, HarnessBundleVersion version, HarnessBundle bundle, string stage)
+        {
+            var batch = new List<Trial>();
+            for (int n = 1; n <= plan.Repeats; n++) batch.AddRange(await Evaluate(n % 2 == 1 ? tasks : Array.AsReadOnly(tasks.Reverse().ToArray()), version, bundle, n, stage));
+            return batch;
+        }
+        try
+        {
+            await Journal("started");
+            if (await store.ValidationUsed(plan.BundleName, plan.EvaluationSetId, plan.ValidationEvidenceIds, ct))
+                return await Finish(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, "Validation set already consumed; use a genuinely fresh dataset, not a renamed retry.");
+            var baseline = await Repeated(plan.DevelopmentTasks, best, bestBundle, "original-development");
+            if (baseline.Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Baseline incomplete; no optimization.");
+            var seen = new HashSet<string>(StringComparer.Ordinal) { best.ContentHash }; int rejected = 0, invalid = 0;
+            for (int n = 1; n <= plan.MaximumRounds; n++)
+            {
+                var failed = (plan.Objective == HarnessOptimizationObjective.ResourceEfficiency ? baseline : baseline.Where(t => !t.Result.Passed || t.Result.Metrics!.Quality < 1)).ToArray();
+                if (failed.Length == 0) break;
+                var failures = failed.Select(t => new HarnessDevelopmentObservation(t.TaskId, plan.DevelopmentTasks.Single(x => x.Id == t.TaskId).Prompt,
+                    t.Result.Feedback, t.Result.Checks, t.Result.EvidenceId, t.Result.Passed, t.Result.Metrics) { ExecutionEvidence = t.Result.ExecutionEvidence }).ToArray();
+                HarnessDevelopmentObservation Observation(Trial t) => new(t.TaskId, plan.DevelopmentTasks.Single(x => x.Id == t.TaskId).Prompt,
+                    t.Result.Feedback, t.Result.Checks, t.Result.EvidenceId, t.Result.Passed, t.Result.Metrics) { ExecutionEvidence = t.Result.ExecutionEvidence };
+                var proposal = await optimizer.ProposeAsync(new(bestBundle, Array.AsReadOnly(failures), plan.Objective)
+                {
+                    ProtectedObservations = Array.AsReadOnly(baseline.Where(t => t.Result.Checks.Any(c => c.Passed)).Select(Observation).ToArray()),
+                    PreviousAttempts = Array.AsReadOnly(attempts.ToArray()),
+                }, ct).WaitAsync(ct);
+                if (proposal is null) throw new InvalidDataException("Missing optimization proposal.");
+                AddUsage(proposal.Usage);
+                HarnessBundle candidateBundle; HarnessBundleVersion candidate;
+                var candidateRule = "development-grounding";
+                try
+                {
+                    if (proposal.RejectionRule is not null)
+                    {
+                        candidateRule = "optimizer-output";
+                        if (System.Text.RegularExpressions.Regex.IsMatch(proposal.RejectionRule, "^[a-z0-9-]{1,64}$")) candidateRule += ":" + proposal.RejectionRule;
+                        throw new InvalidDataException("Host rejected generator response");
+                    }
+                    if (string.IsNullOrWhiteSpace(proposal.Hypothesis) || proposal.Hypothesis.Length > 4096 || proposal.SourceTaskIds is null || proposal.SourceTaskIds.Count == 0
+                        || proposal.SourceTaskIds.Any(t => !failed.Any(f => f.TaskId == t))) throw new InvalidDataException("Proposal not grounded in development failures.");
+                    candidateRule = "bundle-schema";
+                    candidateBundle = HarnessBundleRules.Freeze(proposal.Bundle);
+                    candidateRule = "identity-and-required-checks";
+                    if (candidateBundle.Name != original.Name || required.Except(HarnessBundleRules.Policy<HarnessCompletionPolicy>(candidateBundle, HarnessAssetKind.CompletionCheck).RequiredChecks, StringComparer.Ordinal).Any())
+                        throw new InvalidDataException("Candidate changed identity or weakened mandatory completion checks.");
+                    candidateRule = "tool-envelope";
+                    var allowed = plan.AllowedToolIds ?? HarnessBundleRules.Policy<HarnessToolPolicy>(original, HarnessAssetKind.ToolPolicy).AllowedToolIds;
+                    if (HarnessBundleRules.Policy<HarnessToolPolicy>(candidateBundle, HarnessAssetKind.ToolPolicy).AllowedToolIds.Except(allowed, StringComparer.Ordinal).Any())
+                        throw new InvalidDataException("Candidate expanded tool access outside the host envelope.");
+                    candidateRule = "bundle-import";
+                    candidate = await store.ImportAsync(candidateBundle, ct);
+                    candidateRule = "distinct-content";
+                    if (!seen.Add(candidate.ContentHash)) throw new InvalidDataException("Repeated/unchanged bundle.");
+                }
+                catch (Exception ex) when (ex is InvalidDataException or ArgumentException or System.Text.Json.JsonException)
+                {
+                    // Stable host-owned rule IDs retain the failure location without logging model text.
+                    var reason = "Invalid candidate [" + candidateRule + "]: " + ex.GetType().Name;
+                    rounds.Add(new(n, null, false, "", reason));
+                    attempts.Add(new(n, null, false, reason, [])); await Journal("candidate-rejected");
+                    if (++invalid >= 2) break; continue;
+                }
+                invalid = 0;
+                var candidateResults = await Repeated(plan.DevelopmentTasks, candidate, candidateBundle, "candidate-development:" + n);
+                var kept = Gate(baseline, candidateResults, plan.Gates, plan.Currency, plan.Objective == HarnessOptimizationObjective.Quality ? plan.Gates.MinimumDevelopmentQualityGain : 0, plan.Objective == HarnessOptimizationObjective.ResourceEfficiency);
+                var detail = GateDetail(baseline, candidateResults, plan.Gates, plan.Currency,
+                    plan.Objective == HarnessOptimizationObjective.Quality ? plan.Gates.MinimumDevelopmentQualityGain : 0);
+                rounds.Add(new(n, candidate, kept, proposal.Hypothesis, kept ? "Quality gain with behavioral/cost/time/token gates passed" : detail));
+                attempts.Add(new(n, candidateBundle, kept, detail, Array.AsReadOnly(candidateResults.Select(Observation).ToArray())));
+                if (kept) { best = candidate; bestBundle = candidateBundle; baseline = candidateResults; rejected = 0; }
+                else if (++rejected >= 2) break;
+                await Journal("round-finished");
+            }
+            if (best == active.Version) return await Finish(HarnessEvolutionOutcome.NoImprovement, "No candidate met unified gates; active bundle retained.");
+            if (!await store.ClaimValidation(plan.BundleName, plan.EvaluationSetId, id, plan.ValidationEvidenceIds, ct))
+                return await Finish(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, "Validation set already claimed; no activation.");
+            await Journal("validation-claimed");
+            var oldValidation = new List<Trial>(); var newValidation = new List<Trial>();
+            for (int n = 1; n <= plan.Repeats; n++)
+            {
+                if (n % 2 == 1)
+                {
+                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, active.Version, original, n, "original-validation"));
+                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
+                }
+                else
+                {
+                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
+                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, active.Version, original, n, "original-validation"));
+                }
+            }
+            if (oldValidation.Concat(newValidation).Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Validation incomplete; claim retained.");
+            if (!Gate(oldValidation, newValidation, plan.Gates, plan.Currency, 0)) return await Finish(HarnessEvolutionOutcome.ValidationRejected, "Validation quality/behavior/resource gate failed.");
+            if (plan.Promotion == HarnessPromotionMode.CandidateOnly) return await Finish(HarnessEvolutionOutcome.ValidatedCandidate, "Validated candidate only; active bundle retained.");
+            ct.ThrowIfCancellationRequested();
+            try { await store.ActivateAsync(best, active.Revision, "Harness evolution " + id + ": unified gates passed", ct); }
+            catch (InvalidOperationException) { return await Finish(HarnessEvolutionOutcome.ActivationConflict, "Active revision changed; no overwrite."); }
+            return await Finish(HarnessEvolutionOutcome.Promoted, "Whole bundle passed development and one-use validation and was atomically activated.");
+        }
+        catch (BudgetException ex) { return await Finish(HarnessEvolutionOutcome.BudgetExceeded, ex.Message); }
+        catch (OperationCanceledException) { return await Finish(HarnessEvolutionOutcome.Cancelled, "Cancelled or timed out; no unfinished evaluation promoted."); }
+        catch (Exception ex) { return await Finish(HarnessEvolutionOutcome.Failed, "Run failed: " + ex.GetType().Name); }
+    }
+
+    private static string GateDetail(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain)
+    {
+        var reasons = new List<string>();
+        if (candidate.Count != original.Count || candidate.Any(t => !t.Result.Completed || t.Result.Metrics is null)) return "incomplete-development";
+        foreach (var old in original)
+        {
+            var next = candidate.Single(t => t.TaskId == old.TaskId && t.Repeat == old.Repeat);
+            foreach (var check in old.Result.Checks.Where(c => c.Passed && !next.Result.Checks.Any(n => n.Name == c.Name && n.Passed)))
+                reasons.Add("check-regression:" + old.TaskId + ":" + check.Name);
+            if (next.Result.Metrics!.Quality < old.Result.Metrics!.Quality) reasons.Add("quality-regression:" + old.TaskId);
+        }
+        var a = original.Select(t => t.Result.Metrics!).ToArray(); var b = candidate.Select(t => t.Result.Metrics!).ToArray();
+        if (b.Average(m => m.Quality) < a.Average(m => m.Quality) + gain) reasons.Add("insufficient-quality-gain");
+        if (b.Sum(m => m.ElapsedSeconds) > a.Sum(m => m.ElapsedSeconds) * policy.MaximumDurationRatio) reasons.Add("duration-ratio-exceeded");
+        if (a.Concat(b).Any(m => m.Usage.Currency != currency || m.Usage.Tokens is null || policy.RequireCostMetrics && m.Usage.Cost is null)) reasons.Add("missing-resource-metrics");
+        else
+        {
+            if (b.Sum(m => m.Usage.Tokens!.Value) > a.Sum(m => m.Usage.Tokens!.Value) * policy.MaximumTokenRatio) reasons.Add("token-ratio-exceeded");
+            if (policy.RequireCostMetrics && b.Sum(m => m.Usage.Cost!.Value) > a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio) reasons.Add("cost-ratio-exceeded");
+        }
+        return reasons.Count == 0 ? "quality-and-resource-gates-passed" : string.Join(";", reasons);
+    }
+
+    private static bool Gate(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain, bool requireResourceGain = false)
+    {
+        if (candidate.Count != original.Count || candidate.Any(t => !t.Result.Completed || t.Result.Metrics is null)) return false;
+        foreach (var old in original)
+        {
+            var next = candidate.Single(t => t.TaskId == old.TaskId && t.Repeat == old.Repeat);
+            if (old.Result.Checks.Any(c => c.Passed && !next.Result.Checks.Any(n => n.Name == c.Name && n.Passed))
+                || old.Result.Passed && !next.Result.Passed || next.Result.Metrics!.Quality < old.Result.Metrics!.Quality) return false;
+        }
+        var a = original.Select(t => t.Result.Metrics!).ToArray(); var b = candidate.Select(t => t.Result.Metrics!).ToArray();
+        if (a.Concat(b).Any(m => m.Usage.Currency != currency || m.Usage.Tokens is null || policy.RequireCostMetrics && m.Usage.Cost is null)) return false;
+        var resourceGain = !requireResourceGain
+            || a.Sum(m => m.Usage.Tokens!.Value) > 0 && b.Sum(m => m.Usage.Tokens!.Value) <= a.Sum(m => m.Usage.Tokens!.Value) * (1 - policy.MinimumResourceReduction)
+            || policy.RequireCostMetrics && a.Sum(m => m.Usage.Cost!.Value) > 0 && b.Sum(m => m.Usage.Cost!.Value) <= a.Sum(m => m.Usage.Cost!.Value) * (1 - policy.MinimumResourceReduction)
+            || a.Sum(m => m.ElapsedSeconds) > 0 && b.Sum(m => m.ElapsedSeconds) <= a.Sum(m => m.ElapsedSeconds) * (1 - policy.MinimumResourceReduction);
+        return resourceGain && b.Average(m => m.Quality) >= a.Average(m => m.Quality) + gain
+            && b.Sum(m => m.ElapsedSeconds) <= a.Sum(m => m.ElapsedSeconds) * policy.MaximumDurationRatio
+            && b.Sum(m => m.Usage.Tokens!.Value) <= a.Sum(m => m.Usage.Tokens!.Value) * policy.MaximumTokenRatio
+            && (!policy.RequireCostMetrics || b.Sum(m => m.Usage.Cost!.Value) <= a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio);
+    }
+    private static HarnessEvolutionPlan Freeze(HarnessEvolutionPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan); HarnessBundleRules.CheckName(plan.BundleName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(plan.EvaluationSetId); ArgumentException.ThrowIfNullOrWhiteSpace(plan.EvaluatorId);
+        ArgumentNullException.ThrowIfNull(plan.Gates); ArgumentNullException.ThrowIfNull(plan.DevelopmentTasks); ArgumentNullException.ThrowIfNull(plan.ValidationTasks);
+        if (plan.EvaluationSetId.Length > 256 || plan.EvaluatorId.Length > 256 || plan.MaximumRounds is < 1 or > 3 || plan.Repeats is < 1 or > 3
+            || plan.MaximumTaskExecutions is < 1 or > 512 || plan.MaximumCampaignTokens < 0 || plan.MaximumCampaignCost < 0 || string.IsNullOrWhiteSpace(plan.Currency) || plan.Currency.Length > 16
+            || plan.Timeout <= TimeSpan.Zero || plan.Timeout > TimeSpan.FromHours(1) || !Enum.IsDefined(plan.Promotion) || !Enum.IsDefined(plan.Objective)
+            || plan.AllowedToolIds is not null && (plan.AllowedToolIds.Count > 128 || plan.AllowedToolIds.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 256))
+            || plan.Gates.MinimumResourceReduction is <= 0 or > 1 || plan.Gates.MinimumDevelopmentQualityGain is <= 0 or > 1 || plan.Gates.MaximumCostRatio < 0 || plan.Gates.MaximumDurationRatio < 0 || plan.Gates.MaximumTokenRatio < 0)
+            throw new ArgumentException("Invalid harness plan/budgets.");
+        var dev = plan.DevelopmentTasks.ToArray(); var val = plan.ValidationTasks.ToArray();
+        if (dev.Length is < 2 or > 16 || val.Length is < 2 or > 16 || dev.Concat(val).Any(t => t is null || string.IsNullOrWhiteSpace(t.Id) || t.Id.Length > 256 || string.IsNullOrWhiteSpace(t.Prompt) || t.Prompt.Length > 16384)
+            || dev.Concat(val).Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != dev.Length + val.Length
+            || plan.Repeats * ((1 + plan.MaximumRounds) * dev.Length + 2 * val.Length) > plan.MaximumTaskExecutions) throw new ArgumentException("Invalid disjoint task splits or task execution budget.");
+        var evidence = plan.ValidationEvidenceIds?.ToArray();
+        if (evidence is not null && (evidence.Length != val.Length || evidence.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 256)
+            || evidence.Distinct(StringComparer.Ordinal).Count() != evidence.Length)) throw new ArgumentException("Invalid validation evidence identities.");
+        return plan with { ValidationEvidenceIds = evidence is null ? null : Array.AsReadOnly(evidence), DevelopmentTasks = Array.AsReadOnly(dev), ValidationTasks = Array.AsReadOnly(val), AllowedToolIds = plan.AllowedToolIds is null ? null : Array.AsReadOnly(plan.AllowedToolIds.ToArray()) };
+    }
+}

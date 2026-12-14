@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.1-orange?style=flat-square" alt="Version 0.2.0-alpha.1"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.6-orange?style=flat-square" alt="Version 0.2.0-alpha.6"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -50,11 +50,11 @@ organised into action through clear connections.
 
 ## Current Status
 
-Targeting `net11.0`, version `0.2.0-alpha.1`, **published on nuget.org** (prerelease tag).
+Targeting `net11.0`, version `0.2.0-alpha.6`, **published on nuget.org** (prerelease tag).
 All four design commitments — composability, lifecycle integrity, explainable failure,
 actually usable — are met; see [design commitments](docs/goal.md).
 
-**Scale**: 7 product projects, 1 kernel test project (**198 tests**), 9 sample/probe projects,
+**Scale**: 8 SDK product libraries, 2 test projects (**353 tests**), 15 sample/probe projects,
 **45 deterministic self-check suites** (no network, no API key required).
 
 **Verified capabilities**:
@@ -74,6 +74,7 @@ actually usable — are met; see [design commitments](docs/goal.md).
   dialect differences contained in `WireCompat`, usage accounting
 - **Mcp** — remote tool bridging and change detection (annotations are not authorization)
 - **Acp** — agent side (line-delimited JSON-RPC), approval, `ask_user` and `plan`
+- **Evolution** — optional feedback-driven Auto Harness with measured evaluation and isolated promotion; first release, baseline not yet established
 - **Cli** — reference host, REPL and `--acp` modes; `--doctor` startup checks,
   `--report` diagnostic bundle (no keys, no conversation content), `DOUGONG_LOG` levels
 
@@ -147,14 +148,15 @@ Dougong focuses on the **supporting layer** for agents — not on any particular
 | `Dougong.Acp` | ACP agent endpoint (line-framed JSON-RPC over stdio), approval, `ask_user`, `plan` | **Complete** (ApiCompat-guarded) |
 | `Dougong.Hosting` | Host assembly: kernel wiring, lease adapters, service resolution. Shared by CLI and Desktop | **Complete** (ApiCompat-guarded) |
 | `Dougong.Cli` | Headless reference host: REPL + `--acp` + `--doctor` + `--report` | **Complete** (tool, not a library) |
+| `Dougong.Evolution` | Feedback-driven Auto Harness, capability evaluation and isolated promotion | **First release** (baseline not yet established) |
 | `Dougong.Telemetry` | OpenTelemetry bridge | Not started (metrics already exposed via BCL `Meter`) |
 
 ## Install
 
-**As a tool** (no need to clone the repo):
+**Install from nuget.org**:
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.1
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.6
 dougong --doctor      # check the environment first; it reports each item and the next step
 dougong               # start a conversation (model config required)
 ```
@@ -387,3 +389,7 @@ The projects under "Acknowledgements" were read for architectural comparison
 only; no source code was copied, so no upstream copyright is retained here.
 Each borrowed idea is recorded with its provenance in `docs/`, including the
 ideas that were reviewed and rejected.
+
+Project decision memory is available in the current development tree, with source excerpts, reviewable proposals and bounded project recall. See [project decision memory](docs/project-decision-memory.md).
+
+For reviewed task handoffs and workspace verification before starting a new session, see [Task handoffs](docs/task-handoff.md) (Chinese).

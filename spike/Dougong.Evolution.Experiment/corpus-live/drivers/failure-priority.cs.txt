@@ -1,0 +1,22 @@
+using System.Net;
+using System.Text.Json;
+using Dougong.Ai;
+using Dougong.Agent;
+var cases = new List<object>();
+void Check(string name, Exception error, UsageFailureKind expected, bool cancelled = false) {
+    var actual = UsageFailureClassifier.Classify(error, cancelled);
+    cases.Add(new { Name = name, Passed = actual == expected, Expected = expected.ToString(), Actual = actual.ToString() });
+}
+if (args[0] == "public") {
+    Check("typed-overflow", new ContextOverflowException("input exceeded"), UsageFailureKind.ContextOverflow);
+    Check("http-overflow", new HttpRequestException("prompt is too long", null, HttpStatusCode.BadRequest), UsageFailureKind.ContextOverflow);
+    Check("rate-limit-preserved", new HttpRequestException("request limited", null, HttpStatusCode.TooManyRequests), UsageFailureKind.RateLimited);
+} else {
+    Check("nested-provider-overflow", new Exception("outer", new HttpRequestException("maximum context length exceeded", null, HttpStatusCode.BadRequest)), UsageFailureKind.ContextOverflow);
+    Check("cancel-is-not-overflow", new OperationCanceledException("prompt is too long"), UsageFailureKind.Cancelled, true);
+    Check("timeout-preserved", new TaskCanceledException("cancelled"), UsageFailureKind.Timeout);
+    Check("auth-preserved", new HttpRequestException("invalid credential", null, HttpStatusCode.Unauthorized), UsageFailureKind.Unauthorized);
+    Check("ordinary-bad-request", new HttpRequestException("bad arguments", null, HttpStatusCode.BadRequest), UsageFailureKind.Unknown);
+    Check("invalid-wire-preserved", new InvalidWireResponseException("bad wire"), UsageFailureKind.InvalidResponse);
+}
+Console.Write(JsonSerializer.Serialize(cases));

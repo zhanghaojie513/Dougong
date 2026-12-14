@@ -1,0 +1,38 @@
+using System.Text.Json;
+using Dougong.Kernel;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Diagnostic(string mode){
+    var type=typeof(PluginDiagnostic);
+    var old=new PluginDiagnostic("c","m");
+    if(mode=="old")return old.Code+"|"+old.Message;
+    if(mode=="enum")return string.Join(",",Enum.GetNames<StateDeltaKind>());
+    if(mode=="default")return type.GetProperty("Stage")?.GetValue(old)+"|"+type.GetProperty("Hint")?.GetValue(old);
+    var ctor=type.GetConstructors().SingleOrDefault(c=>c.GetParameters().Length==4);
+    if(ctor==null)return "missing";
+    var next=ctor.Invoke(["c","m",PluginFailureStage.Drain,"try"]);
+    if(mode=="compare")return old.Equals(next).ToString();
+    if(mode=="optional")return ctor.GetParameters().Skip(2).All(p=>p.IsOptional).ToString();
+    return type.GetProperty("Stage")?.GetValue(next)+"|"+type.GetProperty("Hint")?.GetValue(next);
+}
+if (args[0] is "public" or "probe")
+{
+    Check("new","Diagnostic(\"new\")","Drain|try",()=>Diagnostic("new"));
+    Check("keep-old","Diagnostic(\"old\")","c|m",()=>Diagnostic("old"));
+}
+if (args[0] is "probe")
+{
+    Check("default","Diagnostic(\"default\")","Unknown|",()=>Diagnostic("default"));
+}
+if (args[0] is "acceptance")
+{
+    Check("optional","Diagnostic(\"optional\")","True",()=>Diagnostic("optional"));
+    Check("equality","Diagnostic(\"compare\")","False",()=>Diagnostic("compare"));
+    Check("keep-enum","Diagnostic(\"enum\")","StateChange,Registered,Removed",()=>Diagnostic("enum"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -1,0 +1,28 @@
+using Dougong.Agent;
+using System.Collections;
+using System.Reflection;
+using System.Text.Json;
+var root=Path.Combine(Path.GetTempPath(),"gate-diagnosis-"+Guid.NewGuid().ToString("N"));
+var mode=args[0];
+if(mode is "shared" or "alias") {
+ using var a=new ToolResourceGate();using var b=new ToolResourceGate();
+ var held=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root);
+ var pending=(mode=="shared"?b:a).EnterAsync(new(ToolConcurrency.WorkspaceExclusive),mode=="shared"?root:Path.Combine(root,"child","..")).AsTask();
+ bool blocked=!pending.IsCompleted;held.Dispose();using var next=await pending.WaitAsync(TimeSpan.FromSeconds(2));
+ Console.WriteLine(JsonSerializer.Serialize(new{BlockedBeforeRelease=blocked}));
+} else if(mode=="bookkeeping") {
+ var a=new ToolResourceGate();
+ int Count(bool shared)=>typeof(ToolResourceGate).GetFields(BindingFlags.NonPublic|(shared?BindingFlags.Static:BindingFlags.Instance)).Select(f=>f.GetValue(shared?null:a)).OfType<IDictionary>().Sum(d=>d.Count);
+ int beforeStatic=Count(true),beforeInstance=Count(false);
+ for(int i=0;i<8;i++){using var held=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-"+i);}
+ int afterStatic=Count(true),afterInstance=Count(false);a.Dispose();
+ Console.WriteLine(JsonSerializer.Serialize(new{BeforeStatic=beforeStatic,AfterReleaseStatic=afterStatic,BeforeInstance=beforeInstance,AfterReleaseInstance=afterInstance,AfterDisposeStatic=Count(true),AfterDisposeInstance=Count(false)}));
+} else if(mode=="serial-ownership") {
+ var a=new ToolResourceGate();var first=await a.EnterAsync(new(ToolConcurrency.Serial),root);
+ var other=await a.EnterAsync(new(ToolConcurrency.WorkspaceExclusive),root+"-other");other.Dispose();
+ using var stop=new CancellationTokenSource();var pending=a.EnterAsync(new(ToolConcurrency.Serial),root+"-third",stop.Token).AsTask();
+ bool premature=pending.IsCompletedSuccessfully;string? cleanupError=null;
+ if(premature)(await pending).Dispose();else {stop.Cancel();try{(await pending).Dispose();}catch(OperationCanceledException){}}
+ try{first.Dispose();}catch(Exception e){cleanupError=e.GetType().Name;}a.Dispose();
+ Console.WriteLine(JsonSerializer.Serialize(new{UnrelatedExclusiveReleasedSerial=premature,CleanupError=cleanupError}));
+} else throw new ArgumentException(mode);

@@ -1,0 +1,32 @@
+using System.Text.Json;
+using Dougong.Cli.Terminal;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Panel(bool known,int count,int width){
+    var summary=new StartupSummary("v4","m","p","w","s",Enumerable.Repeat("example",count).ToArray(),[],3,[]){ToolsKnown=known};
+    var lines=StartupPanel.RenderRight(summary,width);
+    var text=string.Join(" ",lines);
+    return (text.Contains("example")?"listed":text.Contains("无已注册工具")?"empty":"unavailable")+"|"+lines.Last();
+}
+if (args[0] is "public" or "probe")
+{
+    Check("unknown","Panel(false,0,100)","unavailable|? tools \u00b7 3 skills \u00b7 v4",()=>Panel(false,0,100));
+    Check("keep-empty","Panel(true,0,100)","empty|0 tools \u00b7 3 skills \u00b7 v4",()=>Panel(true,0,100));
+}
+if (args[0] is "probe")
+{
+    Check("unavailable-stale","Panel(false,1,70)","unavailable|? tools \u00b7 3 skills \u00b7 v4",()=>Panel(false,1,70));
+    Check("keep-list","Panel(true,1,70)","listed|1 tools \u00b7 3 skills \u00b7 v4",()=>Panel(true,1,70));
+}
+if (args[0] is "acceptance")
+{
+    Check("unknown-many","Panel(false,3,55)","unavailable|? tools \u00b7 3 skills \u00b7 v4",()=>Panel(false,3,55));
+    Check("keep-many","Panel(true,3,55)","listed|3 tools \u00b7 3 skills \u00b7 v4",()=>Panel(true,3,55));
+    Check("unknown-wide","Panel(false,0,120)","unavailable|? tools \u00b7 3 skills \u00b7 v4",()=>Panel(false,0,120));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

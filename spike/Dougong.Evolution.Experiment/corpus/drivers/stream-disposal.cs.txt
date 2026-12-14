@@ -1,0 +1,72 @@
+using Dougong.Ai;
+using Microsoft.Extensions.AI;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+var checks = new List<object>();
+async Task Check(string name, string mode, bool early = false, bool explicitDispose = false)
+{
+    var ledger = new UsageLedger();
+    using var cts = new CancellationTokenSource();
+    using var client = new UsageRecordingChatClient(new ProbeClient(mode), ledger, "session", "fake", "fake", ChatProtocol.OpenAiChatCompletions);
+    try
+    {
+        if (mode == "nonstream") await client.GetResponseAsync([new(ChatRole.User, "test")]);
+        else if (explicitDispose)
+        {
+            await using var enumerator = client.GetStreamingResponseAsync([new(ChatRole.User, "test")]).GetAsyncEnumerator();
+            await enumerator.MoveNextAsync();
+        }
+        else
+        {
+            await foreach (var update in client.GetStreamingResponseAsync([new(ChatRole.User, "test")], cancellationToken: cts.Token))
+            {
+                if (early) break;
+                if (mode == "cancel") cts.Cancel();
+            }
+        }
+    }
+    catch (Exception ex) when (mode == "fail" && ex is InvalidOperationException || mode == "cancel" && ex is OperationCanceledException) { }
+    var records = ledger.Records;
+    var record = records.SingleOrDefault();
+    var failure = mode is "fail" or "cancel";
+    var reported = mode is "usage" or "nonstream";
+    var passed = records.Count == 1 && record is not null && record.Succeeded == !failure && record.Reported == reported;
+    if (reported) passed &= record?.InputTokens == 7 && record.OutputTokens == 3;
+    if (mode == "cancel") passed &= record?.FailureKind == UsageFailureKind.Cancelled;
+    checks.Add(new { Name = name, Passed = passed, Expected = $"records=1;success={!failure};reported={reported}", Actual = $"records={records.Count};success={record?.Succeeded};reported={record?.Reported}" });
+}
+if (args[0] == "public")
+{
+    await Check("partial-unreported-recorded", "text", early: true);
+    await Check("full-stream-recorded", "usage");
+    await Check("failure-recorded-once", "fail");
+}
+else if (args[0] == "acceptance")
+{
+    await Check("partial-reported-preserved", "usage", early: true);
+    await Check("explicit-disposal-recorded", "text", explicitDispose: true);
+    await Check("cancellation-recorded-once", "cancel");
+    await Check("nonstream-unchanged", "nonstream");
+    await Check("empty-stream-recorded", "empty");
+}
+else throw new ArgumentException("Unknown cases");
+Console.WriteLine(JsonSerializer.Serialize(checks));
+sealed class ProbeClient(string mode) : IChatClient
+{
+    private static UsageDetails Usage() => new() { InputTokenCount = 7, OutputTokenCount = 3 };
+    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")) { Usage = Usage() });
+    public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        await Task.CompletedTask;
+        if (mode == "empty") yield break;
+        var first = new ChatResponseUpdate(ChatRole.Assistant, "first");
+        if (mode == "usage") first.Contents.Add(new UsageContent(Usage()));
+        yield return first;
+        cancellationToken.ThrowIfCancellationRequested();
+        if (mode == "fail") throw new InvalidOperationException("synthetic transport failure");
+        yield return new ChatResponseUpdate(ChatRole.Assistant, "last");
+    }
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+    public void Dispose() { }
+}

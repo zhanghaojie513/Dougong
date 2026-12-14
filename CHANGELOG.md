@@ -19,6 +19,45 @@
 
 ---
 
+## [0.2.0-alpha.6] — 2026-12-14
+
+### Added
+
+- 新增可选包 `Dougong.Evolution`：反馈驱动的 Auto Harness，支持执行轨迹诊断、模型生成改进策略、工具顺序/重复调用/上下文/结果交付扩展、配对评测、隔离保留集验证、原子能力包晋级与回滚。
+- `HarnessTraceDiagnosis`、`AutonomousHarnessPlanner` 与 `AutoHarness.OptimizeAsync` 接入真实 Agent 宿主；CLI/ACP 会话可采集真实长任务，采集不重发模型请求。
+- 可执行 Harness 扩展、源码补丁规划与本地成果交付路径进入 SDK；候选在宿主门槛内隔离编译、评测，成功后才产出可消费包。
+
+### Changed
+
+- 流式连接器保留终结事件中的 `FinishReason`、模型标识和完整用量；Anthropic 分段用量不再用缺失字段覆盖已有快照。
+- 工具参数不是 JSON 对象、包含重复键或映射失败时，会作为畸形调用交给派发器拒绝，不再静默当作空参数执行。
+
+## [0.2.0-alpha.5] — 2026-12-07
+
+### Added
+
+- `TaskContextAssembler` 及任务上下文模型：按当前任务召回当前工作区生效决策，保留精确修订与来源；支持显式交接、排除、确定性排序和最终包装/JSON字符预算。交接完整保留或整项省略，决策允许有界前缀裁剪。
+- `LoopAgentRuntime.UserContext` 可选 init 钩子：每个运行构建一次临时 user 上下文，原输入保持不变；不写入会话历史或压缩摘要，计入用量与压缩预留。失败和取消不复用旧资料。
+
+## [0.2.0-alpha.4] — 2026-12-04
+
+### Added
+
+- `TaskHandoffStore`、交接内容/修订模型、`TaskHandoffDraftBuilder` 与 `TaskHandoffContinuation`：从真实会话生成可审阅草稿，显式确认不可变修订，复核 Git、文件及关联决策后生成新会话接续输入。历史检查保留精确来源及通过/失败/未执行/待核实状态，接续不隐式继承权限或重跑命令。详见 [任务交接](docs/task-handoff.md)。
+
+### Changed
+
+- 项目决策记忆与任务交接共用内部修订日志实现；决策记忆公共 API 和原 JSONL 格式保持兼容。
+
+## [0.2.0-alpha.3]
+
+### Added
+
+- `Dougong.Agent` 新增项目决策记忆模型、来源引用和原文摘录、追加式修订存储及有界检索。
+- 候选修订在批准前保留上一条有效决策，批准和停用均要求最新修订号。历史修订可精确读取。
+- 新增 `project_memory_search`、`project_memory_read` 与 `project_memory_propose` 工具。模型提议保存为候选，由宿主审核启用。
+- 检索按工作区隔离，并限制条目数和总字符数。核验时间由调用方提供，存储不会自动推断来源已经核实。
+
 ## [0.2.0-alpha.1] — 2026-11-13
 
 **目标框架从 `net10.0` 升到 `net11.0`。**

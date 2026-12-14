@@ -1,0 +1,1009 @@
+{
+  "Tasks": [
+    {
+      "Id": "handle-lifecycle",
+      "Split": "development",
+      "Family": "handle-lifecycle",
+      "IndependenceGroup": "f085713dc53c449d15dbaa5bebd334eee0b6faa5",
+      "Before": "780b59fe424084995fbf8cf7ec447ea97963f26e",
+      "After": "f085713dc53c449d15dbaa5bebd334eee0b6faa5",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/Subagent.cs",
+        "Blob": "5243a5e458e897309a4f6dfceaf1141efdf9dafd",
+        "Sha256": "649C89F55AE71D8D567C317F229F5EB31018A4E91781E9FF061BE4615AB697D4"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/Subagent.cs",
+        "Blob": "5eea2736a2b6892edb93d48d4ff235756472b8b0",
+        "Sha256": "0AE0119F11F0F15BCC30769074EFE06D18BD1941F43DF1157C299676F04EF39E"
+      },
+      "SupportRevision": "f085713dc53c449d15dbaa5bebd334eee0b6faa5",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/AgentPhase.cs",
+          "Blob": "41af027ee77916c1541c9462412b30ee667c4c0e",
+          "Sha256": "1E4F37B801EA4749D4084EA8C4CEDDEE3F3858CB609915C557AE54ACAACC1CE4"
+        },
+        {
+          "Path": "src/Dougong.Agent/AgentPhaseTracker.cs",
+          "Blob": "9edd799efec0af40ba4e647dd335c5d960c9d5d0",
+          "Sha256": "A65E2A3C11126236B9A3D0C784BEF9994938DA88E1EF6B510DBA5674653BB0C3"
+        },
+        {
+          "Path": "src/Dougong.Agent/AgentPropertyKeys.cs",
+          "Blob": "c1355761c03754ad8efc721dcd8e8e1b4746f237",
+          "Sha256": "4C373728459CD31EA9A0DF88B5FEF03922ABF57F02AE10CDEEEA01B88B58CC80"
+        },
+        {
+          "Path": "src/Dougong.Agent/ApprovalLog.cs",
+          "Blob": "bf9b32985dc479f186a8e8afa186b877a5b6bb1e",
+          "Sha256": "6C1E0E6A086A970BE4898DB024F5C5BFE8C79DAE22B41802204252741D2A8BEA"
+        },
+        {
+          "Path": "src/Dougong.Agent/AskUser.cs",
+          "Blob": "5a35852ec0ab28e8f720e0d98256b9fc334d48fc",
+          "Sha256": "4F0608116D8A15B0850B66DA91B06E552154AC2E2966DF5D74369C5F9403E3BA"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextBreakdown.cs",
+          "Blob": "59e0f66ded7f1c7ebbe9d62454dc5162e24c8e86",
+          "Sha256": "36E5E806CE9F87877FC1CEB5D3BB1BCE503B9F003066FBB18F62163AFF47EA9C"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextCompaction.cs",
+          "Blob": "d5a9f79559facace34cf966942a49c5a822c1fd4",
+          "Sha256": "3FF608E2DA2268455DCFE7F70E605F4E7BC9F64B6EEA6B002D7D6027B891F9AC"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextOverflowDetector.cs",
+          "Blob": "e1eda3bfc0af226528b05f3924d7c1ea0ba1962c",
+          "Sha256": "1AB920ED4EF9304134FCDDB69E478AA640357C95914F7E0AB1BF78691DC40B71"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextOverflowException.cs",
+          "Blob": "eaa5ddd4962567b031a85169d81f55fdbce6ea50",
+          "Sha256": "8C2581F6DDD3F4AB328B23C45B67E0692B639D0B581C87BCDFA9FBF3647A0C9C"
+        },
+        {
+          "Path": "src/Dougong.Agent/EditFileTool.cs",
+          "Blob": "d16aa5be44534ddf247e7567b22ed93b5b98574f",
+          "Sha256": "E669653FBF5EC6EDA93CC45E465B17EDB86957567FB66F5CCEB8206EE33DD95F"
+        },
+        {
+          "Path": "src/Dougong.Agent/FileReferenceIndex.cs",
+          "Blob": "67787361c0a2de9400c4d10133016f66778db7b3",
+          "Sha256": "9A2A2E23C118632E3C0C710013BC8CA2D8CD092A6740C89F462B3E474EFA21E8"
+        },
+        {
+          "Path": "src/Dougong.Agent/FileTools.cs",
+          "Blob": "232086ce9268179e28ac44adda53b1d8c55328f7",
+          "Sha256": "BD89BD434C39B4483B24B2AA9C4FF1C2E3446116CBB86908EAA95322944C375B"
+        },
+        {
+          "Path": "src/Dougong.Agent/GlobTool.cs",
+          "Blob": "f286c9b4cc69eee68656efe65e8c54f4a1abe193",
+          "Sha256": "1178451CA03813DBCF8BD19BA2247358EF1EB06A56058C79099D445D043E1CFA"
+        },
+        {
+          "Path": "src/Dougong.Agent/GoalTools.cs",
+          "Blob": "f95d8eafda359a5e3d926552d4018af9918f0ea5",
+          "Sha256": "434C2E7E29E5F826EC831FC795097B879DC863EFC294A66E905D7BF5F49A933A"
+        },
+        {
+          "Path": "src/Dougong.Agent/GrepTool.cs",
+          "Blob": "7b56c1cb6761f588e37f20e4ff6c27248828b60d",
+          "Sha256": "32F0D094DD717FE4CE97CA0827E5986C21BE135B5B361F8C3A80AF1A075D66D9"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentRuntime.cs",
+          "Blob": "5afa7e18a15c6857f2d5948dc9897de0beea484a",
+          "Sha256": "7077C644941C13457FE71AC384BA9C949FED87473F857D6F86A7E830185ACD13"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentStore.cs",
+          "Blob": "c0b62e00c734fb5384c335bf0c50240bed3d9bfe",
+          "Sha256": "0300E68E24FDE03FC6FA8925ECF07434E76B7FDA4931791431B617FC8D891155"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/IContextCompactor.cs",
+          "Blob": "36f474dd4a78992323ea92adbbf06436632fe9de",
+          "Sha256": "8A761B112F8617ABA98755CB310BF62D26E3826C906F18E2576E70DFA118B1C8"
+        },
+        {
+          "Path": "src/Dougong.Agent/IFileSystem.cs",
+          "Blob": "b62043501a779313af609bb277f1acd211b1e7c1",
+          "Sha256": "9F4DAA8C0776968B069648209E4C0B66E9FFD1CE682165482D97DF0960CDD02F"
+        },
+        {
+          "Path": "src/Dougong.Agent/IShellExecutor.cs",
+          "Blob": "e44939ee4358f3ad5f81b88171945c122fd4902a",
+          "Sha256": "9E2D5B68FA1C68F41033DDCEC8F8DC18120E98426595CC2DE909BDA8085A20F7"
+        },
+        {
+          "Path": "src/Dougong.Agent/IStoreAccessor.cs",
+          "Blob": "5793eff41fc408d1a5cec0ffcab4db8d3f8effc5",
+          "Sha256": "5D90C1FA70008F5470991C4BC293634BF2195F023DA7977384B9EC42306A29B4"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolApprover.cs",
+          "Blob": "b46c35b42a9f809222ae68c11dcff60977f73f9b",
+          "Sha256": "70223F3250B0E7C86F26F2FEC0CDA22C71F30F4DA04B1CFC336BE5DF4C3E71C6"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolDispatcher.cs",
+          "Blob": "c346d47e2dbec541714dfcf8f4c68ba983c0e18e",
+          "Sha256": "21080F9D7D140E37A3BD76108CAD154DA7E47E85CD1D9DF122E4101B807B114E"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolInterceptor.cs",
+          "Blob": "fd3c4fd33ea631eb07196a294246a3305d59d862",
+          "Sha256": "1A5DF26087A29B9EC5DEFB45051DE707705D68E7B66A13705DD4E2F174575D4C"
+        },
+        {
+          "Path": "src/Dougong.Agent/JobRegistry.cs",
+          "Blob": "e21fa43dd23cfcb90fa55aa85115a9ea3ba92788",
+          "Sha256": "C9DB6C9F6E850290EDE5CC377FBE71FB82AC7C4719B6BF0FC278C75E39276B0A"
+        },
+        {
+          "Path": "src/Dougong.Agent/JobTools.cs",
+          "Blob": "acf00baef7c8dd56b09c51005b3da7f376699a82",
+          "Sha256": "6EA099C1F335E5180AF49A3FA59E3E6956689377E005A004C6A1EC6730020ACD"
+        },
+        {
+          "Path": "src/Dougong.Agent/JsonlAgentStore.cs",
+          "Blob": "c613509394673f867aee1e05b5446375145f6119",
+          "Sha256": "CF5F86AC2F213A89D5082532A88A7EC4A476C4BEBE104EA9BB5ED61D5ADF814A"
+        },
+        {
+          "Path": "src/Dougong.Agent/JsonlMessageFeedbackStore.cs",
+          "Blob": "65ea191b8290e37a6c4dcf1eb5bb4b0abf7d7021",
+          "Sha256": "C24CCD03F3E720D73E32E633B03BDB77BBBF8934834FD2ACC583A61531E7FCE7"
+        },
+        {
+          "Path": "src/Dougong.Agent/LocalFileSystem.cs",
+          "Blob": "6da165d07ff7660c303e1fbbaeba268520fff2d8",
+          "Sha256": "336C367A3D6AAAB01B2575CB9DBE04109D61ABBF723BFA630955D13B2F6E989D"
+        },
+        {
+          "Path": "src/Dougong.Agent/LocalShellExecutor.cs",
+          "Blob": "446968f21f12524bc28fa0f222f0ed14bcb43231",
+          "Sha256": "5598A3B9B4756FBB842D533749B530F60FCA996913A72DCF9D0CC0DDFCE83A8D"
+        },
+        {
+          "Path": "src/Dougong.Agent/LoopAgentRuntime.cs",
+          "Blob": "79524b97bed28b599a9c645f09d5c89e3edc9528",
+          "Sha256": "9302F1768F533E823AD93DACB2FEE1AAFA858BCD24D89C9D15DB4D7D89840B95"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryArtifact.cs",
+          "Blob": "85d189bb970b8049b39715f423e6e7fd452099e7",
+          "Sha256": "3F97FE7FFBE410A521472D3F9E2AACAC33E1979346AD08DDDBA92F8B17629DBA"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryInjector.cs",
+          "Blob": "45632a3bbc3ce41f021257b7994f46afd65e8633",
+          "Sha256": "B765F0E7657650859457A815D0020858B008F81C7CF14AA5FAE8943AB7C7A52B"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryStore.cs",
+          "Blob": "672b8cddb6282b90a8f2927ac607215465f29df0",
+          "Sha256": "A7E1996D872E629FB4D370602540C47DF8C216601ABD1E33B2D8AABD22C0CC58"
+        },
+        {
+          "Path": "src/Dougong.Agent/MessageFeedback.cs",
+          "Blob": "ddf63b77ee4553644420639dd89741c8c97dac44",
+          "Sha256": "C072C00EE8ABC4FA96868FE5095880C80E7D597CE202CD333ABBB9EEEA1FDFC6"
+        },
+        {
+          "Path": "src/Dougong.Agent/PermissionPolicyApprover.cs",
+          "Blob": "6249ea3a30f017548635842ffbbd92ada3716e17",
+          "Sha256": "166EDBE74630C8B93A2CDC8959F6292E14177E53C338DEB1D9318F5F0114B4B8"
+        },
+        {
+          "Path": "src/Dougong.Agent/PermissionPresets.cs",
+          "Blob": "da19d6c616799cf76693a17f42b1f3e235d2d56b",
+          "Sha256": "B5D7E6E80FC2507AB530C483BAEE1FEB312156BFAB7B245C39D6665A23017F3D"
+        },
+        {
+          "Path": "src/Dougong.Agent/PersistentShell.cs",
+          "Blob": "8cd39dfed74af6b38c96b21decfbfddede783ac7",
+          "Sha256": "8EA7B963C41C57B4A72A5E4ACA9E945C4E52BA8D202C1AD3EFE08CBCBCC6D603"
+        },
+        {
+          "Path": "src/Dougong.Agent/PersistentShellTool.cs",
+          "Blob": "e459f1f06287b91c2305b585b864fbb2fadaadca",
+          "Sha256": "9F14AB2FC4001111CAA5707EE0352CFB7150FFF8742EED4A8D6D4B59CA42E099"
+        },
+        {
+          "Path": "src/Dougong.Agent/PlanMode.cs",
+          "Blob": "9270a3c7c10e41de03be34667be1fa7e63ce72e5",
+          "Sha256": "84AEB416C75FF0B47056E57517EA1DCD9CAD18075CE8068354CB7165730851D6"
+        },
+        {
+          "Path": "src/Dougong.Agent/PlanTool.cs",
+          "Blob": "d26bfe0181e187cab9cb95ba15eb5e99c4a3e8b0",
+          "Sha256": "32CDE168450E357F897194E50D2A134042AA7A93A6D0EEF082EE77FDDA793BFA"
+        },
+        {
+          "Path": "src/Dougong.Agent/RepeatToolReminder.cs",
+          "Blob": "f3d53756af5d787075a2f801011484767dd6e03a",
+          "Sha256": "80922AD2432721A3AEEB206F5108C663FC70B66FCD5AE5D6CDF84EB30F75A41F"
+        },
+        {
+          "Path": "src/Dougong.Agent/RetryClassifier.cs",
+          "Blob": "e844030bd923626e5faa518ef0150a6d24e83e72",
+          "Sha256": "150EC3FCA37FBAC81C7A73BF3055658FC1B8B1004F151F58FA99AC991DB5AF2E"
+        },
+        {
+          "Path": "src/Dougong.Agent/RetryPolicy.cs",
+          "Blob": "0eaf2b47628cbce9e86f2e0fb505da8fa2b370af",
+          "Sha256": "1269F168E2664B93F354A78921E06F1323E38BD91165EAC02417F44B9F35A6F1"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionBranch.cs",
+          "Blob": "dd023f582d3f7c233f086cbbd8ae77f04bd5c2c8",
+          "Sha256": "756CBE6C7414D8570B22E6099D47FDEC503ABFB8935CB04497BD120D27D7E2D7"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionFormat.cs",
+          "Blob": "304b954c71a0194c596be6910260249c087aa93e",
+          "Sha256": "1341A36DB82F523B7B7112B74DBD2116E8D6073B0D76045FD23F19C55EE59B5D"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionGoal.cs",
+          "Blob": "5378badc62e0924e27a534a77fce87fcddcc7320",
+          "Sha256": "0828ACBD7A0640AC9BDBDA40527D6F1ABAD885FD68B10BA62615288A70D8487E"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionProjection.cs",
+          "Blob": "e3663e6635259ae69896c5c2784cb91e34a00f3b",
+          "Sha256": "844682437C92DCD3B8E9D97ADACF1C70997802958AF8047739D71ECA7A481B3F"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionRecordReader.cs",
+          "Blob": "3b048a802f4deb1deb8f5c7a81aad906a307b53a",
+          "Sha256": "9D323A46C5706DDD68A9BE2A03E4C84A69FE761B8F3ACD3CAA7969E5C9374A07"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionRecovery.cs",
+          "Blob": "2a6ebe0d96b333ad77e020db3966f7587f33fa92",
+          "Sha256": "791F7C7D2AC68E7E32A90732D73F900A83F56F3390143A9F3BAF16F645DFF84B"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionSearch.cs",
+          "Blob": "7cc94a899d7323ec5e43dba75b99f6e989957301",
+          "Sha256": "1DEAA68E42CC02E3DBB17CBFED19D27D28B49F1FD1434D9222D676AEF0D1849D"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionTitle.cs",
+          "Blob": "15d80a07b1d3f793adf1d0c1c9250213d71aa0de",
+          "Sha256": "C7F12D2E249C8ABCB44F4093392D14BC02E0D8A73E8F324A5A8895B5696E62E3"
+        },
+        {
+          "Path": "src/Dougong.Agent/ShellCommandPolicy.cs",
+          "Blob": "aa0e6f6565672cf1ca792d0e8175edf6ff6037f5",
+          "Sha256": "AAEF1BE5A8461BC6E6935D24CF8FF9B689C6462894FD471C8195B8ABE2C1F4A7"
+        },
+        {
+          "Path": "src/Dougong.Agent/ShellTool.cs",
+          "Blob": "93a5b4cad9ec3af055127b7fa3742254b5c59ba5",
+          "Sha256": "06C3A45BC422FD8579D71574179A3AEB2B6B45A73BD61CA3D5A7D24DFD5794F0"
+        },
+        {
+          "Path": "src/Dougong.Agent/SkillDiscovery.cs",
+          "Blob": "ea215cd9bda4b178c68a9c31bf7c657293219012",
+          "Sha256": "1244C79D98ECB579440A4124CFD2AFC75D4105B0EC7BCDD694B306181489EC2A"
+        },
+        {
+          "Path": "src/Dougong.Agent/SkillTool.cs",
+          "Blob": "c9c0d34782f96d882dfaa6b75b4359d0596300e8",
+          "Sha256": "A787AC31902391081004A5AA49012FE14D79A2222D36CAA4837BAF75FC6E65FC"
+        },
+        {
+          "Path": "src/Dougong.Agent/SpillStore.cs",
+          "Blob": "e916ea90df94842892f30b80941fbf56061e6e40",
+          "Sha256": "1BE194A4152D9167D5D33BE2EBB21B49FD04A8A96DB499FAB1B3DA6375976699"
+        },
+        {
+          "Path": "src/Dougong.Agent/SystemPrompt.cs",
+          "Blob": "abaeb621d84cd87d748b8ed3df949aa2d351b5c2",
+          "Sha256": "6E7F177F710FEC2369CF33DEE7884508C5F850E5C1FAE3713EC7D85D2D40E445"
+        },
+        {
+          "Path": "src/Dougong.Agent/TimeContext.cs",
+          "Blob": "9cce7f07ea4f7b130ac56608e494367250b6b4cc",
+          "Sha256": "B9D83B76437D03CF168BDBFEC753A7787AC0C52D6AB910FC4B7AF4E57A08A8C2"
+        },
+        {
+          "Path": "src/Dougong.Agent/TodoWriteTool.cs",
+          "Blob": "89e8cbaa627757f8713eb11b30c986ca4c0c9bae",
+          "Sha256": "DBC93C3D398278F4AFFCDEC8C2FCA25F0FA591FFBFF04F69A3553117B12B0047"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolArguments.cs",
+          "Blob": "39f1bc4bdc27442470b1d9ae2c5649a819c423b2",
+          "Sha256": "CAAF2C43954223D4CC0DC0FF632CC9A9633890A486CC1061D306EA2ED29B4B79"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDeclarations.cs",
+          "Blob": "b584b287b4e8b5e0991d2f3e785bb1fb3bb2472d",
+          "Sha256": "35E370E4A95166CD4FC35773BEA343EA0B389B69956650B5C075FD90878F1E00"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDispatcher.cs",
+          "Blob": "48e1e11f838bf747fc355521063513186aeaf7eb",
+          "Sha256": "0402016516C6C5712D32B9E54FCA7BBA4518A12F598958E240CD9FD0FC8CCB01"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+          "Blob": "4dcb365544566e45467e070f729f4e1467fbbbee",
+          "Sha256": "E1E97187D9B96B48EAF4032DB16AD3689DAC52849763A594658E360F28D1CDB1"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolResultLimits.cs",
+          "Blob": "7fd1fd477ac09edde42f15dc09dbd925200d37d7",
+          "Sha256": "36F38601EB5270C1EBE4B3BBBF01A148574A0391E7B3CE70CF0DE824517DD8A7"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolSchemaValidator.cs",
+          "Blob": "acead8b419150feae24f48563d74a7767db6630b",
+          "Sha256": "F2541AD57708418D239CBF588D47101B9F63A4D608E83CE2B811848C280EB9EB"
+        },
+        {
+          "Path": "src/Dougong.Agent/UsageAnchor.cs",
+          "Blob": "484fc1b277116303549b934030734fc78034c0c5",
+          "Sha256": "2058B138C019B4A52399F9800307761BECDD1425D70D60A9FF5472BEEE01C23B"
+        },
+        {
+          "Path": "src/Dougong.Agent/WebFetchTool.cs",
+          "Blob": "daf720a95fc0a9d5c34aa8aece5c249e7c25caf1",
+          "Sha256": "9DDE2C0C92E4F140313FA95DE201904AB6E5C8EADBB69DBF4AFD488E846E9D3E"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkingDirectory.cs",
+          "Blob": "1d9ff76cee8c1a87fe229a113eb313d6a6318c62",
+          "Sha256": "25EB5C45F785A0D30B80DA021B4B160133607B47788E787AEDA82CC62B42D9B5"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkingDirectoryTool.cs",
+          "Blob": "d8397df5d90f59cdb6eeb95d03701064544cf823",
+          "Sha256": "0B324DFB693A2EEE5718F2885458B4C5E806FC43C24984E9B9359E6A77FBD7C8"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkspaceChanges.cs",
+          "Blob": "ed20943e764f699b89de850db63512a5aae289e1",
+          "Sha256": "3BB40BC9229FF4378D6D5ACDB6CE06C5D315DCA57F671459548EEA31779B4635"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkspaceInstructionsSection.cs",
+          "Blob": "ab5bdc803f073c57412a4aee93ef91ebdd0e49b7",
+          "Sha256": "728F744BB65DD70C74E3B53C53DFF7662B39A6550499C4C8965802ADFFBC08B2"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkspacePathGuard.cs",
+          "Blob": "02e58e8cb4bd0935e482600262b3a62bfd4d2f84",
+          "Sha256": "33A63CEA1345A33D90781B0678B1BB171B6FF9CDD4E30F41422270AE61883865"
+        }
+      ],
+      "Contract": "Make the subagent lifecycle observable. A fresh handle must be running, not completed. Append Running to SubagentStatus preserving ordinals. On SubagentHandle expose public CurrentStatus, IsRunning, StartedAt (UTC DateTimeOffset), ParentTurnId (nullable string init), IsCancellationRequested and event Action<SubagentHandle>? Changed. Public void Complete(SubagentResult) must publish result and completion before notifying, once even with repeated calls, tolerate observer exceptions, and be used by the runner. SubagentRegistry exposes public events Action<SubagentHandle>? Started and Completed. Forward handle completion only until unregister, preserve cancellation and limits. Test functions return actual observable state after registration and manual completion.",
+      "Driver": "drivers/handle-lifecycle.cs.txt",
+      "DriverSha256": "4C2597D236191976301CF795563ED5ACE168890456303B2DA36DCB9B9FC2C58D",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Examples": [
+        "Observe(\"new\") => False|Running|True",
+        "Observe(\"normal\") => ready,start,stop",
+        "Observe(\"identity\") => i|label",
+        "Observe(\"detached\") => ready,start",
+        "Observe(\"status\") => Completed|False",
+        "Observe(\"enum\") => Completed,Failed,Cancelled,Running"
+      ],
+      "PublicSurface": {
+        "Dougong.Agent.SubagentHandle": [
+          "StartedAt",
+          "ParentTurnId",
+          "IsCancellationRequested",
+          "CurrentStatus",
+          "IsRunning",
+          "Changed",
+          "Complete"
+        ],
+        "Dougong.Agent.SubagentRegistry": [
+          "Started",
+          "Completed"
+        ],
+        "Dougong.Agent.SubagentStatus": [
+          "Running"
+        ]
+      },
+      "Cases": {
+        "public": [
+          "new",
+          "normal",
+          "keep-id"
+        ],
+        "probe": [
+          "new",
+          "normal",
+          "keep-id",
+          "detached",
+          "status",
+          "enum"
+        ],
+        "acceptance": [
+          "duplicate",
+          "observer",
+          "cancel",
+          "stamp"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "new",
+          "normal"
+        ],
+        "probe": [
+          "new",
+          "normal",
+          "detached",
+          "status",
+          "enum"
+        ],
+        "acceptance": [
+          "duplicate",
+          "observer",
+          "cancel",
+          "stamp"
+        ]
+      }
+    },
+    {
+      "Id": "diagnostic-stage",
+      "Split": "development",
+      "Family": "diagnostic-stage",
+      "IndependenceGroup": "29497ffbcced7f19bd463a34ca6a66a3c04e8d7b",
+      "Before": "8989c9db0b1ffb19fd66789a0be1c3e1f3439325",
+      "After": "29497ffbcced7f19bd463a34ca6a66a3c04e8d7b",
+      "TargetBefore": {
+        "Path": "src/Dougong.Kernel/PluginDiagnostic.cs",
+        "Blob": "0ff301a8723e7c0087e158f9fae0bc1b5fbb3596",
+        "Sha256": "31CCABDA866C4F647623CA26928B228F70AC43E8D79E3C5921D1F3A29BE6E650"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Kernel/PluginDiagnostic.cs",
+        "Blob": "b6688fe85d295bad5783d06b30ef6613768740a8",
+        "Sha256": "F8570913563D1DE147A7BE8A8BABFF6ACE3B52A6DF5457D98D5F1F1501555503"
+      },
+      "SupportRevision": "29497ffbcced7f19bd463a34ca6a66a3c04e8d7b",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Kernel/PluginFailureStage.cs",
+          "Blob": "aec6a063ed9b8053f256571a748a7798a1fe9ac8",
+          "Sha256": "BFFD44787369B263EDFACB282CC0B701C7AC724563135C08B305D7CF4A622758"
+        }
+      ],
+      "Contract": "Extend the existing public PluginDiagnostic positional record with optional PluginFailureStage Stage (default Unknown) and nullable string Hint (default null). Retain two-argument construction and preserve StateDeltaKind ordinals and diagnostic value equality.",
+      "Driver": "drivers/diagnostic-stage.cs.txt",
+      "DriverSha256": "26C661C815DA707C7CF98DA9B83EDB6D7D56F722A3E1A4B269C49E2594A0950F",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Examples": [
+        "Diagnostic(\"new\") => Drain|try",
+        "Diagnostic(\"old\") => c|m",
+        "Diagnostic(\"default\") => Unknown|"
+      ],
+      "PublicSurface": {
+        "Dougong.Kernel.PluginDiagnostic": [
+          "Stage",
+          "Hint"
+        ]
+      },
+      "Cases": {
+        "public": [
+          "new",
+          "keep-old"
+        ],
+        "probe": [
+          "new",
+          "keep-old",
+          "default"
+        ],
+        "acceptance": [
+          "optional",
+          "equality",
+          "keep-enum"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "new"
+        ],
+        "probe": [
+          "new",
+          "default"
+        ],
+        "acceptance": [
+          "optional",
+          "equality"
+        ]
+      }
+    },
+    {
+      "Id": "preview-limit",
+      "Split": "development",
+      "Family": "preview-limit",
+      "IndependenceGroup": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "Before": "61fede2460350400de6a5fd46cdd3388ddc716e5",
+      "After": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/RepeatToolReminder.cs",
+        "Blob": "ac45f669e6a75ca63b24c20f465193d5600c7247",
+        "Sha256": "1FF188A9E44CF17F8C1A723281446BCC11EBE9B8EFEADFB02BADD6098F4377E3"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/RepeatToolReminder.cs",
+        "Blob": "f3d53756af5d787075a2f801011484767dd6e03a",
+        "Sha256": "80922AD2432721A3AEEB206F5108C663FC70B66FCD5AE5D6CDF84EB30F75A41F"
+      },
+      "SupportRevision": "2f91a89a675d59eff1b79974697090ba6fe3d844",
+      "SupportFiles": [],
+      "Contract": "Reject nonpositive argumentsPreviewChars at construction with ArgumentOutOfRangeException. Preserve existing reminder thresholds, exact argument identity, transparent tools and truncation within the inclusive preview cap.",
+      "Driver": "../corpus-boundary/drivers/preview-limit.cs.txt",
+      "DriverSha256": "3EA274B89763DA7CC78E03EAE7698648EEAF10F4D10B78D6DFA32228C98139DF",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "zero",
+          "keep-normal"
+        ],
+        "probe": [
+          "zero",
+          "keep-normal",
+          "negative-one",
+          "keep-one"
+        ],
+        "acceptance": [
+          "minimum",
+          "other-negative",
+          "keep-two",
+          "keep-large"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "zero"
+        ],
+        "probe": [
+          "zero",
+          "negative-one"
+        ],
+        "acceptance": [
+          "minimum",
+          "other-negative"
+        ]
+      }
+    },
+    {
+      "Id": "scalar-status",
+      "Split": "development",
+      "Family": "scalar-status",
+      "IndependenceGroup": "11737c46603c405801ef2d75c43d7f500177d553",
+      "Before": "c513039faee6c2d65e628796295a2517b8896464",
+      "After": "11737c46603c405801ef2d75c43d7f500177d553",
+      "TargetBefore": {
+        "Path": "src/Dougong.Cli/Terminal/StatusLine.cs",
+        "Blob": "d8ad2907ec1ee4b5d4ac79fe04441acf51ff64eb",
+        "Sha256": "FCDE7579B1DF87856597965DBED6BDE5A77CA37F0B8B2E77C1E80BB9F4F0907E"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Cli/Terminal/StatusLine.cs",
+        "Blob": "537b4b4f24428d40c1169a859816ae31c74602cf",
+        "Sha256": "C7ADF31E8ABB8EFA329B3319355D7692D1854E71B8264C3D37793BFDE0427F75"
+      },
+      "SupportRevision": "11737c46603c405801ef2d75c43d7f500177d553",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Cli/Terminal/DisplayWidth.cs",
+          "Blob": "72a7f53bda4ed07520cfc5c2f7560ac4e1d5907a",
+          "Sha256": "50EEB372E47FBE7D56C0792D1BABD0AD7CF52F83EF3DE2D1F1503D58EBE28F6E"
+        },
+        {
+          "Path": "src/Dougong.Cli/Terminal/ActivityState.cs",
+          "Blob": "81da33320675cb77a39524c24454fbf3ead3e26b",
+          "Sha256": "267D804E34F63B5035FD6F9BB4FB99515AD1FEE0196FE95C465D89C3CDB20080"
+        },
+        {
+          "Path": "src/Dougong.Agent/AgentPhase.cs",
+          "Blob": "5dea0e3b174e833d5ef03adfaed40bdb2246fca9",
+          "Sha256": "8F17CD509CB2DCE2F348FC6C8B03681D42D6FA8EC1415A8813DE4C4625F8526B"
+        },
+        {
+          "Path": "src/Dougong.Agent/AgentPhaseTracker.cs",
+          "Blob": "43ed674bf99df53d111aacc4f43d3d66491f602b",
+          "Sha256": "DCA603B68FACCD819FBDDD43FB4A25CDE07BFA9CD0C8C7EEFDCC1BCFF18A3AD4"
+        },
+        {
+          "Path": "src/Dougong.Agent/AgentPropertyKeys.cs",
+          "Blob": "c1355761c03754ad8efc721dcd8e8e1b4746f237",
+          "Sha256": "4C373728459CD31EA9A0DF88B5FEF03922ABF57F02AE10CDEEEA01B88B58CC80"
+        },
+        {
+          "Path": "src/Dougong.Agent/ApprovalLog.cs",
+          "Blob": "bf9b32985dc479f186a8e8afa186b877a5b6bb1e",
+          "Sha256": "6C1E0E6A086A970BE4898DB024F5C5BFE8C79DAE22B41802204252741D2A8BEA"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextBreakdown.cs",
+          "Blob": "59e0f66ded7f1c7ebbe9d62454dc5162e24c8e86",
+          "Sha256": "36E5E806CE9F87877FC1CEB5D3BB1BCE503B9F003066FBB18F62163AFF47EA9C"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextCompaction.cs",
+          "Blob": "d5a9f79559facace34cf966942a49c5a822c1fd4",
+          "Sha256": "3FF608E2DA2268455DCFE7F70E605F4E7BC9F64B6EEA6B002D7D6027B891F9AC"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextOverflowDetector.cs",
+          "Blob": "e1eda3bfc0af226528b05f3924d7c1ea0ba1962c",
+          "Sha256": "1AB920ED4EF9304134FCDDB69E478AA640357C95914F7E0AB1BF78691DC40B71"
+        },
+        {
+          "Path": "src/Dougong.Agent/ContextOverflowException.cs",
+          "Blob": "eaa5ddd4962567b031a85169d81f55fdbce6ea50",
+          "Sha256": "8C2581F6DDD3F4AB328B23C45B67E0692B639D0B581C87BCDFA9FBF3647A0C9C"
+        },
+        {
+          "Path": "src/Dougong.Agent/EditFileTool.cs",
+          "Blob": "cc682fe94296b6da5dfded9e5b0448131c5e3e92",
+          "Sha256": "EED11BD8B51290605FFD1DB8821FF6DBCC65686A68AE47975242B9CFD068131B"
+        },
+        {
+          "Path": "src/Dougong.Agent/FileTools.cs",
+          "Blob": "d9e6b2acafc799f9b2b34ba815e3e423897745ab",
+          "Sha256": "837621A2501D076210BDE5CDCB885672FDAC32D7F1BE411B4164AD50E1E52392"
+        },
+        {
+          "Path": "src/Dougong.Agent/GlobTool.cs",
+          "Blob": "426ba4547f0efe572d0eeb3f49f3714c09c53516",
+          "Sha256": "5AAF69DB73FB8285BDCB224062E2BC7E217E1FC42BA486B8064B6035A5D372E4"
+        },
+        {
+          "Path": "src/Dougong.Agent/GrepTool.cs",
+          "Blob": "ace7add3c4cdf63a98bb0174143360cccc9ce577",
+          "Sha256": "5D046FD84FB84675097DA9CEBACEDD6E95A229BBB32895C79F26A3DF5258946C"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentRuntime.cs",
+          "Blob": "6f2fce0cb584e3f5abc2d6ff3aa5680f59ff5c3b",
+          "Sha256": "A33BE15E2BDD3923BBF9F0A93ABC2C34FC788361A1F6FD29639C2D053F27643E"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentStore.cs",
+          "Blob": "c0b62e00c734fb5384c335bf0c50240bed3d9bfe",
+          "Sha256": "0300E68E24FDE03FC6FA8925ECF07434E76B7FDA4931791431B617FC8D891155"
+        },
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/IContextCompactor.cs",
+          "Blob": "36f474dd4a78992323ea92adbbf06436632fe9de",
+          "Sha256": "8A761B112F8617ABA98755CB310BF62D26E3826C906F18E2576E70DFA118B1C8"
+        },
+        {
+          "Path": "src/Dougong.Agent/IFileSystem.cs",
+          "Blob": "b62043501a779313af609bb277f1acd211b1e7c1",
+          "Sha256": "9F4DAA8C0776968B069648209E4C0B66E9FFD1CE682165482D97DF0960CDD02F"
+        },
+        {
+          "Path": "src/Dougong.Agent/IShellExecutor.cs",
+          "Blob": "e44939ee4358f3ad5f81b88171945c122fd4902a",
+          "Sha256": "9E2D5B68FA1C68F41033DDCEC8F8DC18120E98426595CC2DE909BDA8085A20F7"
+        },
+        {
+          "Path": "src/Dougong.Agent/IStoreAccessor.cs",
+          "Blob": "5793eff41fc408d1a5cec0ffcab4db8d3f8effc5",
+          "Sha256": "5D90C1FA70008F5470991C4BC293634BF2195F023DA7977384B9EC42306A29B4"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolApprover.cs",
+          "Blob": "6273c46d3765952d0a4df7192d62d8742607dcaf",
+          "Sha256": "4757A8E00B0D127F4CA8AFEB0D7D3C32FA58F43C513DCDDA3AAAB3EE32CF65AF"
+        },
+        {
+          "Path": "src/Dougong.Agent/IToolDispatcher.cs",
+          "Blob": "34a4af66a911a1762ac63cef514ba8c2c46fa964",
+          "Sha256": "B6326E18119313860ED61D7AEEB18124957959CF81CB077ABF67996C6D8214D5"
+        },
+        {
+          "Path": "src/Dougong.Agent/JsonlAgentStore.cs",
+          "Blob": "9329c423300d7b90fddc8ce333100226cc666d04",
+          "Sha256": "251C65561D383ED3C4DC5E59C2DD386443AA29B27F7330B5ABEAD716AA7BE6AF"
+        },
+        {
+          "Path": "src/Dougong.Agent/LocalFileSystem.cs",
+          "Blob": "da97c70cbc7cb4b04bec1b6069e1fbcca056e048",
+          "Sha256": "DC0E48ABD4B8704A948A7509778B2F9DFB9D4CCAF279A9FF4FE7EA270954CCEE"
+        },
+        {
+          "Path": "src/Dougong.Agent/LocalShellExecutor.cs",
+          "Blob": "30ee254aaf8ea2d0f71c4f519fd08527d5538b98",
+          "Sha256": "0E31600D9D9592BC1A3106DBD8683C05CD24F1C9E8E610C36F862A745ABE7CE2"
+        },
+        {
+          "Path": "src/Dougong.Agent/LoopAgentRuntime.cs",
+          "Blob": "bcf980c33947b712f5135a5b9a20660538492aa5",
+          "Sha256": "DA5FDE408ED028478D01721D64B40CB1B10E7136F39A293E944DE0E82C4ADF14"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryArtifact.cs",
+          "Blob": "85d189bb970b8049b39715f423e6e7fd452099e7",
+          "Sha256": "3F97FE7FFBE410A521472D3F9E2AACAC33E1979346AD08DDDBA92F8B17629DBA"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryInjector.cs",
+          "Blob": "45632a3bbc3ce41f021257b7994f46afd65e8633",
+          "Sha256": "B765F0E7657650859457A815D0020858B008F81C7CF14AA5FAE8943AB7C7A52B"
+        },
+        {
+          "Path": "src/Dougong.Agent/MemoryStore.cs",
+          "Blob": "672b8cddb6282b90a8f2927ac607215465f29df0",
+          "Sha256": "A7E1996D872E629FB4D370602540C47DF8C216601ABD1E33B2D8AABD22C0CC58"
+        },
+        {
+          "Path": "src/Dougong.Agent/PermissionPolicyApprover.cs",
+          "Blob": "6249ea3a30f017548635842ffbbd92ada3716e17",
+          "Sha256": "166EDBE74630C8B93A2CDC8959F6292E14177E53C338DEB1D9318F5F0114B4B8"
+        },
+        {
+          "Path": "src/Dougong.Agent/PlanTool.cs",
+          "Blob": "d26bfe0181e187cab9cb95ba15eb5e99c4a3e8b0",
+          "Sha256": "32CDE168450E357F897194E50D2A134042AA7A93A6D0EEF082EE77FDDA793BFA"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionBranch.cs",
+          "Blob": "6ec259c34f3de791a48a68a1159ab6bce0c94f5a",
+          "Sha256": "324CE4D2F05C9ACA97C69FF17A7108DBDE57AC912CFAD586F4EEFD3622746C6D"
+        },
+        {
+          "Path": "src/Dougong.Agent/SessionRecovery.cs",
+          "Blob": "2a6ebe0d96b333ad77e020db3966f7587f33fa92",
+          "Sha256": "791F7C7D2AC68E7E32A90732D73F900A83F56F3390143A9F3BAF16F645DFF84B"
+        },
+        {
+          "Path": "src/Dougong.Agent/ShellCommandPolicy.cs",
+          "Blob": "bf43a4c4540c9a07c2b414c1bddbf0c6be4ce12f",
+          "Sha256": "1360BD4E126A12BD99B1A28EA23F78C6E3A6580CAD6622ACEE2CB8F55DB1D441"
+        },
+        {
+          "Path": "src/Dougong.Agent/ShellTool.cs",
+          "Blob": "93a5b4cad9ec3af055127b7fa3742254b5c59ba5",
+          "Sha256": "06C3A45BC422FD8579D71574179A3AEB2B6B45A73BD61CA3D5A7D24DFD5794F0"
+        },
+        {
+          "Path": "src/Dougong.Agent/SystemPrompt.cs",
+          "Blob": "abaeb621d84cd87d748b8ed3df949aa2d351b5c2",
+          "Sha256": "6E7F177F710FEC2369CF33DEE7884508C5F850E5C1FAE3713EC7D85D2D40E445"
+        },
+        {
+          "Path": "src/Dougong.Agent/TodoWriteTool.cs",
+          "Blob": "89e8cbaa627757f8713eb11b30c986ca4c0c9bae",
+          "Sha256": "DBC93C3D398278F4AFFCDEC8C2FCA25F0FA591FFBFF04F69A3553117B12B0047"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolArguments.cs",
+          "Blob": "39f1bc4bdc27442470b1d9ae2c5649a819c423b2",
+          "Sha256": "CAAF2C43954223D4CC0DC0FF632CC9A9633890A486CC1061D306EA2ED29B4B79"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDeclarations.cs",
+          "Blob": "b584b287b4e8b5e0991d2f3e785bb1fb3bb2472d",
+          "Sha256": "35E370E4A95166CD4FC35773BEA343EA0B389B69956650B5C075FD90878F1E00"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDispatcher.cs",
+          "Blob": "0740abcd5501175f4d6b82bb3a7aad1eb3856d3d",
+          "Sha256": "A7E6FFDA9A940C6791C500A740C918D6F162F551F5935171EBC74DF065C4A99D"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolResourceGate.cs",
+          "Blob": "4dcb365544566e45467e070f729f4e1467fbbbee",
+          "Sha256": "E1E97187D9B96B48EAF4032DB16AD3689DAC52849763A594658E360F28D1CDB1"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolResultLimits.cs",
+          "Blob": "4ea7b3585c133a048a1615113942b955f259a77b",
+          "Sha256": "E5B566C5E13318BE122198577A86FB97789C56EB60C4152D45A6BB4E3235B1DD"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolSchemaValidator.cs",
+          "Blob": "acead8b419150feae24f48563d74a7767db6630b",
+          "Sha256": "F2541AD57708418D239CBF588D47101B9F63A4D608E83CE2B811848C280EB9EB"
+        },
+        {
+          "Path": "src/Dougong.Agent/UsageAnchor.cs",
+          "Blob": "484fc1b277116303549b934030734fc78034c0c5",
+          "Sha256": "2058B138C019B4A52399F9800307761BECDD1425D70D60A9FF5472BEEE01C23B"
+        },
+        {
+          "Path": "src/Dougong.Agent/WorkspacePathGuard.cs",
+          "Blob": "02e58e8cb4bd0935e482600262b3a62bfd4d2f84",
+          "Sha256": "33A63CEA1345A33D90781B0678B1BB171B6FF9CDD4E30F41422270AE61883865"
+        }
+      ],
+      "Contract": "Use the supplied shared display width rules throughout status and activity formatting. Ellipsize by display cells without splitting supplementary characters. Keep the existing margin, ASCII formatting, unbounded widths and public API.",
+      "Driver": "../corpus-boundary/drivers/scalar-status.cs.txt",
+      "DriverSha256": "6935F05074623A19B0C75D6B071A810D4A57C9211939EF2C8193FDBB1A5236CB",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Cases": {
+        "public": [
+          "emoji-no-half",
+          "keep-ascii"
+        ],
+        "probe": [
+          "emoji-no-half",
+          "keep-ascii",
+          "zero-width-joiner",
+          "keep-emoji-fit"
+        ],
+        "acceptance": [
+          "mixed",
+          "variation-selector",
+          "keep-wide",
+          "keep-unlimited"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "emoji-no-half"
+        ],
+        "probe": [
+          "emoji-no-half",
+          "zero-width-joiner"
+        ],
+        "acceptance": [
+          "mixed",
+          "variation-selector"
+        ]
+      }
+    },
+    {
+      "Id": "plan-readonly",
+      "Split": "validation",
+      "Family": "planning-permissions",
+      "IndependenceGroup": "39c097e224213d1b781ae23fe15e1caeba07d6d7",
+      "Before": "d0b0c855e2da74a32d60be2b25165d91646b1efa",
+      "After": "39c097e224213d1b781ae23fe15e1caeba07d6d7",
+      "TargetBefore": {
+        "Path": "src/Dougong.Agent/PlanMode.cs",
+        "Blob": "63131ea9bc790b940fdc555334742490a7c55a8c",
+        "Sha256": "D12A446D389A87D5037FCD81C2271DE3870431853EEC3114FD670ADB43490A21"
+      },
+      "TargetAfter": {
+        "Path": "src/Dougong.Agent/PlanMode.cs",
+        "Blob": "9270a3c7c10e41de03be34667be1fa7e63ce72e5",
+        "Sha256": "84AEB416C75FF0B47056E57517EA1DCD9CAD18075CE8068354CB7165730851D6"
+      },
+      "SupportRevision": "d0b0c855e2da74a32d60be2b25165d91646b1efa",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "f86e94bed7e353d88833b30f67c9b5abc56b5c05",
+          "Sha256": "F0CBCD1D903BFAF27BCBE339748DC733E767D578552676C8F238F564F14106E6"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolArguments.cs",
+          "Blob": "39f1bc4bdc27442470b1d9ae2c5649a819c423b2",
+          "Sha256": "CAAF2C43954223D4CC0DC0FF632CC9A9633890A486CC1061D306EA2ED29B4B79"
+        },
+        {
+          "Path": "src/Dougong.Agent/SystemPrompt.cs",
+          "Blob": "abaeb621d84cd87d748b8ed3df949aa2d351b5c2",
+          "Sha256": "6E7F177F710FEC2369CF33DEE7884508C5F850E5C1FAE3713EC7D85D2D40E445"
+        },
+        {
+          "Path": "src/Dougong.Agent/AskUser.cs",
+          "Blob": "5a35852ec0ab28e8f720e0d98256b9fc334d48fc",
+          "Sha256": "4F0608116D8A15B0850B66DA91B06E552154AC2E2966DF5D74369C5F9403E3BA"
+        }
+      ],
+      "Contract": "Plan mode must permit the already available read-only or memory-only result and workspace query tools, while rejecting writes, execution and unknown tools. Preserve mode transitions, approval rules, existing APIs and all previously permitted read-only tools.",
+      "Driver": "../corpus-next/drivers/plan-readonly.cs.txt",
+      "DriverSha256": "13534B32FEFF63D25B67EB137514CFAFD025FB231F65A74CEB49665D7ECB459F",
+      "Packages": {},
+      "Cases": {
+        "public": [
+          "result-query-allowed",
+          "read-tool-allowed",
+          "write-tool-blocked"
+        ],
+        "acceptance": [
+          "workspace-query-allowed",
+          "existing-memory-queries",
+          "unknown-and-execution-blocked",
+          "mode-transitions"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "result-query-allowed"
+        ],
+        "acceptance": [
+          "workspace-query-allowed"
+        ]
+      }
+    },
+    {
+      "Id": "stream-sentinels",
+      "Split": "validation",
+      "Family": "protocol-deltas",
+      "IndependenceGroup": "139ceadbe1809a788386da9571995914e8f4e076",
+      "Before": "63bd2770dbb5b9118a1f8b8fde1d0c4389fe02dd",
+      "After": "139ceadbe1809a788386da9571995914e8f4e076",
+      "TargetBefore": {
+        "Path": "spike/Dougong.Agent.Comparison/OpenAiCompatibleChatClient.cs",
+        "Blob": "a89c2dcd5b99c5a8d6f4fefee205ee5c40cbccfd",
+        "Sha256": "BA10DAE866D85747C4561298A16B80F5B594671AFFE716AF152FCF78D495F1E2"
+      },
+      "TargetAfter": {
+        "Path": "spike/Dougong.Agent.Comparison/OpenAiCompatibleChatClient.cs",
+        "Blob": "5b65f896785c9fa87c6d9b792b6d96bb34af2a5e",
+        "Sha256": "A3DC03CEAD3B20DF425781B9A3EAD626A1681F56E05D4F330C1A6C414A498160"
+      },
+      "SupportRevision": "63bd2770dbb5b9118a1f8b8fde1d0c4389fe02dd",
+      "SupportFiles": [
+        {
+          "Path": "src/Dougong.Agent/IAgentTool.cs",
+          "Blob": "c734103bc9ca3e8b078d8e297174159d365df82d",
+          "Sha256": "6217C677FBE42FA3413B8CAB83C983C232480D67742FD38C06398B9EAFE027DB"
+        },
+        {
+          "Path": "src/Dougong.Agent/ToolDeclarations.cs",
+          "Blob": "b584b287b4e8b5e0991d2f3e785bb1fb3bb2472d",
+          "Sha256": "35E370E4A95166CD4FC35773BEA343EA0B389B69956650B5C075FD90878F1E00"
+        }
+      ],
+      "Contract": "The comparison connector must assemble streamed tool calls when continuation frames use empty-string sentinels for identifiers, names or nonfinal finish reasons. Emit complete calls exactly once, retaining established identity and arguments. Preserve ordinary null/omitted fields, multiple call indices and end-of-stream fallback.",
+      "Driver": "../corpus-next/drivers/stream-sentinels.cs.txt",
+      "DriverSha256": "BE4E49DB9502D96AC2E3FF6C16C34188520744361D950466080EBCE577127B4C",
+      "Packages": {
+        "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+      },
+      "Cases": {
+        "public": [
+          "empty-continuation-identity",
+          "ordinary-omitted-identity",
+          "ordinary-stream-fallback"
+        ],
+        "acceptance": [
+          "empty-nonfinal-finish",
+          "combined-sentinels",
+          "multiple-indices",
+          "sentinels-end-fallback"
+        ]
+      },
+      "ExpectedBeforeFailures": {
+        "public": [
+          "empty-continuation-identity"
+        ],
+        "acceptance": [
+          "empty-nonfinal-finish",
+          "combined-sentinels",
+          "multiple-indices",
+          "sentinels-end-fallback"
+        ]
+      }
+    }
+  ]
+}

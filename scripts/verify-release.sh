@@ -42,7 +42,7 @@ fi
 
 # 与 publish-nuget.sh 同一份包列表。两处不一致会让"发出去的包"与
 # "验证的包"不是同一批，而那正是这一步要防的事。
-PACKAGES=(HostProtocol Kernel Agent Hosting Ai Mcp Acp Cli)
+PACKAGES=(HostProtocol Kernel Agent Evolution Hosting Ai Mcp Acp Cli)
 
 echo "== 验证 $VERSION =="
 echo
@@ -94,9 +94,9 @@ echo "== 2. 下载并核对包内容 =="
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# 只验 Ai 与 HostProtocol：它们承载了"公开 API 有没有真的推上去"这件事。
-# 其余包打不开包不会有独立结论——它们要么引用这两个，要么只是工具。
-CHECK_PACKAGES=(Ai HostProtocol)
+# 只验 Ai、HostProtocol 与新增 Evolution：前两者承载公开 API 是否真的推上去，
+# Evolution 则确认新包能被下载且包含可加载的主程序集。
+CHECK_PACKAGES=(Ai HostProtocol Evolution)
 
 for pkg in "${CHECK_PACKAGES[@]}"; do
   lower="$(echo "dougong.$pkg" | tr '[:upper:]' '[:lower:]')"

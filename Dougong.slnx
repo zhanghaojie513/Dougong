@@ -9,7 +9,10 @@
   <Project Path="tests/Dougong.Kernel.Tests/Dougong.Kernel.Tests.csproj" />
   <Project Path="samples/Dougong.Sample.Plugin/Dougong.Sample.Plugin.csproj" />
   <Folder Name="/samples/">
+    <Project Path="samples/auto-harness-lifecycle/auto-harness-lifecycle.csproj" />
+    <Project Path="samples/auto-harness/auto-harness.csproj" />
     <Project Path="samples/Dougong.Sample.TwoPlugins/Dougong.Sample.TwoPlugins.csproj" />
+    <Project Path="samples/evolution-auto/evolution-auto.csproj" />
   </Folder>
   <Folder Name="/samples/embedding-probe/">
     <Project Path="samples/embedding-probe/Probe.csproj" />
@@ -26,4 +29,7 @@
   <Project Path="samples/Dougong.Sample.IsolatedPlugin/Dougong.Sample.IsolatedPlugin.csproj" />
   <Project Path="samples/m1-minimal-agent/m1-minimal-agent.csproj" />
   <Project Path="samples/m2-acp-mcp/m2-acp-mcp.csproj" />
+  <Project Path="src/Dougong.Evolution/Dougong.Evolution.csproj" />
+  <Project Path="tests/Dougong.Evolution.Tests/Dougong.Evolution.Tests.csproj" />
+  <Project Path="samples/evolution-manual/evolution-manual.csproj" />
 </Solution>

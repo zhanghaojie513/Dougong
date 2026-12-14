@@ -23,6 +23,8 @@ public sealed class SessionComposition : IDisposable
     private readonly string _workspace;
     private readonly string _sessionId;
     private readonly IChatClient _client;
+    private readonly Dougong.Evolution.HarnessLiveCapture? _liveHarnessCapture;
+    private readonly int? _explicitOutputTokens;
     private readonly IToolApprover _approver;
     private readonly bool _shellEnabled;
     // 作业注册表要随会话释放：留着会让子进程变成孤儿。
@@ -129,6 +131,8 @@ public sealed class SessionComposition : IDisposable
         string? reasoningEffort = null)
     {
         _sessionId = sessionId;
+        _liveHarnessCapture = LiveHarnessCaptureHost.Create(workspace, contextWindow, requestOutputReserve);
+        _explicitOutputTokens = int.TryParse(Environment.GetEnvironmentVariable("DOUGONG_MAX_OUTPUT_TOKENS"), out var outputTokens) && outputTokens > 0 ? outputTokens : null;
         _workspace = workspace;
         _client = client;
         _approver = approver;
@@ -707,7 +711,7 @@ public sealed class SessionComposition : IDisposable
     /// 但**拦截器仍然生效**（它在审批之前跑），所以规则类限制不失效。
     /// </para>
     /// </remarks>
-    private LoopAgentRuntime CreateSubagentRuntime(
+    private IAgentRuntime CreateSubagentRuntime(
         AgentRunRequest request,
         int depth,
         IToolApprover approver,
@@ -753,7 +757,9 @@ public sealed class SessionComposition : IDisposable
         childDispatcher.Register(new SubagentListTool(_subagents));
         childDispatcher.Register(new SubagentResultTool(_subagents));
 
-        return new LoopAgentRuntime(_client, childDispatcher, store: null)
+        IChatClient childClient = _liveHarnessCapture?.WrapClient(_client) ?? _client;
+        if (_explicitOutputTokens is { } maximum) childClient = LiveHarnessCaptureHost.ApplyExplicitOutput(childClient, maximum);
+        var runtime = new LoopAgentRuntime(childClient, childDispatcher, store: null)
         {
             Memory = Memory,
             MemoryWorkspace = _workspace,
@@ -764,6 +770,7 @@ public sealed class SessionComposition : IDisposable
             ReasoningEffort = _reasoningEffort,
             // **不给 PlanMode**：子 agent 没有人在看它的计划，等审阅会永久阻塞。
         };
+        return ObserveLongTasks(runtime);
     }
 
     /// <summary>
@@ -909,6 +916,8 @@ public sealed class SessionComposition : IDisposable
             new FixedDispatcherAccessor(dispatcher),
             store is null ? null : new FixedStoreAccessor(store), ledger);
 
+    internal IAgentRuntime ObserveLongTasks(IAgentRuntime runtime) => _liveHarnessCapture?.WrapRuntime(runtime) ?? runtime;
+
     /// <summary>用访问点建立运行时；语义同 <see cref="CreateDispatcher(IToolApprover, IStoreAccessor?)"/>。</summary>
     public LoopAgentRuntime CreateRuntime(
         IDispatcherAccessor dispatcher, IStoreAccessor? store, UsageLedger? ledger = null)
@@ -918,6 +927,8 @@ public sealed class SessionComposition : IDisposable
             : new UsageRecordingChatClient(
                 _client, ledger, _sessionId,
                 _client.ProtocolName(), _client.ModelName(), ChatProtocol.OpenAiChatCompletions);
+        if (_liveHarnessCapture is not null) effective = _liveHarnessCapture.WrapClient(effective);
+        if (_explicitOutputTokens is { } maximum) effective = LiveHarnessCaptureHost.ApplyExplicitOutput(effective, maximum);
 
         // 偏好在两条返回路径上都要接：漏掉一条就会出现
         // "开了压缩就没偏好"这类分支相关的怪事。
@@ -1258,6 +1269,7 @@ public static class AcpComposition
         // 那些进程会继续跑——用户看到的是"关掉了会话但 CPU 还在转"。
         resources.Add(new CompositionLifetime(composition));
 
+        runtime = composition.ObserveLongTasks(runtime);
         return new AcpSessionRuntime(runtime, dispatcher) { SessionResources = resources };
     }
 

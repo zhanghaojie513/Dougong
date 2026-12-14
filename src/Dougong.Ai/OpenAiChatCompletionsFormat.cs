@@ -247,9 +247,8 @@ public sealed class OpenAiChatCompletionsFormat : IChatWireFormat
             var contents = new List<AIContent>();
             foreach (var entry in _pending.Values)
             {
-                contents.Add(new FunctionCallContent(
-                    entry.Id, entry.Name,
-                    WireFormatHelpers.ParseArguments(entry.Args.ToString())));
+                contents.Add(WireFormatHelpers.CreateFunctionCall(
+                    entry.Id, entry.Name, entry.Args.ToString()));
             }
 
             _pending.Clear();

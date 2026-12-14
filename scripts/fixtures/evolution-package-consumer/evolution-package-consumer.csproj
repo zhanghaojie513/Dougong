@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <EvolutionPackageVersion Condition="'$(EvolutionPackageVersion)' == ''">$(Version)</EvolutionPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dougong.Evolution" Version="$(EvolutionPackageVersion)" />
+  </ItemGroup>
+</Project>

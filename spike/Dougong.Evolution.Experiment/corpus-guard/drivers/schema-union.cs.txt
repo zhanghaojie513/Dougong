@@ -1,0 +1,37 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Validate(string schema,string value){
+    var s=JsonDocument.Parse("{\"properties\":{\"count\":"+schema+"}}");
+    var v=JsonDocument.Parse("{\"count\":"+value+"}");
+    var result=ToolSchemaValidator.Validate(s.RootElement,v.RootElement);
+    return result==null?"valid":result.Contains("count")?"rejected":"no path";
+}
+if (args[0] is "public" or "probe")
+{
+    Check("union-mismatch","Validate(\"{\\\"type\\\":[\\\"string\\\",\\\"null\\\"]}\",\"1\")","rejected",()=>Validate("{\"type\":[\"string\",\"null\"]}","1"));
+    Check("exclusive-low","Validate(\"{\\\"minimum\\\":1,\\\"exclusiveMinimum\\\":true}\",\"1\")","rejected",()=>Validate("{\"minimum\":1,\"exclusiveMinimum\":true}","1"));
+    Check("keep-null","Validate(\"{\\\"type\\\":[\\\"number\\\",\\\"null\\\"]}\",\"null\")","valid",()=>Validate("{\"type\":[\"number\",\"null\"]}","null"));
+}
+if (args[0] is "probe")
+{
+    Check("empty-type","Validate(\"{\\\"type\\\":[]}\",\"4\")","rejected",()=>Validate("{\"type\":[]}","4"));
+    Check("false-high","Validate(\"{\\\"maximum\\\":4,\\\"exclusiveMaximum\\\":false}\",\"4\")","valid",()=>Validate("{\"maximum\":4,\"exclusiveMaximum\":false}","4"));
+    Check("keep-after-match","Validate(\"{\\\"type\\\":[\\\"number\\\",\\\"null\\\"],\\\"minimum\\\":4}\",\"3\")","rejected",()=>Validate("{\"type\":[\"number\",\"null\"],\"minimum\":4}","3"));
+}
+if (args[0] is "acceptance")
+{
+    Check("invalid-kind","Validate(\"{\\\"type\\\":true}\",\"false\")","rejected",()=>Validate("{\"type\":true}","false"));
+    Check("invalid-array","Validate(\"{\\\"type\\\":[3,null]}\",\"2\")","rejected",()=>Validate("{\"type\":[3,null]}","2"));
+    Check("exclusive-high","Validate(\"{\\\"maximum\\\":9,\\\"exclusiveMaximum\\\":true}\",\"9\")","rejected",()=>Validate("{\"maximum\":9,\"exclusiveMaximum\":true}","9"));
+    Check("keep-numeric","Validate(\"{\\\"exclusiveMinimum\\\":5}\",\"5\")","rejected",()=>Validate("{\"exclusiveMinimum\":5}","5"));
+    Check("keep-later","Validate(\"{\\\"type\\\":[\\\"null\\\",\\\"boolean\\\"]}\",\"true\")","valid",()=>Validate("{\"type\":[\"null\",\"boolean\"]}","true"));
+    Check("low-off","Validate(\"{\\\"minimum\\\":3,\\\"exclusiveMinimum\\\":false}\",\"3\")","valid",()=>Validate("{\"minimum\":3,\"exclusiveMinimum\":false}","3"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -73,24 +73,43 @@ public abstract class ChatStreamDecoder
 /// <summary>连接器共用的小工具，避免三个实现各写一遍并且各自出错。</summary>
 internal static class WireFormatHelpers
 {
-    /// <summary>
-    /// 把协议给出的 JSON 字符串解析为参数。
-    /// 空串视为"无参数"；畸形 JSON 返回 null 而不是抛错——
-    /// 参数不完整应由 dispatcher 拒绝，不该让连接器替它判断。
-    /// </summary>
+    /// <summary>Map a complete tool call without allowing ambiguous input to escape as a stream error.</summary>
+    internal static FunctionCallContent CreateFunctionCall(string id, string name, string? json)
+    {
+        try { return new FunctionCallContent(id, name, ParseArguments(json)); }
+        catch (System.Text.Json.JsonException error)
+        {
+            return new FunctionCallContent(id, name, null) { Exception = error };
+        }
+    }
+
+    /// <summary>Parse an object with unique property names at every nesting level.</summary>
     internal static IDictionary<string, object?>? ParseArguments(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return null;
-        try
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        var element = document.RootElement;
+        if (element.ValueKind is not System.Text.Json.JsonValueKind.Object)
+            throw new System.Text.Json.JsonException("Tool arguments must be a JSON object.");
+        ValidateUniqueProperties(element);
+        return element.EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+    }
+
+    private static void ValidateUniqueProperties(System.Text.Json.JsonElement element)
+    {
+        if (element.ValueKind == System.Text.Json.JsonValueKind.Object)
         {
-            var element = System.Text.Json.JsonDocument.Parse(json).RootElement;
-            if (element.ValueKind is not System.Text.Json.JsonValueKind.Object) return null;
-            return element.EnumerateObject()
-                .ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name))
+                    throw new System.Text.Json.JsonException("Tool arguments contain duplicate property names.");
+                ValidateUniqueProperties(property.Value);
+            }
         }
-        catch (System.Text.Json.JsonException)
+        else if (element.ValueKind == System.Text.Json.JsonValueKind.Array)
         {
-            return null;
+            foreach (var item in element.EnumerateArray()) ValidateUniqueProperties(item);
         }
     }
 

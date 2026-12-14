@@ -1,0 +1,47 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Inspect(string mode){
+    async Task<string> Read(){
+      await using var store=await JsonlAgentStore.OpenAsync(Path.GetFullPath(Guid.NewGuid().ToString("N")+".jsonl"),"demo");
+      int seq=0;
+      foreach(var ch in mode){
+        var id=ch+"call";
+        var data=new Dictionary<string,object>{{"id",id},{"tool","operation"},{"arguments","{}"}};
+        if(ch!='L')data["mayHaveIrreversibleEffects"]=ch=='S'?(object)"false":ch=='T';
+        await store.CommitAsync(new(++seq,StoreRecordKind.ToolCallStarted,JsonSerializer.SerializeToElement(data)));
+        if(ch=='D')await store.CommitAsync(new(++seq,StoreRecordKind.ToolCallCompleted,JsonSerializer.SerializeToElement(new{id,tool="operation",outcome="Succeeded"})));
+      }
+      var session=await SessionRecovery.ReplayAsync(store);
+      var retry=typeof(RecoveredSession).GetProperty("Retryable")?.GetValue(session) as IEnumerable<UnknownOutcome> ?? [];
+      var reason=session.DescribeBlockingReason()??"";
+      if(session.Unknown.Count!=mode.Count(c=>c!='D')||session.Unknown.Any(u=>u.ArgumentsJson!="{}"))return "lost";
+      return session.RequiresReconciliation+"|"+string.Concat(retry.Select(x=>x.InvocationId[0]))+"|"+string.Concat(mode.Where(ch=>reason.Contains(ch+"call")));
+    }
+    return Read().GetAwaiter().GetResult();
+}
+if (args[0] is "public" or "probe")
+{
+    Check("safe","Inspect(\"F\")","False|F|",()=>Inspect("F"));
+    Check("keep-old","Inspect(\"L\")","True||L",()=>Inspect("L"));
+    Check("keep-complete","Inspect(\"D\")","False||",()=>Inspect("D"));
+}
+if (args[0] is "probe")
+{
+    Check("mixed","Inspect(\"FT\")","True|F|T",()=>Inspect("FT"));
+    Check("keep-string","Inspect(\"S\")","True||S",()=>Inspect("S"));
+}
+if (args[0] is "acceptance")
+{
+    Check("safe-order","Inspect(\"BFA\")","False|BFA|",()=>Inspect("BFA"));
+    Check("missing-and-safe","Inspect(\"LFD\")","True|F|L",()=>Inspect("LFD"));
+    Check("combined","Inspect(\"FSAT\")","True|FA|ST",()=>Inspect("FSAT"));
+    Check("keep-risk","Inspect(\"T\")","True||T",()=>Inspect("T"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -1,0 +1,48 @@
+using System.Text.Json;
+using Dougong.Ai;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Write(string mode,bool changeDefault,bool crlf,string? model="m"){
+    string nl=crlf?"\r\n":"\n";
+    string old="# keep"+nl+"default_provider = \"other\""+nl+"[providers.other]"+nl+"model = \"x\"";
+    if(mode=="update")old+=nl+"[providers.openai]"+nl+"model = \"before\""+nl+"base_url = \"https://old.invalid\""+nl;
+    var path=Path.GetFullPath(Guid.NewGuid().ToString("N")+".toml");
+    if(mode!="create")File.WriteAllText(path,old);
+    var method=typeof(ProviderConfigWriter).GetMethods().Where(m=>m.Name=="UpdateProvider").OrderByDescending(m=>m.GetParameters().Length).First();
+    string? endpoint=mode is "update" or "create"?"https://new.invalid":null;
+    object?[] input=[path,mode=="unknown"?"unknown":"openai",model,changeDefault];
+    var r=(ProviderConfigWriter.WriteResult)method.Invoke(null,method.GetParameters().Length==5?[..input,endpoint]:input)!;
+    if(!r.Succeeded)return File.ReadAllText(path)==old?"unchanged":"damaged";
+    var text=File.ReadAllText(path);
+    if(mode!="create" && (r.BackupPath==null || File.ReadAllText(r.BackupPath)!=old))return "backup";
+    if(mode!="create" && (!text.Contains("# keep") || !text.Contains("[providers.other]")))return "lost";
+    if(endpoint!=null)return text.Contains(endpoint)?"override":"no override";
+    if(crlf && (text.Replace(Environment.NewLine,"").Contains('\r') || !text.Contains(Environment.NewLine+"[providers.openai]")))return "newline";
+    if(!text.Contains("[providers.openai]") || !text.Contains("https://api.openai.com/v1") || !text.Contains("OPENAI_API_KEY"))return "preset";
+    return text.Contains("default_provider = \"openai\"")?"selected":"preserved";
+}
+if (args[0] is "public" or "probe")
+{
+    Check("append","Write(\"append\",false,false)","preserved",()=>Write("append",false,false));
+    Check("endpoint","Write(\"update\",false,false)","override",()=>Write("update",false,false));
+    Check("keep-unknown","Write(\"unknown\",true,false)","unchanged",()=>Write("unknown",true,false));
+}
+if (args[0] is "probe")
+{
+    Check("default","Write(\"append\",true,false)","selected",()=>Write("append",true,false));
+    Check("create","Write(\"create\",true,false)","override",()=>Write("create",true,false));
+    Check("keep-blank","Write(\"append\",false,false,\" \")","unchanged",()=>Write("append",false,false," "));
+}
+if (args[0] is "acceptance")
+{
+    Check("windows","Write(\"append\",false,true)","preserved",()=>Write("append",false,true));
+    Check("select-crlf","Write(\"append\",true,true)","selected",()=>Write("append",true,true));
+    Check("update-only","Write(\"update\",false,false,null)","override",()=>Write("update",false,false,null));
+    Check("keep-missing","Write(\"append\",true,false,null)","unchanged",()=>Write("append",true,false,null));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.1-orange?style=flat-square" alt="Version 0.2.0-alpha.1"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.6-orange?style=flat-square" alt="Version 0.2.0-alpha.6"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -43,11 +43,11 @@
 
 ## 当前状态
 
-目标框架 `net11.0`，版本 `0.2.0-alpha.1`，**已发布到 nuget.org**（预发布标签）。
+目标框架 `net11.0`，当前版本 `0.2.0-alpha.6`，**已发布到 nuget.org**（预发布标签）。
 四条设计承诺（可组合、完整生命周期、故障可解释、真实可用）均已达成，
 见 [设计承诺](docs/goal.md)。
 
-**规模**：7 个产品工程、1 个内核测试工程（**198 项测试**）、9 个样例与探针工程、
+**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **353 项测试**）、15 个样例与探针工程、
 **45 个确定性自检套件**（不需网络与 API Key）。
 
 **已验证的关键能力**：
@@ -70,12 +70,15 @@
   `--report` 诊断信息包（不含密钥与对话内容）、`DOUGONG_LOG` 分级日志；
   终端按能力分三档（富/窄/纯文本），后两档只在真终端启用底部活动行与状态栏，
   被重定向时输出与无此特性时逐字节相同
+- **Evolution**：可选 Auto Harness，按真实执行证据诊断、规划、配对评测并在隔离保留集通过后原子晋级；新增包首版尚在 ApiCompat 基线建立前
 
 **L1 偏好记忆层**（`design.md:236` 的 M2 范围项）已实现并验证：
 白名单硬编码、审批绑定内容哈希、可撤销、跨工作区不传播。
 效果对照在 6 家 provider × 2 种协议共 14 个组合上实测：
 **偏好遵循率提升 60%–90%（中位数 80%）**——该结论仅适用于被测模型与任务集，
 完整实验记录属于内部材料。
+
+**项目决策记忆（开发中）**提供来源引用、原文摘录、候选审核、修订历史与工作区隔离检索。参见 [项目决策记忆](docs/project-decision-memory.md)。
 
 **尚未做**：`Dougong.Telemetry`（OTel 导出）、断电级持久化验证、
 ACP Registry 上架（仓库已开源，剩认证方式一条：Registry 只接受 OAuth 或终端交互认证，
@@ -141,14 +144,15 @@ Dougong 关注的是 Agent 的**承托层**，而不是某一个模型或某一�
 | `Dougong.Acp` | ACP Agent 端（按行分帧 JSON-RPC over stdio）、审批、`ask_user`、`plan` | **完成**（ApiCompat 保护） |
 | `Dougong.Hosting` | 宿主装配：内核接线、租约适配、服务解析。CLI 与 Desktop 共用 | **完成**（ApiCompat 保护） |
 | `Dougong.Cli` | 参考宿主：REPL + `--acp` + `--doctor` + `--report` | **完成**（工具，非库，不在 ApiCompat 范围） |
+| `Dougong.Evolution` | 反馈驱动 Auto Harness、能力包评测与隔离晋级 | **首版**（新包，待建立 ApiCompat 基线） |
 | `Dougong.Telemetry` | OpenTelemetry 桥接 | 未开始（指标已用 BCL `Meter` 暴露，缺 exporter） |
 
 ## 安装
 
-**命令走工具**（不需要 clone 仓库）：
+**从 nuget.org 安装当前版本**：
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.1
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.6
 dougong --doctor      # 先确认环境，它会逐项检查并给出下一步
 dougong               # 开始对话（需要配置模型）
 ```
@@ -474,3 +478,5 @@ Dougong 是独立实现，不是任何项目的移植或分支。"致谢与参�
 只读了文档与目录结构做架构对照，**没有复制源码**，因此这里不保留任何上游版权。
 每条借鉴都在 `docs/` 里记了出处（谁、哪一条、为什么采纳或不采纳），
 不采纳的同样写了理由。
+
+任务交接的草稿审阅、确认与接续前复核见 [结构化任务交接](docs/task-handoff.md)。

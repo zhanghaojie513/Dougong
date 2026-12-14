@@ -1,0 +1,40 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Tail(int count,int head,int floor,int budget,int bytes,double ratio=.16){
+    var ctor=typeof(SlidingWindowCompactor).GetConstructors().OrderByDescending(c=>c.GetParameters().Length).First();
+    try{
+      var instance=(SlidingWindowCompactor)ctor.Invoke(ctor.GetParameters().Length==4?[head,floor,.75,ratio]:[head,floor,.75]);
+      var messages=Enumerable.Range(0,count).Select(i=>new AgentMessage(AgentRole.User,new string('a',bytes))).ToArray();
+      var plan=instance.Plan(new CompactionInput(messages,budget+100,100,0),true);
+      return plan is null?"none":(count-plan.LastIndex-1).ToString();
+    }catch(global::System.Reflection.TargetInvocationException ex) when(ex.InnerException is ArgumentOutOfRangeException){return "invalid";}
+}
+if (args[0] is "public" or "probe")
+{
+    Check("ratio","Tail(20,2,1,100,8)","8",()=>Tail(20,2,1,100,8));
+    Check("keep-floor","Tail(12,2,4,100,40)","4",()=>Tail(12,2,4,100,40));
+    Check("negative-tail","Tail(8,2,-1,100,8)","invalid",()=>Tail(8,2,-1,100,8));
+}
+if (args[0] is "probe")
+{
+    Check("short","Tail(4,2,6,100,8)","1",()=>Tail(4,2,6,100,8));
+    Check("equal-trigger","Tail(14,2,1,100,8,.75)","invalid",()=>Tail(14,2,1,100,8,.75));
+    Check("custom","Tail(16,2,2,100,12,.30)","10",()=>Tail(16,2,2,100,12,.30));
+}
+if (args[0] is "acceptance")
+{
+    Check("exact","Tail(19,1,0,150,12)","8",()=>Tail(19,1,0,150,12));
+    Check("all-fit","Tail(10,3,1,900,4)","6",()=>Tail(10,3,1,900,4));
+    Check("keep-no-room","Tail(2,2,1,100,4)","none",()=>Tail(2,2,1,100,4));
+    Check("zero-retain","Tail(15,1,2,100,8,0)","invalid",()=>Tail(15,1,2,100,8,0));
+    Check("keep-count","Tail(16,3,5,50,80)","5",()=>Tail(16,3,5,50,80));
+    Check("fraction","Tail(20,2,0,101,12,.22)","7",()=>Tail(20,2,0,101,12,.22));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

@@ -1,0 +1,34 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name,string input,string expected,Func<string> observe)
+{
+    string actual;
+    try { actual=observe(); } catch(Exception e){actual=e.GetType().Name;}
+    checks.Add(new {Name=name,Passed=actual==expected,Expected=input+" => "+expected,Actual=actual});
+}
+string Cost(string text)=>TokenBudget.Estimate(text).ToString();
+string Calls(int n)=>TokenBudget.Estimate(new[]{new AgentMessage(AgentRole.Assistant,""){ToolCalls=Enumerable.Range(0,n).Select(i=>new AgentToolCallRef(i.ToString(),"read",JsonSerializer.SerializeToElement(new{}))).ToArray()}}).ToString();
+if (args[0] is "public" or "probe")
+{
+    Check("ascii","Cost(\"abcdefgh\")","2",()=>Cost("abcdefgh"));
+    Check("chinese","Cost(\"\u4f60\u597d\")","2",()=>Cost("你好"));
+    Check("overhead","Calls(0)","4",()=>Calls(0));
+    Check("keep-empty","Cost(\"\")","0",()=>Cost(""));
+}
+if (args[0] is "probe")
+{
+    Check("call","Calls(1)","14",()=>Calls(1));
+    Check("keep-mixed","Cost(\"a\u65e5b\u3001cd\")","3",()=>Cost("a日b、cd"));
+    Check("wide","Cost(\"\uff21\uff22\u30ab\u30ca\")","4",()=>Cost("ＡＢカナ"));
+}
+if (args[0] is "acceptance")
+{
+    Check("extension","Cost(\"\u3400\u3401\")","2",()=>Cost("㐀㐁"));
+    Check("compatibility","Cost(\"\uf900\uf901\")","2",()=>Cost("豈更"));
+    Check("hangul","Cost(\"\uac00\ub098\")","2",()=>Cost("가나"));
+    Check("punctuation","Cost(\"\u3002\u3001\u300c\u300d\")","4",()=>Cost("。、「」"));
+    Check("calls","Calls(3)","34",()=>Calls(3));
+    Check("keep-fraction","Cost(\"abcd\u5b57e\u5b57\")","4",()=>Cost("abcd字e字"));
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

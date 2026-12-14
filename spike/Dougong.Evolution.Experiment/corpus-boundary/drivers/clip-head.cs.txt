@@ -1,0 +1,27 @@
+using System.Text.Json;
+using Dougong.Agent;
+var checks = new List<object>();
+void Check(string name, Func<bool> test)
+{
+    try { bool ok = test(); checks.Add(new {Name=name, Passed=ok, Expected="true", Actual=ok.ToString()}); }
+    catch(Exception e) { checks.Add(new {Name=name, Passed=false, Expected="true", Actual=e.GetType().Name}); }
+}
+bool Clip(int n,int head){var text=new string('a',n-6000)+new string('z',6000);var s=ToolResultLimits.Clamp(text,out var flag);return flag && s.TakeWhile(c=>c=='a').Count()==head && s.EndsWith(new string('z',6000)) && s.Contains((n-head-6000).ToString()) && s.Contains(n.ToString()) && s.Contains("不");}
+if (args[0] is "public" or "probe")
+{
+    Check("prefix-33000", () => Clip(33000,16500));
+    Check("keep-short", () => ToolResultLimits.Clamp("ok",out var t)=="ok" && !t);
+}
+if (args[0] is "probe")
+{
+    Check("odd-near-limit", () => Clip(32001,16000));
+    Check("long-capped", () => Clip(65000,24000));
+}
+if (args[0] is "acceptance")
+{
+    Check("below-transition", () => Clip(47999,23999));
+    Check("at-transition", () => Clip(48000,24000));
+    Check("above-transition", () => Clip(50003,24000));
+    Check("keep-exact", () => ToolResultLimits.Clamp(new string('x',32000),out var t).Length==32000 && !t);
+}
+Console.WriteLine(JsonSerializer.Serialize(checks));

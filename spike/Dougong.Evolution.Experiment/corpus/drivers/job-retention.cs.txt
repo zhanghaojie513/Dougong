@@ -1,0 +1,55 @@
+using Dougong.Agent;
+using System.Text.Json;
+var checks = new List<object>();
+var root = Path.Combine(Path.GetTempPath(), "corpus-job-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    async Task<JobSnapshot> Finished(JobRegistry jobs, string id)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (true)
+        {
+            var snapshot = jobs.List().Single(j => j.Id == id);
+            if (snapshot.State == JobState.Finished) return snapshot;
+            await Task.Delay(10, timeout.Token);
+        }
+    }
+    async Task Check(string name, bool readFirst, bool differentOwner = false)
+    {
+        using var jobs = new JobRegistry(root);
+        var first = jobs.Start("owner", "exit 0");
+        await Finished(jobs, first.Id);
+        if (readFirst) jobs.Read(first.Id);
+        var second = jobs.Start(differentOwner ? "other" : "owner", "exit 0");
+        await Finished(jobs, second.Id);
+        var actual = jobs.Read(first.Id).State != JobState.Rejected;
+        var expected = !readFirst || differentOwner;
+        checks.Add(new { Name = name, Passed = actual == expected, Expected = expected.ToString(), Actual = actual.ToString() });
+    }
+    if (args[0] == "public")
+    {
+        await Check("unread-zero-retained", false);
+        await Check("consumed-zero-pruned", true);
+        await Check("owner-isolation", false, true);
+    }
+    else if (args[0] == "acceptance")
+    {
+        // The completion polling above calls List repeatedly; listing must never count as Read.
+        await Check("listing-not-consumption", false);
+        await Check("consumed-other-owner-retained", true, true);
+        using var jobs = new JobRegistry(root);
+        var first = jobs.Start("owner", OperatingSystem.IsWindows() ? "echo evidence" : "printf evidence");
+        await Finished(jobs, first.Id);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (jobs.List().Single(j => j.Id == first.Id).TotalBytes == 0) await Task.Delay(10, deadline.Token);
+        var next = jobs.Start("owner", "exit 0");
+        await Finished(jobs, next.Id);
+        var actual = jobs.Read(first.Id);
+        checks.Add(new { Name = "unread-output-retained", Passed = actual.Output.Trim() == "evidence", Expected = "evidence", Actual = actual.Output });
+        checks.Add(new { Name = "unknown-id-rejected", Passed = jobs.Read("absent").State == JobState.Rejected, Expected = "Rejected", Actual = jobs.Read("absent").State.ToString() });
+    }
+    else throw new ArgumentException("Unknown cases");
+}
+finally { Directory.Delete(root, true); }
+Console.WriteLine(JsonSerializer.Serialize(checks));

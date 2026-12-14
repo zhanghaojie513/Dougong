@@ -217,9 +217,8 @@ public sealed class OpenAiResponsesFormat : IChatWireFormat
             var contents = new List<AIContent>();
             foreach (var call in _calls.Values)
             {
-                contents.Add(new FunctionCallContent(
-                    call.CallId, call.Name,
-                    WireFormatHelpers.ParseArguments(call.Args.ToString())));
+                contents.Add(WireFormatHelpers.CreateFunctionCall(
+                    call.CallId, call.Name, call.Args.ToString()));
             }
 
             _calls.Clear();
