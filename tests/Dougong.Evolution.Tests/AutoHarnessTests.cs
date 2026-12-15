@@ -147,4 +147,34 @@ public sealed class AutoHarnessTests : IDisposable
         Assert.Equal(success?2:1,(await store.GetActiveAsync("application"))!.Revision);
         Assert.Equal(2,Assert.Single(Assert.Single(result.Planning).Findings).TaskIds.Count);
     }
+
+    [Fact]
+    public async Task SupervisorSurvivesRestartAndRollsBackOnlyItsOwnActivation()
+    {
+        var store=new HarnessBundleStore(root);
+        var initial=await store.ImportAsync(HarnessBundleTests.Bundle("test"));
+        await store.ActivateAsync(initial,0,"original");
+        using var client=new Client(JsonSerializer.Serialize(new {diagnosis="format",hypothesis="guide",
+            evidenceIds=new[]{"d1"},systemInstruction="Return JSON"}));
+        var plan=new HarnessEvolutionPlan("application","set","host",
+            [new("d1","one"),new("d2","two")],[new("v1","a"),new("v2","b")])
+            { Repeats=1,MaximumRounds=1,ValidationEvidenceIds=["first","second"] };
+        ContinuousAutoHarness Start() => new(store,new AutoHarness(store,client,new Eval(false),
+            u=>new(u.TotalTokenCount,0,"USD"),root),"application",(_,_)=>Task.FromResult<HarnessEvolutionPlan?>(plan),2,2);
+        var previous=await store.BindSessionAsync("previous","application");
+        var worker=Start();
+        Assert.True(await worker.RecordAsync(new("1",previous.Binding,false,"a")));
+        Assert.False(await worker.RecordAsync(new("1",previous.Binding,false,"b")));
+        Assert.Equal("Monitoring",(await worker.AdvanceAsync()).Stage);
+        Assert.True(await worker.RecordAsync(new("2",previous.Binding,false,"b")));
+        Assert.Equal("Promoted",(await Start().AdvanceAsync()).Stage);
+        var live=await store.BindSessionAsync("new","application");
+        Assert.False(await worker.RecordAsync(new("3",previous.Binding,false,"c")));
+        await worker.RecordAsync(new("4",live.Binding,false,"d"));
+        await worker.RecordAsync(new("5",live.Binding,false,"e"));
+        Assert.Equal("RolledBack",(await Start().AdvanceAsync()).Stage);
+        Assert.Equal(initial,(await store.GetActiveAsync("application"))!.Version);
+        Assert.Equal(live.Binding,(await store.BindSessionAsync("new","application")).Binding);
+        Assert.Equal("Monitoring",(await Start().AdvanceAsync()).Stage);
+    }
 }

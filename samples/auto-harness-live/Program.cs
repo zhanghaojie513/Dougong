@@ -14,7 +14,29 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if (args is ["monitor" or "monitor-once",var rootPath,var bundleName])
+{
+    using var stop=new CancellationTokenSource();
+    Console.CancelKeyPress+=(_,eventArgs)=>{eventArgs.Cancel=true;stop.Cancel();};
+    await MonitorHost.RunAsync(rootPath,bundleName,args[0]=="monitor-once",stop.Token);
+    return;
+}
+if (args is ["source-check",_] or ["source-draft",_,_])
+{
+    await SourceRepair.RunAsync(repo.FullName,args[1],args.Length==3 ? args[2] : null);
+    return;
+}
 var artifacts=Path.Combine(repo.FullName,"artifacts");
+if (args is ["transfer-verify",var parentRun])
+{
+    await Transfer.VerifyAsync(artifacts,parentRun);
+    return;
+}
+if (args is ["transfer-prepare"] or ["transfer-run"])
+{
+    await Transfer.RunAsync(artifacts,args[0]=="transfer-prepare");
+    return;
+}
 var docs=args is ["docs-check"] or ["docs-run"];
 var targets=docs ? new[]{"Acp.AcpSession","HostProtocol.ToolCallItem","Hosting.KernelAgentHost","Evolution.SkillVersion"} :
     new[]{"Agent","Ai","Kernel","Mcp"};
@@ -82,6 +104,8 @@ static class Manifest
 {
     internal static JsonElement Read(string path,string component)
     {
+        if (Path.GetExtension(path)==".json")
+            return JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(path));
         if(Path.GetExtension(path)==".xml")
         {
             var type="Dougong."+component;
@@ -128,7 +152,7 @@ sealed class ReleaseHost(string root,IChatClient client,Dictionary<string,string
         try
         {
             using var parsed=JsonDocument.Parse(run.Output);
-            json=parsed.RootElement.ValueKind==JsonValueKind.Object;
+            json=parsed.RootElement.ValueKind==expected.ValueKind;
             integrity=JsonElement.DeepEquals(parsed.RootElement,expected);
         }
         catch(JsonException){}
@@ -146,6 +170,7 @@ sealed class ReleaseHost(string root,IChatClient client,Dictionary<string,string
 sealed class Inspector(string tool,Dictionary<string,string> files) : IAgentTool
 {
     public ToolDescriptor Descriptor {get;}=new(tool,tool,"2",
+        files.Values.All(f=>f.EndsWith(".json",StringComparison.Ordinal)) ? "Read the complete recorded JSON for a dataset. Select its key as component." :
         tool=="inspect_package"?"Read the release manifest for the selected component.":"Read documented methods and properties for the selected component.",
         JsonSerializer.SerializeToElement(new{type="object",properties=new{component=new{type="string",@enum=files.Keys.ToArray()}},required=new[]{"component"},additionalProperties=false}));
     public ToolExecutionPlan DescribeExecution(JsonElement args)=>ToolExecutionPlan.Serial;

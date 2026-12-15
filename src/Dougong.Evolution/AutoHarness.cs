@@ -11,10 +11,18 @@ public sealed record AutoHarnessResult(HarnessEvolutionResult Evaluation, IReadO
 public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer, IHarnessBundleEvaluator evaluator,
     Func<UsageDetails,HarnessResourceUsage> meter, string deliveryDirectory)
 {
-    public async Task<AutoHarnessResult> OptimizeAsync(HarnessEvolutionPlan plan,
+    internal HarnessBundleStore Store => store;
+    internal static string ActivationReason(string claim) => "Validated monitor campaign " + claim;
+
+    public Task<AutoHarnessResult> OptimizeAsync(HarnessEvolutionPlan plan,
         IReadOnlyList<string>? exportableTools=null,CancellationToken ct=default)
+        => OptimizeAtRevisionAsync(plan,exportableTools,null,null,ct);
+
+    internal async Task<AutoHarnessResult> OptimizeAtRevisionAsync(HarnessEvolutionPlan plan,
+        IReadOnlyList<string>? exportableTools,HarnessBundleActivation? expected,string? claim,CancellationToken ct)
     {
         var initial=await store.GetActiveAsync(plan.BundleName,ct) ?? throw new InvalidOperationException("No active bundle.");
+        if (expected!=null && expected!=initial) throw new InvalidOperationException("Active revision changed.");
         var original=await store.ReadAsync(initial.Version,ct);
         if (original.Assets.Any(a=>a.Kind==HarnessAssetKind.ExecutionExtension))
             throw new InvalidOperationException("Use ExecutableHarnessCampaign for externally packaged binaries.");
@@ -60,7 +68,7 @@ public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer,
         HarnessBundleActivation? activation=null;
         if (plan.Promotion==HarnessPromotionMode.Automatic)
         {
-            try { activation=await store.ActivateAsync(version,initial.Revision,"Validated package "+hash,ct); }
+            try { activation=await store.ActivateAsync(version,initial.Revision,claim==null ? "Validated package "+hash : ActivationReason(claim),ct); }
             catch(InvalidOperationException) when (!ct.IsCancellationRequested)
             {
                 if ((await store.GetActiveAsync(plan.BundleName,ct))?.Revision==initial.Revision) throw;

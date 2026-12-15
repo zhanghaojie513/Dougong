@@ -86,6 +86,18 @@ public sealed class HarnessBundleStore
         var next = new HarnessBundleActivation(checked(expectedRevision + 1), previous, active.Version, reason, DateTimeOffset.UtcNow);
         await HarnessFiles.Publish(Path.Combine(_root, "active", name + ".json"), next, ct); return next;
     }
+    /// <summary>Look up a serving session without creating a new binding for a late event.</summary>
+    public async Task<HarnessBundleBinding?> FindBindingAsync(string sessionId,string name,CancellationToken ct=default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+        HarnessBundleRules.CheckName(name);
+        var path=Path.Combine(_root,"sessions",HarnessFiles.Hash(Encoding.UTF8.GetBytes(sessionId)),name+".json");
+        if (!File.Exists(path)) return null;
+        var binding=JsonSerializer.Deserialize<HarnessBundleBinding>(await HarnessFiles.ReadBounded(path,8192,ct),HarnessBundleRules.Json);
+        if (binding?.SessionId!=sessionId || binding.Version?.Name!=name || binding.ActivationRevision<1)
+            throw new InvalidDataException("Binding mismatch.");
+        return binding;
+    }
     public async Task<PinnedHarnessSession> BindSessionAsync(string sessionId, string name, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId); HarnessBundleRules.CheckName(name);
@@ -105,6 +117,9 @@ public sealed class HarnessBundleStore
         if (!File.Exists(path)) await HarnessFiles.Publish(path, binding, ct);
         return new(binding, bundle);
     }
+    internal string MonitorDirectory(string name) =>
+        Directory.CreateDirectory(Path.Combine(_root, "monitor", name)).FullName;
+
     internal string NewRun()
     {
         var id = Guid.NewGuid().ToString("N"); Directory.CreateDirectory(Path.Combine(_root, "runs", id)); return id;

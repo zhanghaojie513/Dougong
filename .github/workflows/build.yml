@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           # 与 global.json 一致；那里固定了 SDK 版本并启用 Microsoft.Testing.Platform 运行器。
-          dotnet-version: '10.0.402'
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore Dougong.slnx
