@@ -51,8 +51,9 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         var attempts = new List<HarnessOptimizationAttempt>();
         var id = store.NewRun(); var trials = new List<Trial>(); var rounds = new List<Round>();
         int executions = 0; long tokens = 0; decimal cost = 0;
+        object? diagnostic = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(plan.Timeout); var ct = deadline.Token;
-        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, parentRun=source?.RunId, id, stage, plan, active, executions, tokens, cost, trials, rounds, result });
+        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, parentRun=source?.RunId, id, stage, diagnostic, plan, active, executions, tokens, cost, trials, rounds, result });
         async Task<HarnessEvolutionResult> Finish(HarnessEvolutionOutcome outcome, string reason)
         {
             var result = new HarnessEvolutionResult(id, outcome, baselineVersion, best == baselineVersion ? null : best, executions, rounds.Count, tokens, cost, reason);
@@ -215,7 +216,11 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         }
         catch (BudgetException ex) { return await Finish(HarnessEvolutionOutcome.BudgetExceeded, ex.Message); }
         catch (OperationCanceledException) { return await Finish(HarnessEvolutionOutcome.Cancelled, "Cancelled or timed out; no unfinished evaluation promoted."); }
-        catch (Exception ex) { return await Finish(HarnessEvolutionOutcome.Failed, "Run failed: " + ex.GetType().Name); }
+        catch (Exception ex)
+        {
+            diagnostic = new { Type = ex.GetType().Name, ex.HResult, ex.StackTrace };
+            return await Finish(HarnessEvolutionOutcome.Failed, "Run failed: " + ex.GetType().Name);
+        }
     }
 
     private static string GateDetail(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain)

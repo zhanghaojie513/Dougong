@@ -79,7 +79,7 @@ public sealed class ExecutableHarnessTests : IDisposable
         var evaluator = new Evaluator(Path.Combine(_root, "campaigns", "packages"));
         var campaign = new ExecutableHarnessCampaign(Path.Combine(_root, "campaigns"), store, planner, evaluator, new LocalHarnessChangeDelivery(Path.Combine(_root, "deliveries")));
         var result = await campaign.RunAsync(plan);
-        Assert.True(result.Stage == "Delivered", JsonSerializer.Serialize(result)); Assert.Equal(HarnessEvolutionOutcome.ValidatedCandidate, result.Evaluation!.Outcome);
+        Assert.True(result.Stage == "Delivered", JsonSerializer.Serialize(new { result, journal = await store.ReadRunJournalAsync(result.Evaluation!.RunId) })); Assert.Equal(HarnessEvolutionOutcome.ValidatedCandidate, result.Evaluation!.Outcome);
         Assert.Equal(8, evaluator.Calls); Assert.Equal(1, planner.Calls);
         Assert.True(File.Exists(Path.Combine(result.Delivery!.Location, "pull-request.md")));
         Assert.Null(result.Delivery.PullRequestUrl);

@@ -169,7 +169,7 @@ public static class HarnessExtensionPackages
                     try { await Task.WhenAll(stdout, stderr); } catch (Exception) { /* primary exception retains the failure */ }
                 }
             }
-            finally { Directory.Delete(work, recursive: true); }
+            finally { OwnedDirectory.Delete(work); }
         }
     }
 }
