@@ -37,8 +37,8 @@
 
 ## 可核查证据
 
-- 新批次：[manifest.json](../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/manifest.json)、[report.json](../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/report.json)、[diagnostics.json](../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/diagnostics.json)。
-- 本批分析：[20261207-v4-new-repeat-analysis.json](../../artifacts/evolution/20261207-v4-new-repeat-analysis.json)。合并分析：[20261207-v4-pooled-repeat-analysis.json](../../artifacts/evolution/20261207-v4-pooled-repeat-analysis.json)。
+- 新批次：manifest.json (`../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/manifest.json`)、report.json (`../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/report.json`)、diagnostics.json (`../../artifacts/evolution/20261207-065455-corpus-baseline-c4cebcfb/diagnostics.json`)。
+- 本批分析：20261207-v4-new-repeat-analysis.json (`../../artifacts/evolution/20261207-v4-new-repeat-analysis.json`)。合并分析：20261207-v4-pooled-repeat-analysis.json (`../../artifacts/evolution/20261207-v4-pooled-repeat-analysis.json`)。
 - [analyze_repeats.py](corpus/analyze_repeats.py) 只读取完整记录，验证配置/初始输入一致后，按任务汇总评分、未评分及诊断/案例重复；不调用模型。未评分样本不进入失败模式统计。脚本已在两份完整批次上实际运行。
 
 五份提交的回执、冻结副本和验收文件哈希一致，提交后没有额外模型调用；未提交样本没有最终验收目录。65 次 HTTP 请求均为 200、显式 disabled、有终止信号，未观察到 thinking 事件。验证/最终留出任务 ID 和 acceptance 案例名称未进入模型请求，未保存模型密钥。完整运行程序集及依赖保存在新组 runner-snapshot。

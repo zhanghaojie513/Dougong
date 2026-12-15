@@ -37,7 +37,7 @@
 
 宿主正确拒绝未交接结果，SDK在四题基线结束后返回`Baseline incomplete; no optimization.`。这里“no optimization”是没有启动SDK内候选重放/评测；不能抹掉已经发生的一次预生成建议。
 
-[截断交接诊断](../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/truncation-handoff-diagnosis.json)保存具体传输信号、实际用量、原生Completed、零submit记录和耗时。本批不补发收尾调用、不补跑锁题、不更改结果为普通失败。
+截断交接诊断 (`../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/truncation-handoff-diagnosis.json`)保存具体传输信号、实际用量、原生Completed、零submit记录和耗时。本批不补发收尾调用、不补跑锁题、不更改结果为普通失败。
 
 ## 门槛、用量及隔离状态
 
@@ -51,4 +51,4 @@
 
 证据引用已获得真实校验通过的证明，下一项阻塞转为**截断/原生完成后的交接收尾**：在仍有剩余时间和共享请求额度时，设计有界、只允许submit_source的收尾；源码不再编辑，仍要求真实提交哈希/持久记录，不能伪造Completed、加预算或把未提交当成功。须先用本次截断轨迹验证，再另立协议，不能向本批追加调用。
 
-完整[结果](../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/result.json)、[只读审计](../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/audit.json)、[证据绑定](../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/optimizer/evidence-bindings.json)、原始建议、plan、源码/二进制/协议快照及每题会话均已保存。可用`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v6.py`只读复核，无模型调用。
+完整结果 (`../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/result.json`)、只读审计 (`../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/audit.json`)、证据绑定 (`../../artifacts/auto-harness-real/batch-v6/20261210-075945-run-e03c52ec/optimizer/evidence-bindings.json`)、原始建议、plan、源码/二进制/协议快照及每题会话均已保存。可用`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v6.py`只读复核，无模型调用。

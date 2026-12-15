@@ -49,7 +49,7 @@ resource-base 候选在相对读取资源键、相对写入资源键及会话基
 
 ## 证据
 
-- [本批结果](../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/result.json)、[冻结计划](../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/plan.json)、[候选合规证明](../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/candidate-compliance.json)。
-- [模型原始候选](../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/optimizer/response.txt)、[只读审计回执](../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/audit.json)。运行目录还保存每题源码、提交记录、会话、原始HTTP用量、实际配置、源码和二进制快照。
+- 本批结果 (`../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/result.json`)、冻结计划 (`../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/plan.json`)、候选合规证明 (`../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/candidate-compliance.json`)。
+- 模型原始候选 (`../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/optimizer/response.txt`)、只读审计回执 (`../../artifacts/auto-harness-real/batch-v2/20261210-060246-run-75ac067c/audit.json`)。运行目录还保存每题源码、提交记录、会话、原始HTTP用量、实际配置、源码和二进制快照。
 - 复核命令：`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v2.py`，不调用模型。核验候选先于新题封存、实际提示词/工具/上下文、持久提交及源码哈希、原始用量、门槛、保留集未用及原版保持。
 - 新入口：`real-harness-v2-check`（已通过，无模型调用）；`real-harness-v2-run`已有一次性claim，不能再次执行。实验工程Release构建零警告、零错误；本批未修改SDK机制、版本/API基线，也未重新打包。

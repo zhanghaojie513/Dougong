@@ -382,7 +382,7 @@ public static class PlanModeChecks
     {
         var buffer = new List<string>();
 
-        foreach (var line in text.Split(Environment.NewLine))
+        foreach (var line in text.ReplaceLineEndings("\n").Split('\n'))
         {
             var isClassStart = line.StartsWith("public ", StringComparison.Ordinal)
                 && line.Contains("class ", StringComparison.Ordinal);

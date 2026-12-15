@@ -54,7 +54,7 @@ Targeting `net11.0`, version `0.2.0-alpha.6`, **published on nuget.org** (prerel
 All four design commitments — composability, lifecycle integrity, explainable failure,
 actually usable — are met; see [design commitments](docs/goal.md).
 
-**Scale**: 8 SDK product libraries, 2 test projects (**353 tests**), 15 sample/probe projects,
+**Scale**: 8 SDK product libraries, 2 test projects (**363 tests**), 15 sample/probe projects,
 **45 deterministic self-check suites** (no network, no API key required).
 
 **Verified capabilities**:

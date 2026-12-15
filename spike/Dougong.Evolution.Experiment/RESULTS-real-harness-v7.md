@@ -21,7 +21,7 @@
 
 这验证了该真实历史边界样本可在原剩余预算内收尾，**不表示旧代码被修复，也不替换v6未完成结局或计入本批任务质量**。本批正式任务没有自然触发额外收尾（均为0次），不能将八次完成归因为普遍有效的截断恢复，也不能保证所有不响应或拒绝调用工具的模型必然完成。
 
-[实时交接回执](../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/live-handoff-replay/receipt.json)和同目录原始请求、HTTP、事件、源代码及持久提交均保存。
+实时交接回执 (`../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/live-handoff-replay/receipt.json`)和同目录原始请求、HTTP、事件、源代码及持久提交均保存。
 
 ## 独立冻结的真实任务对照
 
@@ -53,4 +53,4 @@ plan-readonly、stream-sentinels未执行，全局保留claim仍不存在。原�
 
 本轮取得了可靠收尾在真实历史边界样本上的实时提交证明，并完成此前被不完整基线阻断的八次真实任务对照。**正向质量/资源/保留验收/晋级闭环仍未通过**；当前阻塞回到修复质量和开销，不能为了跑齐正向路径强行使用保留题或晋级。按冻结范围结束本批，不追加轮次选赢家。
 
-完整[结果](../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/result.json)、[只读审计](../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/audit.json)、seed-provenance、candidate-compliance、源码/二进制/协议快照和逐题记录均已保存。可运行`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v7.py`只读复核，无模型调用。`real-harness-v7-run`已有一次性claim，不能重跑；`real-harness-v7-check`不调用模型。
+完整结果 (`../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/result.json`)、只读审计 (`../../artifacts/auto-harness-real/batch-v7/20261210-090121-run-2d14ffb7/audit.json`)、seed-provenance、candidate-compliance、源码/二进制/协议快照和逐题记录均已保存。可运行`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v7.py`只读复核，无模型调用。`real-harness-v7-run`已有一次性claim，不能重跑；`real-harness-v7-check`不调用模型。

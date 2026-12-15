@@ -6,7 +6,7 @@
 
 ## 从真实轨迹确认的问题
 
-批后只读复核batch-v2的持久工具记录，确认旧提示词候选在workspace-gates、resource-base两道失败题上均为 **0次公开验证**；旧原版锁题运行过两次公开检查，但其源码哈希均不同于最终提交哈希。证据在[旧运行验证覆盖审计](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/prior-verification-audit.json)。这不是根据末次独立验收倒推模型做过哪些检查。
+批后只读复核batch-v2的持久工具记录，确认旧提示词候选在workspace-gates、resource-base两道失败题上均为 **0次公开验证**；旧原版锁题运行过两次公开检查，但其源码哈希均不同于最终提交哈希。证据在旧运行验证覆盖审计 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/prior-verification-audit.json`)。这不是根据末次独立验收倒推模型做过哪些检查。
 
 该复核为本批运行后的诊断留档，没有追加到已冻结的生成输入或修改候选。本批模型实际收到的是batch-v2全部八次开发观察，含成功与失败；复制来源文件、提交代码并逐份核验哈希。开发题已消费，本批是自适应后续研究，不能当作新开发集。
 
@@ -48,7 +48,7 @@ profile由此实验宿主负责解析和执行，SDK负责真实整包运行时�
 3. 第11、12请求只允许submit，但因当前哈希与旧凭证不同、额度已耗尽，两次均返回`current-source-validation-unavailable`。
 4. 原生结果为`ToolRoundLimitReached`，没有持久成功submit；宿主状态为`infrastructure-failed`，不进行封存后的独立验收。
 
-[失败链路证据](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/structural-failure-diagnosis.json)包含持久工具记录、`public-process.txt=process-timeout`、构建日志与两个不同代码哈希。这不是提供方请求超时；受测程序为什么未终止，尚未证明到具体根因。宿主的既有状态名`infrastructure-failed`在这里不能理解为模型服务故障。
+失败链路证据 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/structural-failure-diagnosis.json`)包含持久工具记录、`public-process.txt=process-timeout`、构建日志与两个不同代码哈希。这不是提供方请求超时；受测程序为什么未终止，尚未证明到具体根因。宿主的既有状态名`infrastructure-failed`在这里不能理解为模型服务故障。
 
 约束正确拒绝了无有效当前凭证的提交，同时暴露**超时后的失败交接仍不可靠**。本批不能宣称八次都完成、锁题修复成功，或已解决所有提交问题。原始失败和状态保持，未将它改成普通可评分失败以提高完成率。
 
@@ -62,8 +62,8 @@ profile由此实验宿主负责解析和执行，SDK负责真实整包运行时�
 
 ## 验证与下一项工作
 
-构建零警告、零错误；24/24历史控制、既有46项及新增9项工具控制全部通过。新增控制实际编译/运行小型程序，验证凭证哈希、缓存、强制阶段、编辑锁及提交拒绝，只算基础设施检查。[只读真实批次审计](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/audit.json)通过，逐题核验实际策略、提示词不变、提交及代码哈希、检查额度、强制工具声明、用量、原版保持和保留题未用。
+构建零警告、零错误；24/24历史控制、既有46项及新增9项工具控制全部通过。新增控制实际编译/运行小型程序，验证凭证哈希、缓存、强制阶段、编辑锁及提交拒绝，只算基础设施检查。只读真实批次审计 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/audit.json`)通过，逐题核验实际策略、提示词不变、提交及代码哈希、检查额度、强制工具声明、用量、原版保持和保留题未用。
 
 下一项应先区分“检查已尝试但程序超时”与“完全没有检查证据”，设计**带超时事实的失败交接**，保持成功门槛不变；并补齐清单任务中公开检查未覆盖的合同义务诊断。任何修正须另立版本/批次，不能改本批结果、重跑锁题补分或强行晋级。
 
-入口`real-harness-v3-check`不调用模型；`real-harness-v3-run`已被一次性claim占用。可运行`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v3.py`只读复核。完整[结果](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/result.json)、[计划](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/plan.json)、[合规证明](../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/candidate-compliance.json)、模型响应、代码和二进制快照均已留档。
+入口`real-harness-v3-check`不调用模型；`real-harness-v3-run`已被一次性claim占用。可运行`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v3.py`只读复核。完整结果 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/result.json`)、计划 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/plan.json`)、合规证明 (`../../artifacts/auto-harness-real/batch-v3/20261210-063817-run-80e635d1/candidate-compliance.json`)、模型响应、代码和二进制快照均已留档。

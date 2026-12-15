@@ -12,7 +12,7 @@
 - 候选 Skill：`FA12871C7A274E0A90150F66C7ED42645D0E8055FF72B60492DC920EA54205AB`
 - 开发材料：`62A0632DF4C8453FEB0404D8DB41EE3A352F42FFF0C714CA3C6C83D72D6F6222`
 
-[候选正文](../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/SKILL.md)、[candidate.json](../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/candidate.json)、[生成材料](../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/evidence.json)、[生成审计](../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/audit.json)。实际请求、原始回复、usage 与 transport 也在该目录。
+候选正文 (`../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/SKILL.md`)、candidate.json (`../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/candidate.json`)、生成材料 (`../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/evidence.json`)、生成审计 (`../../artifacts/evolution/20261207-071407-corpus-proposal-a8b6c481/audit.json`)。实际请求、原始回复、usage 与 transport 也在该目录。
 
 ## 同配置与固定次数
 
@@ -20,7 +20,7 @@
 
 同一批次、同一可执行文件、相同 SDK/语法解析器/任务来源/系统与工作流/工具 schema/模型与参数/预算，仅 Skill 正文及记录它的身份字段不同。每题第一轮原版→候选，第二轮候选→原版；每次新建工作区与会话，只提供历史旧版和固定依赖，不提供前次结果。单次 180 秒、12 请求/轮、8192 输出上限、最多两次独立构建和两次公开验收，沿用 `corpus-adapter.v4` 和 `explicit-submit.v1`，没有改动编辑工具或提交协议。运行前确定八次，未根据结果补跑。
 
-[manifest.json](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/manifest.json) 记录完整身份。可执行文件和依赖留存在 `runner-snapshot/`，实验代码留存在 `experiment-source/`，分析器留存在 `analysis-source/`。
+manifest.json (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/manifest.json`) 记录完整身份。可执行文件和依赖留存在 `runner-snapshot/`，实验代码留存在 `experiment-source/`，分析器留存在 `analysis-source/`。
 
 ## 八次结果
 
@@ -52,7 +52,7 @@
 
 未提交或基础设施失败必须单列且不进入行为配对统计；本次没有此类样本。请求中未发现保留任务 ID、目标文件或特有案例标识；普通词如 empty 不能作为泄漏判断。未发现密钥模式。验证与最终留出未运行，候选未激活，没有版本/API 基线改动、提交或发布。
 
-[完整报告](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/report.json)、[配对分析](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/paired-analysis.json)、[分析器负向检查](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/analysis-negative-checks.json)、[边界核查](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/boundary-audit.json)。
+完整报告 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/report.json`)、配对分析 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/paired-analysis.json`)、分析器负向检查 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/analysis-negative-checks.json`)、边界核查 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/boundary-audit.json`)。
 
 复核：
 

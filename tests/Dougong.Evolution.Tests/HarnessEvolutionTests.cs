@@ -297,4 +297,21 @@ public sealed class HarnessEvolutionTests : IDisposable
     }
 
     public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+
+    [Fact]
+    public async Task TransferCannotMaskOneExpensiveDomainOrReuseEvidence()
+    {
+        await Setup();
+        var parent=await Engine().RunAsync(Plan);
+        Assert.Equal(HarnessEvolutionOutcome.Promoted,parent.Outcome);
+        var engine=Engine((r,_)=>Task.FromResult(Evaluation(true,
+            time:r.Task.Id=="pay" && Candidate(r) ? 1.4m : 1m)),_=>throw new InvalidOperationException("No generation"));
+        Task<HarnessEvolutionResult> Verify(string domain)=>engine.EvaluateTransferAsync(parent.RunId,"docs",
+            "transfer","host",[new("pay","payroll"),new("fx","rates")],["p","f"],
+            new Dictionary<string,string>{{"pay",domain},{"fx","finance"}});
+        await Assert.ThrowsAsync<ArgumentException>(()=>Verify("docs"));
+        Assert.Equal(HarnessEvolutionOutcome.ValidationRejected,(await Verify("payroll")).Outcome);
+        Assert.Equal(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed,(await Verify("payroll")).Outcome);
+        Assert.Equal(parent.Candidate,(await Store.GetActiveAsync("application"))!.Version);
+    }
 }

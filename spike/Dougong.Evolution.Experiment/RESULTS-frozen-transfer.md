@@ -85,7 +85,7 @@
 
 若未来继续，方向应是另行冻结的独立评测协议，而不是补齐本批缺失样本、继续锁题微调或根据已消费验证反馈改写候选。
 
-证据：[冻结方案](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/transfer-plan.json)、[原始结果](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/report.json)、[配对与回放分析](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/baseline-analysis.json)、[候选来源](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/candidate-origin-audit.json)、[改善代码检查](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/positive-pair-inspection.json)、[未评分核查](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/unscored-audit.json)、[边界核查](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/boundary-audit.json)、[决定](../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/decision.json)。[此前独立验证](RESULTS-validation.md) 维持原结论，成绩未合并。
+证据：冻结方案 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/transfer-plan.json`)、原始结果 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/report.json`)、配对与回放分析 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/baseline-analysis.json`)、候选来源 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/candidate-origin-audit.json`)、改善代码检查 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/positive-pair-inspection.json`)、未评分核查 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/unscored-audit.json`)、边界核查 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/boundary-audit.json`)、决定 (`../../artifacts/evolution/20261209-032123-frozen-transfer-261cbaf8/decision.json`)。[此前独立验证](RESULTS-validation.md) 维持原结论，成绩未合并。
 
 ```bash
 # 复核已有结果，不调用模型。

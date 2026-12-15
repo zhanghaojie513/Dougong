@@ -47,7 +47,7 @@
 
 诊断检查 11/11，通过历史控制、哈希、覆盖缺口和所有权反例断言；原批次 report/session 哈希保持不变。这里是有针对性的反例验证，不证明完整并发正确性或所有调度均安全。
 
-[诊断原始报告](../../artifacts/evolution/20261209-gate-behavior-diagnosis/report.json)、[诊断检查](../../artifacts/evolution/20261209-gate-behavior-diagnosis/checks.json)、[原结构性对照](RESULTS-structural-tools.md)。可复核脚本为 [diagnose_gate_behavior.py](corpus-next/diagnose_gate_behavior.py) 和 [check_gate_diagnosis.py](corpus-next/check_gate_diagnosis.py)。
+诊断原始报告 (`../../artifacts/evolution/20261209-gate-behavior-diagnosis/report.json`)、诊断检查 (`../../artifacts/evolution/20261209-gate-behavior-diagnosis/checks.json`)、[原结构性对照](RESULTS-structural-tools.md)。可复核脚本为 [diagnose_gate_behavior.py](corpus-next/diagnose_gate_behavior.py) 和 [check_gate_diagnosis.py](corpus-next/check_gate_diagnosis.py)。
 
 ```bash
 # 只复核已保存诊断，不运行模型。

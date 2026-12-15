@@ -20,7 +20,7 @@
 - current policy SHA-256：`8E104E647109C720CED1DDEDC52F0322790C4BA1730FC4C2721BE0F991B26297`
 - compile-first policy SHA-256：`9770E4C58C7FAF150C6BD87221BD7600DB53583F05F85FDCD9F7341027ED48E5`
 
-[原提示](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/current-policy.txt)、[实验提示](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/compile-first-policy.txt)、[冻结 manifest/方案](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/manifest.json)。
+原提示 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/current-policy.txt`)、实验提示 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/compile-first-policy.txt`)、冻结 manifest/方案 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/manifest.json`)。
 
 ## 预定方案与指标
 
@@ -77,11 +77,11 @@ CS0111 属于重复成员/签名构建错误，0/2 是宿主 public/acceptance �
 
 83 次修复请求均 HTTP 200、显式 disabled、8192 输出上限、有终止信号，未观察到 thinking 事件。未出现新保留题/原最终留出特有标识，文本日志未检出密钥模式。这些是有限制的工件审计，不是所有信息泄漏或隔离的证明。程序、实验源码、分析源码及两份策略留有快照。
 
-[决定](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/decision.json)：保留 current，不采用本次 compile-first 提示。未生成第三候选，未修改工具预算或提交协议，未激活、改版本/API 基线、提交或发布。新评测题和原最终留出模型调用为零。
+决定 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/decision.json`)：保留 current，不采用本次 compile-first 提示。未生成第三候选，未修改工具预算或提交协议，未激活、改版本/API 基线、提交或发布。新评测题和原最终留出模型调用为零。
 
 后续如果继续，应把“编辑是否准确响应诊断”“最后一轮仍编辑导致未提交”“锁状态与回收逻辑”分别作为可验证问题。当前证据不支持继续靠加长流程提示或扩大总预算解决它们；若引入提交工具限制或编译/验收计数变更，需要新的独立协议与校准，不能回算本批未提交样本。
 
-证据：[原报告](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/report.json)、[配对及行为反馈分析](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/workflow-ablation-analysis.json)、[配置连续性](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/configuration-continuity.json)、[边界/未提交核查](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/boundary-audit.json)、[分析器负向检查](../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/analysis-negative-checks.json)。
+证据：原报告 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/report.json`)、配对及行为反馈分析 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/workflow-ablation-analysis.json`)、配置连续性 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/configuration-continuity.json`)、边界/未提交核查 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/boundary-audit.json`)、分析器负向检查 (`../../artifacts/evolution/20261208-092707-workflow-ablation-46edc1a8/analysis-negative-checks.json`)。
 
 ```bash
 # 完成批次的复核，不调用模型。

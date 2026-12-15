@@ -14,7 +14,7 @@
 
 为了从 development 选择切换到 validation，新增固定候选与 split 选择入口，程序重新构建。RunnerHash 为 `0F62B09264D7CF439983267AFF56BF9638233619DFC2834F8074F1FDE9EE189F`。源码差异仅为 `Program.cs`、`CorpusExperiment.cs`、`CorpusCandidate.cs` 的选择/固定候选校验及相应检查；逐次运行、编辑工具及工作流文件与上一轮相同，SDK/解析器/任务 catalog/提示/预算哈希连续性已核对。两版同时使用新二进制，没有拿旧开发原版充当验证对照。
 
-运行前写入 [validation-plan.json](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/validation-plan.json) 和 [判定规则](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/validation-decision-policy.json)：固定八次、不自适应补跑或修改；只有所有尝试可评分、至少改善一对且零退化、候选通过数更多，才保留后续单独授权最终评测的资格。持平不算收益。本轮不自动激活或评测最终留出。
+运行前写入 validation-plan.json (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/validation-plan.json`) 和 判定规则 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/validation-decision-policy.json`)：固定八次、不自适应补跑或修改；只有所有尝试可评分、至少改善一对且零退化、候选通过数更多，才保留后续单独授权最终评测的资格。持平不算收益。本轮不自动激活或评测最终留出。
 
 ## 八次结果
 
@@ -50,11 +50,11 @@
 
 ## 决定与后续边界
 
-[最终决定](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/decision.json)：继续保留原版；第二候选不满足本轮晋级规则，不消耗最终留出。两道 validation 已用于模型评测，后续不能再称它们为未见任务，不能用其失败案例优化后再在同一划分宣称独立验证。
+最终决定 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/decision.json`)：继续保留原版；第二候选不满足本轮晋级规则，不消耗最终留出。两道 validation 已用于模型评测，后续不能再称它们为未见任务，不能用其失败案例优化后再在同一划分宣称独立验证。
 
 首期 A 已完成“候选生成—开发配对—独立验证”的一次闭环，但没有拿到独立收益证据，首期 B 不启动。如果继续研究，应先确定是否收集新的开发任务与独立评测任务，并冻结新的实验协议；不继续添加针对本验证题的 Skill 提示，也不把预算/工具修改混入 Skill 收益比较。
 
-证据：[manifest](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/manifest.json)、[完整评分](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/report.json)、[配对分析](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/paired-analysis.json)、[执行分析](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/workflow-analysis.json)、[配置连续性](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/configuration-continuity.json)、[选择变更核查](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/selection-change-audit.json)、[边界核查](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/boundary-audit.json)、[负向检查](../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/analysis-negative-checks.json)。程序集、实验与分析代码留存于同目录的快照。
+证据：manifest (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/manifest.json`)、完整评分 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/report.json`)、配对分析 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/paired-analysis.json`)、执行分析 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/workflow-analysis.json`)、配置连续性 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/configuration-continuity.json`)、选择变更核查 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/selection-change-audit.json`)、边界核查 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/boundary-audit.json`)、负向检查 (`../../artifacts/evolution/20261207-091811-corpus-validation-paired-a0b0865e/analysis-negative-checks.json`)。程序集、实验与分析代码留存于同目录的快照。
 
 复核不调用模型：
 

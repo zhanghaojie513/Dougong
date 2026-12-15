@@ -32,10 +32,10 @@
 
 证据：
 
-- [原版同配置报告：2/2 通过](../../artifacts/evolution/20261204-024047-baseline-23e3e2de/report.json)
-- [候选中断报告](../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/report.json)
-- [关键 HTTP 轨迹](../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/quoted-fields-1/transport-02.json)
-- [任务与调用时间线](../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/quoted-fields-1/timeline.jsonl)
+- 原版同配置报告：2/2 通过 (`../../artifacts/evolution/20261204-024047-baseline-23e3e2de/report.json`)
+- 候选中断报告 (`../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/report.json`)
+- 关键 HTTP 轨迹 (`../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/quoted-fields-1/transport-02.json`)
+- 任务与调用时间线 (`../../artifacts/evolution/20261204-024259-candidate-b9dc29d5/quoted-fields-1/timeline.jsonl`)
 
 两组执行器哈希同为 `5913729D7F5A2DD5775DE699321CCCEED098DC448F310FC1B85A2D579303A05E`。候选批次不完整，不把它写成“0/2 成功率”，也不与原版计算效果差值。
 
@@ -72,18 +72,18 @@ token 数不换算账单金额；两个任务的耗时差异不作为稳定性�
 
 证据：
 
-- [原版受控报告](../../artifacts/evolution/20261204-024946-baseline-96d7530b/report.json)
-- [候选受控报告](../../artifacts/evolution/20261204-025057-candidate-b370e55f/report.json)
-- [比较器原始输出](../../artifacts/evolution/20261204-025057-candidate-b370e55f/comparison.json)
-- [候选失败源码](../../artifacts/evolution/20261204-025057-candidate-b370e55f/money-rounding-1/workspace/Program.cs)
+- 原版受控报告 (`../../artifacts/evolution/20261204-024946-baseline-96d7530b/report.json`)
+- 候选受控报告 (`../../artifacts/evolution/20261204-025057-candidate-b370e55f/report.json`)
+- 比较器原始输出 (`../../artifacts/evolution/20261204-025057-candidate-b370e55f/comparison.json`)
+- 候选失败源码 (`../../artifacts/evolution/20261204-025057-candidate-b370e55f/money-rounding-1/workspace/Program.cs`)
 
 受控两组的执行器哈希同为 `ECE77672564B065E9D33AD149088CA243D9FF0FA4DBFB4E37C3000D0E9A5C283`。它与默认配置不同，两个配置的结果没有合并统计。
 
 ## 检查与决策
 
 - 实验工程构建：0 警告、0 错误。
-- 确定性自检：30/30，包括逐字节 UTF-8 分片下真实 SDK 文本/工具解码保持不变、取消阶段识别、输出上限终止、响应释放、HTTP 错误、隐私及思考参数仅修改指定字段。[记录](../../artifacts/evolution/20261204-024838-self-check-d82d67ac/checks.json)
-- 比较器控制检查：12/12，新增不同思考配置拒绝项。[记录](../../artifacts/evolution/comparison-controls-aw40_zps/checks.json)
+- 确定性自检：30/30，包括逐字节 UTF-8 分片下真实 SDK 文本/工具解码保持不变、取消阶段识别、输出上限终止、响应释放、HTTP 错误、隐私及思考参数仅修改指定字段。记录 (`../../artifacts/evolution/20261204-024838-self-check-d82d67ac/checks.json`)
+- 比较器控制检查：12/12，新增不同思考配置拒绝项。记录 (`../../artifacts/evolution/comparison-controls-aw40_zps/checks.json`)
 - 真实模型流既捕获到带终止信号的成功调用，也捕获到持续思考时被任务预算取消的调用，诊断工具已通过真实链路验证。
 
 **保留原版，候选不晋级。**本轮已经完成超时阶段定位和同配置正常模式复验，但候选出现行为回归，没有进入候选 validation 或最终 holdout，没有激活，也没有建设首期 B 的版本激活层。

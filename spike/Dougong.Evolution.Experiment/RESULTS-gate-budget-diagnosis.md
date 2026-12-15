@@ -87,7 +87,7 @@ CS0176 修正后，最后一处 owner 的使用消失，留下 CS9113。改变�
 
 上一份汇总把两轮都概括为“最终哈希没再公开验证”不准确。第一轮确实无最终哈希记录；第二轮最终哈希已在请求 7 验过且失败。已更正 [原扩展结果](RESULTS-expanded-baseline.md)，原始 report、submission 和评分没有修改。
 
-[逐请求诊断 JSON](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/gate-budget-diagnosis/diagnosis.json) 保存请求前计数、实际诊断、写入/拒绝、哈希回访及输入文件哈希；同目录按轮保存重放源码。每次成功编辑的哈希和最终字节均与原日志/提交副本一致。工具与提示源码也与本批 runner 源码快照逐字核对，避免拿后来版本解释旧记录。
+逐请求诊断 JSON (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/gate-budget-diagnosis/diagnosis.json`) 保存请求前计数、实际诊断、写入/拒绝、哈希回访及输入文件哈希；同目录按轮保存重放源码。每次成功编辑的哈希和最终字节均与原日志/提交副本一致。工具与提示源码也与本批 runner 源码快照逐字核对，避免拿后来版本解释旧记录。
 
 ```bash
 python3 spike/Dougong.Evolution.Experiment/corpus-next/diagnose_gate_budget.py artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d

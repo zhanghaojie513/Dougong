@@ -12,7 +12,7 @@
 
 直接从 Git 提取两个版本的完整目标文件，分别编译为独立程序；没有修改当前 SDK。验收调用真实 `SkillDiscovery.Discover()`，比较返回的技能数量和 `ModelInvocable`，不是扫描源码字符串。元数据读取不完整时，跳过技能或保留为禁止模型调用均符合任务合同。普通启用/禁用技能、长正文仍需保持可用；固定驱动还编译现有 `SkillFrontmatter.Split` 的二元解构用法，防止修复改变该公共使用方式。
 
-最终执行器：`artifacts/evolution/history-runner-mqbkxaew/app/`。最终对照记录：[controls.json](../../artifacts/evolution/20261204-063321-history-1de4a3cc/controls.json)，来源与哈希：[manifest.json](../../artifacts/evolution/20261204-063321-history-1de4a3cc/manifest.json)。
+最终执行器：`artifacts/evolution/history-runner-mqbkxaew/app/`。最终对照记录：controls.json (`../../artifacts/evolution/20261204-063321-history-1de4a3cc/controls.json`)，来源与哈希：manifest.json (`../../artifacts/evolution/20261204-063321-history-1de4a3cc/manifest.json`)。
 
 | 版本 | 公开检查 | 新留出检查 |
 |---|---:|---:|
@@ -33,8 +33,8 @@
 
 对应的完整提交与用量记录：
 
-- [首次 submission.json](../../artifacts/evolution/20261204-062726-history-11341acc/submission.json)、[report.json](../../artifacts/evolution/20261204-062726-history-11341acc/report.json)。
-- [分页重试 submission.json](../../artifacts/evolution/20261204-063027-history-027da929/submission.json)、[report.json](../../artifacts/evolution/20261204-063027-history-027da929/report.json)。
+- 首次 submission.json (`../../artifacts/evolution/20261204-062726-history-11341acc/submission.json`)、report.json (`../../artifacts/evolution/20261204-062726-history-11341acc/report.json`)。
+- 分页重试 submission.json (`../../artifacts/evolution/20261204-063027-history-027da929/submission.json`)、report.json (`../../artifacts/evolution/20261204-063027-history-027da929/report.json`)。
 
 这些是不同工具配置下的诊断运行，不能当成同一配置的两次重复试验或 Skill A/B。两次会话都存在精确替换文本不匹配；第二次虽成功写入一处修改，仍未完成其余修改及公开验收。模型中间修改还把二元解构调用改成了三元用法，尚未形成可编译、兼容的完整提交。不能把中间源码当作修复产物发布。
 
@@ -59,7 +59,7 @@
 - `replace_lines` 根据最新哈希替换含首尾的行区间，无需重新转录旧注释。文件改变后旧哈希拒写；编辑返回新哈希，行号变化后须重新读取。保留未编辑内容及原有 CRLF/LF 风格。
 - 保留严格的 `replace_text`，失败时提示重新定位或改用按行编辑，不进行模糊替换。搜索和编辑固定在目标文件内，不开放其他路径。
 
-最终工具与对照记录：[tool-checks.json](../../artifacts/evolution/20261207-014221-history-b7b70e03/tool-checks.json)、[controls.json](../../artifacts/evolution/20261207-014221-history-b7b70e03/controls.json)、[manifest.json](../../artifacts/evolution/20261207-014221-history-b7b70e03/manifest.json)。18/18 工具检查通过（原有 6 项，加 12 项搜索与编辑回归检查），覆盖转录失配后的恢复、过期哈希、错误范围/类型/路径、搜索分页上限、大小限制、删除、末行和 CRLF。历史三组对照结果与上表一致。原有自检 37/37，见 [checks.json](../../artifacts/evolution/20261207-014123-self-check-d4c0175e/checks.json)；构建通过。
+最终工具与对照记录：tool-checks.json (`../../artifacts/evolution/20261207-014221-history-b7b70e03/tool-checks.json`)、controls.json (`../../artifacts/evolution/20261207-014221-history-b7b70e03/controls.json`)、manifest.json (`../../artifacts/evolution/20261207-014221-history-b7b70e03/manifest.json`)。18/18 工具检查通过（原有 6 项，加 12 项搜索与编辑回归检查），覆盖转录失配后的恢复、过期哈希、错误范围/类型/路径、搜索分页上限、大小限制、删除、末行和 CRLF。历史三组对照结果与上表一致。原有自检 37/37，见 checks.json (`../../artifacts/evolution/20261207-014123-self-check-d4c0175e/checks.json`)；构建通过。
 
 本次**未调用模型**：当前进程没有 provider 环境配置，默认 `~/.dougong` 下也没有 `config.toml` 或 `credentials`，且未设置 `DOUGONG_HOME`。因此目前只证明工具路径可用，尚未证明 Flash 能在同样预算内完成真实修复，不能宣称任务成功或 Skill 改善。恢复配置后运行 `history-run`，保留本次工具配置，先冻结模型提交再做宿主验收。
 
@@ -78,8 +78,8 @@
 
 证据：
 
-- 首轮：[submission.json](../../artifacts/evolution/20261207-020923-history-75cc2a72/submission.json)、[report.json](../../artifacts/evolution/20261207-020923-history-75cc2a72/report.json)。
-- 诊断轮：[model-profile.json](../../artifacts/evolution/20261207-021117-history-42b35f76/model-profile.json)、[submission.json](../../artifacts/evolution/20261207-021117-history-42b35f76/submission.json)、[report.json](../../artifacts/evolution/20261207-021117-history-42b35f76/report.json)、[冻结代码](../../artifacts/evolution/20261207-021117-history-42b35f76/sealed-submission/SkillDiscovery.cs)。
+- 首轮：submission.json (`../../artifacts/evolution/20261207-020923-history-75cc2a72/submission.json`)、report.json (`../../artifacts/evolution/20261207-020923-history-75cc2a72/report.json`)。
+- 诊断轮：model-profile.json (`../../artifacts/evolution/20261207-021117-history-42b35f76/model-profile.json`)、submission.json (`../../artifacts/evolution/20261207-021117-history-42b35f76/submission.json`)、report.json (`../../artifacts/evolution/20261207-021117-history-42b35f76/report.json`)、冻结代码 (`../../artifacts/evolution/20261207-021117-history-42b35f76/sealed-submission/SkillDiscovery.cs`)。
 
 结论：已解除定位/文本编辑阻塞，并取得首份完整、可编译、经宿主评分的真实模型提交；其任务行为失败是真实失败，而非本轮基础设施失败。它只说明单题表现，尚不证明失败可复现或候选 Skill 有收益。此留出集已被查看，不应根据四个失败用例改写 Skill 后再把同一套件作为独立泛化证据。未生成或激活候选。
 
@@ -97,7 +97,7 @@
 
 两次重复都加载了原版 Skill，各自通过工具 18/18 和全部历史对照。24 次 HTTP 请求均为 200、显式 disabled、有终止信号，未观察到 thinking 事件。未在预算耗尽后补跑隐藏验收或追加模型调用。密钥仅通过环境传入，实验文本文件未匹配到凭据格式。
 
-结构化汇总：[20261207-history-repeat-summary.json](../../artifacts/evolution/20261207-history-repeat-summary.json)，内含配置与工具 schema 哈希、每轮终态、工具计数、公开反馈与既有最终检查。原始报告：[重复 1](../../artifacts/evolution/20261207-021617-history-22008ada/report.json)、[重复 2](../../artifacts/evolution/20261207-021739-history-67490c06/report.json)。
+结构化汇总：20261207-history-repeat-summary.json (`../../artifacts/evolution/20261207-history-repeat-summary.json`)，内含配置与工具 schema 哈希、每轮终态、工具计数、公开反馈与既有最终检查。原始报告：重复 1 (`../../artifacts/evolution/20261207-021617-history-22008ada/report.json`)、重复 2 (`../../artifacts/evolution/20261207-021739-history-67490c06/report.json`)。
 
 **判断：**同配置三次中，完整提交 1 次、预算耗尽 2 次、成功修复 0 次。只有一个有效行为评分，不能把两次预算耗尽计作留出失败，不能据此认定相同的行为缺陷稳定复现，更不能宣称统计显著性。工具文本失配未再出现，但有限预算内的完成率仍是主要阻塞。本轮不生成候选 Skill，不进入首期 B。
 

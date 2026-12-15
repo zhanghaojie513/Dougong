@@ -69,23 +69,23 @@
 
 这次任务属于 holdout 集合，但模型收到的两次验收反馈始终只来自固定 development 样例。留出数据及其结果没有在任务过程中返回给模型；隐藏验收在 Agent 结束后才执行。
 
-[抽取的修复证据](../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/public-repair-evidence.json) · [完整事件](../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/whitespace-unicode-1/events.jsonl) · [最终源码](../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/whitespace-unicode-1/workspace/Program.cs)
+抽取的修复证据 (`../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/public-repair-evidence.json`) · 完整事件 (`../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/whitespace-unicode-1/events.jsonl`) · 最终源码 (`../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/whitespace-unicode-1/workspace/Program.cs`)
 
 ## 原始报告
 
 | 集合 | 原版 | 候选 | 配对比较 |
 |---|---|---|---|
-| development | [报告](../../artifacts/evolution/20261204-055202-baseline-daeeed6c/report.json) | [报告](../../artifacts/evolution/20261204-055258-candidate-4b3dbb80/report.json) | [比较](../../artifacts/evolution/20261204-055258-candidate-4b3dbb80/comparison.json) |
-| validation | [报告](../../artifacts/evolution/20261204-055610-baseline-ba97eeee/report.json) | [报告](../../artifacts/evolution/20261204-055453-candidate-a1b8a765/report.json) | [比较](../../artifacts/evolution/20261204-055453-candidate-a1b8a765/comparison.json) |
-| holdout | [报告](../../artifacts/evolution/20261204-055806-baseline-1eb9dce7/report.json) | [报告](../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/report.json) | [比较](../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/comparison.json) |
+| development | 报告 (`../../artifacts/evolution/20261204-055202-baseline-daeeed6c/report.json`) | 报告 (`../../artifacts/evolution/20261204-055258-candidate-4b3dbb80/report.json`) | 比较 (`../../artifacts/evolution/20261204-055258-candidate-4b3dbb80/comparison.json`) |
+| validation | 报告 (`../../artifacts/evolution/20261204-055610-baseline-ba97eeee/report.json`) | 报告 (`../../artifacts/evolution/20261204-055453-candidate-a1b8a765/report.json`) | 比较 (`../../artifacts/evolution/20261204-055453-candidate-a1b8a765/comparison.json`) |
+| holdout | 报告 (`../../artifacts/evolution/20261204-055806-baseline-1eb9dce7/report.json`) | 报告 (`../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/report.json`) | 比较 (`../../artifacts/evolution/20261204-055934-candidate-d75ddcc4/comparison.json`) |
 
 原始数据位于 Git 忽略的本地 `artifacts/`，摘要和源码说明可随仓库保存。
 
 ## 检查与后续边界
 
 - 实验工程构建：0 警告、0 错误。
-- 自检 37/37：包括真实正确/缺陷程序执行、工具经 dispatcher 调用、隐藏 split 拒绝、源码修改后旧通过失效、两次预算、可操作的失败诊断，以及传输检查。[记录](../../artifacts/evolution/20261204-055127-self-check-139ad229/checks.json)
-- 比较器检查 14/14：包括思考配置和反馈配置不一致拒绝、缺失/重复任务拒绝，以及全通过时不强行生成候选。[记录](../../artifacts/evolution/comparison-controls-j090rlnf/checks.json)
+- 自检 37/37：包括真实正确/缺陷程序执行、工具经 dispatcher 调用、隐藏 split 拒绝、源码修改后旧通过失效、两次预算、可操作的失败诊断，以及传输检查。记录 (`../../artifacts/evolution/20261204-055127-self-check-139ad229/checks.json`)
+- 比较器检查 14/14：包括思考配置和反馈配置不一致拒绝、缺失/重复任务拒绝，以及全通过时不强行生成候选。记录 (`../../artifacts/evolution/comparison-controls-j090rlnf/checks.json`)
 
 **决定：保留原版 Skill；保留可选的公开反馈工具作为宿主集成示例，不自动激活候选。**公开反馈机制已通过真实链路验证，自动改写 Skill 的额外价值仍未证实。
 

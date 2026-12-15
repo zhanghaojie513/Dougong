@@ -26,7 +26,7 @@
 
 适配器与工具检查 53/53，包含十一项提交检查：错误版本/路径/选择器拒绝、冻结及后续拒写、提交不等于验收成功、工作区修改不影响快照、快照篡改拒绝、最后一轮无需额外回复、停止后续模型调用、混批拒绝、完成日志提交失败拒绝、已记录哈希错误拒绝，以及新旧协议和 Skill 加载前置条件。检查使用真实 LoopAgentRuntime、ToolDispatcher、JsonlAgentStore 与确定性假模型；特别覆盖 SDK 在完成记录提交失败时仍可能先投影 ToolCallCompleted 的路径。
 
-[tool-checks.json](../../artifacts/evolution/20261207-063909-corpus-adapter-check-ed55cbd9/tool-checks.json)，自检 47/47：[checks.json](../../artifacts/evolution/20261207-064123-self-check-9edb5be3/checks.json)。开发历史对照全部符合预期，保留任务入口仍在 provider 调用前拒绝。未扩大模型可读路径，没有引入路径/隐藏检查选择器。权限仍是可信代码实验边界，不是 OS 沙箱或独立断电持久性证明。
+tool-checks.json (`../../artifacts/evolution/20261207-063909-corpus-adapter-check-ed55cbd9/tool-checks.json`)，自检 47/47：checks.json (`../../artifacts/evolution/20261207-064123-self-check-9edb5be3/checks.json`)。开发历史对照全部符合预期，保留任务入口仍在 provider 调用前拒绝。未扩大模型可读路径，没有引入路径/隐藏检查选择器。权限仍是可信代码实验边界，不是 OS 沙箱或独立断电持久性证明。
 
 ## 四次预定复测
 
@@ -43,7 +43,7 @@
 
 ## 证据与下一步
 
-[manifest.json](../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/manifest.json)、[report.json](../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/report.json)、[diagnostics.json](../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/diagnostics.json)。各子目录的 handoff/receipt.json、handoff/source.cs、repair/session.jsonl、repair/host-submission-decision.json 和 sealed-submission 保存完整提交链。runner-snapshot 保存与 manifest 匹配的运行程序集及依赖。
+manifest.json (`../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/manifest.json`)、report.json (`../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/report.json`)、diagnostics.json (`../../artifacts/evolution/20261207-064234-corpus-baseline-f333d91b/diagnostics.json`)。各子目录的 handoff/receipt.json、handoff/source.cs、repair/session.jsonl、repair/host-submission-decision.json 和 sealed-submission 保存完整提交链。runner-snapshot 保存与 manifest 匹配的运行程序集及依赖。
 
 42 次 HTTP 请求均为 200、显式 disabled、有终止信号，未观察到 thinking 事件。四次都实际加载原版 Skill；同题工具 schema 一致。验证/最终留出任务与 acceptance 名称未进入请求，未保存模型密钥。新组的四次可评分性是协议观察，不是对旧三个未完成样本的成功补算。
 

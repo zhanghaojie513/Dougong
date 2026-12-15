@@ -25,8 +25,8 @@
 
 | 检查 | 结果 | 本地证据 |
 |---|---|---|
-| 正确程序实际构建、运行，以及错误产物/缺陷程序负对照、真实技能加载识别 | 19/19 | [checks.json](../../artifacts/evolution/20261204-011253-self-check-e9df8764/checks.json) |
-| 模型、端点、模式、任务集、执行器、父版本不一致；报告缺失、重复、基础设施失败；无失败信号时不生成候选 | 12/12 | [checks.json](../../artifacts/evolution/comparison-controls-kgufmpgv/checks.json) |
+| 正确程序实际构建、运行，以及错误产物/缺陷程序负对照、真实技能加载识别 | 19/19 | checks.json (`../../artifacts/evolution/20261204-011253-self-check-e9df8764/checks.json`) |
+| 模型、端点、模式、任务集、执行器、父版本不一致；报告缺失、重复、基础设施失败；无失败信号时不生成候选 | 12/12 | checks.json (`../../artifacts/evolution/comparison-controls-kgufmpgv/checks.json`) |
 | 独立实验工程构建 | 0 警告、0 错误 | `dotnet build spike/Dougong.Evolution.Experiment -c Release -v quiet` |
 
 比较器检查中的候选报告是人工构造的控制数据，不是模型生成的候选，不计入效果结果。
@@ -44,8 +44,8 @@
 
 原始记录：
 
-- [诊断模式报告](../../artifacts/evolution/20261204-011250-baseline-f39a3413/report.json)
-- [正常发现模式报告](../../artifacts/evolution/20261204-011251-baseline-967d84da/report.json)
+- 诊断模式报告 (`../../artifacts/evolution/20261204-011250-baseline-f39a3413/report.json`)
+- 正常发现模式报告 (`../../artifacts/evolution/20261204-011251-baseline-967d84da/report.json`)
 
 每个任务目录保存 `workspace/Program.cs`、`session.jsonl`、`events.jsonl`、`request-*.json`、`host-build.txt`；宿主验收的 CSV、JSON 和进程输出在该任务的 `verification/` 下。
 
@@ -53,9 +53,9 @@
 
 ## 调试过程与无效运行
 
-1. 最初的加载识别逻辑在 JSON 序列化文本中搜索 `<skill_content`，被默认 Unicode 转义影响，将一次真实加载误判为未加载。已改为读取解码后的 `ok/name/content` 字段，并加入真实 `SkillTool` 回归检查。该次报告保留为无效数据：[初始报告](../../artifacts/evolution/20261204-005828-baseline-26fadd03/report.json)。
-2. 4096 输出 token 配置下，诊断模式两个任务通过；正常发现模式的两次独立运行在首个任务中均出现模型流失败，分别观察到 1345 和 1289 条 SSE 数据帧但无可解析内容。这些失败归为基础设施问题，不计为 Skill 内容失败：[第一次](../../artifacts/evolution/20261204-010220-baseline-0644bb16/report.json)、[第二次](../../artifacts/evolution/20261204-011012-baseline-20ca7a0a/report.json)。
-3. 独立传输探针观察到 MiMo 返回 `thinking_delta`、`signature_delta`、文本和工具调用；探针不是原始失败流的完整抓取，不能确认根因：[探针计数](../../artifacts/evolution/20261204-010220-baseline-0644bb16/quoted-fields-1/transport-probe.json)。
+1. 最初的加载识别逻辑在 JSON 序列化文本中搜索 `<skill_content`，被默认 Unicode 转义影响，将一次真实加载误判为未加载。已改为读取解码后的 `ok/name/content` 字段，并加入真实 `SkillTool` 回归检查。该次报告保留为无效数据：初始报告 (`../../artifacts/evolution/20261204-005828-baseline-26fadd03/report.json`)。
+2. 4096 输出 token 配置下，诊断模式两个任务通过；正常发现模式的两次独立运行在首个任务中均出现模型流失败，分别观察到 1345 和 1289 条 SSE 数据帧但无可解析内容。这些失败归为基础设施问题，不计为 Skill 内容失败：第一次 (`../../artifacts/evolution/20261204-010220-baseline-0644bb16/report.json`)、第二次 (`../../artifacts/evolution/20261204-011012-baseline-20ca7a0a/report.json`)。
+3. 独立传输探针观察到 MiMo 返回 `thinking_delta`、`signature_delta`、文本和工具调用；探针不是原始失败流的完整抓取，不能确认根因：探针计数 (`../../artifacts/evolution/20261204-010220-baseline-0644bb16/quoted-fields-1/transport-probe.json`)。
 4. 为检查输出预算因素，将两种模式统一改为 8192 后重跑，得到上表结果。执行器哈希随预算改变，因此不将旧结果混入最终统计。新配置通过不证明协议故障已经修复，也不排除随机输出差异。
 
 `artifacts/` 按仓库现有规则忽略，原始证据保存在本机，不随源代码提交。本文保存结果摘要和定位路径；换机器需按 [README](README.md) 重新运行。

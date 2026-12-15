@@ -60,7 +60,7 @@
 
 请求未检出保留题特有标识，文本工件未检出凭据模式。这是有限工件核查，不是完整的信息隔离证明。SDK、版本/API 基线与无关 WIP 未在本轮修改；未提交、推送或发布。
 
-证据：[冻结方案](../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/baseline-plan.json)、[原始结果](../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/report.json)、[基线分析](../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/baseline-analysis.json)、[边界核查](../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/boundary-audit.json)、[校准](../../artifacts/evolution/20261209-gate-v3-calibration-r2/report.json)、[采用决定](../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/decision.json)。
+证据：冻结方案 (`../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/baseline-plan.json`)、原始结果 (`../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/report.json`)、基线分析 (`../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/baseline-analysis.json`)、边界核查 (`../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/boundary-audit.json`)、校准 (`../../artifacts/evolution/20261209-gate-v3-calibration-r2/report.json`)、采用决定 (`../../artifacts/evolution/20261209-022121-gate-v3-baseline-e2f1ad36/decision.json`)。
 
 ```bash
 # 复核既有结果，不调用模型。

@@ -71,7 +71,7 @@ current 第一轮的一次行为反馈来自初始未改代码，不能当成修
 
 决定：保留原响应为默认。关联代码实现留作实验用途，不追加本批样本，不生成候选或激活。后续应把“保留已检查代码版本”和“终结提交纪律”分别作为问题，不再单靠定位上下文解释全部失败。
 
-证据：[冻结方案](../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/diagnostic-plan.json)、[原始结果](../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/report.json)、[回放与完整分析](../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/baseline-analysis.json)、[通过的校准](../../artifacts/evolution/20261209-025004-diagnostic-context-check-a137f523/checks.json)、[首次校准](../../artifacts/evolution/20261209-024855-diagnostic-context-check-fbbc0742/checks.json)、[审计](../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/boundary-audit.json)、[决定](../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/decision.json)。
+证据：冻结方案 (`../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/diagnostic-plan.json`)、原始结果 (`../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/report.json`)、回放与完整分析 (`../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/baseline-analysis.json`)、通过的校准 (`../../artifacts/evolution/20261209-025004-diagnostic-context-check-a137f523/checks.json`)、首次校准 (`../../artifacts/evolution/20261209-024855-diagnostic-context-check-fbbc0742/checks.json`)、审计 (`../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/boundary-audit.json`)、决定 (`../../artifacts/evolution/20261209-025007-diagnostic-context-a51c7814/decision.json`)。
 
 ```bash
 # 复核已保存结果，不调用模型。

@@ -18,9 +18,9 @@
 
 ## 检查
 
-新增回归检查先在修复前得到 43/47：三种协议的歧义参数检查及运行时“不执行被标记调用”共四项失败。修复后自检 47/47，见 [最终 checks.json](../../artifacts/evolution/20261207-031348-self-check-f448e7d9/checks.json)；修复前记录保留在 [checks.json](../../artifacts/evolution/20261207-030928-self-check-920c81b7/checks.json)。
+新增回归检查先在修复前得到 43/47：三种协议的歧义参数检查及运行时“不执行被标记调用”共四项失败。修复后自检 47/47，见 最终 checks.json (`../../artifacts/evolution/20261207-031348-self-check-f448e7d9/checks.json`)；修复前记录保留在 checks.json (`../../artifacts/evolution/20261207-030928-self-check-920c81b7/checks.json`)。
 
-原有 wire 套件 17/17、failure 套件 7/7 通过。适配器和编辑工具检查 36/36，包含八项新检查：原快照多范围定位、过期版本、重叠拒写、后续非法范围不留下前一处修改、路径/schema/数量约束、最终大小约束、相邻范围与换行风格、预取消无写入/临时残留。见 [tool-checks.json](../../artifacts/evolution/20261207-031220-corpus-adapter-check-3283c951/tool-checks.json)。开发题历史旧版/修复版对照仍全部符合原预期。构建零警告、零错误。
+原有 wire 套件 17/17、failure 套件 7/7 通过。适配器和编辑工具检查 36/36，包含八项新检查：原快照多范围定位、过期版本、重叠拒写、后续非法范围不留下前一处修改、路径/schema/数量约束、最终大小约束、相邻范围与换行风格、预取消无写入/临时残留。见 tool-checks.json (`../../artifacts/evolution/20261207-031220-corpus-adapter-check-3283c951/tool-checks.json`)。开发题历史旧版/修复版对照仍全部符合原预期。构建零警告、零错误。
 
 ## 新配置与四次独立复测
 
@@ -41,6 +41,6 @@ job-retention 两次分别使用一次、两次 apply_edits，三次批量提交
 
 ## 证据与后续
 
-[manifest.json](../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/manifest.json)、[report.json](../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/report.json)、[diagnostics.json](../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/diagnostics.json)。同题两次工具 schema 一致；提交哈希与保存文件一致。47 次 HTTP 请求均为 200、实际 disabled、有终止信号，未观察到 thinking 事件。验证/最终留出任务 ID 和 acceptance 案例名称未进入模型请求，模型密钥未写入项目或实验文本文件。
+manifest.json (`../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/manifest.json`)、report.json (`../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/report.json`)、diagnostics.json (`../../artifacts/evolution/20261207-031432-corpus-baseline-518e7345/diagnostics.json`)。同题两次工具 schema 一致；提交哈希与保存文件一致。47 次 HTTP 请求均为 200、实际 disabled、有终止信号，未观察到 thinking 事件。验证/最终留出任务 ID 和 acceptance 案例名称未进入模型请求，模型密钥未写入项目或实验文本文件。
 
 旧 v1 基线独立保留在 [RESULTS-corpus-development.md](RESULTS-corpus-development.md)，不能与本组混作同配置重复。当前仍主要受限于有限轮次下的代码修正和收尾，只有一个新的有效行为失败，尚未满足生成候选的证据条件。下一步应在公开开发会话内分析编译诊断、编辑选择与轮次分配，再明确是否需要新的通用工作流调整。验证与最终留出继续保留，未生成或激活 Skill。

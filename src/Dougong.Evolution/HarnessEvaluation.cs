@@ -56,6 +56,9 @@ public sealed record HarnessEvolutionPlan(string BundleName, string EvaluationSe
 {
     /// <summary>Host-owned stable identities for individual holdout evidence; prevents reuse in partially overlapping sets within this store.</summary>
     public IReadOnlyList<string>? ValidationEvidenceIds { get; init; }
+    /// <summary>Optional domain per task. Requires disjoint development and validation domains,
+    /// one-use evidence IDs, and complete candidate success within each validation domain.</summary>
+    public IReadOnlyDictionary<string,string>? TaskDomains { get; init; }
     public HarnessOptimizationObjective Objective { get; init; } = HarnessOptimizationObjective.Quality;
     public IReadOnlyList<string>? AllowedToolIds { get; init; }
     public int MaximumRounds { get; init; } = 3;

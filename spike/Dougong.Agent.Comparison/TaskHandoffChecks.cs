@@ -178,6 +178,17 @@ public static class TaskHandoffChecks
             await Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync(), process.WaitForExitAsync());
             if (process.ExitCode != 0) throw new Exception("Git fixture failed: " + string.Join(' ', args));
         }
-        public async ValueTask DisposeAsync() { await store.DisposeAsync(); Directory.Delete(root, true); }
+        public async ValueTask DisposeAsync()
+        {
+            await store.DisposeAsync();
+            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            foreach (var file in Directory.EnumerateFiles(root, "*", options))
+            {
+                var attributes = File.GetAttributes(file);
+                if ((attributes & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
+            }
+            Directory.Delete(root, true);
+        }
     }
 }

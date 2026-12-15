@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Dougong.Evolution;
 
 /// <summary>Whole-bundle, development-only optimization with one-use validation and unified promotion gates.</summary>
@@ -7,21 +9,54 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
     private sealed record Round(int Number, HarnessBundleVersion? Version, bool Kept, string Hypothesis, string Reason);
     private sealed class BudgetException(string reason) : Exception(reason);
     public async Task<HarnessEvolutionResult> RunAsync(HarnessEvolutionPlan plan, CancellationToken cancellationToken = default)
+        => await RunCoreAsync(plan,null,cancellationToken);
+
+    /// <summary>Pair two previously validated frozen versions on new domains. Never generates or activates.</summary>
+    public async Task<HarnessEvolutionResult> EvaluateTransferAsync(string sourceRunId, string developmentDomain,
+        string setId, string evaluatorId, IReadOnlyList<HarnessEvaluationTask> tasks, IReadOnlyList<string> evidenceIds,
+        IReadOnlyDictionary<string,string> validationDomains, CancellationToken ct=default)
+    {
+        var journal=await store.ReadRunJournalAsync(sourceRunId,ct);
+        var prior=journal.GetProperty("result").Deserialize<HarnessEvolutionResult>(HarnessBundleRules.Json);
+        if (prior?.RunId!=sourceRunId || prior?.Candidate==null ||
+            prior.Outcome is not (HarnessEvolutionOutcome.ValidatedCandidate or HarnessEvolutionOutcome.Promoted))
+            throw new InvalidOperationException("Transfer requires a validated parent campaign.");
+        var plan=journal.GetProperty("plan").Deserialize<HarnessEvolutionPlan>(HarnessBundleRules.Json)!;
+        if (journal.TryGetProperty("parentRun",out var parent) && parent.ValueKind==JsonValueKind.String)
+            throw new InvalidOperationException("Use the original optimization as parent.");
+        var domains=new Dictionary<string,string>(validationDomains,StringComparer.Ordinal);
+        var old=plan.DevelopmentTasks.Concat(plan.ValidationTasks).ToArray();
+        if (tasks.Any(t=>old.Any(o=>o.Id==t.Id || o.Prompt==t.Prompt)) ||
+            plan.TaskDomains!=null && validationDomains.Values.Intersect(plan.TaskDomains.Values).Any())
+            throw new InvalidDataException("Transfer domains and tasks must be fresh.");
+        foreach(var task in plan.DevelopmentTasks) domains.Add(task.Id,developmentDomain);
+        return await RunCoreAsync(plan with
+        {
+            EvaluationSetId=setId, EvaluatorId=evaluatorId, ValidationTasks=tasks, ValidationEvidenceIds=evidenceIds,
+            TaskDomains=domains, Promotion=HarnessPromotionMode.CandidateOnly
+        },prior,ct);
+    }
+
+    private async Task<HarnessEvolutionResult> RunCoreAsync(HarnessEvolutionPlan plan,
+        HarnessEvolutionResult? source,CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(store); ArgumentNullException.ThrowIfNull(optimizer); ArgumentNullException.ThrowIfNull(evaluator);
-        plan = Freeze(plan);
+        plan = Freeze(plan,source!=null);
         var active = await store.GetActiveAsync(plan.BundleName, cancellationToken) ?? throw new InvalidOperationException("Activate an initial bundle first.");
-        var original = await store.ReadAsync(active.Version, cancellationToken);
+        var baselineVersion = source?.Original ?? active.Version;
+        var original = await store.ReadAsync(baselineVersion, cancellationToken);
         var required = HarnessBundleRules.Policy<HarnessCompletionPolicy>(original, HarnessAssetKind.CompletionCheck).RequiredChecks;
-        var best = active.Version; var bestBundle = original;
+        var best = source?.Candidate ?? active.Version;
+        var bestBundle = source==null ? original : await store.ReadAsync(best,cancellationToken);
         var attempts = new List<HarnessOptimizationAttempt>();
         var id = store.NewRun(); var trials = new List<Trial>(); var rounds = new List<Round>();
         int executions = 0; long tokens = 0; decimal cost = 0;
+        object? diagnostic = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(plan.Timeout); var ct = deadline.Token;
-        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, id, stage, plan, active, executions, tokens, cost, trials, rounds, result });
+        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, parentRun=source?.RunId, id, stage, diagnostic, plan, active, executions, tokens, cost, trials, rounds, result });
         async Task<HarnessEvolutionResult> Finish(HarnessEvolutionOutcome outcome, string reason)
         {
-            var result = new HarnessEvolutionResult(id, outcome, active.Version, best == active.Version ? null : best, executions, rounds.Count, tokens, cost, reason);
+            var result = new HarnessEvolutionResult(id, outcome, baselineVersion, best == baselineVersion ? null : best, executions, rounds.Count, tokens, cost, reason);
             try { await Journal("finished", result); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { result = result with { Reason = reason + "; final journal unavailable: " + ex.GetType().Name }; }
             return result;
@@ -71,11 +106,48 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             for (int n = 1; n <= plan.Repeats; n++) batch.AddRange(await Evaluate(n % 2 == 1 ? tasks : Array.AsReadOnly(tasks.Reverse().ToArray()), version, bundle, n, stage));
             return batch;
         }
+        async Task<HarnessEvolutionResult> ValidateBest()
+        {
+            if (!await store.ClaimValidation(plan.BundleName, plan.EvaluationSetId, id, plan.ValidationEvidenceIds, ct))
+                return await Finish(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, "Validation set already claimed; no activation.");
+            await Journal("validation-claimed");
+            var oldValidation = new List<Trial>(); var newValidation = new List<Trial>();
+            for (int n = 1; n <= plan.Repeats; n++)
+            {
+                if (n % 2 == 1)
+                {
+                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, baselineVersion, original, n, "original-validation"));
+                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
+                }
+                else
+                {
+                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
+                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, baselineVersion, original, n, "original-validation"));
+                }
+            }
+            if (oldValidation.Concat(newValidation).Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Validation incomplete; claim retained.");
+            if (!Gate(oldValidation, newValidation, plan.Gates, plan.Currency, 0)) return await Finish(HarnessEvolutionOutcome.ValidationRejected, "Validation quality/behavior/resource gate failed.");
+            if (plan.TaskDomains is { } domains)
+            {
+                foreach (var group in newValidation.GroupBy(t => domains[t.TaskId]))
+                {
+                    var previous = oldValidation.Where(t => domains[t.TaskId] == group.Key).ToArray();
+                    if (group.Any(t => !t.Result.Passed) || !Gate(previous, group.ToArray(), plan.Gates, plan.Currency, 0))
+                        return await Finish(HarnessEvolutionOutcome.ValidationRejected, "Domain gate failed: " + group.Key);
+                }
+            }
+            if (plan.Promotion == HarnessPromotionMode.CandidateOnly) return await Finish(HarnessEvolutionOutcome.ValidatedCandidate, "Validated candidate only; active bundle retained.");
+            ct.ThrowIfCancellationRequested();
+            try { await store.ActivateAsync(best, active.Revision, "Harness evolution " + id + ": unified gates passed", ct); }
+            catch (InvalidOperationException) { return await Finish(HarnessEvolutionOutcome.ActivationConflict, "Active revision changed; no overwrite."); }
+            return await Finish(HarnessEvolutionOutcome.Promoted, "Whole bundle passed development and one-use validation and was atomically activated.");
+        }
         try
         {
             await Journal("started");
             if (await store.ValidationUsed(plan.BundleName, plan.EvaluationSetId, plan.ValidationEvidenceIds, ct))
                 return await Finish(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, "Validation set already consumed; use a genuinely fresh dataset, not a renamed retry.");
+            if (source!=null) return await ValidateBest();
             var baseline = await Repeated(plan.DevelopmentTasks, best, bestBundle, "original-development");
             if (baseline.Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Baseline incomplete; no optimization.");
             var seen = new HashSet<string>(StringComparer.Ordinal) { best.ContentHash }; int rejected = 0, invalid = 0;
@@ -140,34 +212,15 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
                 await Journal("round-finished");
             }
             if (best == active.Version) return await Finish(HarnessEvolutionOutcome.NoImprovement, "No candidate met unified gates; active bundle retained.");
-            if (!await store.ClaimValidation(plan.BundleName, plan.EvaluationSetId, id, plan.ValidationEvidenceIds, ct))
-                return await Finish(HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, "Validation set already claimed; no activation.");
-            await Journal("validation-claimed");
-            var oldValidation = new List<Trial>(); var newValidation = new List<Trial>();
-            for (int n = 1; n <= plan.Repeats; n++)
-            {
-                if (n % 2 == 1)
-                {
-                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, active.Version, original, n, "original-validation"));
-                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
-                }
-                else
-                {
-                    newValidation.AddRange(await Evaluate(plan.ValidationTasks, best, bestBundle, n, "candidate-validation"));
-                    oldValidation.AddRange(await Evaluate(plan.ValidationTasks, active.Version, original, n, "original-validation"));
-                }
-            }
-            if (oldValidation.Concat(newValidation).Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Validation incomplete; claim retained.");
-            if (!Gate(oldValidation, newValidation, plan.Gates, plan.Currency, 0)) return await Finish(HarnessEvolutionOutcome.ValidationRejected, "Validation quality/behavior/resource gate failed.");
-            if (plan.Promotion == HarnessPromotionMode.CandidateOnly) return await Finish(HarnessEvolutionOutcome.ValidatedCandidate, "Validated candidate only; active bundle retained.");
-            ct.ThrowIfCancellationRequested();
-            try { await store.ActivateAsync(best, active.Revision, "Harness evolution " + id + ": unified gates passed", ct); }
-            catch (InvalidOperationException) { return await Finish(HarnessEvolutionOutcome.ActivationConflict, "Active revision changed; no overwrite."); }
-            return await Finish(HarnessEvolutionOutcome.Promoted, "Whole bundle passed development and one-use validation and was atomically activated.");
+            return await ValidateBest();
         }
         catch (BudgetException ex) { return await Finish(HarnessEvolutionOutcome.BudgetExceeded, ex.Message); }
         catch (OperationCanceledException) { return await Finish(HarnessEvolutionOutcome.Cancelled, "Cancelled or timed out; no unfinished evaluation promoted."); }
-        catch (Exception ex) { return await Finish(HarnessEvolutionOutcome.Failed, "Run failed: " + ex.GetType().Name); }
+        catch (Exception ex)
+        {
+            diagnostic = new { Type = ex.GetType().Name, ex.HResult, ex.StackTrace };
+            return await Finish(HarnessEvolutionOutcome.Failed, "Run failed: " + ex.GetType().Name);
+        }
     }
 
     private static string GateDetail(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain)
@@ -213,7 +266,7 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             && b.Sum(m => m.Usage.Tokens!.Value) <= a.Sum(m => m.Usage.Tokens!.Value) * policy.MaximumTokenRatio
             && (!policy.RequireCostMetrics || b.Sum(m => m.Usage.Cost!.Value) <= a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio);
     }
-    private static HarnessEvolutionPlan Freeze(HarnessEvolutionPlan plan)
+    private static HarnessEvolutionPlan Freeze(HarnessEvolutionPlan plan, bool transfer)
     {
         ArgumentNullException.ThrowIfNull(plan); HarnessBundleRules.CheckName(plan.BundleName);
         ArgumentException.ThrowIfNullOrWhiteSpace(plan.EvaluationSetId); ArgumentException.ThrowIfNullOrWhiteSpace(plan.EvaluatorId);
@@ -227,10 +280,22 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         var dev = plan.DevelopmentTasks.ToArray(); var val = plan.ValidationTasks.ToArray();
         if (dev.Length is < 2 or > 16 || val.Length is < 2 or > 16 || dev.Concat(val).Any(t => t is null || string.IsNullOrWhiteSpace(t.Id) || t.Id.Length > 256 || string.IsNullOrWhiteSpace(t.Prompt) || t.Prompt.Length > 16384)
             || dev.Concat(val).Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != dev.Length + val.Length
-            || plan.Repeats * ((1 + plan.MaximumRounds) * dev.Length + 2 * val.Length) > plan.MaximumTaskExecutions) throw new ArgumentException("Invalid disjoint task splits or task execution budget.");
+            || plan.Repeats * ((transfer ? 0 : 1 + plan.MaximumRounds) * dev.Length + 2 * val.Length) > plan.MaximumTaskExecutions) throw new ArgumentException("Invalid disjoint task splits or task execution budget.");
         var evidence = plan.ValidationEvidenceIds?.ToArray();
         if (evidence is not null && (evidence.Length != val.Length || evidence.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 256)
             || evidence.Distinct(StringComparer.Ordinal).Count() != evidence.Length)) throw new ArgumentException("Invalid validation evidence identities.");
+        if (plan.TaskDomains is { } map)
+        {
+            var domains = new Dictionary<string,string>(map, StringComparer.Ordinal);
+            if (evidence == null || domains.Count != dev.Length + val.Length ||
+                dev.Concat(val).Any(t => !domains.ContainsKey(t.Id)))
+                throw new ArgumentException("Domain evaluation requires full task coverage and one-use evidence IDs.");
+            foreach (var name in domains.Values) HarnessBundleRules.CheckName(name);
+            var unseen = val.Select(t => domains[t.Id]).Distinct().ToArray();
+            if (unseen.Length < 2 || unseen.Intersect(dev.Select(t => domains[t.Id])).Any())
+                throw new ArgumentException("Require two or more unseen validation domains.");
+            plan = plan with { TaskDomains = new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(domains) };
+        }
         return plan with { ValidationEvidenceIds = evidence is null ? null : Array.AsReadOnly(evidence), DevelopmentTasks = Array.AsReadOnly(dev), ValidationTasks = Array.AsReadOnly(val), AllowedToolIds = plan.AllowedToolIds is null ? null : Array.AsReadOnly(plan.AllowedToolIds.ToArray()) };
     }
 }
