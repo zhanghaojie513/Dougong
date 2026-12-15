@@ -77,8 +77,11 @@ public sealed class SdkSourceCampaign(IChatClient client, SdkPatchValidator vali
         if (calls is not [{ Name: "propose_edits", Arguments: not null }])
             throw new InvalidDataException("Expected exactly one structured edit proposal.");
         var payload = JsonSerializer.SerializeToElement(calls[0].Arguments);
-        if (payload.GetRawText().Length > 262144 || ToolSchemaValidator.Validate(schema,payload) != null)
-            throw new InvalidDataException("Invalid source proposal schema.");
+        var schemaError = payload.GetRawText().Length > 262144
+            ? "Source proposal exceeds the maximum payload size."
+            : ToolSchemaValidator.Validate(schema, payload);
+        if (schemaError != null)
+            throw new InvalidDataException(schemaError);
         var proposal = payload.Deserialize<Proposal>(HarnessBundleRules.Json);
         if (proposal?.Edits is not { Length: > 0 and <= 32 } || proposal.EvidenceIds is not { Length: > 0 } ||
             proposal.EvidenceIds.Any(id => !evidence.ContainsKey(id)) || string.IsNullOrWhiteSpace(proposal.Hypothesis))
