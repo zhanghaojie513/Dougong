@@ -35,7 +35,7 @@ Python 审计直接从归档或 XML 重建预期数据，核对实际输出、�
 
 ## 持续运行
 
-`monitor <服务目录> <bundle 名>` 在前台轮询，`monitor-once` 用于单次处理。宿主提供同一目录下 store 中的活动 Bundle、已绑定会话和 fetch_dataset 工具，沿用前述模型环境配置。生产接入也可直接在宿主调用 ContinuousAutoHarness.RecordAsync 和 RunAsync，按业务实现评测器与样本提供函数。SDK 只对本监督器晋级的版本自动回滚。
+`monitor <服务目录> <bundle 名>` 在前台轮询，`monitor-once` 用于单次处理。宿主提供同一目录下 store 中的活动 Bundle、已绑定会话和 fetch_dataset 工具，沿用前述模型环境配置。生产接入也可直接在宿主调用 ContinuousAutoHarness.RecordAsync 和 RunAsync，按业务实现评测器与样本提供函数。SDK 仅对本监督器晋级或经完整评测记录显式接管的版本自动回滚。
 
 示例以可信宿主评分为输入。将经授权可用于评测的原始 JSON 放在 datasets 和 reserve 两个目录，文件名为大写 SHA-256 加 .json。将完成的评分原子移动到 health 目录，文件名为请求 ID 加 .json。字段为 SessionId、Id（32 位无连字符 GUID）、Passed、EvidenceId 和 DatasetHash。仅按已绑定的当前修订采纳。进程保留 processed 和 claimed 供审计。宿主运维负责目录访问权限和归档。
 
