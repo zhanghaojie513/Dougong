@@ -69,7 +69,7 @@ submit_source 的独立单调用、精确哈希、持久化回执与宿主评分
 
 决定：不采用为默认，保留原 advisory 提交行为；末轮门控留作显式实验选项。不追加正式样本、不生成候选或激活。现有证据支持“可以限制末轮工具”，不支持“锁题因此修得更好”。
 
-证据：[正式冻结方案](../../artifacts/evolution/20261209-030703-final-request-658ca80f/final-request-plan.json)、[正式结果](../../artifacts/evolution/20261209-030703-final-request-658ca80f/report.json)、[完整分析](../../artifacts/evolution/20261209-030703-final-request-658ca80f/baseline-analysis.json)、[校准](../../artifacts/evolution/20261209-030703-final-request-check-7ee68a1c/checks.json)、[先导中止](../../artifacts/evolution/20261209-030505-final-request-5b13b61f/abort-record.json)、[审计](../../artifacts/evolution/20261209-030703-final-request-658ca80f/boundary-audit.json)、[决定](../../artifacts/evolution/20261209-030703-final-request-658ca80f/decision.json)。
+证据：正式冻结方案 (`../../artifacts/evolution/20261209-030703-final-request-658ca80f/final-request-plan.json`)、正式结果 (`../../artifacts/evolution/20261209-030703-final-request-658ca80f/report.json`)、完整分析 (`../../artifacts/evolution/20261209-030703-final-request-658ca80f/baseline-analysis.json`)、校准 (`../../artifacts/evolution/20261209-030703-final-request-check-7ee68a1c/checks.json`)、先导中止 (`../../artifacts/evolution/20261209-030505-final-request-5b13b61f/abort-record.json`)、审计 (`../../artifacts/evolution/20261209-030703-final-request-658ca80f/boundary-audit.json`)、决定 (`../../artifacts/evolution/20261209-030703-final-request-658ca80f/decision.json`)。
 
 ```bash
 # 复核已保存结果，不调用模型。

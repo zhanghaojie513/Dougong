@@ -75,7 +75,7 @@ public sealed class GitHubDraftDelivery(string repository, string githubReposito
             await HarnessFiles.Publish(Path.Combine(directory, "pull-request.json"), new { url, sha, tree, branch, validation.PatchHash }, ct);
             return new Uri(url);
         }
-        finally { Directory.Delete(checkout, true); }
+        finally { OwnedDirectory.Delete(checkout); }
     }
 
     private static async Task<string> Run(string cwd, string command, CancellationToken ct, params string[] args)

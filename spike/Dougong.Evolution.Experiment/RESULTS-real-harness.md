@@ -31,8 +31,8 @@
 
 ## 证据与核查
 
-- [原批次结果](../../artifacts/auto-harness-real/20261210-013656-run-3317a519/result.json)、[冻结计划](../../artifacts/auto-harness-real/20261210-013656-run-3317a519/plan.json)和同目录 trials、optimizer、feedback-source。
-- [只读审计回执](../../artifacts/auto-harness-real/20261210-013656-run-3317a519/audit.json)：来源副本一致、真实会话关联、24/24历史控制、46/46工具控制、实际 bundle 配置、提交记录与源码哈希、原版保留、保留题未用、原始传输 token 核算全部通过。
+- 原批次结果 (`../../artifacts/auto-harness-real/20261210-013656-run-3317a519/result.json`)、冻结计划 (`../../artifacts/auto-harness-real/20261210-013656-run-3317a519/plan.json`)和同目录 trials、optimizer、feedback-source。
+- 只读审计回执 (`../../artifacts/auto-harness-real/20261210-013656-run-3317a519/audit.json`)：来源副本一致、真实会话关联、24/24历史控制、46/46工具控制、实际 bundle 配置、提交记录与源码哈希、原版保留、保留题未用、原始传输 token 核算全部通过。
 - 可重复只读核查：`python3 spike/Dougong.Evolution.Experiment/real-harness/audit.py`，不调用模型。
 - 批次后实验脚本 self-check 47/47；real-harness-check 再次通过来源/反馈路由、24/24历史控制和46/46工具控制（`20261210-055452-check-b86a4ec8`），均无提供方调用。候选响应及解析结果留档已补到后续 runner；原批次 runner-source 快照与结果保持原样，缺失响应不能补造。
 - SDK 候选拒绝日志已增加固定规则标识：development-grounding、bundle-schema、identity-and-required-checks、tool-envelope、bundle-import、distinct-content。不会将模型正文写入 SDK 日志。新增回归核对非法引用、删减完成检查及重复候选被拒绝时的具体规则、生成用量入账、原版保留和保留集未用；Evolution 测试 **109/109**。这些是批次后可诊断性修复的测试，不构成真实效果证据，也未替换既有包或旧验收哈希。

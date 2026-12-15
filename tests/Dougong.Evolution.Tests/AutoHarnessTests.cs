@@ -167,7 +167,9 @@ public sealed class AutoHarnessTests : IDisposable
         Assert.False(await worker.RecordAsync(new("1",previous.Binding,false,"b")));
         Assert.Equal("Monitoring",(await worker.AdvanceAsync()).Stage);
         Assert.True(await worker.RecordAsync(new("2",previous.Binding,false,"b")));
-        Assert.Equal("Promoted",(await Start().AdvanceAsync()).Stage);
+        var promotion = await Start().AdvanceAsync();
+        Assert.Equal("Promoted",promotion.Stage);
+        Assert.Equal("Monitoring",(await Start().TrackValidatedActivationAsync(promotion.RunId!)).Stage);
         var live=await store.BindSessionAsync("new","application");
         Assert.False(await worker.RecordAsync(new("3",previous.Binding,false,"c")));
         await worker.RecordAsync(new("4",live.Binding,false,"d"));

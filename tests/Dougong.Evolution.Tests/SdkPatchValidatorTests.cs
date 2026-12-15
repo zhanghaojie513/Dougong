@@ -103,5 +103,5 @@ public sealed class SdkPatchValidatorTests : IDisposable
         const string rename = "diff --git a/Outside.cs b/Allowed.cs\nsimilarity index 100%\nrename from Outside.cs\nrename to Allowed.cs\n";
         await Assert.ThrowsAsync<InvalidDataException>(() => new SdkPatchValidator(Path.Combine(_root, "validation")).ValidateAsync(plan, rename));
     }
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

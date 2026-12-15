@@ -34,11 +34,11 @@
 
 ## 验证与证据
 
-- 工具和工作流检查 22/22，新增四项检查覆盖实际发出/记录一致、串流和非串流计数、临时提醒不累计，以及源码变化使旧通过状态失效：[tool-checks.json](../../artifacts/evolution/20261207-023028-history-6b52c5ce/tool-checks.json)。
-- 原有自检 37/37：[checks.json](../../artifacts/evolution/20261207-023039-self-check-4ab9800d/checks.json)。历史三组对照仍符合预期。
+- 工具和工作流检查 22/22，新增四项检查覆盖实际发出/记录一致、串流和非串流计数、临时提醒不累计，以及源码变化使旧通过状态失效：tool-checks.json (`../../artifacts/evolution/20261207-023028-history-6b52c5ce/tool-checks.json`)。
+- 原有自检 37/37：checks.json (`../../artifacts/evolution/20261207-023039-self-check-4ab9800d/checks.json`)。历史三组对照仍符合预期。
 - 新配置两轮的 manifest/profile/工具 schema 一致。21 次 HTTP 请求均为 200、实际发送 disabled、有终止信号，未观察到 thinking 事件。每次请求只含一条编号正确的进度提醒。冻结文件哈希与提交记录一致，实验文本文件未匹配到凭据格式。
-- 第一轮：[report.json](../../artifacts/evolution/20261207-023103-history-82cfc881/report.json)、[submission.json](../../artifacts/evolution/20261207-023103-history-82cfc881/submission.json)。
-- 第二轮：[report.json](../../artifacts/evolution/20261207-023146-history-2b7abc09/report.json)、[submission.json](../../artifacts/evolution/20261207-023146-history-2b7abc09/submission.json)。
-- 五轮结构化诊断：[20261207-workflow-observations.json](../../artifacts/evolution/20261207-workflow-observations.json)。分析脚本：[summarize_history_workflow.py](summarize_history_workflow.py)，只读取记录，不调用模型。
+- 第一轮：report.json (`../../artifacts/evolution/20261207-023103-history-82cfc881/report.json`)、submission.json (`../../artifacts/evolution/20261207-023103-history-82cfc881/submission.json`)。
+- 第二轮：report.json (`../../artifacts/evolution/20261207-023146-history-2b7abc09/report.json`)、submission.json (`../../artifacts/evolution/20261207-023146-history-2b7abc09/submission.json`)。
+- 五轮结构化诊断：20261207-workflow-observations.json (`../../artifacts/evolution/20261207-workflow-observations.json`)。分析脚本：[summarize_history_workflow.py](summarize_history_workflow.py)，只读取记录，不调用模型。
 
 本轮按预定的两次试跑停止，没有依据新增留出结果继续调参，未生成或激活候选 Skill。后续可冻结这份工作流用于更多独立历史任务，重新划分开发、验证与最终留出，再判断原版失败是否可复现及候选是否有改善。

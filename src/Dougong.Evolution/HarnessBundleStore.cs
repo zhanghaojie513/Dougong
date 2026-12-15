@@ -188,8 +188,24 @@ internal static class HarnessFiles
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = path + ".tmp-" + Guid.NewGuid().ToString("N");
-        try { await WriteNew(temp, JsonSerializer.SerializeToUtf8Bytes(value, HarnessBundleRules.Json), ct); ct.ThrowIfCancellationRequested(); File.Move(temp, path, true); }
+        try { await WriteNew(temp, JsonSerializer.SerializeToUtf8Bytes(value, HarnessBundleRules.Json), ct); ct.ThrowIfCancellationRequested(); await MovePublishedAsync(temp, path, true, ct); }
         finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+    internal static async Task MovePublishedAsync(string temporary, string path, bool overwrite, CancellationToken ct)
+    {
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            try { File.Move(temporary, path, overwrite); return; }
+            catch (Exception ex) when (OperatingSystem.IsWindows() && overwrite &&
+                ex is IOException or UnauthorizedAccessException && (ex.HResult & 0xffff) is 5 or 32 or 33 &&
+                clock.Elapsed < TimeSpan.FromSeconds(2))
+            {
+                // A scanner or reader may briefly deny Windows replacement. Keep the old complete file.
+                await Task.Delay(20, ct);
+            }
+        }
     }
     internal static async Task<byte[]> ReadBounded(string path, int maximum, CancellationToken ct)
     {

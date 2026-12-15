@@ -46,3 +46,19 @@ Python 审计直接从归档或 XML 重建预期数据，核对实际输出、�
 `SdkSourceCampaign` 接收固定 Git 提交、允许的源码路径、宿主失败证据和预先声明的检查。模型给出精确文本锚点。宿主定位、构造差异、在两个克隆运行检查，要求原版复现失败且候选全部通过。运行环境需由宿主提供隔离，尤其是执行生成代码时。可注入 ISdkPatchDelivery 接口实现代码审阅流程。
 
 本仓库案例以 HarnessEvidenceRegressionTests 的原始失败日志作为输入，保存到 artifacts/auto-harness-sdk/trace-regression.log。source-check 加本地固定提交仅生成和验证。source-draft 再接受预期远端 main 提交，调用 git 和已登录的 gh 生成独立分支并创建草稿。交付会把已授权本地固定提交及通过验证的补丁一起送审。远端基线改变时停止，重试可用同一份验证结果调用 DeliverAsync。模型无法选择仓库、分支、命令或审阅正文。
+
+## 生成协议与持续运行验收（2026-12-15）
+
+SdkSourceCampaign 最多调用模型 3 次，累计检查实际用量。每次原始响应和拒绝原因都写入独立 generation 目录。参数必须经过工具 schema、证据 ID、路径和唯一锚点校验。无效调用不会写入候选。有效候选若编译或检查失败，宿主返回真实日志，模型重新对原始固定代码给出完整修改。服务端声明 propose_edits，纠正消息保留工具调用 ID 和结果内容。
+
+原故障的具体原因是生成器引用测试方法名，而可接受的证据 ID 是 trace。另一次纠正请求缺少协议所需的 tool_call_id。两项都已有针对性测试。最初仅显示笼统校验错误，现已保存具体字段原因。生成器同时接收实际测试代码，以便理解默认序列化字段大小写。
+
+固定基线 665e5e31125c29d1317f20ad482f831e63547e32 上，模型生成 B80DDB862E13D3E40A416F4138DDE882E0F40AB60A559454DE8BFAB1C68D9C99 补丁。独立克隆复现 5 个回归失败，候选修复 5/5，扩展类型检查从 1/4 到 4/4，候选全套 162 项通过。该次生成消耗 4711 token，先前失败尝试各自保留。最后代码使用模型生成的完整文件，新增编排测试另行执行。
+
+交付程序已创建[草稿 PR #28](https://github.com/zhanghaojie513/Dougong/pull/28)。source-deliver 接受既有验证目录和预期远端提交，可在网络恢复后重试交付，复用验证产物。生成记录、验证结果、远端分支及补丁哈希分别保存于 artifacts/auto-harness-sdk/patches。
+
+continuous-accept 提供可重复审计的本机阶段，按 prepare、evolve、adopt、healthy、fault、rollback、restart 顺序各以独立进程运行。prepare 以原 API 文档运行中真实提交的两个请求和绑定重建原始服务检查点，另取两份新保留数据。evolve 真正触发自主优化，本次开发原版已经 2/2，判定 NoImprovement，消费该窗口。该结果和验证输入均保留。
+
+adopt 从先前已验证的版本及其完整评测日志建立独立服务检查点，由 TrackValidatedActivationAsync 明确接管监控。healthy 用真实模型完成两个数据导出并独立评分。fault 明确注入两次数据源错误，宿主评分失败。下一独立进程执行 rollback，活动修订由 2 回到原版，修订号为 3。再次启动进入 Monitoring，已有会话仍绑定修订 2。这是本机独立实例的验收，生产环境接入仍需要宿主提供真实服务目录和评分。故障注入只用于回滚验收。
+
+已有本机证据可执行 audit_continuous.py 核对补丁检查、真实服务输出、用量、故障、版本和会话绑定。目录为 artifacts/auto-harness-sdk/continuous-v1。命令执行的每个生成和服务请求都使用原来的 8192 输出、12 请求和 420 秒边界。

@@ -4,6 +4,15 @@ using System.Text.Json;
 
 internal static class SourceRepair
 {
+    internal static async Task DeliverAsync(string repo, string directory, string remoteTip)
+    {
+        var result = JsonSerializer.Deserialize<SdkPatchValidationResult>(await File.ReadAllTextAsync(Path.Combine(directory,"result.json")),JsonSerializerOptions.Web)!;
+        var transport = new GitHubDraftDelivery(repo,"zhanghaojie513/Dougong","main",result.BaseCommit,remoteTip,
+            "feat(evolution): 持续进化与真实 SDK 补丁验证",
+            "实现跨业务验收、持久健康监控和有界 SDK 修改流程。生成补丁在原始失败提交的两份克隆验证，覆盖轨迹解析、类型异常、行为保护与全套测试。详情见仓库 samples/auto-harness-live/README.md。最后的补丁提交由规划模型生成，需代码审阅。");
+        Console.WriteLine(await transport.DeliverAsync(result,CancellationToken.None));
+    }
+
     internal static async Task RunAsync(string repo, string commit, string? remoteTip)
     {
         var root = Path.Combine(repo, "artifacts", "auto-harness-sdk");
@@ -21,6 +30,7 @@ internal static class SourceRepair
                 "-class","Dougong.Evolution.Tests.HarnessEvidenceRegressionTests"],1),
             new("guards","dotnet",["tests/Dougong.Evolution.Tests/bin/Release/net11.0/Dougong.Evolution.Tests.dll",
                 "-class","Dougong.Evolution.Tests.AutoHarnessTests","-class","Dougong.Evolution.Tests.HarnessEvolutionTests"]),
+            new("shape","bash",["-c", "dotnet run --project \"" + Path.Combine(repo,"scripts","fixtures","evolution-trace-probe","Probe.csproj") + "\" -c Release -p:EvolutionProject=\"$PWD/src/Dougong.Evolution/Dougong.Evolution.csproj\""],1,0,120),
             new("suite","dotnet",["tests/Dougong.Evolution.Tests/bin/Release/net11.0/Dougong.Evolution.Tests.dll"],1,0,120)
         ]);
         var log = await File.ReadAllTextAsync(Path.Combine(root, "trace-regression.log"));
@@ -28,7 +38,8 @@ internal static class SourceRepair
             line.Contains("Expected:") || line.Contains("Actual:")).Select(line => line.Trim());
         var failures = new Dictionary<string, string>
         {
-            ["trace"] = string.Join("\n", lines) +
+            ["shape"] = "Independent host probe finds that malformed trace field types (calls as string, calls with numeric elements, requests as a string) and mixed null/valid calls must preserve the host failed-contract fallback. Catch JsonException from deserialization and reject the entire optional trace if any call is null. Valid complete traces must retain their signals.",
+            ["trace"] = File.ReadAllText(Path.Combine(repo,"tests","Dougong.Evolution.Tests","HarnessEvidenceRegressionTests.cs")) + "\n" + string.Join("\n", lines) +
                 "\nIn HarnessTraceDiagnosis.Analyze accept trace and Trace wrappers. Missing or malformed optional traces must fall back to host checks (failed-contract), including null call lists and null elements. Retain valid signals."
         };
         ISdkPatchDelivery? delivery = remoteTip == null ? null :

@@ -152,4 +152,4 @@ clone和目录隔离不是OS沙箱；编译后的候选和宿主检查仍有本�
 
 [batch-v7](../spike/Dougong.Evolution.Experiment/RESULTS-real-harness-v7.md)实现两侧一致的有界只提交收尾，不重置原时间/请求预算；24+91控制通过。重放v6实际截断后，由真实模型新增1次调用、约2.215秒完成持久提交，总逻辑4次请求、原耗时加收尾296.697秒，代码不变。这是交接集成证明，不是旧修复变成功。随后八次正式对照均完成提交，原版3/4、候选2/4，token比1.4536>1.25且行为退步；NoImprovement、原版保持、保留题未用。正式轨迹未触发额外收尾，收尾边界证明与修复效果分开报告，完整真实正向晋级仍无证据。
 
-Evolution测试106/106，原内核与架构测试198/198，完整解决方案Release构建零警告错误，本地pack/API兼容检查通过。四个集成示例与无项目引用、全新缓存的包消费验收通过，消费程序实际装配了原已打包Agent上的整包运行时。包未发布，版本和既有API基线未改。证据与源码哈希在[acceptance.json](../artifacts/evolution-sdk/acceptance.json)。
+Evolution测试106/106，原内核与架构测试198/198，完整解决方案Release构建零警告错误，本地pack/API兼容检查通过。四个集成示例与无项目引用、全新缓存的包消费验收通过，消费程序实际装配了原已打包Agent上的整包运行时。包未发布，版本和既有API基线未改。证据与源码哈希在acceptance.json (`../artifacts/evolution-sdk/acceptance.json`)。

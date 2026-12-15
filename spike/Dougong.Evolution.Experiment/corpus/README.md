@@ -64,9 +64,9 @@ python3 spike/Dougong.Evolution.Experiment/corpus/check_corpus.py --split all --
 
 ## 本次证据
 
-最终记录：[report.json](../../../artifacts/evolution/20261207-024451-corpus-controls-372ac0e1/report.json)、[catalog 快照](../../../artifacts/evolution/20261207-024451-corpus-controls-372ac0e1/catalog.json)。六题、48 组对照全部满足预期，修复版两次均为 50/50，旧版两次均为 29/50。
+最终记录：report.json (`../../../artifacts/evolution/20261207-024451-corpus-controls-372ac0e1/report.json`)、catalog 快照 (`../../../artifacts/evolution/20261207-024451-corpus-controls-372ac0e1/catalog.json`)。六题、48 组对照全部满足预期，修复版两次均为 50/50，旧版两次均为 29/50。
 
-首次校准保留在 [初始 report.json](../../../artifacts/evolution/20261207-024308-corpus-controls-e938f82b/report.json)：overflow-specificity 的旧版还会误判一种限流文案，初始预期失败清单漏了该项。仅补正预期旧版失败名称，未改变驱动、输入、行为期望、任务划分或历史代码；修正后重新完成整组两次对照。整个过程无模型调用。
+首次校准保留在 初始 report.json (`../../../artifacts/evolution/20261207-024308-corpus-controls-e938f82b/report.json`)：overflow-specificity 的旧版还会误判一种限流文案，初始预期失败清单漏了该项。仅补正预期旧版失败名称，未改变驱动、输入、行为期望、任务划分或历史代码；修正后重新完成整组两次对照。整个过程无模型调用。
 
 开发集已接入，v1-v4 的初始各四次基线均保留；v4 随后按预定次数追加每题三次独立重复。后台作业题取得任务级反复失败信号；下一步仅依据开发资料提出一个通用候选，并在固定配置下配对评测，不能宣称单一错误或显著性已经证明。探索性候选不等于改善证据；只有公平对照才支持候选收益。验证集用于有限选择，最终留出仅在候选与配置冻结后评测。候选生成与配对入口现已实现；仍不进入 SDK 扩展阶段。
 

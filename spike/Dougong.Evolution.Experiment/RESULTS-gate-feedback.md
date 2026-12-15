@@ -66,7 +66,7 @@
 
 决定：不采用为默认机制，不生成候选或继续扩大本批样本。当前更直接的阻塞仍是编译诊断修复不完整与末轮未提交，应分开研究，不能靠追加本轮次数获得采用证据。
 
-证据：[冻结方案](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/feedback-plan.json)、[实验 manifest](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/manifest.json)、[原始结果](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/report.json)、[完整分析](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/baseline-analysis.json)、[校准](../../artifacts/evolution/20261209-023419-gate-feedback-check-481b816d/checks.json)、[边界审计](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/boundary-audit.json)、[决定](../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/decision.json)。
+证据：冻结方案 (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/feedback-plan.json`)、实验 manifest (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/manifest.json`)、原始结果 (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/report.json`)、完整分析 (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/baseline-analysis.json`)、校准 (`../../artifacts/evolution/20261209-023419-gate-feedback-check-481b816d/checks.json`)、边界审计 (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/boundary-audit.json`)、决定 (`../../artifacts/evolution/20261209-023453-gate-feedback-e7a166ca/decision.json`)。
 
 ```bash
 # 复核已保存结果，不调用模型。

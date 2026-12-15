@@ -14,11 +14,22 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if (args is ["continuous-accept",var acceptancePhase])
+{
+    await ContinuousAcceptance.RunAsync(repo.FullName,acceptancePhase);
+    return;
+}
 if (args is ["monitor" or "monitor-once",var rootPath,var bundleName])
 {
     using var stop=new CancellationTokenSource();
     Console.CancelKeyPress+=(_,eventArgs)=>{eventArgs.Cancel=true;stop.Cancel();};
-    await MonitorHost.RunAsync(rootPath,bundleName,args[0]=="monitor-once",stop.Token);
+    try { await MonitorHost.RunAsync(rootPath,bundleName,args[0]=="monitor-once",stop.Token); }
+    catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+    return;
+}
+if (args is ["source-deliver",var validationDirectory,var remoteTip])
+{
+    await SourceRepair.DeliverAsync(repo.FullName,validationDirectory,remoteTip);
     return;
 }
 if (args is ["source-check",_] or ["source-draft",_,_])
@@ -192,6 +203,8 @@ sealed class Wire() : DelegatingHandler(new SocketsHttpHandler())
     {
         var body=JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct))!;
         body["thinking"]=new JsonObject{["type"]="disabled"};
+        if (body["tools"] is JsonArray { Count: 1 } tools && tools[0]?["name"]?.GetValue<string>() == "propose_edits")
+            body["tool_choice"] = new JsonObject { ["type"]="tool", ["name"]="propose_edits" };
         request.Content.Dispose();
         request.Content=new StringContent(body.ToJsonString(),Encoding.UTF8,"application/json");
         return await base.SendAsync(request,ct);

@@ -33,10 +33,10 @@ job-retention 第二次有 22 次按行编辑调用，其中 18 次被过期哈�
 
 ## 检查与证据
 
-- 适配器与工具检查 28/28，包含原有 22 项及六项新边界检查：[tool-checks.json](../../artifacts/evolution/20261207-025130-corpus-adapter-check-32a988e3/tool-checks.json)。开发题的历史旧版/修复版对照均符合 catalog 预期；原 SkillDiscovery 对照结果保持一致。
-- 原自检 37/37：[checks.json](../../artifacts/evolution/20261207-025202-self-check-a9326c8d/checks.json)。构建零警告、零错误。验证与最终留出命令拒绝检查通过，未创建模型运行目录。
+- 适配器与工具检查 28/28，包含原有 22 项及六项新边界检查：tool-checks.json (`../../artifacts/evolution/20261207-025130-corpus-adapter-check-32a988e3/tool-checks.json`)。开发题的历史旧版/修复版对照均符合 catalog 预期；原 SkillDiscovery 对照结果保持一致。
+- 原自检 37/37：checks.json (`../../artifacts/evolution/20261207-025202-self-check-a9326c8d/checks.json`)。构建零警告、零错误。验证与最终留出命令拒绝检查通过，未创建模型运行目录。
 - 四次运行的模型 profile、工作流与 Skill 一致；同一题两次的工具 schema 相同。所有目标提交哈希均与保存文件一致。40 次 HTTP 请求均为 200、发送 disabled、有终止信号，未观察到 thinking 事件。HTTP 完整终止不代表上层工具参数解码成功。
 - 请求日志中未发现 acceptance 案例名称及保留任务 ID。实验文本文件未匹配到凭据格式。密钥仅通过运行环境传入，没有写入项目或实验报告。
-- 主记录：[manifest.json](../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/manifest.json)、[report.json](../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/report.json)、[diagnostics.json](../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/diagnostics.json)。每题/每次子目录保留请求、工具事件、传输记录、提交和过程日志；只有完成的样本有 sealed-submission 与最终行为检查。
+- 主记录：manifest.json (`../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/manifest.json`)、report.json (`../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/report.json`)、diagnostics.json (`../../artifacts/evolution/20261207-025239-corpus-baseline-10dc1da4/diagnostics.json`)。每题/每次子目录保留请求、工具事件、传输记录、提交和过程日志；只有完成的样本有 sealed-submission 与最终行为检查。
 
 下一步优先定位重复键解析问题，并改善依赖编辑的串行/原子提交方式，保留过期哈希拒写。任何工具或策略修改均应标为新配置，经检查后重新建立开发基线；验证与最终留出继续保留。当前不改写或激活 Skill，不进入 SDK 扩展阶段。

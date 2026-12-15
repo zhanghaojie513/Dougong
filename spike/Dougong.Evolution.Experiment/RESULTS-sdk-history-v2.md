@@ -42,6 +42,6 @@
 - 原版哈希仍 `2F9C18A83DD2E4C0DE3F0A33BEDD831C6BE8D8CC01B104B56CB56DCEBA64F004`，Revision 1；旧会话继续绑定原版。候选仅作为不可变研究快照保存。
 - 本轮没有修改SDK公共API、版本、原有包或生产配置，没有提交、推送或发布。
 
-[预先冻结的协议](sdk-history/v2-plan.md) · [机器方案](../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/plan.json) · [实际结果](../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/result.json) · [独立审计与逐次结果](../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/sdk-audit-v2.json) · [SDK journal](../../artifacts/evolution-sdk/history/store/runs/84bda1d205694742ae0dde1f74ac12e2/journal.json)。
+[预先冻结的协议](sdk-history/v2-plan.md) · 机器方案 (`../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/plan.json`) · 实际结果 (`../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/result.json`) · 独立审计与逐次结果 (`../../artifacts/evolution-sdk/history/20261209-073151-v2-run-51582c70/sdk-audit-v2.json`) · SDK journal (`../../artifacts/evolution-sdk/history/store/runs/84bda1d205694742ae0dde1f74ac12e2/journal.json`)。
 
 这轮取得的是“新协议下基线可完成、两个真实生成的Skill未通过保留门槛”的证据。真实Skill改善仍未成立。后续若另开批次，应聚焦开发失败指向的可执行方法（尤其集合暴露的只读保证及并发许可的所有权/释放），不能继续只加泛泛提醒，也不能复用保留题结果改写Skill。本批已结束，不再追加或替换样本。

@@ -218,7 +218,7 @@ public sealed class SkillVersionStore
         {
             await WriteNewAsync(temporary, JsonSerializer.SerializeToUtf8Bytes(value, Json), ct);
             ct.ThrowIfCancellationRequested();
-            File.Move(temporary, path, overwrite);
+            await HarnessFiles.MovePublishedAsync(temporary, path, overwrite, ct);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }

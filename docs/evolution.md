@@ -114,7 +114,7 @@ dotnet run --project samples/evolution-auto -c Release
 dotnet run --project samples/evolution-auto -c Release -- --live --output <新的结果目录>
 ```
 
-真实示例使用 `mimo-v2.6-flash`、Anthropic 协议，显式 `thinking.type=disabled`。模型执行和候选生成都走真实调用，宿主用精确数值检查持续时间换算输出。合计 10 次任务执行 + 1 次候选生成：裸模型开发 2/2；故意写错的原版开发 1/2、候选 2/2；原版留出 0/2、候选 2/2。自动晋级至 Revision 2，旧会话仍绑定原版。见 [实际运行结果](../artifacts/evolution-sdk/auto-live/result.json)。
+真实示例使用 `mimo-v2.6-flash`、Anthropic 协议，显式 `thinking.type=disabled`。模型执行和候选生成都走真实调用，宿主用精确数值检查持续时间换算输出。合计 10 次任务执行 + 1 次候选生成：裸模型开发 2/2；故意写错的原版开发 1/2、候选 2/2；原版留出 0/2、候选 2/2。自动晋级至 Revision 2，旧会话仍绑定原版。见 实际运行结果 (`../artifacts/evolution-sdk/auto-live/result.json`)。
 
 这是故障注入的集成验收：证明自动路径可运行，不能证明 Skill 跨任务泛化，也不能说明候选优于裸模型。没有把历史研究中的未通过候选自动启用到生产。
 
@@ -129,7 +129,7 @@ dotnet run --project samples/evolution-auto -c Release -- --live --output <新�
 - 无 ProjectReference、全新缓存的包消费程序通过，包含自动晋级；兼容 `artifacts/final` 中原有 Agent 包。
 - 本地包未发布，没有修改原 SDK 版本和既有 API 基线。
 
-验收环境为 macOS arm64 / .NET 11。可用 `bash scripts/check-evolution.sh` 复现无需模型的验收。完整结果和源码哈希在 [acceptance.json](../artifacts/evolution-sdk/acceptance.json)；已发布的正式包为 `Dougong.Evolution 0.2.0-alpha.6`，本地复核产物为 [Dougong.Evolution.0.2.0-alpha.6.nupkg](../artifacts/final/Dougong.Evolution.0.2.0-alpha.6.nupkg)。
+验收环境为 macOS arm64 / .NET 11。可用 `bash scripts/check-evolution.sh` 复现无需模型的验收。完整结果和源码哈希在 acceptance.json (`../artifacts/evolution-sdk/acceptance.json`)；已发布的正式包为 `Dougong.Evolution 0.2.0-alpha.6`，本地复核产物为 Dougong.Evolution.0.2.0-alpha.6.nupkg (`../artifacts/final/Dougong.Evolution.0.2.0-alpha.6.nupkg`)。
 
 
 ## 真实历史任务接入

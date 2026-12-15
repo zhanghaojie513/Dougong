@@ -16,4 +16,4 @@
 
 隔离库只有原版Revision1，未晋级；保留题未使用，全局claim不存在。新增实现虽然通过控制检查，尚未取得本批真实配对效果证据。后续需把“失败依据”和“保护的成功案例”分成明确字段，并消除“空失败列表=未验证”的歧义；本批结果不改变，也不再追加批次直到选出赢家。
 
-完整[原始建议](../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/optimizer/response.txt)、[拒绝记录](../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/optimizer/candidate-rejected.json)、[只读拒绝审计](../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/audit.json)和plan/source/binary快照已保存。审计为批后读证据回执，不是补造运行时结果：`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v5.py`。
+完整原始建议 (`../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/optimizer/response.txt`)、拒绝记录 (`../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/optimizer/candidate-rejected.json`)、只读拒绝审计 (`../../artifacts/auto-harness-real/batch-v5/20261210-072924-run-ec5aaece/audit.json`)和plan/source/binary快照已保存。审计为批后读证据回执，不是补造运行时结果：`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v5.py`。

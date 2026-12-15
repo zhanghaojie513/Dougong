@@ -68,7 +68,7 @@
 
 请求未检出保留题特有标识，文本工件未检出凭据模式；这是有限工件审计，不代表完整的信息隔离证明。分析代码另存快照。SDK、版本/API 基线和无关 WIP 未在本轮修改，没有提交或发布。
 
-证据：[冻结方案](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/manifest.json)、[原始结果](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/report.json)、[完整分析](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/structural-tools-analysis.json)、[边界审计](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/boundary-audit.json)、[采用决定](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/decision.json)、[配置连续性](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/configuration-continuity.json)、[分析负向检查](../../artifacts/evolution/20261209-014006-structural-tools-208c2718/analysis-negative-checks.json)。
+证据：冻结方案 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/manifest.json`)、原始结果 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/report.json`)、完整分析 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/structural-tools-analysis.json`)、边界审计 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/boundary-audit.json`)、采用决定 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/decision.json`)、配置连续性 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/configuration-continuity.json`)、分析负向检查 (`../../artifacts/evolution/20261209-014006-structural-tools-208c2718/analysis-negative-checks.json`)。
 
 ```bash
 # 复核既有结果，不调用模型。

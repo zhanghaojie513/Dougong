@@ -31,7 +31,7 @@
 
 该批三次已完成、第四次进行中取消，共 29 条请求记录，全部单列保留，不纳入正式八次，也不用于 Skill 改写或推断收益。修正后固定 fixture revision 2，重新跑全部历史控制，重新冻结并从新会话启动正式八次。不能把两批成绩差异当成模型或 Skill 改善。
 
-排除证据：[excluded-calibration.json](../../artifacts/evolution/20261208-083524-expanded-baseline-f4ad0cf2/excluded-calibration.json)、[请求/样本计数](../../artifacts/evolution/20261208-083524-expanded-baseline-f4ad0cf2/calibration-accounting.json)。正式组 69 条、排除组 29 条，共记录 98 条模型请求；取消请求的完整用量未必可得，不据此估算计费。
+排除证据：excluded-calibration.json (`../../artifacts/evolution/20261208-083524-expanded-baseline-f4ad0cf2/excluded-calibration.json`)、请求/样本计数 (`../../artifacts/evolution/20261208-083524-expanded-baseline-f4ad0cf2/calibration-accounting.json`)。正式组 69 条、排除组 29 条，共记录 98 条模型请求；取消请求的完整用量未必可得，不据此估算计费。
 
 ## 正式运行配置和结果
 
@@ -66,7 +66,7 @@
 
 ## 核查与封存边界
 
-六题两次已知历史控制共 48 组全部满足预期，修复版共 86/86，旧版 38/86：[控制报告](../../artifacts/evolution/20261208-083924-expanded-controls-57fca55c/report.json)。这些包括新保留题的宿主历史控制，没有模型评分，不等于消费了它们的模型评测。
+六题两次已知历史控制共 48 组全部满足预期，修复版共 86/86，旧版 38/86：控制报告 (`../../artifacts/evolution/20261208-083924-expanded-controls-57fca55c/report.json`)。这些包括新保留题的宿主历史控制，没有模型评分，不等于消费了它们的模型评测。
 
 构建零警告/零错误；原有自检 47/47，固定新集合/原版/次数/拒绝保留题检查 6/6，正式运行内适配器检查 53/53，分析器负向检查 9/9。fixture 修正后重新构建和检查了新哈希选择；47 项自检来自同一轮选择代码、修正 catalog 哈希常量前的构建，不将其宣称为哈希修正后额外复跑。
 
@@ -74,7 +74,7 @@
 
 请求未出现新保留题及原最终留出的任务/目标文件/特有案例标识，文本日志/文档未检出密钥模式。这只是有限标识和模式检查，不代表通用泄漏证明或 OS 沙箱。新评测题模型调用为零，原最终留出模型调用为零；未激活、改版本/API 基线、提交或发布，未改无关 SDK WIP。
 
-正式证据：[manifest](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/manifest.json)、[固定方案](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/baseline-plan.json)、[原始报告](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/report.json)、[分类/步骤分析](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/baseline-analysis.json)、[边界核查](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/boundary-audit.json)、[负向检查](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/analysis-negative-checks.json)、[决定](../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/decision.json)。程序、实验源文件和分析器均保存快照。
+正式证据：manifest (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/manifest.json`)、固定方案 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/baseline-plan.json`)、原始报告 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/report.json`)、分类/步骤分析 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/baseline-analysis.json`)、边界核查 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/boundary-audit.json`)、负向检查 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/analysis-negative-checks.json`)、决定 (`../../artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d/decision.json`)。程序、实验源文件和分析器均保存快照。
 
 ```bash
 python3 spike/Dougong.Evolution.Experiment/corpus-next/analyze_baseline.py artifacts/evolution/20261208-084242-expanded-baseline-75f59d2d

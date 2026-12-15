@@ -27,6 +27,9 @@ public sealed class SdkPatchValidator
 {
     private readonly string _root;
     public SdkPatchValidator(string root) { ArgumentException.ThrowIfNullOrWhiteSpace(root); _root = Path.GetFullPath(root); Directory.CreateDirectory(_root); }
+    internal string CreateGenerationDirectory() =>
+        Directory.CreateDirectory(Path.Combine(_root, "generation-" + Guid.NewGuid().ToString("N"))).FullName;
+
     public async Task<SdkPatchSource> CaptureSourceAsync(string repository, string baseCommit, IReadOnlyList<string> paths, CancellationToken ct = default)
     {
         SdkPatchRules.Commit(baseCommit); ArgumentNullException.ThrowIfNull(paths);

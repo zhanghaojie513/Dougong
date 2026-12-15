@@ -42,6 +42,6 @@ SDK 接收全部基线结果后发现一条 `Completed=false`，在候选生成�
 - 真实模型请求 63 次，候选生成 0 次、验证 0 次。审计确认裸模型无 skill 工具，四次带 Skill 运行实际加载了对应哈希，代码工具 schema 保持一致。
 - 审计重放通过；四种篡改结果均被拒绝。原 SDK/API、版本、既有包及生产激活状态未修改，未提交、推送或发布。
 
-[冻结方案](../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/plan.json) · [实际结果](../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/result.json) · [独立审计](../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/sdk-audit.json) · [SDK 日志](../../artifacts/evolution-sdk/history/store/runs/da59ccc4e4f94e218334b099a6d54cca/journal.json) · [接入代码](SdkHistoricalEvolution.cs)。
+冻结方案 (`../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/plan.json`) · 实际结果 (`../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/result.json`) · 独立审计 (`../../artifacts/evolution-sdk/history/20261209-070033-run-f1daa7f0/sdk-audit.json`) · SDK 日志 (`../../artifacts/evolution-sdk/history/store/runs/da59ccc4e4f94e218334b099a6d54cca/journal.json`) · [接入代码](SdkHistoricalEvolution.cs)。
 
 确定性和故障注入示例中的自动晋级能力仍成立；本次真实历史任务没有走到候选阶段，不能将那些示例成绩当作这里的实际效果。下一项需要单独解决的是固定任务预算下的响应耗时与提交可靠性，保持原始记录和保留题不变，再另行冻结完整协议。

@@ -54,9 +54,9 @@
 
 ## 证据与复核
 
-- [逐请求工具流程与输入哈希](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/workflow-analysis.json)。
-- [原始配对分析](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/paired-analysis.json) 与 [上一阶段结果](RESULTS-paired-development.md)。
-- [候选第一轮冻结源码](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/job-retention/repeat-1/candidate/handoff/source.cs)、[第二轮冻结源码](../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/job-retention/repeat-2/candidate/handoff/source.cs)。
+- 逐请求工具流程与输入哈希 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/workflow-analysis.json`)。
+- 原始配对分析 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/paired-analysis.json`) 与 [上一阶段结果](RESULTS-paired-development.md)。
+- 候选第一轮冻结源码 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/job-retention/repeat-1/candidate/handoff/source.cs`)、第二轮冻结源码 (`../../artifacts/evolution/20261207-071513-corpus-paired-b6ca0981/job-retention/repeat-2/candidate/handoff/source.cs`)。
 
 ```bash
 python3 spike/Dougong.Evolution.Experiment/corpus/analyze_workflow.py artifacts/evolution/20261207-071513-corpus-paired-b6ca0981

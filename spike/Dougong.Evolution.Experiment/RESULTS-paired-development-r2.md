@@ -12,7 +12,7 @@
 - 对照原版：`2F9C18A83DD2E4C0DE3F0A33BEDD831C6BE8D8CC01B104B56CB56DCEBA64F004`
 - 生成材料：`229C3551FB39F428158B29ABBEF0010BC6BB4CEDDD95EF996DFA82734654D198`
 
-[候选正文](../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/SKILL.md)、[身份](../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/candidate.json)、[生成材料](../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/evidence.json)、[生成来源/usage](../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/provenance.json)。request/response 完整留存，不保存认证头。
+候选正文 (`../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/SKILL.md`)、身份 (`../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/candidate.json`)、生成材料 (`../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/evidence.json`)、生成来源/usage (`../../artifacts/evolution/20261207-080704-corpus-proposal-r2-3d626568/provenance.json`)。request/response 完整留存，不保存认证头。
 
 修复运行直接沿用上一轮二进制，RunnerHash 仍为 `1E754B450D19F1A99619EEB9B6A295F0B52D599A98C46BA4F28114DEFAF72BC5`，没有重建或修改 SDK、工具、提示、提交协议、任务、模型与预算。每次 180 秒、12 请求/轮、8192 输出上限、两次构建和两次公开验收上限；Flash / Anthropic / thinking disabled。生成器自己的 2048 输出上限只用于生成 Skill，不属于修复对照配置。
 
@@ -61,7 +61,7 @@
 
 决定：冻结第二候选，作为后续有限验证的候选；当前继续保留原版。下一步如获继续指令，应先确定独立验证的固定方案，再评测冻结候选，不再根据开发分数继续挑候选或修改预算。最终留出继续保留。本轮不自动启动验证。
 
-证据：[完整报告](../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/report.json)、[配对分析](../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/paired-analysis.json)、[逐步执行分析](../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/workflow-analysis.json)、[边界核查](../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/boundary-audit.json)、[负向检查](../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/analysis-negative-checks.json)。运行程序集、实验代码和分析代码均留有快照。
+证据：完整报告 (`../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/report.json`)、配对分析 (`../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/paired-analysis.json`)、逐步执行分析 (`../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/workflow-analysis.json`)、边界核查 (`../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/boundary-audit.json`)、负向检查 (`../../artifacts/evolution/20261207-080751-corpus-paired-67a021a2/analysis-negative-checks.json`)。运行程序集、实验代码和分析代码均留有快照。
 
 复核不调用模型：
 

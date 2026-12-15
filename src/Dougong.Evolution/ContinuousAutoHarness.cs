@@ -7,7 +7,7 @@ public sealed record HarnessHealthSample(string Id, HarnessBundleBinding Binding
 public sealed record HarnessHealthWindow(HarnessBundleActivation Active, IReadOnlyList<HarnessHealthSample> Samples);
 public sealed record HarnessCycle(string Stage, long Revision, string? RunId = null);
 
-/// <summary>Bounded, revision-scoped monitoring. Only revisions published by this supervisor may be rolled back.</summary>
+/// <summary>Bounded, revision-scoped monitoring. Only validated revisions explicitly owned by this supervisor may be rolled back.</summary>
 public sealed class ContinuousAutoHarness
 {
     private readonly HarnessBundleStore store;
@@ -77,6 +77,29 @@ public sealed class ContinuousAutoHarness
         rows.Add(sample);
         await HarnessFiles.Publish(path, rows.TakeLast(window), ct);
         return true;
+    }
+
+    /// <summary>Explicitly adopt a deployed version backed by a successful evaluation in the same store.</summary>
+    public async Task<HarnessCycle> TrackValidatedActivationAsync(string runId, CancellationToken ct = default)
+    {
+        using var lease = await HarnessFiles.Lock(Path.Combine(directory, "worker"), ct);
+        var journal = await store.ReadRunJournalAsync(runId, ct);
+        var result = journal.GetProperty("result").Deserialize<HarnessEvolutionResult>(HarnessBundleRules.Json);
+        var active = await store.GetActiveAsync(name, ct) ?? throw new InvalidOperationException("Missing deployment.");
+        if (journal.GetProperty("stage").GetString() != "finished" || result?.RunId != runId ||
+            result.Outcome is not (HarnessEvolutionOutcome.Promoted or HarnessEvolutionOutcome.ValidatedCandidate) ||
+            result.Candidate != active.Version || result.Original != active.PreviousVersion)
+            throw new InvalidOperationException("Deployment lacks matching successful evaluation evidence.");
+        var state = await Read(StatePath, new State(active.Revision, null, null, null, []), ct);
+        if (state.PendingClaim != null) throw new InvalidOperationException("Resolve the pending campaign first.");
+        if (state.Revision == active.Revision && state.ManagedHash == active.Version.ContentHash)
+            return new("Monitoring", active.Revision, state.RunId);
+        var confirmed = await store.GetActiveAsync(name, ct);
+        if (confirmed != active) throw new InvalidOperationException("Deployment changed during adoption.");
+        await HarnessFiles.Publish(StatePath, new State(active.Revision, active.Version.ContentHash, null, runId, []), ct);
+        await HarnessFiles.Publish(Path.Combine(directory, "adopted-" + active.Revision + ".json"),
+            new { runId, active }, ct);
+        return new("Monitoring", active.Revision, runId);
     }
 
     public async Task<HarnessCycle> AdvanceAsync(CancellationToken ct = default)

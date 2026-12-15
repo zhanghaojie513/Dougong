@@ -21,9 +21,9 @@ Pro 的首次记录保留在 [RESULTS.md](RESULTS.md)。本轮不与 Pro 做原�
 
 同一编译产物独立执行两次，退出码都为 0、输出都为 `[]`，确认该产物的行为缺陷可复现。这不表示模型每次都会生成相同缺陷；其余重复执行有成功结果。
 
-- [原版诊断报告](../../artifacts/evolution/20261204-013049-baseline-bd11ac53/report.json)
-- [失败源码](../../artifacts/evolution/20261204-013049-baseline-bd11ac53/money-rounding-2/workspace/Program.cs)
-- [两次独立复验记录](../../artifacts/evolution/20261204-013049-baseline-bd11ac53/money-rounding-2/reproduction.json)
+- 原版诊断报告 (`../../artifacts/evolution/20261204-013049-baseline-bd11ac53/report.json`)
+- 失败源码 (`../../artifacts/evolution/20261204-013049-baseline-bd11ac53/money-rounding-2/workspace/Program.cs`)
+- 两次独立复验记录 (`../../artifacts/evolution/20261204-013049-baseline-bd11ac53/money-rounding-2/reproduction.json`)
 
 ## 唯一候选
 
@@ -38,7 +38,7 @@ Flash 仅根据原版 development 报告、生成源码与公开合同生成一�
 | 生成调用 | 1 次 |
 | 生成已报告 tokens | 11096 |
 
-[候选元数据](../../artifacts/evolution/20261204-013621-proposal-8065f802/candidate.json) · [生成用量](../../artifacts/evolution/20261204-013621-proposal-8065f802/usage.json)
+候选元数据 (`../../artifacts/evolution/20261204-013621-proposal-8065f802/candidate.json`) · 生成用量 (`../../artifacts/evolution/20261204-013621-proposal-8065f802/usage.json`)
 
 ## 开发集对照
 
@@ -59,11 +59,11 @@ Flash 仅根据原版 development 报告、生成源码与公开合同生成一�
 
 证据：
 
-- [原版正常发现报告](../../artifacts/evolution/20261204-013050-baseline-f14e8c5c/report.json)
-- [候选诊断报告](../../artifacts/evolution/20261204-013926-candidate-85f093be/report.json)
-- [正式比较器输出](../../artifacts/evolution/20261204-013926-candidate-85f093be/comparison.json)
-- [候选正常发现中断报告](../../artifacts/evolution/20261204-013927-candidate-5ef17fbc/report.json)
-- [比较器拒绝中断报告的记录](../../artifacts/evolution/20261204-013927-candidate-5ef17fbc/comparison-rejected.json)
+- 原版正常发现报告 (`../../artifacts/evolution/20261204-013050-baseline-f14e8c5c/report.json`)
+- 候选诊断报告 (`../../artifacts/evolution/20261204-013926-candidate-85f093be/report.json`)
+- 正式比较器输出 (`../../artifacts/evolution/20261204-013926-candidate-85f093be/comparison.json`)
+- 候选正常发现中断报告 (`../../artifacts/evolution/20261204-013927-candidate-5ef17fbc/report.json`)
+- 比较器拒绝中断报告的记录 (`../../artifacts/evolution/20261204-013927-candidate-5ef17fbc/comparison-rejected.json`)
 
 ## validation 与预算中断
 
@@ -71,8 +71,8 @@ Flash 仅根据原版 development 报告、生成源码与公开合同生成一�
 
 随后另起一次相同配置、相同重复次数的完整批次：multiline 2/2、bom-and-crlf 2/2，合计 4/4，全部加载 Skill。
 
-- [首次中断批次](../../artifacts/evolution/20261204-013622-baseline-9e9133e8/report.json)
-- [完整补跑批次](../../artifacts/evolution/20261204-014122-baseline-157d2238/report.json)
+- 首次中断批次 (`../../artifacts/evolution/20261204-013622-baseline-9e9133e8/report.json`)
+- 完整补跑批次 (`../../artifacts/evolution/20261204-014122-baseline-157d2238/report.json`)
 
 原版和候选都曾出现模型调用时间预算中断，不能直接归因于候选 Skill。候选正常模式中断时，执行记录只有 Skill 加载和文件读取，尚未执行写入；源码仍是初始程序。没有证据将这次调用计为任务完成。
 
@@ -81,7 +81,7 @@ Flash 仅根据原版 development 报告、生成源码与公开合同生成一�
 ## 检查与决策
 
 - 实验工程重新构建：0 警告、0 错误。
-- 使用本轮含有效失败的基线检查比较器：11/11 控制项通过。[记录](../../artifacts/evolution/comparison-controls-ciz94f77/checks.json)。该报告不满足“全通过”条件，因此脚本未执行无失败信号分支；该分支已有前轮验证记录。
+- 使用本轮含有效失败的基线检查比较器：11/11 控制项通过。记录 (`../../artifacts/evolution/comparison-controls-ciz94f77/checks.json`)。该报告不满足“全通过”条件，因此脚本未执行无失败信号分支；该分支已有前轮验证记录。
 - 实际不完整候选报告被比较器拒绝，返回码 2，未产生假成功率。
 - 失败产物离线复验 2/2 一致。
 

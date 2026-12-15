@@ -99,11 +99,11 @@ dotnet test --project tests/Dougong.Evolution.Tests -c Release
 
 ## 前一阶段验收记录（2026-12-09）
 
-Evolution测试67/67、内核与架构测试198/198；完整解决方案Release构建零警告错误，pack及既有API兼容检查通过。无项目引用、全新包缓存的消费程序在原已打包Agent上同时通过Skill自动晋级和新反馈入口验收，实际DLL哈希与指定包一致。本地包已更新，未发布。见 [验收记录](../artifacts/evolution-sdk/acceptance.json)。没有新增远程模型调用或Skill修复批次。
+Evolution测试67/67、内核与架构测试198/198；完整解决方案Release构建零警告错误，pack及既有API兼容检查通过。无项目引用、全新包缓存的消费程序在原已打包Agent上同时通过Skill自动晋级和新反馈入口验收，实际DLL哈希与指定包一致。本地包已更新，未发布。见 验收记录 (`../artifacts/evolution-sdk/acceptance.json`)。没有新增远程模型调用或Skill修复批次。
 
 
 ## 整包与基座路径验收（2026-12-10）
 
-三块已落地：整包版本/真实装配/回滚；质量、时间、token、费用和行为回归的统一门槛；SDK补丁实际生成及隔离仓库验证。Evolution测试106/106、内核与架构测试198/198，完整解决方案构建零警告错误，本地pack及既有API兼容检查通过。全新缓存、无ProjectReference的消费程序在原Agent包上通过整包进化与实际Runtime配置。详见[接线与限制](auto-harness-lifecycle.md)和[验收记录](../artifacts/evolution-sdk/acceptance.json)。
+三块已落地：整包版本/真实装配/回滚；质量、时间、token、费用和行为回归的统一门槛；SDK补丁实际生成及隔离仓库验证。Evolution测试106/106、内核与架构测试198/198，完整解决方案构建零警告错误，本地pack及既有API兼容检查通过。全新缓存、无ProjectReference的消费程序在原Agent包上通过整包进化与实际Runtime配置。详见[接线与限制](auto-harness-lifecycle.md)和验收记录 (`../artifacts/evolution-sdk/acceptance.json`)。
 
 完整示例使用确定性模型接缝和显式构造的SDK回归fixture，实际运行了Agent、工具、会话与反馈、整包评测/激活/回滚、Git副本、.NET构建和前失败后通过的回归检查。这证明两条路径可执行，不证明真实业务或生产SDK自进化已经有效。历史Skill实验记录与否定结果保持独立。

@@ -14,7 +14,7 @@ v3 用固定 .NET SDK 自带的 Roslyn 解析候选文件，三种编辑入口 r
 
 ## 检查与配置身份
 
-适配器、编辑与语法检查 42/42，新增六项覆盖三种编辑入口拒写、诊断坐标/保留哈希、验收预算不变、整批相关修改合法、语法与语义边界，以及临时文件清理：[tool-checks.json](../../artifacts/evolution/20261207-060804-corpus-adapter-check-45952fc1/tool-checks.json)。自检 47/47：[checks.json](../../artifacts/evolution/20261207-060918-self-check-69f8f135/checks.json)。两道开发题的历史旧版/修复版对照仍符合原预期。构建通过。
+适配器、编辑与语法检查 42/42，新增六项覆盖三种编辑入口拒写、诊断坐标/保留哈希、验收预算不变、整批相关修改合法、语法与语义边界，以及临时文件清理：tool-checks.json (`../../artifacts/evolution/20261207-060804-corpus-adapter-check-45952fc1/tool-checks.json`)。自检 47/47：checks.json (`../../artifacts/evolution/20261207-060918-self-check-69f8f135/checks.json`)。两道开发题的历史旧版/修复版对照仍符合原预期。构建通过。
 
 配置标识为 corpus-adapter.v3 / precommit-csharp-syntax.v1，工具版本为 4；保存 Roslyn CSharp/Core 程序集哈希。相对 v2，SDK Agent/Ai、任务 catalog、源码/驱动、原版 Skill、静态系统提示、budget-reminder.v1 及预算均不变，仅实验程序和编辑工具改变。仍是 Flash / Anthropic / thinking disabled，180 秒、12 轮、12 次请求、两次构建、两次公开验收。不同基础设施配置不能混作同条件重复或 Skill A/B。
 
@@ -35,7 +35,7 @@ job-retention 第一轮没有出现语法拒写，但产生五次过期哈希错
 
 ## 证据与下一步
 
-[manifest.json](../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/manifest.json)、[report.json](../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/report.json)、[diagnostics.json](../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/diagnostics.json)。47 次 HTTP 请求均为 200、实际发送 disabled、有终止信号，未观察到 thinking 事件。目标哈希、同题工具 schema 与提醒数量检查通过，验证/最终留出任务和 acceptance 案例名称未进入请求，未保存模型密钥。
+manifest.json (`../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/manifest.json`)、report.json (`../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/report.json`)、diagnostics.json (`../../artifacts/evolution/20261207-061006-corpus-baseline-ec96a59b/diagnostics.json`)。47 次 HTTP 请求均为 200、实际发送 disabled、有终止信号，未观察到 thinking 事件。目标哈希、同题工具 schema 与提醒数量检查通过，验证/最终留出任务和 acceptance 案例名称未进入请求，未保存模型密钥。
 
 v2 和 v3 的完整运行程序集及依赖分别保存在各组的 runner-snapshot，且与原 manifest 哈希一致；后续修改不会覆盖它们。原有 v2 记录见 [RESULTS-infrastructure-v2.md](RESULTS-infrastructure-v2.md)。
 

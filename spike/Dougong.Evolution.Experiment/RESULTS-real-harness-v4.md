@@ -15,6 +15,6 @@
 
 超时失败交接已通过实际编译/运行超时程序的控制检查；本批真实轨迹未触发最终程序超时交接，不能称其已在本批历史任务上正向证明。锁题本批是完整的普通失败提交。24历史控制、70工具控制通过，构建零警告错误。单次小样本质量增益不构成统计显著性或因果证明，更不代表已通过全部晋级门槛。
 
-完整[结果](../../artifacts/auto-harness-real/batch-v4/20261210-070824-run-2e882fef/result.json)、[只读审计](../../artifacts/auto-harness-real/batch-v4/20261210-070824-run-2e882fef/audit.json)、源代码/二进制、模型响应、提交和审查凭证均保留。命令`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v4.py`只读复核。
+完整结果 (`../../artifacts/auto-harness-real/batch-v4/20261210-070824-run-2e882fef/result.json`)、只读审计 (`../../artifacts/auto-harness-real/batch-v4/20261210-070824-run-2e882fef/audit.json`)、源代码/二进制、模型响应、提交和审查凭证均保留。命令`python3 spike/Dougong.Evolution.Experiment/real-harness/audit-v4.py`只读复核。
 
 本批不修改、不替换。后续若验证输入收窄、格式兼容和减少重复工具上下文，须另立profile及批次，保持1.25门槛，不能将本批重新算作通过。
