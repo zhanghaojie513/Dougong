@@ -17,18 +17,27 @@ public static class HarnessTraceDiagnosis
         foreach (var row in request.Observations)
         {
             var start = entries.Count;
-            if (row.ExecutionEvidence is { ValueKind: JsonValueKind.Object } json &&
-                json.TryGetProperty("trace",out var trace) &&
-                trace.Deserialize<HarnessRunTrace>(HarnessBundleRules.Json) is { } run)
+            if (row.ExecutionEvidence is { ValueKind: JsonValueKind.Object } json)
             {
-                if (run.Outcome != AgentRunOutcome.Completed) entries.Add(("incomplete-turn",null,row));
-                if (run.Calls.Count == 0) entries.Add(("no-tool-observed",null,row));
-                foreach (var group in run.Calls.GroupBy(c=>c.ToolId))
+                if (!(json.TryGetProperty("trace",out var trace) || json.TryGetProperty("Trace",out trace)))
+                    trace = default;
+                HarnessRunTrace? run = null;
+                if (trace.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
                 {
-                    if (group.Any(c=>c.Outcome!=ToolCallOutcome.Succeeded)) entries.Add(("tool-failure",group.Key,row));
-                    if (group.Count()>1) entries.Add(("repeated-tool",group.Key,row));
-                    if (group.Any(c=>c.Outcome==ToolCallOutcome.Succeeded && c.ContentHash!=null && c.ContentHash!=run.OutputHash))
-                        entries.Add(("output-differs-from-tool",group.Key,row));
+                    try { run = trace.Deserialize<HarnessRunTrace>(HarnessBundleRules.Json); }
+                    catch (JsonException) { run = null; }
+                }
+                if (run is { Calls: { } calls } && calls.All(c=>c!=null))
+                {
+                    if (run.Outcome != AgentRunOutcome.Completed) entries.Add(("incomplete-turn",null,row));
+                    if (calls.Count == 0) entries.Add(("no-tool-observed",null,row));
+                    foreach (var group in calls.GroupBy(c=>c.ToolId))
+                    {
+                        if (group.Any(c=>c.Outcome!=ToolCallOutcome.Succeeded)) entries.Add(("tool-failure",group.Key,row));
+                        if (group.Count()>1) entries.Add(("repeated-tool",group.Key,row));
+                        if (group.Any(c=>c.Outcome==ToolCallOutcome.Succeeded && c.ContentHash!=null && c.ContentHash!=run.OutputHash))
+                            entries.Add(("output-differs-from-tool",group.Key,row));
+                    }
                 }
             }
             if (entries.Count==start) entries.Add((row.Passed ? "resource-or-quality" : "failed-contract",null,row));
