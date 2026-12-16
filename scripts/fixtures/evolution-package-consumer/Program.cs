@@ -6,6 +6,12 @@ using Dougong.Evolution;
 var root = Path.Combine(Path.GetTempPath(), "dougong-evolution-package-" + Guid.NewGuid().ToString("N"));
 try
 {
+    var rubric = new HarnessRubric("json", true, ["items"]);
+    rubric.Calibrate(new("""{"items":[]}""", ["""{ "items": [] }"""], ["{}"]));
+    var groups = new HarnessGrouping(3, new Dictionary<string,string> { ["ready"] = "Ready" }, "Other");
+    if (groups.Project("header\nabc01\tready") != """{"Ready":["abc"],"Other":[]}""" ||
+        typeof(HarnessService).Assembly != typeof(AutoHarness).Assembly)
+        throw new InvalidDataException("Service package contract failed.");
     var store = new SkillVersionStore(root);
     var a = await store.ImportAsync("---\nname: repair\ndescription: Consumer sample.\n---\nVersion A\n");
     var b = await store.ImportAsync("---\nname: repair\ndescription: Consumer sample.\n---\nVersion B\n");

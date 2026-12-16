@@ -11,6 +11,9 @@ namespace Dougong.Evolution;
 public sealed record HarnessWorkflowPolicy(string? FirstTool = null, string? ResultTool = null,
     bool SuppressSuccessfulRepeats = false, string? AfterToolInstruction = null)
 {
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public HarnessGrouping? Grouping { get; init; }
+
     internal static HarnessWorkflowPolicy Read(HarnessBundle bundle)
     {
         var assets = bundle.Assets.Where(a => a.Kind == HarnessAssetKind.Workflow).ToArray();
@@ -18,6 +21,12 @@ public sealed record HarnessWorkflowPolicy(string? FirstTool = null, string? Res
         if (assets.Length != 1) throw new InvalidDataException("Multiple workflows.");
         var rule = HarnessBundleRules.Policy<HarnessWorkflowPolicy>(bundle,HarnessAssetKind.Workflow);
         var allowed = HarnessBundleRules.Policy<HarnessToolPolicy>(bundle,HarnessAssetKind.ToolPolicy).AllowedToolIds;
+        if(rule.Grouping is {} grouping)
+        {
+            grouping.Validate();
+            if(allowed.Count!=0 || rule.ResultTool!=null || rule.FirstTool!=null)
+                throw new InvalidDataException("Grouping requires a tool-free workflow.");
+        }
         if (rule.AfterToolInstruction?.Length > 1024 ||
             new[]{rule.FirstTool,rule.ResultTool}.Any(id => id != null && !allowed.Contains(id)))
             throw new InvalidDataException("Workflow outside tool policy or instruction bounds.");
@@ -41,6 +50,9 @@ public static class HarnessWorkflow
         if (request.SessionId != session.Binding.SessionId) throw new InvalidDataException("Session binding mismatch.");
         var rule = HarnessWorkflowPolicy.Read(session.Bundle);
         if (rule.ResultTool != null && authorizeOutput == null) throw new InvalidOperationException("Output authorization required.");
+        var grouped=request.History.Count==0 ? rule.Grouping?.Project(request.UserInput) : null;
+        if(grouped!=null)
+            hostSystemPrompt=(hostSystemPrompt+"\nThe host has computed all groups for delivery. Only acknowledge briefly.").Trim();
         var gate = new Gate(rule);
         var bound = new WorkflowClient(client,gate);
         var runtime = session.CreateCore(bound, tools, approver, store, hostSystemPrompt, t=>new Guard(t,gate));
@@ -78,7 +90,7 @@ public static class HarnessWorkflow
         var native = text.ToString();
         var project = projection != null && matches == 1 && outcome == AgentRunOutcome.Completed &&
             calls.All(c => c.Outcome == ToolCallOutcome.Succeeded);
-        var output = project ? projection! : native;
+        var output = grouped!=null && outcome==AgentRunOutcome.Completed && calls.Count==0 ? grouped : project ? projection! : native;
         return new(native,output,new(bound.Requests,calls.AsReadOnly(),Hash(native),Hash(output),outcome.Value,project ? rule.ResultTool : null));
     }
 

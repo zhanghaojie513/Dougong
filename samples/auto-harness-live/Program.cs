@@ -14,6 +14,12 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if (args is ["service",var deployment,var phase])
+{
+    if(phase.StartsWith("changelog",StringComparison.Ordinal)) await ChangelogAcceptance.Run(repo.FullName,deployment,phase);
+    else await ServiceAcceptance.Run(repo.FullName,deployment,phase);
+    return;
+}
 if (args is ["continuous-accept",var acceptancePhase])
 {
     await ContinuousAcceptance.RunAsync(repo.FullName,acceptancePhase);

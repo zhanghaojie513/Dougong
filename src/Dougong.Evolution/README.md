@@ -1,6 +1,8 @@
 # Dougong.Evolution
 
-Optional building blocks for a feedback-driven Auto Harness, inspired initially by openJiuwen's application/expert and SDK/meta split. Current scope: feedback/evidence intake, atomic application capability bundles, measured evolution, and review-only SDK patch generation/validation. This is not a complete autonomous harness or proof of improved agent quality.
+HarnessService coordinates model-generated grading criteria, independent calibration, pinned execution, development-only optimization, one-use validation, local package activation and rollback. See the [service guide](https://github.com/zhanghaojie513/Dougong/blob/main/docs/harness-service.md). The host supplies trusted references, replay-safe tools, usage accounting and a private data directory. Enrolled inputs, outputs and evaluation evidence are persisted locally. Evaluation can incur additional model charges.
+
+Applications can also use the lower-level interfaces independently. SdkSourceCampaign and GitHubDraftDelivery require separate host-approved source, checks and delivery configuration.
 
 ## Feedback and execution evidence
 

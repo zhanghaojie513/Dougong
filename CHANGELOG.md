@@ -19,6 +19,16 @@
 
 ---
 
+## [0.2.0-alpha.7] — 2026-12-16
+
+### Added
+
+- Dougong.Evolution 新增 HarnessService，支持从目标生成可校准的评分规则、冻结开发集与一次性保留集、配对评测、打包、晋级与回滚。
+- HarnessGrouping 支持无工具的分组工作流。AutonomousHarnessPlanner 可按开发证据修改已启用 Skill 的正文，保留元数据。
+- 包含主分支合入的跨业务验证、持续监控、SDK 补丁双克隆验证和 GitHub 草稿交付接口。
+- Dougong.Ai 新增 OutboundHttp.CreateWithHandler，协议处理器共用代理与超时配置。
+- Dougong.Cli 提供 NuGet 清单导出、持续评测与本机备份恢复命令。
+
 ## [0.2.0-alpha.6] — 2026-12-14
 
 ### Added

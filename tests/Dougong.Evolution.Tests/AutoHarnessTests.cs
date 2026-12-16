@@ -118,6 +118,20 @@ public sealed class AutoHarnessTests : IDisposable
         Assert.Equal(15,proposal.Usage.Tokens);
     }
 
+    [Fact]
+    public async Task Planner_revises_only_the_body_of_an_enabled_skill()
+    {
+        using var client=new Client("""{"diagnosis":"format","hypothesis":"clarify","evidenceIds":["id"],"skillTarget":"writer","skillBody":"Return plain text."}""");
+        var planner=new AutonomousHarnessPlanner(client,u=>new(u.TotalTokenCount,0,"USD"),"USD",[]);
+        var bundle=HarnessBundleTests.Bundle("test",tools:["skill"]);
+        const string header="---\nname: writer\ndescription: Format text.\n---\n";
+        var assets=bundle.Assets.Append(new(HarnessAssetKind.Skill,"writer",header+"Return Markdown.")).ToArray();
+        var proposal=await planner.ProposeAsync(new(bundle with{Assets=assets},
+            [new("task","request","bad",[new("check",false,"id")],"id",false,null)]),default);
+        Assert.Null(proposal.RejectionRule);
+        Assert.Equal(header+"Return plain text.",proposal.Bundle.Assets.Single(a=>a.Kind==HarnessAssetKind.Skill).Content);
+    }
+
     private sealed class Eval(bool reject):IHarnessBundleEvaluator
     {
         public Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest r,CancellationToken ct)

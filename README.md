@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.6-orange?style=flat-square" alt="Version 0.2.0-alpha.6"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.7-orange?style=flat-square" alt="Version 0.2.0-alpha.7"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -43,11 +43,11 @@
 
 ## 当前状态
 
-目标框架 `net11.0`，当前版本 `0.2.0-alpha.6`，**已发布到 nuget.org**（预发布标签）。
+目标框架 `net11.0`，当前版本 `0.2.0-alpha.7`，**预发布版本**，已可从 nuget.org 安装。
 四条设计承诺（可组合、完整生命周期、故障可解释、真实可用）均已达成，
 见 [设计承诺](docs/goal.md)。
 
-**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **363 项测试**）、15 个样例与探针工程、
+**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **374 项测试**）、15 个样例与探针工程、
 **45 个确定性自检套件**（不需网络与 API Key）。
 
 **已验证的关键能力**：
@@ -70,7 +70,7 @@
   `--report` 诊断信息包（不含密钥与对话内容）、`DOUGONG_LOG` 分级日志；
   终端按能力分三档（富/窄/纯文本），后两档只在真终端启用底部活动行与状态栏，
   被重定向时输出与无此特性时逐字节相同
-- **Evolution**：可选 Auto Harness，按真实执行证据诊断、规划、配对评测并在隔离保留集通过后原子晋级；新增包首版尚在 ApiCompat 基线建立前
+- **Evolution**：可选 Auto Harness，按真实执行证据诊断、规划、配对评测并在隔离保留集通过后原子晋级；新增包首版尚在 ApiCompat 基线建立前。参见[统一持续进化服务](docs/harness-service.md)和[CLI 包清单导出与持续监控](docs/cli-package-harness.md)
 
 **L1 偏好记忆层**（`design.md:236` 的 M2 范围项）已实现并验证：
 白名单硬编码、审批绑定内容哈希、可撤销、跨工作区不传播。
@@ -152,7 +152,7 @@ Dougong 关注的是 Agent 的**承托层**，而不是某一个模型或某一�
 **从 nuget.org 安装当前版本**：
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.6
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.7
 dougong --doctor      # 先确认环境，它会逐项检查并给出下一步
 dougong               # 开始对话（需要配置模型）
 ```

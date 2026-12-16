@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.6-orange?style=flat-square" alt="Version 0.2.0-alpha.6"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.7-orange?style=flat-square" alt="Version 0.2.0-alpha.7"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -50,11 +50,11 @@ organised into action through clear connections.
 
 ## Current Status
 
-Targeting `net11.0`, version `0.2.0-alpha.6`, **published on nuget.org** (prerelease tag).
+Targeting `net11.0`, version `0.2.0-alpha.7`, **prerelease** (available on nuget.org).
 All four design commitments — composability, lifecycle integrity, explainable failure,
 actually usable — are met; see [design commitments](docs/goal.md).
 
-**Scale**: 8 SDK product libraries, 2 test projects (**363 tests**), 15 sample/probe projects,
+**Scale**: 8 SDK product libraries, 2 test projects (**374 tests**), 15 sample/probe projects,
 **45 deterministic self-check suites** (no network, no API key required).
 
 **Verified capabilities**:
@@ -156,7 +156,7 @@ Dougong focuses on the **supporting layer** for agents — not on any particular
 **Install from nuget.org**:
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.6
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.7
 dougong --doctor      # check the environment first; it reports each item and the next step
 dougong               # start a conversation (model config required)
 ```

@@ -3,7 +3,7 @@
 > **给下一个会话的起点。** 只写"现在在哪、差什么、怎么接"。
 > 设计理由看代码注释，不要去翻旧对话。
 >
-> 最后更新：2026-12-14。`0.2.0-alpha.6` 已发布并通过发布后验证，详见末尾。
+> 最后更新：2026-12-16。`0.2.0-alpha.7` 已发布并通过发布后验证，详见末尾。
 
 ---
 
@@ -16,7 +16,7 @@ dotnet --version           # 应当 11.0.100
 bash scripts/all-checks.sh # 见第四节"已知红项"
 ```
 
-**当前源码版本：`0.2.0-alpha.6`，目标框架 `net11.0`。Auto Harness / `Dougong.Evolution` 已接入，9 个包已发布到 nuget.org 且发布后验证通过。若动版本号或 API 基线，仍先遵循用户授权。**
+**当前源码版本：`0.2.0-alpha.7`，目标框架 `net11.0`。Auto Harness / `Dougong.Evolution` 已接入，9 个包已发布到 nuget.org 且发布后验证通过。若动版本号或 API 基线，仍先遵循用户授权。**
 
 ### 必须先做的决定
 
@@ -267,3 +267,9 @@ artifacts/final/push-nuget.sh只推送当前SHA256SUMS校验通过的8包，按�
 - `tool-package-checks` 全部通过；nuget.org 上 9 个 `.6` 版本均未被占用。
 
 用户已自行将 9 个包推送到 nuget.org。随后运行 `bash scripts/verify-release.sh 0.2.0-alpha.6 --wait`，索引、包内容、公开 API 与 `DougongHome` 行为检查全部通过；最终结果为 `RELEASE-VERIFY: ALL PASS`。
+
+## 2026-12-16 发布 0.2.0-alpha.7
+
+用户已推送 9 个包。发布后索引、公开 API 和 DougongHome 行为检查通过。逐包下载后，除 NuGet 仓库签名外，包内文件与 artifacts/final 完全一致。使用独立缓存安装 CLI，版本为 0.2.0-alpha.7。只引用 NuGet 的 Evolution 消费项目通过自动晋级、反馈接入和能力包生命周期检查。
+
+包内仓库提交号 f2e74e9 是打包时的父提交。完整源码包含在本次发布提交中。真实验收与使用边界见 [HarnessService](docs/harness-service.md)。

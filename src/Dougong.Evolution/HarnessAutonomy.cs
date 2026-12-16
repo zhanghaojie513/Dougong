@@ -58,7 +58,7 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     private sealed record Decision(string Diagnosis,string Hypothesis,string[] EvidenceIds,
-        HarnessWorkflowPolicy? Workflow, string? SystemInstruction, string[]? KeepTools);
+        HarnessWorkflowPolicy? Workflow, string? SystemInstruction, string[]? KeepTools, string? SkillTarget=null, string? SkillBody=null);
 
     public async Task<HarnessOptimizationProposal> ProposeAsync(HarnessOptimizationRequest request,CancellationToken ct)
     {
@@ -74,7 +74,16 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
             lossless exports, never for summaries or transformations), suppressSuccessfulRepeats (bool),
             afterToolInstruction (short private workflow reminder after success; if delivering directly, ask for
             brief acknowledgement to avoid retyping). A difference in hashes alone is not a failure.
+            For tool-free tasks asking to group input identifiers from tab-separated lines, prefer the executable
+            workflow.grouping policy over a prompt. Schema: {"workflow":{"grouping":{"keyLength":5,
+            "categories":{"label":"GroupName"},"defaultGroup":"OtherGroup"}}}. Choose actual prefix length
+            and mappings from the goal. The host skips one header, takes the first keyLength characters of each
+            identifier before TAB, extracts the first label after TAB up to (, colon or space, and returns JSON
+            arrays in input order including empty groups. Emit only the policy for this case, no systemInstruction.
+            No-tool-observed is expected for tool-free tasks. Never infer an empty response from invalid JSON.
             systemInstruction adds general guidance. keepTools can only remove tools. Resource limits are fixed.
+            For an existing pinned skill you may replace its body via skillTarget and skillBody (markdown body only).
+            Do not change metadata. Use resultTool for authorized exact JSON delivery when model transcription fails.
             Protect working behavior. No concrete task answers, IDs in policies, permissions, scoring or code.
             If evidence does not support an intervention return an empty evidenceIds array. No markdown.
             """;
@@ -119,6 +128,18 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
                 if (prompt.Length>2048) return Reject("instruction-length");
                 assets.RemoveAll(a=>a.Kind==HarnessAssetKind.SystemPrompt && a.Target=="auto-guidance");
                 assets.Add(new(HarnessAssetKind.SystemPrompt,"auto-guidance",prompt));
+            }
+            if(choice.SkillTarget!=null || choice.SkillBody!=null)
+            {
+                var index=assets.FindIndex(a=>a.Kind==HarnessAssetKind.Skill && a.Target==choice.SkillTarget);
+                if(index<0 || !tools.AllowedToolIds.Contains("skill") || choice.SkillBody is not {Length:>0 and <=16384} body)
+                    return Reject("unknown-skill");
+                var skill=assets[index];
+                var normalized=skill.Content.Replace("\r\n","\n");
+                var (_,oldBody)=SkillVersionStore.SplitMarkdown(normalized);
+                if(string.IsNullOrWhiteSpace(oldBody) || !normalized.EndsWith(oldBody,StringComparison.Ordinal))
+                    return Reject("skill-frontmatter");
+                assets[index]=skill with {Content=normalized[..^oldBody.Length]+"\n"+body.TrimStart('\r','\n')};
             }
             var bundle=HarnessBundleRules.Freeze(new(request.CurrentBundle.Name,assets));
             record?.Invoke(new(findings,choice.Diagnosis,choice.Hypothesis,ids,usage,null));

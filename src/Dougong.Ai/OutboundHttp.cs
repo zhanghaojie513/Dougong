@@ -112,6 +112,26 @@ public static class OutboundHttp
         return client;
     }
 
+    /// <summary>为全新的协议处理器接入统一代理和超时。返回的客户端负责释放整条处理链。</summary>
+    public static HttpClient CreateWithHandler(DelegatingHandler handler, Action<string>? onWarning, TimeSpan? timeout = null)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        if (handler.InnerHandler != null) throw new ArgumentException("Expected an unbound handler.", nameof(handler));
+        var warnings = new List<string>();
+        var transport = BuildHandler(warnings);
+        try
+        {
+            foreach (var warning in warnings) onWarning?.Invoke(warning);
+            handler.InnerHandler = transport;
+            return new HttpClient(handler) { Timeout = timeout ?? DefaultTimeout };
+        }
+        catch
+        {
+            transport.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>
     /// 构造 handler，把代理配置接上。
     /// </summary>
