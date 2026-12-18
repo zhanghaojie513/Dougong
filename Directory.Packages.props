@@ -20,6 +20,7 @@
          为什么不手写：TOML 的转义、多行字符串、数组、内联表都容易写出
          解析偏差，而偏差在配置上表现为"读到的值和文件里写的不一样"——
          排查成本远高于一个依赖。 -->
+    <PackageVersion Include="Jint" Version="4.18.2" />
     <PackageVersion Include="Tomlyn" Version="2.10.1" />
 
     <!-- 终端呈现（CLI 实施计划 S1）。**只有 Dougong.Cli 引用**，

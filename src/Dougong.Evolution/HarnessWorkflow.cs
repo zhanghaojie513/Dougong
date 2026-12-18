@@ -14,6 +14,12 @@ public sealed record HarnessWorkflowPolicy(string? FirstTool = null, string? Res
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public HarnessGrouping? Grouping { get; init; }
 
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UnwrapJsonFence { get; init; }
+
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EditSequence { get; init; }
+
     internal static HarnessWorkflowPolicy Read(HarnessBundle bundle)
     {
         var assets = bundle.Assets.Where(a => a.Kind == HarnessAssetKind.Workflow).ToArray();
@@ -21,6 +27,14 @@ public sealed record HarnessWorkflowPolicy(string? FirstTool = null, string? Res
         if (assets.Length != 1) throw new InvalidDataException("Multiple workflows.");
         var rule = HarnessBundleRules.Policy<HarnessWorkflowPolicy>(bundle,HarnessAssetKind.Workflow);
         var allowed = HarnessBundleRules.Policy<HarnessToolPolicy>(bundle,HarnessAssetKind.ToolPolicy).AllowedToolIds;
+        if (rule.EditSequence && ((rule.FirstTool,rule.ResultTool) is not
+            ((HarnessEditCatalog.Read,HarnessEditCatalog.Stage) or (HarnessProjectCatalog.Read,HarnessProjectCatalog.Stage)) ||
+            rule.SuppressSuccessfulRepeats || rule.AfterToolInstruction != null || allowed.Count != 2 ||
+            !HarnessBundleRules.Policy<HarnessCompletionPolicy>(bundle,HarnessAssetKind.CompletionCheck).RequiredChecks.Contains("source")))
+            throw new InvalidDataException("Edit sequencing requires a verified isolated editor.");
+        if (rule.UnwrapJsonFence && (allowed.Count != 0 || rule.Grouping != null || rule.ResultTool != null ||
+            !HarnessBundleRules.Policy<HarnessCompletionPolicy>(bundle,HarnessAssetKind.CompletionCheck).RequiredChecks.Contains("json")))
+            throw new InvalidDataException("Fence removal requires a tool-free JSON contract.");
         if(rule.Grouping is {} grouping)
         {
             grouping.Validate();
@@ -71,7 +85,7 @@ public static class HarnessWorkflow
                     text.Clear();
                     string? payload = r.Result?.Content.GetRawText();
                     calls.Add(new(r.ToolId,r.InvocationId,r.Outcome,payload == null ? null : Hash(payload)));
-                    if (r.ToolId == rule.ResultTool) matches++;
+                    if (r.ToolId == rule.ResultTool && !(rule.EditSequence && Gate.Rejected(r))) matches++;
                     gate.Finish(r);
                     if (r.Outcome == ToolCallOutcome.Succeeded)
                     {
@@ -91,6 +105,8 @@ public static class HarnessWorkflow
         var project = projection != null && matches == 1 && outcome == AgentRunOutcome.Completed &&
             calls.All(c => c.Outcome == ToolCallOutcome.Succeeded);
         var output = grouped!=null && outcome==AgentRunOutcome.Completed && calls.Count==0 ? grouped : project ? projection! : native;
+        if (rule.UnwrapJsonFence && outcome == AgentRunOutcome.Completed && calls.Count == 0)
+            output = HarnessJsonTasks.Unwrap(native) ?? native;
         return new(native,output,new(bound.Requests,calls.AsReadOnly(),Hash(native),Hash(output),outcome.Value,project ? rule.ResultTool : null));
     }
 
@@ -100,12 +116,29 @@ public static class HarnessWorkflow
     {
         internal HashSet<string> Done { get; } = new(StringComparer.Ordinal);
         private readonly HashSet<string> pending = new(StringComparer.Ordinal);
+        internal static bool Rejected(ToolDispatchResult r) => r.ToolId is HarnessEditCatalog.Stage or HarnessProjectCatalog.Stage &&
+            r.Outcome == ToolCallOutcome.Succeeded && r.Result?.Content is {ValueKind:JsonValueKind.Object} value &&
+            value.TryGetProperty("rejected",out var flag) && flag.ValueKind == JsonValueKind.True &&
+            value.TryGetProperty("unchanged",out var unchanged) && unchanged.ValueKind == JsonValueKind.True;
+        internal string? InspectId, Target;
+        internal int Recoveries;
         internal void Finish(ToolDispatchResult r)
         {
             lock(Done)
             {
                 pending.Remove(r.ToolId);
-                if (r.Outcome == ToolCallOutcome.Succeeded) Done.Add(r.ToolId);
+                if (policy.EditSequence && Rejected(r)) { Recoveries++; return; }
+                if (r.Outcome == ToolCallOutcome.Succeeded)
+                {
+                    if (policy.EditSequence && r.ToolId == HarnessEditCatalog.Read &&
+                        r.Result?.Content is {ValueKind:JsonValueKind.Object} data &&
+                        data.TryGetProperty("target",out var line) && line.ValueKind == JsonValueKind.String)
+                    {
+                        InspectId = r.InvocationId;
+                        Target = JsonSerializer.Serialize(new {target=line.GetString()});
+                    }
+                    Done.Add(r.ToolId);
+                }
             }
         }
         internal bool Begin(string id)
@@ -113,8 +146,14 @@ public static class HarnessWorkflow
             lock(Done) return Allowed(id) && (!policy.SuppressSuccessfulRepeats || pending.Add(id));
         }
         internal string? ReceiptId;
-        internal string? Hint => Done.Count > 0 ? policy.AfterToolInstruction : null;
-        internal bool Allowed(string id) =>
+        internal string? Hint => policy.EditSequence && Recoveries == 1 && ReceiptId == null
+            ? policy.ResultTool == HarnessProjectCatalog.Stage ? "No changes were made. Correct the public failure and resubmit all modules together."
+            : "The rejected proposal made no changes. Re-read the original target in context. Correct only the requested line and retry stage_edit." :
+            Done.Count > 0 ? policy.AfterToolInstruction : null;
+        internal bool Allowed(string id) => policy.EditSequence
+            ? !Done.Contains(policy.FirstTool!) ? id == policy.FirstTool
+                : !Done.Contains(policy.ResultTool!) && id == policy.ResultTool && Recoveries < 2
+            :
             (policy.FirstTool == null || Done.Contains(policy.FirstTool) || id == policy.FirstTool)
             && (!policy.SuppressSuccessfulRepeats || !Done.Contains(id));
     }
@@ -141,6 +180,16 @@ public static class HarnessWorkflow
             copy.Attach(options.ReadToolDeclarations().Where(t=>gate.Allowed(t.Id)).ToArray());
             // Only substitute a receipt in the outbound projection for this turn.
             // The native store and the exact host-authorized result remain unchanged.
+            if (gate.InspectId is { } inspect && gate.Target is { } target)
+            {
+                var view = messages.ToArray();
+                var i = Array.FindLastIndex(view,m=>m.Role==ChatRole.Tool &&
+                    m.Contents.OfType<FunctionResultContent>().Any(f=>f.CallId==inspect));
+                if (i>=0) view[i]=new ChatMessage(ChatRole.Tool,
+                    [new TextContent(target),new FunctionResultContent(inspect,target)])
+                    { AdditionalProperties=view[i].AdditionalProperties };
+                messages=view;
+            }
             if (gate.ReceiptId is { } id)
             {
                 const string receipt = "Host captured the complete JSON for direct delivery. Acknowledge briefly.";

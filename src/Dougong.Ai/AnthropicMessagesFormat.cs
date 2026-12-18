@@ -272,12 +272,17 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
                     {
                         // Anthropic splits input usage into message_start and output usage into message_delta.
                         // A missing field is not zero and must not erase an earlier provider snapshot.
+                        var input = usage.InputTokenCount ?? Usage?.InputTokenCount;
+                        var cache = usage.CachedInputTokenCount ?? Usage?.CachedInputTokenCount;
+                        var extra = usage.AdditionalCounts ?? Usage?.AdditionalCounts;
                         Usage = new UsageDetails
                         {
-                            InputTokenCount = usage.InputTokenCount ?? Usage?.InputTokenCount,
+                            InputTokenCount = input,
                             OutputTokenCount = usage.OutputTokenCount ?? Usage?.OutputTokenCount,
-                            CachedInputTokenCount = usage.CachedInputTokenCount ?? Usage?.CachedInputTokenCount,
-                            AdditionalCounts = usage.AdditionalCounts ?? Usage?.AdditionalCounts,
+                            CachedInputTokenCount = cache,
+                            AdditionalCounts = extra,
+                            TotalTokenCount = WireTokenTotal.Resolve(usage.TotalTokenCount, input, usage.OutputTokenCount,
+                                cache, extra?.GetValueOrDefault("anthropic.cache_creation_input_tokens")),
                         };
                     }
                     break;
@@ -304,6 +309,7 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
             ? null
             : new UsageDetails
             {
+                TotalTokenCount = usage["total_tokens"]?.GetValue<long>(),
                 InputTokenCount = usage["input_tokens"]?.GetValue<long>(),
                 OutputTokenCount = usage["output_tokens"]?.GetValue<long>(),
                 CachedInputTokenCount = usage["cache_read_input_tokens"]?.GetValue<long>(),

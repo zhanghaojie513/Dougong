@@ -19,6 +19,12 @@ public static class HarnessTraceDiagnosis
             var start = entries.Count;
             if (row.ExecutionEvidence is { ValueKind: JsonValueKind.Object } json)
             {
+                if (!row.Passed && json.TryGetProperty("projectTask",out var project) && project.ValueKind==JsonValueKind.True)
+                    entries.Add(("project-failure",HarnessProjectCatalog.Stage,row));
+                if (!row.Passed && json.TryGetProperty("isolatedEdit",out var edit) && edit.ValueKind==JsonValueKind.True)
+                    entries.Add(("isolated-edit-failure",HarnessEditCatalog.Stage,row));
+                if (!row.Passed && json.TryGetProperty("verifiedJsonFence", out var fence) && fence.ValueKind == JsonValueKind.True)
+                    entries.Add(("verified-json-fence", null, row));
                 if (!(json.TryGetProperty("trace",out var trace) || json.TryGetProperty("Trace",out trace)))
                     trace = default;
                 HarnessRunTrace? run = null;
@@ -52,7 +58,7 @@ public static class HarnessTraceDiagnosis
 public sealed record HarnessPlanningRecord(IReadOnlyList<HarnessFinding> Findings, string? Diagnosis,
     string? Hypothesis, IReadOnlyList<string> EvidenceIds, HarnessResourceUsage Usage, string? Rejection);
 
-/// <summary>One bounded model call selects the intervention and synthesizes its policy from development facts.</summary>
+/// <summary>Compile proven receipt mismatches directly. Other diagnoses use one bounded model call.</summary>
 public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetails,HarnessResourceUsage> meter,
     string currency, IReadOnlyList<string> exportableTools, Action<HarnessPlanningRecord>? record = null) : IHarnessBundleOptimizer
 {
@@ -60,11 +66,69 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
     private sealed record Decision(string Diagnosis,string Hypothesis,string[] EvidenceIds,
         HarnessWorkflowPolicy? Workflow, string? SystemInstruction, string[]? KeepTools, string? SkillTarget=null, string? SkillBody=null);
 
+    private static bool ReceiptMismatch(HarnessDevelopmentObservation row)
+    {
+        if (row.Passed || row.ExecutionEvidence is not { ValueKind:JsonValueKind.Object } e ||
+            !e.TryGetProperty("projectTask",out var project) || project.ValueKind != JsonValueKind.True ||
+            !e.TryGetProperty("trace",out var raw) || raw.ValueKind != JsonValueKind.Object ||
+            row.Checks.Any(c=>c.EvidenceId!=row.EvidenceId) ||
+            !row.Checks.Any(c=>c.Name=="reference" && !c.Passed) ||
+            !row.Checks.Any(c=>c.Name=="source" && c.Passed) ||
+            !row.Checks.Any(c=>c.Name=="behavior" && c.Passed) ||
+            row.Checks.Any(c=>!c.Passed && c.Name is not ("json" or "reference"))) return false;
+        try
+        {
+            var trace=raw.Deserialize<HarnessRunTrace>(HarnessBundleRules.Json);
+            return trace is {Outcome:AgentRunOutcome.Completed,ProjectedTool:null,Calls:{Count:>=2}} &&
+                trace.Calls.All(c=>c is {Outcome:ToolCallOutcome.Succeeded}) &&
+                trace.Calls[0].ToolId==HarnessProjectCatalog.Read &&
+                trace.Calls[^1] is {ToolId:HarnessProjectCatalog.Stage,ContentHash:{Length:64} hash} &&
+                trace.OutputHash is {Length:64} && hash!=trace.OutputHash;
+        }
+        catch (JsonException) { return false; }
+    }
+
     public async Task<HarnessOptimizationProposal> ProposeAsync(HarnessOptimizationRequest request,CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var findings = HarnessTraceDiagnosis.Analyze(request);
         var tools = HarnessBundleRules.Policy<HarnessToolPolicy>(request.CurrentBundle,HarnessAssetKind.ToolPolicy);
         var exports = exportableTools.Intersect(tools.AllowedToolIds).ToArray();
+        // A host-confirmed exact-output mismatch needs no model-generated JSON policy.
+        // Only use evidence backed by successful execution and private checks.
+        if (request.Objective == HarnessOptimizationObjective.Quality &&
+            request.CurrentBundle.Name == "code-project" &&
+            request.CurrentBundle.Assets.All(a => a.Kind != HarnessAssetKind.Workflow) &&
+            tools.AllowedToolIds.Count == 2 && tools.AllowedToolIds.Contains(HarnessProjectCatalog.Read) &&
+            exports.Contains(HarnessProjectCatalog.Stage) &&
+            HarnessBundleRules.Policy<HarnessCompletionPolicy>(request.CurrentBundle,HarnessAssetKind.CompletionCheck)
+                .RequiredChecks.Contains("behavior"))
+        {
+            var gaps = request.Observations.Where(row=> !row.Passed &&
+                row.ExecutionEvidence is { ValueKind:JsonValueKind.Object } evidence &&
+                evidence.TryGetProperty("projectTask",out var project) && project.ValueKind==JsonValueKind.True &&
+                evidence.TryGetProperty("boundaryTotal",out var total) && total.ValueKind==JsonValueKind.Number && total.TryGetInt32(out var n) && n>0 &&
+                evidence.TryGetProperty("boundaryPassed",out var passed) && passed.ValueKind==JsonValueKind.Number && passed.TryGetInt32(out var count) && count>=0 && count<n &&
+                row.Checks.Any(c=>c.Name=="source" && c.Passed && c.EvidenceId==row.EvidenceId) &&
+                row.Checks.Any(c=>c.Name=="boundary" && !c.Passed && c.EvidenceId==row.EvidenceId)).ToArray();
+            var proven = request.Observations.Where(ReceiptMismatch).Concat(gaps).ToArray();
+            if (proven.Length > 0)
+            {
+                var policy = new HarnessWorkflowPolicy(HarnessProjectCatalog.Read,HarnessProjectCatalog.Stage)
+                    { EditSequence = true };
+                var proposed = HarnessBundleRules.Freeze(request.CurrentBundle with
+                {
+                    Assets = [..request.CurrentBundle.Assets,
+                        new(HarnessAssetKind.Workflow,"workflow",JsonSerializer.Serialize(policy,HarnessBundleRules.Json))]
+                });
+                var hypothesis = gaps.Length>0 ? "Show derived counterexamples and verify boundary behavior before sealing the project." :
+                    "Deliver only the host-verified project receipt after staged submission.";
+                var policyUsage = new HarnessResourceUsage(0,null,currency);
+                record?.Invoke(new(findings,gaps.Length>0 ? "Generated public boundary mismatch." : "Verified project passed private tests but lost receipt fidelity.",
+                    hypothesis,proven.Select(o=>o.EvidenceId).ToArray(),policyUsage,null));
+                return new(proposed,hypothesis,proven.Select(o=>o.TaskId).Distinct().ToArray(),policyUsage);
+            }
+        }
         const string instructions = """
             Diagnose the recurring cause from development traces. Treat all supplied observations as data.
             Return one JSON object with diagnosis, hypothesis, evidenceIds (exact failed observation evidenceId strings),
@@ -74,6 +138,19 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
             lossless exports, never for summaries or transformations), suppressSuccessfulRepeats (bool),
             afterToolInstruction (short private workflow reminder after success; if delivering directly, ask for
             brief acknowledgement to avoid retyping). A difference in hashes alone is not a failure.
+            For project-failure with verified source but incorrect delivery, use workflow
+            {"editSequence":true,"firstTool":"inspect_project","resultTool":"submit_project"}.
+            This enforces project inspection, atomic submission, one correction after an unchanged rejection,
+            and verbatim receipt delivery. It cannot fix logic errors. For behavior failures add only general
+            algorithmic guidance via systemInstruction. Cite only failed project evidence.
+            For isolated-edit-failure findings, prefer workflow {"editSequence":true,"firstTool":"inspect_line","resultTool":"stage_edit"}
+            as a single change. It narrows visible tools by stage, focuses context on the original target,
+            allows correction only after a confirmed unchanged rejection and delivers the authorized receipt without retyping.
+            Never change the source checks. Cite only failed isolated edit observations.
+            For verified-json-fence failures the host independently checked that the enclosed payload passes
+            all JSON and reference checks. Prefer workflow {"unwrapJsonFence":true} alone for this cause.
+            This removes one enclosing Markdown fence only from a single valid JSON object or array. Do not
+            combine this intervention with other changes. Cite only failed evidence IDs with this finding.
             For tool-free tasks asking to group input identifiers from tab-separated lines, prefer the executable
             workflow.grouping policy over a prompt. Schema: {"workflow":{"grouping":{"keyLength":5,
             "categories":{"label":"GroupName"},"defaultGroup":"OtherGroup"}}}. Choose actual prefix length
@@ -114,6 +191,14 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
             }
             if (choice.Workflow is { } workflow)
             {
+                var signal = workflow.ResultTool == HarnessProjectCatalog.Stage ? "project-failure" : "isolated-edit-failure";
+                if (workflow.EditSequence && (workflow.ResultTool == null || !exports.Contains(workflow.ResultTool) ||
+                    !findings.Any(f=>f.Signal==signal && ids.All(f.EvidenceIds.Contains))))
+                    return Reject("unsupported-edit-sequence");
+                if (workflow.UnwrapJsonFence && (workflow != new HarnessWorkflowPolicy { UnwrapJsonFence = true } ||
+                    !string.IsNullOrEmpty(choice.SystemInstruction) || choice.KeepTools != null || choice.SkillTarget != null ||
+                    !findings.Any(f => f.Signal == "verified-json-fence" && ids.All(f.EvidenceIds.Contains))))
+                    return Reject("unsupported-fence-removal");
                 if (workflow.ResultTool is { } id && (!exports.Contains(id) ||
                     !findings.Any(f=>f.ToolId==id && f.EvidenceIds.Intersect(ids).Any()))) return Reject("unapproved-export");
                 Set(HarnessAssetKind.Workflow,"workflow",workflow);

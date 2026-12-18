@@ -60,7 +60,7 @@ Visual Studio Code：<https://code.visualstudio.com/>
 当前版本 `.6` 已发布到 nuget.org；可直接安装：
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.7
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.8
 dougong --help
 ```
 
@@ -73,7 +73,7 @@ dougong --help
 > **装的是包 `Dougong.Cli`，命令是 `dougong`。** 两个名字不一样是刻意的：
 > 包名跟项目命名约定（`Dougong.*`），命令名短，方便敲。
 
-`0.2.0-alpha.7` 已可从 nuget.org 安装。
+上述命令使用预发布版本。
 
 > **关于 `alpha` 的预期**：命令行功能是完整的——`--doctor`、`--report`、
 > `--help`、REPL、`--acp` 都实测过，行为由 46 个自检套件钉住。

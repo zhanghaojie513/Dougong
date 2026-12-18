@@ -156,3 +156,100 @@ Use HarnessEvolutionEngine.EvaluateTransferAsync with a validated parent run and
 ContinuousAutoHarness takes the serving store, coordinator, host plan provider, window size and failure threshold. Record host-verified scores against existing session bindings. RunAsync polls the durable window. Each optimization needs a fresh one-use evaluation plan. The supervisor owns only its own promotions and checks the revision before rollback. Old sessions retain their binding.
 
 SdkSourceCampaign accepts bounded host-authorized paths and regression checks and generates anchored source edits. GitHubDraftDelivery is an opt-in transport using git and gh. It checks the base, validation evidence and patch hash, replays the patch in a clean clone, verifies the published tree and records the draft URL. Run checks in an isolated host with appropriate credentials separated from generated code. See samples/auto-harness-live for the host wiring.
+
+## Multi-file project evaluation
+
+`HarnessProjectCatalog` accepts frozen JavaScript projects. Supply 2–8 editable files named after their functions, a requirement, public input/output examples, and private tests covering every module. Files share a JavaScript scope in manifest order. Each function takes a JSON value and returns a JSON value. Each test runs in a fresh resource-constrained Jint engine without CLR bindings. Use small pure functions and trusted manifests. The interpreter runs in-process and does not provide OS-level isolation.
+
+```csharp
+var catalog = new HarnessProjectCatalog(projects);
+var service = await catalog.OpenAsync(directory, configurationId, model, meter, ct);
+foreach (var id in holdoutIds)
+    await service.ReserveAsync(catalog.Example(id), ct);
+foreach (var id in developmentIds)
+    await service.ServeAsync(Guid.NewGuid().ToString("N"), catalog.Example(id), ct);
+var cycle = await service.AdvanceAsync(ct);
+if (cycle.Stage == "Promoted" && cycle.RunId is { } parent)
+{
+    var result = await service.EvaluateProjectTransferAsync(parent, unusedProjectDomains, ct);
+    Console.WriteLine(result.Outcome);
+}
+```
+
+The standard 10-task development window needs three failures and two reserved projects before optimization. All examples must be independent. Supply at least two disjoint domains in the transfer map (project ID to domain name). Transfer consumes its own test identities and evaluates both frozen versions without changing the active revision. Budget for the additional model requests. Only use code approved for model access and local retention.
+
+The exact review receipt, source provenance, and hidden behavior are separate mandatory checks. Inspect each check before attributing gains to code quality. Use `CountPassed` to recheck persisted project files offline. See the repository's docs/auto-harness.md for the dated experiments.
+
+### Public boundary checks for project tasks
+
+A host may attach a transformation to a public example, for instance
+`new HarnessBehavior("split.js", JsonSerializer.SerializeToElement("ab"), JsonSerializer.SerializeToElement(new[]{"a","b"})) { Relation = "rename-symbol" }`.
+Use `HarnessBoundaryChecks.Generate(project.Examples)` to preview checks before registration.
+
+* `rename-symbol` requires a consistent substitution of a data letter in input and expected string values, including nested values. Object keys stay fixed. Use only if the chosen letter is never a literal marker. These are code point tests, not grapheme segmentation.
+* `permutation` assumes reversing and rotating an array preserve the result.
+* `idempotent` requires the same output after duplicating the entire input array or repeating each element. Ordinary function idempotence alone is insufficient.
+
+The SDK checks the initial snapshot, records failed probe indices, and checks the submitted modules against the same probes. Staged repair can show a derived public counterexample and accept one correction before sealing. Private probes stay outside model feedback. All submissions still need the original private checks, provenance and exact receipt. Keep the local `boundaries` directory alongside executions when auditing a campaign. A failed-attempt index alone does not establish successful repair.
+
+### Infer project relations from public behavior and foreground traces
+
+Use the previous effective catalog (including any inferred relations) with its local service directory. Only use trusted local host records. History contains submitted code and execution metadata and should stay local.
+
+```csharp
+var history = await previousCatalog.ReadDevelopmentHistoryAsync(previousServiceRoot, ct);
+var plan = HarnessRelationInference.Infer(freshProjects, history, ct);
+var nextCatalog = new HarnessProjectCatalog(plan.Projects);
+```
+
+For direct host integration, use `HarnessProjectCatalog.WithInference(freshProjects, history, ct)` to retain the decision alongside each boundary report. Freeze the resulting catalog before enrollment. The method checks foreground binding, receipt hash, successful tools and reproducible failure. It excludes reserved trials and removes free-text feedback. A trusted history file is still required for provenance. Hashes alone do not authenticate a file.
+
+The current rules recognize selected English and Chinese cues, a consistent public transformation, and executable controls on the original snapshot. For a single text seed, a replayed failure plus two passing BMP controls and failing supplementary probes are required. For integer arrays, two public observations must support reordering or repetition. Conflicts and unsupported transformations abstain. Original and candidate use identical frozen checks. This finite family cannot infer arbitrary business rules or prove their validity on every input.
+
+### Synthesize executable integer verifiers
+
+Use `HarnessVerifierSynthesis.Infer(projects, ct)` to inspect proposed programs. Use
+`HarnessProjectCatalog.WithSynthesis(projects, development: history, ct: ct)` to freeze them for execution.
+The history argument is optional. When supplied, ordinary relation inference is applied to the remaining modules.
+
+Supply direct public examples of nonempty signed integer arrays and integer results. Include multiple prefixes of two or more sequences. An edge is a pair of public examples where the second input appends one item to the first. Provide at least eight edges with different starting values, diverse lengths, positive and negative values. Enumeration uses the first two thirds of edges in manifest order. The remaining edges must confirm the prediction. For extrema include both positive and negative record magnitudes in the confirmation portion. Insufficient or contradictory observations result in no new check.
+
+The SDK enumerates short expressions in a restricted stack language. A decision such as
+`append-v1:p x last - abs +` predicts the new value by adding the absolute change between consecutive readings to the previous output. Evaluate the program without its prefix using
+`HarnessVerifierSynthesis.Evaluate("p x last - abs +", previous: 11, item: -4, length: 3, last: 9)` (24).
+Operands are `p`, `x`, `last`, `n` (previous length), `index` (one-based appended index) and `1`.
+Operations include checked arithmetic, square, absolute value, positive indicator and extrema. The interpreter accepts at most six instructions and rejects values outside the JavaScript safe integer range. No shell, model-generated scripts or external programs are invoked by the interpreter.
+
+Each accepted program emits six checks. The catalog reconstructs the program before accepting serialized checks and caches the probes for the session. Existing private tests and the exact delivery receipt remain mandatory. A fit to a finite sample does not prove the recurrence for arbitrary inputs. Validate against independent business rules before wider deployment.
+
+### Structured verifiers and tool traces
+
+Use `HarnessProjectCatalog.WithSynthesis(projects, history)` to infer bounded programs from public examples. `HarnessStructuredVerifier.Learn` accepts a unique matching model and returns null on insufficient or ambiguous observations. Text maps Unicode scalars using singleton examples confirmed by composite strings. Object grouping infers key, value and reduction (collect, first, last, min or max). State machines infer single transitions and check observed multi-event paths before composing new paths. Unknown symbols or missing transitions cause abstention. The catalog reconstructs the program and its probes from public examples and checks the program digest. Private labels do not train these programs.
+
+Optionally call `catalog.WithToolHistory(approved)` **and use the returned catalog**. Supply 3–32 distinct trusted host evaluations with matching successful linear paths. The SDK checks call order, invocation IDs, successful results and the last tool content against the host receipt. It permits one host-confirmed discarded submission immediately before the final call. The assistant's final output still has a separate reference check. A path digest binds the catalog to the protocol. History is a trust input, not authenticated by its digest. Branching workflows and arbitrary data dependencies between arguments are outside this verifier.
+
+### Cross-module and tool data dependencies
+
+Use `HarnessDataFlow.Infer` for a reproducible plan, or `HarnessProjectCatalog.WithDataFlow` with trusted successful evaluations and matching `HarnessProjectWitness` records to enable both checks. One-hop compositions use a public Via example or a unique producer whose outputs match at least three consumer inputs. The bounded consumer vocabulary covers equality over finite states, sorted own keys and Unicode scalar counts. Incomplete evidence is skipped. A narrow English requirement parser supports explicit contracts with sparse observations. Only a declared pass-through rule authorizes introducing previously unseen characters. Probes are derived from public data and screened for private overlap.
+
+`HarnessToolDependencies.Learn` fits copy or SHA256 edges between host-projected fields with numeric step prefixes. It requires at least three distinct target values and one matching earlier field. Use fixed, trusted field projections. The project adapter authenticates historical inspect and receipt payloads against the approved trace hashes, reconstructs the successful submitted source from each historical receipt, and compares live arguments with the inspection and review receipt by module. History must come from a trusted host. A matching digest does not authenticate its origin. The tool-data, tool-path and final text checks remain separate. A failed final text check still fails the task.
+
+### Recovery graphs
+
+`HarnessRecoveryGraph.Learn` fits a bounded transducer from public string-array examples and routes known outputs to unique consumer inputs. Singleton events define starting states. Pairs define transitions. Longer observations must confirm the fit. Unknown edges, overlapping consumers, cycles between modules, and unsupported graph shapes produce no inference. Repeated signals may loop inside the state machine. The current implementation accepts up to 16 public observations, five event symbols and eight modules.
+
+`Trace` returns ordered prefix checks. `Diagnose` also runs each stage on the expected predecessor output. A failed prefix with a passing isolated stage indicates upstream propagation. An isolated failure flags that stage for repair. A syntax error that prevents loading the shared module set can affect every comparison. The graph describes the observed value domain only.
+
+`Draft` compiles a complete table to bounded JavaScript and checks public examples and graph probes. `Propose` can fill incomplete rows when exactly one of two hypotheses (latch or replace) matches the observations. This affects proposals only. The verifier never trains on those invented edges. A model must explicitly submit complete code via the normal tool. No draft changes the workspace, grants privileges or bypasses private scoring.
+
+Use `HarnessProjectCatalog.WithDataFlow(...).WithRecoveryHistory(approved)` to also verify direct and retry paths. Supply three or more distinct host-approved examples per path. A retry requires a confirmed discarded attempt and a matching committed receipt. The recovery path is limited to one extra final tool invocation. `HarnessToolRecovery.RecoverReceipt` accepts a separately authorized original receipt for offline delivery repair after non-delivery checks pass. It cannot change a run's grade or repeat a tool action. Preserve the original transcript.
+
+The local sample exposes `project-infer <manifest> --graph <new-directory>`, `project-propose <manifest> <new-directory>`, `project-review <inferred.json> <submission-directory>` and `project-recovery-replay <approved-history> <run-directory>`. Use trusted immutable local evidence. Keep raw model responses, credentials and historical witnesses out of distributable bundles.
+
+### Open programming tasks
+
+Use a trusted local reference implementation for single-file JavaScript tasks. The model writes a problem-specific input generator through `HarnessOpenVerifier.GenerateAsync`. Give it only a `HarnessVerifierRequest` with the public requirement and examples. Attach the returned program and a host-owned `function reference(input)` to `HarnessProject.OpenVerifier`. Return JSON null for out-of-domain inputs. Tasks whose correct result can be null need an explicit wrapper. Keep references, labels and generated programs outside the editable project.
+
+`HarnessProjectCatalog.WithDataFlow` recognizes an all-open manifest and retains tool provenance checks. The constructor independently checks the reference on public examples, runs the generator twice in separate limited Jint engines, excludes duplicate and reserved inputs and checks deterministic labels. Each task must have 3–32 accepted probes. Do not mix these tasks with graph tasks. Two runs can detect some nondeterminism but cannot prove determinism. Use trusted manifests and process isolation for untrusted code.
+
+`RepairAsync(id, model)` targets the catalog snapshot, skips the model if public and differential probes pass and returns a replacement only after replay. It does not write to the workspace or consult private scores. Use `Review` on a submitted replacement to independently count public, private and derived passes. A differential pass alone cannot certify correctness. Authoring time and tokens reduce the available campaign budget. Quality-based promotion also requires the configured gain on fully passing private tasks.

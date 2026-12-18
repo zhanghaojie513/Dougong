@@ -14,6 +14,232 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if (args is ["project-open-audit", var batch, var repairs])
+{
+    OpenAudit.Run(batch,repairs);
+    return;
+}
+if (args is ["project-verify-structured",var inputFile,var controlFile])
+{
+    var tasks=JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(inputFile))!;
+    var controls=JsonSerializer.Deserialize<Dictionary<string,HarnessBehavior[]>>(File.ReadAllBytes(controlFile))!;
+    _=new HarnessProjectCatalog(tasks);
+    foreach(var task in tasks)
+    {
+        var row=task.Examples.Single(t=>t.Relation?.StartsWith("structured-v1:",StringComparison.Ordinal)==true);
+        var rule=HarnessStructuredVerifier.Learn(task.Examples.Where(t=>t.Module==row.Module && t.Via==null));
+        if(rule==null || row.Relation!=rule.Identity || controls[task.Id].Length==0) throw new InvalidDataException(task.Id);
+        foreach(var check in controls[task.Id])
+            if(check.Module!=row.Module || rule.Evaluate(check.Input) is not {} value || !JsonElement.DeepEquals(value,check.Expected))
+                throw new InvalidDataException("Verifier disagreement: "+task.Id);
+        Console.WriteLine($"{task.Id} {rule.Kind} {controls[task.Id].Length} verified");
+    }
+    return;
+}
+if (args is ["project-verify-laws",var lawManifest,var lawControls])
+{
+    var tasks = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(lawManifest))!;
+    _ = new HarnessProjectCatalog(tasks);
+    var controls = JsonSerializer.Deserialize<Dictionary<string,HarnessBehavior[]>>(File.ReadAllBytes(lawControls))!;
+    foreach (var task in tasks)
+    {
+        var row = task.Examples.Single(t=>t.Relation?.StartsWith("append-v1:",StringComparison.Ordinal)==true);
+        var code = row.Relation!["append-v1:".Length..];
+        var probes = controls[task.Id];
+        if (probes.Length<2 || probes.Length%2!=0) throw new InvalidDataException("Expected observation pairs.");
+        for(int i=0;i<probes.Length;i+=2)
+        {
+            var a=probes[i];
+            var b=probes[i+1];
+            var n=a.Input.GetArrayLength();
+            if(a.Module!=row.Module || b.Module!=row.Module || n==0 || b.Input.GetArrayLength()!=n+1 ||
+                !Enumerable.Range(0,n).All(j=>JsonElement.DeepEquals(a.Input[j],b.Input[j])) ||
+                HarnessVerifierSynthesis.Evaluate(code,a.Expected.GetInt64(),b.Input[n].GetInt32(),n,a.Input[n-1].GetInt32())!=b.Expected.GetInt64())
+                throw new InvalidDataException($"Verifier disagreement on {task.Id} pair {i/2}");
+        }
+        Console.WriteLine($"{task.Id} {probes.Length/2} validated");
+    }
+    return;
+}
+if (args is ["project-history",var priorManifest,var priorRoot,var exportPath])
+{
+    var catalog = new HarnessProjectCatalog(JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(priorManifest))!);
+    var rows = await catalog.ReadDevelopmentHistoryAsync(priorRoot);
+    using var destinationStream = File.Open(exportPath,FileMode.CreateNew);
+    JsonSerializer.Serialize(destinationStream,rows,new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    Console.WriteLine($"Verified {rows.Length} foreground failures.");
+    return;
+}
+if (args is ["project-infer",var inferenceManifest,var historyFile,var inferencePlanDirectory])
+{
+    var projects = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(inferenceManifest))!;
+    var inferencePlan = historyFile=="--graph" ? HarnessRecoveryGraph.Infer(projects) : historyFile=="--flow" ? HarnessDataFlow.Infer(projects) : historyFile=="--synthesize" ? HarnessVerifierSynthesis.Infer(projects) :
+        HarnessRelationInference.Infer(projects,JsonSerializer.Deserialize<HarnessRelationHistory[]>(
+            File.ReadAllBytes(historyFile),new JsonSerializerOptions(JsonSerializerDefaults.Web))!);
+    var catalog = new HarnessProjectCatalog(inferencePlan.Projects);
+    Directory.CreateDirectory(inferencePlanDirectory);
+    foreach (var decision in inferencePlan.Decisions) Console.WriteLine(decision);
+    using var output = File.Open(Path.Combine(inferencePlanDirectory,"inferred.json"),FileMode.CreateNew);
+    JsonSerializer.Serialize(output,inferencePlan.Projects);
+    using var report = File.Open(Path.Combine(inferencePlanDirectory,"decisions.json"),FileMode.CreateNew);
+    JsonSerializer.Serialize(report,new {catalog.Digest,inferencePlan.Decisions});
+    Console.WriteLine(catalog.Digest);
+    return;
+}
+if (args is ["project-propose",var publicManifest,var patchDirectory])
+{
+    var tasks=JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(publicManifest))!;
+    // Freeze all proposals before separate project-review calls. No private examples enter synthesis.
+    var drafts=tasks.Select(p=>
+    {
+        var clean=p with { Tests=[] };
+        var graph=HarnessRecoveryGraph.Learn(clean.Examples) ?? throw new InvalidDataException(p.Id);
+        var draft=graph.Propose(clean) ?? throw new InvalidDataException(p.Id);
+        return (p.Id,draft);
+    }).ToArray();
+    Directory.CreateDirectory(patchDirectory);
+    foreach(var (name,draft) in drafts)
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(name,@"\A[a-z0-9-]{1,64}\z")) throw new InvalidDataException();
+        using var outputFile=File.Open(Path.Combine(patchDirectory,name+".json"),FileMode.CreateNew);
+        JsonSerializer.Serialize(outputFile,draft);
+    }
+    Console.WriteLine($"Generated {drafts.Length} proposals.");
+    return;
+}
+if (args is ["project-recovery-replay",var historyPath,var inputRoot])
+{
+    var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var policy = HarnessToolRecovery.Learn(JsonSerializer.Deserialize<HarnessTaskEvaluation[]>(File.ReadAllBytes(historyPath),json)!)
+        ?? throw new InvalidDataException("No confirmed retry path.");
+    var projects = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(Path.Combine(inputRoot,"manifest.json")))!;
+    static string H(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s)));
+    var service = Directory.GetFiles(Path.Combine(inputRoot,".dougong-desktop","auto-harness","service"),
+        "contract.json",SearchOption.AllDirectories).Single();
+    var replayRoot = Path.GetDirectoryName(service)!;
+    var results = new List<object>();
+    foreach (var file in Directory.GetFiles(Path.Combine(replayRoot,"executions"),"*.json").Order())
+    {
+        var log=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(file));
+        var score=log.GetProperty("score").Deserialize<HarnessTaskEvaluation>(json)!;
+        var evidence=score.ExecutionEvidence!.Value;
+        var trace=evidence.GetProperty("trace").Deserialize<HarnessRunTrace>(json)!;
+        if (score.EvidenceId!=Path.GetFileNameWithoutExtension(file) || H(log.GetProperty("output").GetString()!)!=trace.OutputHash)
+            throw new InvalidDataException("Execution drift.");
+        string? hash=null, restored=null;
+        if (score.Checks.Single(c=>c.Name=="source").Passed)
+        {
+            var replayFiles=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllBytes(Path.Combine(replayRoot,"projects",Path.GetFileName(file))))!;
+            var task=projects.Single(p=>p.Files.Keys.SequenceEqual(replayFiles.Keys));
+            var receipt=JsonSerializer.Serialize(new { project=task.Id,
+                changes=replayFiles.Select(f=>new {file=f.Key,before=H(task.Files[f.Key]),after=H(f.Value),source=f.Value}) });
+            hash=H(receipt);
+            restored=policy.RecoverReceipt(score,receipt);
+            if (restored!=null && H(restored)!=hash) throw new InvalidDataException("Projection mismatch.");
+            if (hash!=trace.Calls[^1].ContentHash) throw new InvalidDataException("Receipt drift.");
+        }
+        var decision=policy.Diagnose(trace,evidence.GetProperty("rejectedEdits").GetInt32(),hash);
+        results.Add(new {score.EvidenceId,decision,score.Passed,recoveredReceiptHash=restored==null?null:H(restored)});
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new {policy.Digest,policy.Direct,policy.Recovered,results},json));
+    return;
+}
+if (args is ["project-flow",var directory])
+{
+    var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    T[] Load<T>(string name) => JsonSerializer.Deserialize<T[]>(File.ReadAllBytes(Path.Combine(directory,name+".json")),json)!;
+    var catalog = HarnessProjectCatalog.WithDataFlow(Load<HarnessProject>("manifest"),Load<HarnessTaskEvaluation>("tool-history"),Load<HarnessProjectWitness>("links"));
+    if (File.Exists(Path.Combine(directory,"recovery-training.json")))
+    {
+        catalog=catalog.WithRecoveryHistory(Load<HarnessTaskEvaluation>("recovery-training"));
+        foreach(var p in Load<HarnessProject>("manifest"))
+        {
+            if (p.OpenVerifier != null)
+            {
+                Console.WriteLine($"{p.Id} {p.Tests.Length} private, {catalog.DerivedCount(p.Id)} differential");
+                continue;
+            }
+            var graph=HarnessRecoveryGraph.Learn(p.Examples) ?? throw new InvalidDataException(p.Id);
+            var draft=graph.Draft(p) ?? throw new InvalidDataException(p.Id);
+            Console.WriteLine($"{p.Id} {graph.Identity} {draft.Count}");
+        }
+    }
+    Console.WriteLine(catalog.Digest);
+    return;
+}
+if (args is ["project-preflight",var manifestPath])
+{
+    var tasks = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(manifestPath))!;
+    var catalog = new HarnessProjectCatalog(tasks);
+    foreach (var task in tasks)
+        Console.WriteLine($"{task.Id}: {task.Files.Count} modules, {task.Tests.Length} private, {catalog.DerivedCount(task.Id)} derived");
+    Console.WriteLine(catalog.Digest);
+    return;
+}
+if (args is ["project-receipt",var inputManifest,var projectId,var executionPath,var submissionPath])
+{
+    static string Sha(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s)));
+    var project = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(inputManifest))!.Single(p=>p.Id==projectId);
+    var submitted = JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllBytes(submissionPath))!;
+    var execution = JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(executionPath));
+    var trace = execution.GetProperty("score").GetProperty("executionEvidence").GetProperty("trace");
+    var call = trace.GetProperty("calls").EnumerateArray().Last();
+    var receipt = JsonSerializer.Serialize(new
+    {
+        project = project.Id,
+        changes = project.Files.Select(f => new {file=f.Key,before=Sha(f.Value),after=Sha(submitted[f.Key]),source=submitted[f.Key]})
+    });
+    var output = execution.GetProperty("output").GetString()!;
+    if (submitted.Count!=project.Files.Count || call.GetProperty("toolId").GetString()!="submit_project" ||
+        call.GetProperty("outcome").GetInt32()!=0 || call.GetProperty("contentHash").GetString()!=Sha(receipt) ||
+        trace.GetProperty("outputHash").GetString()!=Sha(output)) throw new InvalidDataException("Receipt integrity mismatch.");
+    Console.WriteLine($"Verified submit_project SHA256 {Sha(receipt)}. Final output matches: {receipt==output}");
+    return;
+}
+if (args is ["project-review",var casesPath,var sourcesDirectory])
+{
+    var projects = JsonSerializer.Deserialize<HarnessProject[]>(File.ReadAllBytes(casesPath))!;
+    var catalog = new HarnessProjectCatalog(projects);
+    var allPassed = true;
+    foreach (var project in projects)
+    {
+        var submittedModules = JsonSerializer.Deserialize<Dictionary<string,string>>(
+            File.ReadAllBytes(Path.Combine(sourcesDirectory,project.Id+".json")))!;
+        var passed = catalog.CountPassed(project.Id,submittedModules);
+        var total = project.Examples.Length+project.Tests.Length+catalog.DerivedCount(project.Id);
+        Console.WriteLine($"{project.Id} {passed}/{total}");
+        allPassed &= passed == total;
+    }
+    if (!allPassed) Environment.ExitCode=1;
+    return;
+}
+if (args is ["project-flow-drill",var zipPath,var drillPath,var flowPath])
+{
+    var recoveryPath=Path.Combine(flowPath,"recovery-training.json");
+    await JsonRollback.Run(zipPath, drillPath, Path.Combine(flowPath,"manifest.json"),true,
+        Path.Combine(flowPath,"tool-history.json"),Path.Combine(flowPath,"links.json"),File.Exists(recoveryPath)?recoveryPath:null);
+    return;
+}
+if (args is ["project-rollback-drill",var traceBackup,var traceRoot,var traceManifest,var traceHistory])
+{
+    await JsonRollback.Run(traceBackup,traceRoot,traceManifest,true,traceHistory);
+    return;
+}
+if (args is ["project-rollback-drill",var projectBackup,var projectRoot,var projectManifest])
+{
+    await JsonRollback.Run(projectBackup,projectRoot,projectManifest,true);
+    return;
+}
+if (args is ["edit-rollback-drill",var editBackup,var drillRoot,var manifestFile])
+{
+    await JsonRollback.Run(editBackup,drillRoot,manifestFile);
+    return;
+}
+if (args is ["json-rollback-drill",var backupFile,var freshDirectory])
+{
+    await JsonRollback.Run(backupFile,freshDirectory);
+    return;
+}
 if (args is ["service",var deployment,var phase])
 {
     if(phase.StartsWith("changelog",StringComparison.Ordinal)) await ChangelogAcceptance.Run(repo.FullName,deployment,phase);

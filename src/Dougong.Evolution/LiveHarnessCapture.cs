@@ -19,7 +19,11 @@ public sealed record HarnessLiveModelObservation(int Request, string? FinishReas
 }
 public sealed record HarnessLiveObservation(string Id, string SessionId, string TurnId, string ConfigurationId,
     AgentRunOutcome? NativeOutcome, bool EnumerationCompleted, bool Cancelled, decimal ElapsedSeconds,
-    IReadOnlyList<HarnessLiveModelObservation> ModelRequests);
+    IReadOnlyList<HarnessLiveModelObservation> ModelRequests)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public HarnessDailyFeedback? Daily { get; init; }
+}
 public interface IHarnessLiveObservationSink
 {
     Task RecordAsync(HarnessLiveObservation observation, CancellationToken cancellationToken);
@@ -35,6 +39,7 @@ public interface IHarnessLiveCheckpointSink : IHarnessLiveObservationSink
 public sealed class HarnessLiveCapture(IHarnessLiveObservationSink sink, string configurationId,
     TimeSpan minimumDuration, Action<string>? diagnostic = null)
 {
+    public bool EvaluateDailyTasks { get; init; }
     private readonly IHarnessLiveObservationSink _sink = sink ?? throw new ArgumentNullException(nameof(sink));
     private readonly string _configurationId = configurationId;
     private readonly TimeSpan _minimumDuration = minimumDuration;
@@ -70,6 +75,7 @@ public sealed class HarnessLiveCapture(IHarnessLiveObservationSink sink, string 
     {
         public async IAsyncEnumerable<AgentEvent> RunAsync(AgentRunRequest request, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
+            DailyEvaluator? daily = owner.EvaluateDailyTasks ? new() : null;
             var scope = new Scope { SessionId = request.SessionId, TurnId = request.TurnId };
             var clock = Stopwatch.StartNew(); bool completed = false; AgentRunOutcome? outcome = null;
             try
@@ -85,6 +91,8 @@ public sealed class HarnessLiveCapture(IHarnessLiveObservationSink sink, string 
                     if (!moved) break;
                     var evt = iterator.Current;
                     if (evt is AgentEvent.RunFinished finished) outcome = finished.Outcome;
+                    try { daily?.Observe(evt); }
+                    catch (Exception ex) { daily = null; owner.Warn(ex); }
                     yield return evt;
                 }
                 completed = true;
@@ -98,9 +106,15 @@ public sealed class HarnessLiveCapture(IHarnessLiveObservationSink sink, string 
                     try
                     {
                         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                        await owner._sink.RecordAsync(new(scope.Id, request.SessionId, request.TurnId,
+                        var final = new HarnessLiveObservation(scope.Id, request.SessionId, request.TurnId,
                             owner._configurationId, outcome, completed, cancellationToken.IsCancellationRequested,
-                            (decimal)clock.Elapsed.TotalSeconds, requests), limit.Token).ConfigureAwait(false);
+                            (decimal)clock.Elapsed.TotalSeconds, requests);
+                        if (daily != null)
+                        {
+                            try { final = final with { Daily = daily.Finish(request, final) }; }
+                            catch (Exception ex) { owner.Warn(ex); }
+                        }
+                        await owner._sink.RecordAsync(final, limit.Token).ConfigureAwait(false);
                     }
                     catch (Exception ex) { owner.Warn(ex); } // Capture failure cannot turn a real user task into a success or failure.
                 }

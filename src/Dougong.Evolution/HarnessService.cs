@@ -12,6 +12,10 @@ public sealed record HarnessServiceOptions(string Directory, string Configuratio
     HarnessBundle Baseline, HarnessCalibration Calibration, string? LosslessTool = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
+    internal HarnessProjectCatalog? Projects { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal HarnessEditCatalog? Edits { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<HarnessComparison> Comparisons { get; init; } = [];
 }
 
@@ -99,6 +103,7 @@ public sealed class HarnessService
         contract.Rubric.Calibrate(options.Calibration);
         var names = contract.Rubric.Grade(options.Calibration.Reference, options.Calibration.Reference, "setup").Select(c => c.Name).ToList();
         if (options.LosslessTool != null) names.Add("source");
+        if (options.Projects != null) names.Add("behavior");
         if (checks.Except(names).Any()) throw new InvalidDataException("Generated evaluator lacks mandatory checks.");
         if (!File.Exists(path)) await HarnessFiles.Publish(path, contract, ct);
         var store = new HarnessBundleStore(Path.Combine(root, "store"));
@@ -120,11 +125,13 @@ public sealed class HarnessService
         return item;
     }
 
-    private async Task<string> Register(HarnessExample item, bool reserved, CancellationToken ct)
+    private async Task<string> Register(HarnessExample item, bool reserved, CancellationToken ct, bool transfer = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(item.Key); ArgumentException.ThrowIfNullOrWhiteSpace(item.Prompt);
         if (item.Prompt.Length > 16384 || item.Key.Length > 256 || item.Reference.Length > 524288) throw new ArgumentException("Example exceeds limits.");
         if (!contract.Rubric.Grade(item.Reference, item.Reference, "input").All(c => c.Passed)) throw new InvalidDataException();
+        if (options.Projects != null) _ = options.Projects.Start(item);
+        if (options.Edits != null) _ = options.Edits.Start(item);
         var id = Hash(item.Key);
         using var lease = await HarnessFiles.Lock(Path.Combine(Root, "examples.lock"), ct);
         var entry = new Entry(item, reserved);
@@ -144,8 +151,43 @@ public sealed class HarnessService
         foreach (var token in markers) await HarnessFiles.Publish(Path.Combine(Root, "seen", token), id, ct);
         await HarnessFiles.Publish(Path.Combine(Root, "digests", id + ".json"), Digest(entry), ct);
         await HarnessFiles.Publish(FileFor(id), entry, ct);
-        if (reserved) await HarnessFiles.Publish(Path.Combine(Root, "reserved", id + ".json"), id, ct);
+        if (reserved && !transfer) await HarnessFiles.Publish(Path.Combine(Root, "reserved", id + ".json"), id, ct);
         return id;
+    }
+
+    /// <summary>Compare the original and promoted snapshots once on new project domains.
+    /// Fresh examples are permanently reserved, never added to the monitoring or optimization pool.</summary>
+    public async Task<HarnessEvolutionResult> EvaluateProjectTransferAsync(string parentRun,
+        IReadOnlyDictionary<string,string> projectDomains, CancellationToken ct = default)
+    {
+        var catalog = options.Projects ?? throw new InvalidOperationException("Project catalog required.");
+        var domains = new Dictionary<string,string>(projectDomains, StringComparer.Ordinal);
+        if (domains.Count is < 2 or > 12 || domains.Values.Distinct().Count() < 2 || domains.ContainsValue("development"))
+            throw new ArgumentException("Supply 2-12 new projects covering at least two distinct domains.");
+        foreach (var domain in domains.Values) HarnessBundleRules.CheckName(domain);
+        var journal = await store.ReadRunJournalAsync(parentRun, ct);
+        var previous = journal.GetProperty("result").Deserialize<HarnessEvolutionResult>(Json);
+        var active = await ActiveAsync(ct);
+        if (journal.GetProperty("plan").GetProperty("evaluatorId").GetString() != contract.Digest ||
+            journal.GetProperty("parentRun").ValueKind != JsonValueKind.Null ||
+            previous?.Outcome != HarnessEvolutionOutcome.ValidatedCandidate || previous.Candidate == null ||
+            active?.Version != previous.Candidate || active.PreviousVersion != previous.Original)
+            throw new InvalidOperationException("Expected the original campaign of the active validated project.");
+        var items = domains.Keys.Select(catalog.Example).ToArray();
+        using var lease = await HarnessFiles.Lock(Path.Combine(Root,"transfer.lock"),ct);
+        if (items.Any(item=>File.Exists(FileFor(Hash(item.Key)))))
+            throw new InvalidOperationException("Transfer inputs must be unused.");
+        var tasks = new List<HarnessEvaluationTask>();
+        var groups = new Dictionary<string,string>();
+        foreach (var pair in domains.Zip(items))
+        {
+            var id = await Register(pair.Second,true,ct,transfer:true);
+            tasks.Add(new(id,pair.Second.Prompt));
+            groups.Add(id,pair.First.Value);
+        }
+        var engine = new HarnessEvolutionEngine(store,new AutonomousHarnessPlanner(client,meter,"PLAN",[]),new Replay(this));
+        return await engine.EvaluateTransferAsync(parentRun,"development",Guid.NewGuid().ToString("N"),
+            contract.Digest,tasks,tasks.Select(t=>t.Id).ToArray(),groups,ct);
     }
 
     public async Task ReserveAsync(HarnessExample item, CancellationToken ct = default) => _ = await Register(item, true, ct);
@@ -194,10 +236,10 @@ public sealed class HarnessService
             Repeats = 1,
             MaximumRounds = 1,
             MaximumTaskExecutions = 24,
-            MaximumCampaignTokens = 3000000 - contract.Tokens,
+            MaximumCampaignTokens = 3000000 - contract.Tokens - (options.Projects?.AuthorTokens ?? 0),
             MaximumCampaignCost = null,
             Currency = "PLAN",
-            Timeout = TimeSpan.FromHours(1),
+            Timeout = TimeSpan.FromHours(1) - TimeSpan.FromSeconds((double)(options.Projects?.AuthorSeconds ?? 0)),
             Gates = new() { MinimumDevelopmentQualityGain = .05m, MaximumDurationRatio = 1.5m, MaximumTokenRatio = 1.25m, RequireCostMetrics = false }
         };
         var dest = Directory.CreateDirectory(Path.Combine(Root, "frozen", set)).FullName;
@@ -221,20 +263,87 @@ public sealed class HarnessService
         deadline.CancelAfter(TimeSpan.FromSeconds(420));
         var usage = new Meter(client, meter);
         var watch = Stopwatch.StartNew();
-        var run = await session.RunWorkflowAsync(new(session.Binding.SessionId, id, [], task.Prompt, 12), usage, tools(task.Key), approver,
-            authorizeOutput: r => options.LosslessTool != null && r.ToolId == options.LosslessTool, ct: deadline.Token).WaitAsync(deadline.Token);
-        watch.Stop();
+        var edit = options.Edits?.Start(task);
+        var project = options.Projects?.Start(task);
+        if (project != null) project.ReviewBeforeSubmit = HarnessWorkflowPolicy.Read(session.Bundle).EditSequence;
+        var run = await session.RunWorkflowAsync(new(session.Binding.SessionId, id, [], task.Prompt, 12), usage, project?.Tools ?? edit?.Tools ?? tools(task.Key), approver,
+            authorizeOutput: r => options.LosslessTool != null && r.ToolId == options.LosslessTool && (project == null || project.Receipt != null && r.Result?.Content.GetRawText() == project.Receipt)
+                && (edit == null || edit.Verified && r.Result?.Content.GetRawText() == task.Reference), ct: deadline.Token).WaitAsync(deadline.Token);
         var trace = run.Trace;
-        var checks = contract.Rubric.Grade(task.Reference, run.Output, id).ToList();
-        if (options.LosslessTool is { } tool)
+        var checks = contract.Rubric.Grade(project?.Receipt ?? task.Reference, run.Output, id).ToList();
+        int? behaviorPassed = null;
+        if (project != null)
+        {
+            var valid = project.Receipt is { } receipt && trace.Calls.Count >= 2 &&
+                trace.Calls.All(c=>c.Outcome==ToolCallOutcome.Succeeded) &&
+                trace.Calls[0].ToolId==HarnessProjectCatalog.Read && trace.Calls[^1].ToolId==HarnessProjectCatalog.Stage &&
+                trace.Calls[^1].ContentHash==Hash(receipt);
+            if (valid)
+            {
+                var file = Path.Combine(Root,"projects",id+".json");
+                await HarnessFiles.Publish(file,project.Submitted!,deadline.Token);
+                var saved = await Read<Dictionary<string,string>>(file,deadline.Token);
+                valid = saved.SequenceEqual(project.Submitted!);
+                if (valid) behaviorPassed = project.Check(deadline.Token);
+            }
+            checks.Add(new("source",valid,id));
+            checks.Add(new("behavior",valid && behaviorPassed==project.Count,id));
+            if(options.Projects?.Protocol is {} protocol)
+            {
+                bool verified=valid && protocol.Verify(trace,Hash(project.Receipt!),project.Rejections);
+                checks.Add(new("tool-path",verified,id));
+                await HarnessFiles.Publish(Path.Combine(Root,"tool-paths",id+".json"),
+                    new {protocol.Digest,protocol.Steps,project.Rejections,verified},deadline.Token);
+            }
+            if (options.Projects?.Dependencies is { } dependencies)
+            {
+                bool linked = valid && project.Linked(dependencies, trace);
+                checks.Add(new("tool-data",linked,id));
+                await HarnessFiles.Publish(Path.Combine(Root,"tool-data",id+".json"),
+                    new {dependencies.Digest,dependencies.Links,linked},deadline.Token);
+            }
+            if (options.Projects?.Recovery is { } recovery)
+            {
+                var decision = recovery.Diagnose(trace,project.Rejections,valid ? Hash(project.Receipt!) : null);
+                checks.Add(new("recovery",decision.MayDeliver && decision.FirstDivergence == null,id));
+                await HarnessFiles.Publish(Path.Combine(Root,"recovery",id+".json"),
+                    new { recovery.Digest, decision },deadline.Token);
+            }
+            if (project.Generated.Count > 0)
+            {
+                checks.Add(new("boundary",valid && project.BoundaryPassed==project.Generated.Count,id));
+                await HarnessFiles.Publish(Path.Combine(Root,"boundaries",id+".json"),
+                    new {project.Generated,project.Discovered,project.Faults,project.DraftDigest,project.DraftMatched,project.CorrectedAttempts,project.BoundaryPassed,project.ReviewBeforeSubmit,project.Decisions},deadline.Token);
+            }
+        }
+        else if (edit != null)
+        {
+            var valid = edit.Verified && trace.Calls.Count >= 2 &&
+                trace.Calls.All(c => c.Outcome == ToolCallOutcome.Succeeded) &&
+                trace.Calls[0].ToolId == HarnessEditCatalog.Read &&
+                trace.Calls[^1].ToolId == HarnessEditCatalog.Stage && trace.Calls[^1].ContentHash == Hash(task.Reference);
+            if (valid)
+            {
+                var folder = Directory.CreateDirectory(Path.Combine(Root,"patches")).FullName;
+                var file = Path.Combine(folder,id+".cs");
+                await HarnessFiles.WriteNew(file,Encoding.UTF8.GetBytes(edit.Staged!),ct);
+                valid = (await File.ReadAllBytesAsync(file,ct)).AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(edit.Staged!));
+            }
+            checks.Add(new("source",valid,id));
+        }
+        else if (options.LosslessTool is { } tool)
             checks.Add(new("source", trace.Calls is [var call] && call.ToolId == tool &&
                 call.Outcome == ToolCallOutcome.Succeeded && call.ContentHash == Hash(task.Reference), id));
+        watch.Stop();
         var measured = usage.Requests > 0 && usage.Requests == trace.Requests && usage.Bills.Count == trace.Requests;
         var complete = measured && !usage.Truncated && trace.Outcome == AgentRunOutcome.Completed;
         var pass = complete && session.AcceptCompletion(trace.Outcome, checks);
+        var fenced = complete && contract.Rubric.RequireJson && !checks.All(c => c.Passed) &&
+            HarnessJsonTasks.Unwrap(run.NativeText) is { } body &&
+            contract.Rubric.Grade(task.Reference, body, id).All(c => c.Passed);
         var score = new HarnessTaskEvaluation(complete, pass, checks, new(pass ? 1 : 0, (decimal)watch.Elapsed.TotalSeconds,
             new(measured ? usage.Bills.Sum() : null, null, "PLAN")), string.Join(", ", checks.Where(c => !c.Passed).Select(c => c.Name + " failed")) + (pass ? "" : " Goal: " + options.Goal), id)
-        { ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated }, Json) };
+        { ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated, verifiedJsonFence = fenced, isolatedEdit = edit != null, rejectedEdits = edit?.Rejections ?? project?.Rejections, projectTask = project != null, openVerifier = project?.IsOpen == true, behaviorPassed, behaviorTotal = project?.Count, boundaryTotal=project?.Generated.Count, boundaryPassed=project?.BoundaryPassed }, Json) };
         await HarnessFiles.Publish(Path.Combine(Root, "executions", id + ".json"), new { run.Output, session.Binding, score }, ct);
         return new(run.Output, score, session.Binding, false);
     }

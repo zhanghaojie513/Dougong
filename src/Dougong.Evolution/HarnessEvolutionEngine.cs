@@ -235,6 +235,7 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             if (next.Result.Metrics!.Quality < old.Result.Metrics!.Quality) reasons.Add("quality-regression:" + old.TaskId);
         }
         var a = original.Select(t => t.Result.Metrics!).ToArray(); var b = candidate.Select(t => t.Result.Metrics!).ToArray();
+        if (!OpenCodeGain(original,candidate,gain)) reasons.Add("insufficient-private-code-gain");
         if (b.Average(m => m.Quality) < a.Average(m => m.Quality) + gain) reasons.Add("insufficient-quality-gain");
         if (b.Sum(m => m.ElapsedSeconds) > a.Sum(m => m.ElapsedSeconds) * policy.MaximumDurationRatio) reasons.Add("duration-ratio-exceeded");
         if (a.Concat(b).Any(m => m.Usage.Currency != currency || m.Usage.Tokens is null || policy.RequireCostMetrics && m.Usage.Cost is null)) reasons.Add("missing-resource-metrics");
@@ -244,6 +245,17 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             if (policy.RequireCostMetrics && b.Sum(m => m.Usage.Cost!.Value) > a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio) reasons.Add("cost-ratio-exceeded");
         }
         return reasons.Count == 0 ? "quality-and-resource-gates-passed" : string.Join(";", reasons);
+    }
+
+    // A better receipt alone cannot promote an open programming campaign.
+    private static bool OpenCodeGain(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, decimal gain)
+    {
+        static bool Open(Trial t) => t.Result.ExecutionEvidence is { ValueKind: JsonValueKind.Object } e &&
+            e.TryGetProperty("openVerifier", out var marker) && marker.ValueKind == JsonValueKind.True;
+        static bool Correct(Trial t) => t.Result.Checks.Any(c => c.Name == "behavior" && c.Passed);
+        if (!original.Any(Open) && !candidate.Any(Open)) return true;
+        return original.All(Open) && candidate.All(Open) &&
+            candidate.Count(Correct) >= original.Count(Correct) + gain * original.Count;
     }
 
     private static bool Gate(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain, bool requireResourceGain = false)
@@ -261,7 +273,7 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             || a.Sum(m => m.Usage.Tokens!.Value) > 0 && b.Sum(m => m.Usage.Tokens!.Value) <= a.Sum(m => m.Usage.Tokens!.Value) * (1 - policy.MinimumResourceReduction)
             || policy.RequireCostMetrics && a.Sum(m => m.Usage.Cost!.Value) > 0 && b.Sum(m => m.Usage.Cost!.Value) <= a.Sum(m => m.Usage.Cost!.Value) * (1 - policy.MinimumResourceReduction)
             || a.Sum(m => m.ElapsedSeconds) > 0 && b.Sum(m => m.ElapsedSeconds) <= a.Sum(m => m.ElapsedSeconds) * (1 - policy.MinimumResourceReduction);
-        return resourceGain && b.Average(m => m.Quality) >= a.Average(m => m.Quality) + gain
+        return resourceGain && OpenCodeGain(original,candidate,gain) && b.Average(m => m.Quality) >= a.Average(m => m.Quality) + gain
             && b.Sum(m => m.ElapsedSeconds) <= a.Sum(m => m.ElapsedSeconds) * policy.MaximumDurationRatio
             && b.Sum(m => m.Usage.Tokens!.Value) <= a.Sum(m => m.Usage.Tokens!.Value) * policy.MaximumTokenRatio
             && (!policy.RequireCostMetrics || b.Sum(m => m.Usage.Cost!.Value) <= a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio);

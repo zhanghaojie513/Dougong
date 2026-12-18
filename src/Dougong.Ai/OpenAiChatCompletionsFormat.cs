@@ -160,7 +160,8 @@ public sealed class OpenAiChatCompletionsFormat : IChatWireFormat
                     {
                         InputTokenCount = ReadLong(usage, "prompt_tokens"),
                         OutputTokenCount = ReadLong(usage, "completion_tokens"),
-                        TotalTokenCount = ReadLong(usage, "total_tokens"),
+                        TotalTokenCount = WireTokenTotal.Resolve(ReadLong(usage, "total_tokens"),
+                            ReadLong(usage, "prompt_tokens"), ReadLong(usage, "completion_tokens")),
                     };
                 }
 

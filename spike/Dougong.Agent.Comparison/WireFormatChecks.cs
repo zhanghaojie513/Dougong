@@ -183,6 +183,14 @@ public static class WireFormatChecks
     // Anthropic：只有 message_delta.stop_reason 才是终结；content_block_delta 不是。
     private static async Task<string?> AnthropicTerminalAsync()
     {
+        var bill = new AnthropicMessagesFormat().CreateDecoder();
+        bill.Decode("""{"type":"message_start","message":{"usage":{"input_tokens":12,"output_tokens":1,"cache_read_input_tokens":20,"cache_creation_input_tokens":8}}}""", []);
+        if (bill.Usage?.TotalTokenCount != null) return "start snapshot is provisional";
+        bill.Decode("""{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":7}}""", []);
+        if (bill.Usage?.TotalTokenCount != 47) return "cache or cumulative output double counted";
+        var missing = new AnthropicMessagesFormat().CreateDecoder();
+        missing.Decode("""{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":7}}""", []);
+        if (missing.Usage?.TotalTokenCount != null) return "missing input was estimated";
         var decoder = new AnthropicMessagesFormat().CreateDecoder();
         var updates = new List<ChatResponseUpdate>();
 

@@ -229,9 +229,10 @@ public sealed class OpenAiResponsesFormat : IChatWireFormat
             ? null
             : new UsageDetails
             {
-                InputTokenCount = usage["input_tokens"]?.GetValue<long>() ?? 0,
-                OutputTokenCount = usage["output_tokens"]?.GetValue<long>() ?? 0,
-                TotalTokenCount = usage["total_tokens"]?.GetValue<long>() ?? 0,
+                InputTokenCount = usage["input_tokens"]?.GetValue<long>(),
+                OutputTokenCount = usage["output_tokens"]?.GetValue<long>(),
+                TotalTokenCount = WireTokenTotal.Resolve(usage["total_tokens"]?.GetValue<long>(),
+                    usage["input_tokens"]?.GetValue<long>(), usage["output_tokens"]?.GetValue<long>()),
             };
     }
 }

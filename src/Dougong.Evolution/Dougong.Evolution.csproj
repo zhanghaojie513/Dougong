@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="README.md" Pack="true" PackagePath="/evolution-readme.md" />
+    <PackageReference Include="Jint" />
     <ProjectReference Include="../Dougong.Agent/Dougong.Agent.csproj" />
   </ItemGroup>
 </Project>

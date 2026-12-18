@@ -19,6 +19,18 @@
 
 ---
 
+## [0.2.0-alpha.8] — 2026-12-18
+
+### Added
+
+- Dougong.Evolution 新增日常任务反馈、隔离编辑和 JavaScript 项目评测，支持工具依赖验证、多跳路径诊断和提交失败恢复。
+- 新增 HarnessOpenVerifier 和 HarnessProjectCatalog.RepairAsync，使用宿主参考实现校验模型生成的测试输入，独立复核修复建议。此功能依赖 Jint 4.18.2。
+- 开放编程任务的质量晋级要求独立行为检查也有增益。测试生成的用量和时间计入预算。
+
+### Fixed
+
+- Dougong.Ai 改进 Anthropic Messages、OpenAI Chat Completions 和 Responses 流式用量统计，减少总 token 数缺失。
+
 ## [0.2.0-alpha.7] — 2026-12-16
 
 ### Added

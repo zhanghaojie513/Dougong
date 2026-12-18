@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.7-orange?style=flat-square" alt="Version 0.2.0-alpha.7"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.8-orange?style=flat-square" alt="Version 0.2.0-alpha.8"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -43,11 +43,11 @@
 
 ## 当前状态
 
-目标框架 `net11.0`，当前版本 `0.2.0-alpha.7`，**预发布版本**，已可从 nuget.org 安装。
+目标框架 `net11.0`，当前版本 `0.2.0-alpha.8`，**预发布版本**。
 四条设计承诺（可组合、完整生命周期、故障可解释、真实可用）均已达成，
 见 [设计承诺](docs/goal.md)。
 
-**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **374 项测试**）、15 个样例与探针工程、
+**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **464 项测试**）、15 个样例与探针工程、
 **45 个确定性自检套件**（不需网络与 API Key）。
 
 **已验证的关键能力**：
@@ -152,7 +152,7 @@ Dougong 关注的是 Agent 的**承托层**，而不是某一个模型或某一�
 **从 nuget.org 安装当前版本**：
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.7
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.8
 dougong --doctor      # 先确认环境，它会逐项检查并给出下一步
 dougong               # 开始对话（需要配置模型）
 ```
