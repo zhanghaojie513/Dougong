@@ -25,10 +25,7 @@
 </p>
 
 > [!WARNING]
-> **早期开发中，暂不建议依赖。** M0–M3 已完成，四条完成判据均已达成，但版本仍是 `0.x`，
-> **不承诺向后兼容**：公开 API 的每一次变更都会被 ApiCompat 自动检出并记入
-> [CHANGELOG](CHANGELOG.md)，规则见[兼容策略](docs/compat-policy.md)。
-> 适合阅读、试用与写插件；生产依赖请等 `1.0`。
+> **当前为预发布版本。** `0.x` 期间不承诺向后兼容。升级前请阅读[更新日志](CHANGELOG.md)和[兼容策略](docs/compat-policy.md)。
 
 > **Dougong** 借鉴 DeepSeek Harness（dsh）的 “Everything is a Plugin” 思想，为 .NET 生态构建独立的 Agent Harness SDK。项目借鉴架构思想，不移植代码，也不是 DeepSeek 官方项目。
 
@@ -43,12 +40,10 @@
 
 ## 当前状态
 
-目标框架 `net11.0`，当前版本 `0.2.0-alpha.8`，**预发布版本**。
-四条设计承诺（可组合、完整生命周期、故障可解释、真实可用）均已达成，
-见 [设计承诺](docs/goal.md)。
+**[0.2.0-alpha.8](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8) 已于 2026-12-18 发布至 NuGet**，目标框架为 `net11.0`。本次发布包含 8 个 SDK 库和 1 个 CLI 工具，9 个包均已通过发布后校验。
 
-**规模**：8 个 SDK 产品库工程、2 个测试工程（运行器合计 **464 项测试**）、15 个样例与探针工程、
-**45 个确定性自检套件**（不需网络与 API Key）。
+- [本次构建](https://github.com/zhanghaojie513/Dougong/actions/runs/50239673480)在 Windows 和 Ubuntu 上通过，覆盖 **464 项测试**和 **84 套自检**。
+- [更新日志](CHANGELOG.md)记录了 Auto Harness 的差分验证与代码修复能力，以及三种模型协议的流式 token 统计修复。
 
 **已验证的关键能力**：
 
@@ -70,7 +65,7 @@
   `--report` 诊断信息包（不含密钥与对话内容）、`DOUGONG_LOG` 分级日志；
   终端按能力分三档（富/窄/纯文本），后两档只在真终端启用底部活动行与状态栏，
   被重定向时输出与无此特性时逐字节相同
-- **Evolution**：可选 Auto Harness，按真实执行证据诊断、规划、配对评测并在隔离保留集通过后原子晋级；新增包首版尚在 ApiCompat 基线建立前。参见[统一持续进化服务](docs/harness-service.md)和[CLI 包清单导出与持续监控](docs/cli-package-harness.md)
+- **Evolution** 提供可选的 [Auto Harness](#auto-harness)，支持反馈采集、配对评测、隔离晋级和回滚。
 
 **L1 偏好记忆层**（`design.md:236` 的 M2 范围项）已实现并验证：
 白名单硬编码、审批绑定内容哈希、可撤销、跨工作区不传播。
@@ -78,11 +73,21 @@
 **偏好遵循率提升 60%–90%（中位数 80%）**——该结论仅适用于被测模型与任务集，
 完整实验记录属于内部材料。
 
-**项目决策记忆（开发中）**提供来源引用、原文摘录、候选审核、修订历史与工作区隔离检索。参见 [项目决策记忆](docs/project-decision-memory.md)。
+**项目决策记忆**提供来源引用、原文摘录、候选审核、修订历史与工作区隔离检索。参见 [项目决策记忆](docs/project-decision-memory.md)。
 
 **尚未做**：`Dougong.Telemetry`（OTel 导出）、断电级持久化验证、
 ACP Registry 上架（仓库已开源，剩认证方式一条：Registry 只接受 OAuth 或终端交互认证，
 而本项目只有环境变量认证）。
+
+## Auto Harness
+
+通过 [Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8)，宿主可以用真实任务的反馈改进 Agent 的提示词、工具选择、上下文策略和完成检查。`HarnessService` 负责在同一批任务上比较原版与候选。候选通过质量、资源和独立保留集检查后，宿主才可按策略激活新版本。已有会话继续使用原版本。
+
+**开放式编程验证**是本版新增能力。模型根据需求和公开示例编写测试输入生成器，SDK 用宿主提供的参考实现计算预期结果，再根据差异提出修复。当前支持单文件、接收一个 JSON 参数的同步 JavaScript 函数。修复建议不会直接覆盖工作区。
+
+在 10 道 Exercism 开发题中，原版通过 119/150 条官方用例，候选通过 138/150 条，未提交按零分计。双方均有效提交的 8 题从 113/118 提高到 117/118。**候选在转置题上未能提交，触发退步检查，保留原版。** 本轮没有进入保留集或跨业务验收。
+
+[接入 HarnessService](docs/harness-service.md) · [验证方法与结果](docs/auto-harness.md) · [CLI 持续监控](docs/cli-package-harness.md)
 
 ## 为什么是 Dougong
 
@@ -144,7 +149,8 @@ Dougong 关注的是 Agent 的**承托层**，而不是某一个模型或某一�
 | `Dougong.Acp` | ACP Agent 端（按行分帧 JSON-RPC over stdio）、审批、`ask_user`、`plan` | **完成**（ApiCompat 保护） |
 | `Dougong.Hosting` | 宿主装配：内核接线、租约适配、服务解析。CLI 与 Desktop 共用 | **完成**（ApiCompat 保护） |
 | `Dougong.Cli` | 参考宿主：REPL + `--acp` + `--doctor` + `--report` | **完成**（工具，非库，不在 ApiCompat 范围） |
-| `Dougong.Evolution` | 反馈驱动 Auto Harness、能力包评测与隔离晋级 | **首版**（新包，待建立 ApiCompat 基线） |
+| `Dougong.HostProtocol` | 宿主与运行时之间的会话、回合、审批和引擎状态契约 | **完成**（ApiCompat 保护） |
+| `Dougong.Evolution` | Auto Harness、差分验证、修复建议与隔离晋级 | 已发布，尚未建立 ApiCompat 基线 |
 | `Dougong.Telemetry` | OpenTelemetry 桥接 | 未开始（指标已用 BCL `Meter` 暴露，缺 exporter） |
 
 ## 安装
@@ -172,19 +178,12 @@ dougong --version     # 确认升到了哪个版本
 > `dotnet tool update` 默认只在**稳定版**里挑；稳定版列表为空，于是说找不到。
 > 详见 [从零开始 §0.2](docs/getting-started.md)。
 
-> `0.2.0-alpha.1` 的命令功能是完整的（`--doctor`、`--report`、`--help`、REPL、
-> `--acp` 都实测过，行为由 46 个自检套件钉住），但**终端呈现与提示文案仍在打磨**，
-> 后续版本会变。
-
-**作为库用**（在 .NET 工程里引用）：
+**作为库使用**，在 .NET 11 项目中按需选择包。以下命令安装 Agent 运行时、模型连接器和可选的 Auto Harness。
 
 ```bash
-dotnet add package Dougong.Agent     # 运行能力：循环、工具派发、会话、压缩
-dotnet add package Dougong.Hosting   # 接内核：插件注册、租约适配（CLI/Desktop 都该用）
-dotnet add package Dougong.Ai        # 模型连接（三种线协议）
-dotnet add package Dougong.Mcp       # MCP 工具桥接
-dotnet add package Dougong.Acp       # ACP Agent 端
-dotnet add package Dougong.Kernel    # 插件内核（通常由 Hosting 带入）
+dotnet add package Dougong.Agent --version 0.2.0-alpha.8
+dotnet add package Dougong.Ai --version 0.2.0-alpha.8
+dotnet add package Dougong.Evolution --version 0.2.0-alpha.8
 ```
 
 20 行的最小嵌入示例见 [嵌入指南](docs/embedding-guide.md)。
@@ -215,9 +214,9 @@ dotnet test Dougong.slnx -c Release --no-build
 运行器，因此 `dotnet test` 走新体验，不需要 VSTest adapter。
 
 ```bash
-# 全部确定性自检套件（当前 46 套，不联网、不需要 API Key）
+# 运行 84 套自检。已发布版本可用 CI=true 跳过发布前版本占用检查
 # 脚本会先单独重建 spike——它不在 solution 里，全量构建不会重建它
-bash scripts/all-checks.sh
+CI=true bash scripts/all-checks.sh
 ```
 
 ### 打包与发布
@@ -237,9 +236,7 @@ dotnet pack Dougong.slnx -c Release --output ./artifacts/packages
 > 用户装到的是 nuget.org 上那个包——两者是不同的判断对象。
 > 本项目吃过一次教训：包是从未提交的工作区打出来的，仓库与包对不上。
 
-> **兼容性**：项目处于 `0.x`，**不做向后兼容承诺**，但每条公开 API 变更都会被
-> ApiCompat 自动检出并记入 [CHANGELOG](CHANGELOG.md)。规则见
-> [兼容策略](docs/compat-policy.md)。
+> 7 个库已有 ApiCompat 基线。CLI 是工具包，Evolution 尚未建立基线。升级前请查看[兼容策略](docs/compat-policy.md)。
 
 ## 写第一个插件
 

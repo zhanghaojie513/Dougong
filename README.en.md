@@ -25,11 +25,7 @@
 </p>
 
 > [!WARNING]
-> **Early development — do not depend on this yet.** M0–M3 are complete and all four completion
-> criteria are met, but the version is still `0.x` with **no backward-compatibility promise**:
-> every public API change is caught by ApiCompat and recorded in the
-> [CHANGELOG](CHANGELOG.md). Rules: [compatibility policy](docs/compat-policy.md).
-> Good for reading, trying out and writing plugins; wait for `1.0` before production use.
+> **Prerelease.** Backward compatibility is not guaranteed during `0.x`. Review the [changelog](CHANGELOG.md) and [compatibility policy](docs/compat-policy.md) before upgrading.
 
 > **Dougong** borrows the "Everything is a Plugin" idea from DeepSeek Harness (dsh) to build an independent Agent Harness SDK for the .NET ecosystem. It borrows architectural ideas only — no code is ported, and this is not an official DeepSeek project.
 
@@ -50,12 +46,10 @@ organised into action through clear connections.
 
 ## Current Status
 
-Targeting `net11.0`, version `0.2.0-alpha.8`, **prerelease**.
-All four design commitments — composability, lifecycle integrity, explainable failure,
-actually usable — are met; see [design commitments](docs/goal.md).
+**[0.2.0-alpha.8](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8) was published to NuGet on December 18, 2026.** All nine packages targeting `net11.0` passed post-release verification, including eight SDK libraries and one CLI tool.
 
-**Scale**: 8 SDK product libraries, 2 test projects (**464 tests**), 15 sample/probe projects,
-**45 deterministic self-check suites** (no network, no API key required).
+- The [release build](https://github.com/zhanghaojie513/Dougong/actions/runs/50239673480) passed on Windows and Ubuntu with **464 tests** and **84 self-check suites**.
+- The [changelog](CHANGELOG.md) covers differential verification, code repair and fixes to streaming token accounting across three model protocols.
 
 **Verified capabilities**:
 
@@ -74,7 +68,7 @@ actually usable — are met; see [design commitments](docs/goal.md).
   dialect differences contained in `WireCompat`, usage accounting
 - **Mcp** — remote tool bridging and change detection (annotations are not authorization)
 - **Acp** — agent side (line-delimited JSON-RPC), approval, `ask_user` and `plan`
-- **Evolution** — optional feedback-driven Auto Harness with measured evaluation and isolated promotion; first release, baseline not yet established
+- **Evolution** provides optional [Auto Harness](#auto-harness) support for feedback collection, paired evaluation, isolated promotion and rollback.
 - **Cli** — reference host, REPL and `--acp` modes; `--doctor` startup checks,
   `--report` diagnostic bundle (no keys, no conversation content), `DOUGONG_LOG` levels
 
@@ -88,6 +82,16 @@ record is internal material.
 ACP Registry listing (the repo is public; the remaining blocker is auth — the Registry only
 accepts OAuth or terminal-interactive auth, while this project has environment-variable auth
 only).
+
+## Auto Harness
+
+[Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8) uses task feedback to improve prompts, tool selection, context policies and completion checks. `HarnessService` compares the original and candidate on the same tasks. The host can activate a candidate under its promotion policy once it clears quality, resource and independent holdout checks. Existing sessions stay pinned to their original version.
+
+**Open programming tasks** now support differential testing. The model writes an input generator from the requirements and public examples. The SDK computes expected outputs using a host-provided reference implementation and uses discrepancies to propose repairs. This mode currently supports single-file synchronous JavaScript functions with one JSON argument. Proposals leave the workspace unchanged.
+
+Across 10 Exercism development tasks, the original passed 119/150 official cases and the candidate passed 138/150. Missing submissions scored zero. On the eight tasks with valid submissions from both versions, scores rose from 113/118 to 117/118. **The candidate failed to submit the transpose task, so the regression check kept the original active.** The run stopped before holdout and cross-domain evaluation.
+
+[Integrate HarnessService](docs/harness-service.md) · [Evaluation and results](docs/auto-harness.md) · [CLI monitoring](docs/cli-package-harness.md)
 
 ## Why Dougong
 
@@ -148,7 +152,8 @@ Dougong focuses on the **supporting layer** for agents — not on any particular
 | `Dougong.Acp` | ACP agent endpoint (line-framed JSON-RPC over stdio), approval, `ask_user`, `plan` | **Complete** (ApiCompat-guarded) |
 | `Dougong.Hosting` | Host assembly: kernel wiring, lease adapters, service resolution. Shared by CLI and Desktop | **Complete** (ApiCompat-guarded) |
 | `Dougong.Cli` | Headless reference host: REPL + `--acp` + `--doctor` + `--report` | **Complete** (tool, not a library) |
-| `Dougong.Evolution` | Feedback-driven Auto Harness, capability evaluation and isolated promotion | **First release** (baseline not yet established) |
+| `Dougong.HostProtocol` | Host contracts for sessions, turns, approvals and engine state | **Complete** (ApiCompat-guarded) |
+| `Dougong.Evolution` | Auto Harness, differential verification, repair proposals and isolated promotion | Published, ApiCompat baseline pending |
 | `Dougong.Telemetry` | OpenTelemetry bridge | Not started (metrics already exposed via BCL `Meter`) |
 
 ## Install
@@ -177,19 +182,12 @@ dougong --version     # confirm which version you landed on
 > versions by default; the stable list is empty, hence "not found".
 > See [Getting started §0.2](docs/getting-started.md) (in Chinese).
 
-> In `0.2.0-alpha.1` the command surface is complete (`--doctor`, `--report`, `--help`,
-> REPL, `--acp` are all exercised, behavior pinned by 46 self-check suites), but the
-> **terminal presentation and wording are still being polished**.
-
-**As a library**:
+**As a library**, install the packages you need in a .NET 11 project. This example includes the runtime, model connectors and optional Auto Harness.
 
 ```bash
-dotnet add package Dougong.Agent     # runtime: loop, tool dispatch, sessions, compaction
-dotnet add package Dougong.Hosting   # kernel wiring: plugin registration, lease adapters
-dotnet add package Dougong.Ai        # model connections (three wire protocols)
-dotnet add package Dougong.Mcp       # MCP tool bridge
-dotnet add package Dougong.Acp       # ACP agent side
-dotnet add package Dougong.Kernel    # plugin kernel (usually pulled in by Hosting)
+dotnet add package Dougong.Agent --version 0.2.0-alpha.8
+dotnet add package Dougong.Ai --version 0.2.0-alpha.8
+dotnet add package Dougong.Evolution --version 0.2.0-alpha.8
 ```
 
 See the [embedding guide](docs/embedding-guide.md) for a 20-line minimal example.
@@ -213,6 +211,8 @@ dotnet build Dougong.slnx -c Release
 dotnet test Dougong.slnx -c Release --no-build
 ```
 
+Run `CI=true bash scripts/all-checks.sh` for all 84 suites on a published version. This skips the pre-release check for an already published version number.
+
 ### Packaging and publishing
 
 ```bash
@@ -223,9 +223,7 @@ To publish to nuget.org use `bash scripts/publish-nuget.sh` (run with `--dry-run
 It pushes in dependency order, stops on the first failure, and never reads or prints the
 API key (taken only from the `NUGET_API_KEY` environment variable).
 
-> **Compatibility**: the project is `0.x` and **makes no backward-compatibility promise**,
-> but every public API change is caught by ApiCompat and recorded in
-> [CHANGELOG](CHANGELOG.md). Rules in [compat policy](docs/compat-policy.md).
+Run `bash scripts/verify-release.sh --wait` after publishing to verify the NuGet index, public API and runtime behavior. Seven libraries have ApiCompat baselines. The CLI ships as a tool and Evolution has no baseline yet.
 
 ### Provider configuration
 
