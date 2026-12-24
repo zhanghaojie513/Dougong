@@ -243,6 +243,13 @@ public sealed class SdkPatchValidator
     private static async Task<ProcessOutput> Command(string directory, string executable, IReadOnlyList<string> arguments, int seconds, CancellationToken ct, int outputLimit=65536)
     {
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        // Git for Windows defaults core.longpaths to false, so clone object/pack
+        // writes fail once nested validation directories exceed MAX_PATH (260).
+        if (IsGitExecutable(executable))
+        {
+            start.ArgumentList.Add("-c");
+            start.ArgumentList.Add("core.longpaths=true");
+        }
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         foreach (var key in start.Environment.Keys.ToArray())
         {
@@ -270,6 +277,11 @@ public sealed class SdkPatchValidator
         }
         var a = await stdout; var b = await stderr;
         return new(timeout ? -1 : process.ExitCode, timeout, a.Text + b.Text, a.Truncated || b.Truncated, (decimal)clock.Elapsed.TotalSeconds);
+    }
+    private static bool IsGitExecutable(string executable)
+    {
+        var name = Path.GetFileName(executable.AsSpan());
+        return name.Equals("git", StringComparison.OrdinalIgnoreCase) || name.Equals("git.exe", StringComparison.OrdinalIgnoreCase);
     }
 }
 internal static class SdkPatchRules

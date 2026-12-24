@@ -156,7 +156,7 @@ public sealed class SdkPatchValidatorTests : IDisposable
         using var model=new FixedRate();
         var run=await harness.RunAsync("billing",false,Path.Combine(_root,"result"),model,_=>new(12,null,"PLAN"),
             firstOnly:true,coordinated:true);
-        Assert.Equal(0,(int)run.Validation.Outcome);
+        Assert.True(run.Validation.Outcome==SdkPatchValidationOutcome.ReviewReady, run.Validation.Outcome+": "+run.Validation.Reason);
         Assert.Equal(body,await File.ReadAllTextAsync(Path.Combine(Source,"billing.py")));
     }
 
