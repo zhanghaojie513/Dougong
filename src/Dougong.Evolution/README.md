@@ -10,7 +10,7 @@ Applications can also use the lower-level interfaces independently. SdkSourceCam
 
 Missing execution evidence is deferred. Unknown/interrupted tool effects require reconciliation before diagnosis; feedback categories alone never select an optimizer. Feedback and run records are snapshotted with record/byte/time budgets. A private content-addressed work item preserves evidence, diagnosis, proposal and outcome, with exclusive claims preventing duplicate planning across instances. Interrupted claims are not automatically retried. `ReviewReady` does not mean evaluated, approved, or active. SDK patches can enter `SdkPatchValidator` for pinned-clone repository checks; code review is still required. Intake itself never writes original code or asset targets.
 
-Use `ConservativeHarnessDiagnoser` for triage only, or provide a host diagnosis grounded in cited record sequences. Sequence existence cannot prove root-cause reasoning. Keep evidence private and redact it before sending it to any model. Feedback and session snapshots are not a joint transaction; recheck applicability before adopting a proposal. The host owns callback termination and storage permissions. See [the repository integration guide](https://github.com/zhanghaojie513/Dougong/blob/main/docs/auto-harness.md) for limits and remaining work.
+Use `ConservativeHarnessDiagnoser` for triage only, `EvidenceHarnessDiagnoser` for committed tool and build signals, or provide a host diagnosis grounded in cited record sequences. Sequence existence cannot prove root-cause reasoning. Keep evidence private and call `HarnessEvidenceRedaction.Redact` before sending it to any model. Feedback and session snapshots are not a joint transaction; recheck applicability before adopting a proposal. The host owns callback termination and storage permissions. See [the repository integration guide](https://github.com/zhanghaojie513/Dougong/blob/main/docs/auto-harness.md) for limits and remaining work.
 
 Run `dotnet run --project samples/auto-harness -c Release` for real Agent/store/feedback integration with a deterministic model seam and a non-Skill completion-check proposal. This is integration evidence, not task quality evidence.
 
@@ -91,7 +91,17 @@ dotnet test --project tests/Dougong.Evolution.Tests -c Release
 
 The sample uses the real Agent/dispatcher and a deterministic model seam. It demonstrates original/new session loading, rollback, and reopening a previous session; it does not claim to measure Skill quality or validate a remote provider.
 
-This is a first optional package with no previous Evolution API baseline. Existing SDK API baselines are unchanged. Package creation and publishing remain a separate host/release decision; `0.2.0-alpha.6` was released to NuGet.
+Package validation compares this library with the `0.2.0-alpha.10` baseline in `artifacts/baseline/Dougong.Evolution.nupkg`. Package creation and publishing remain a separate host/release decision.
+
+## Cross-session intake, redaction and scheduling
+
+`HarnessEvidenceRedaction.Redact` removes common secrets, tokens, connection strings and email addresses from text, JSON payloads and evidence packets. `ChatSdkPatchPlanner`, `ChatHarnessBundleOptimizer` and `ChatExecutableHarnessPatchPlanner` apply that filter before a model call. Keep the original intake files private. Redaction is a filter, not a proof that a payload is safe to send.
+
+`EvidenceHarnessDiagnoser` routes from committed tool and build records. Failed tools can route to Application, and source or build faults can route to Sdk. These are hypotheses. Sequence citations still cannot prove root-cause reasoning. `ConservativeHarnessDiagnoser` remains the default triage that never selects an optimizer from feedback alone.
+
+`HarnessTaskFactory.FromEvidence` copies a completed turn's user input into a `HarnessEvaluationTask`. Incomplete or unreconciled turns yield no task. The host still supplies the execution environment and checks.
+
+`AutoHarnessAggregator` reads finished intake directories and clusters the same signal across two or more sessions. Cluster membership does not prove a shared root cause. `AutoHarnessScheduler.ProcessAsync` runs intake for a host-supplied session list, writes durable `stats.json`, and returns the aggregate report. `RunAsync` repeats that pass on a host interval. Interrupted claims are not retried. Neither type activates a bundle or writes source.
 
 ## Automatic optimization and promotion
 
@@ -133,7 +143,7 @@ Design inspiration: [Darwin Skill 3.0.2](https://github.com/alchaincyf/darwin-sk
 
 `HarnessEvolutionEngine` runs original/candidate development evaluation, limited optimization and one-use independent validation. It requires nonregressing per-task quality/checks and predeclared duration/token/cost ratios, accounts for optimizer usage in campaign budgets, rejects missing usage under configured caps, and switches the whole bundle with CAS. It supports quality and resource-efficiency objectives. `ChatHarnessBundleOptimizer` generates tool-free JSON from development observations only; provider usage and host pricing determine reported cost, never model prose. Metrics are host evidence, not independently certified facts. Final in-flight calls can exceed a reported-use budget before cancellation; KnownCost/KnownTokens are not an invoice.
 
-`ChatSdkPatchPlanner` proposes source diffs from host-provided pinned code and cited evidence. `SdkPatchValidator` applies only allowlisted text changes in two fresh local clones, runs predeclared host commands on baseline/candidate, checks regression improvement, preserves original dirty source, and exports diff/logs/review.md. It never applies/commits/pushes to the original repository. Directory isolation is not an OS sandbox.
+`ChatSdkPatchPlanner` proposes source diffs from host-provided pinned code and cited evidence. It redacts common secrets in evidence and diagnosis text before the model call, then still cites the original committed sequences. `SdkPatchValidator` applies only allowlisted text changes in two fresh local clones, runs predeclared host commands on baseline/candidate, checks regression improvement, preserves original dirty source, and exports diff/logs/review.md. It never applies/commits/pushes to the original repository. Directory isolation is not an OS sandbox.
 
 Run `dotnet run --project samples/auto-harness-lifecycle -c Release` for executable feedback → bundle evaluation/activation/rollback and SDK generation → actual .NET regression verification → review material. It uses deterministic models and a seeded SDK fixture, not production improvement evidence. See `docs/auto-harness-lifecycle.md` in the repository for the host APIs, defaults, metric limitations and isolation boundary.
 
@@ -252,4 +262,93 @@ Use a trusted local reference implementation for single-file JavaScript tasks. T
 
 `HarnessProjectCatalog.WithDataFlow` recognizes an all-open manifest and retains tool provenance checks. The constructor independently checks the reference on public examples, runs the generator twice in separate limited Jint engines, excludes duplicate and reserved inputs and checks deterministic labels. Each task must have 3–32 accepted probes. Do not mix these tasks with graph tasks. Two runs can detect some nondeterminism but cannot prove determinism. Use trusted manifests and process isolation for untrusted code.
 
-`RepairAsync(id, model)` targets the catalog snapshot, skips the model if public and differential probes pass and returns a replacement only after replay. It does not write to the workspace or consult private scores. Use `Review` on a submitted replacement to independently count public, private and derived passes. A differential pass alone cannot certify correctness. Authoring time and tokens reduce the available campaign budget. Quality-based promotion also requires the configured gain on fully passing private tasks.
+`RepairAsync(id, model)` targets the catalog snapshot, skips the model if public and differential probes pass and returns a replacement only after replay. It leaves the workspace unchanged. After generation, a previously passing private case can veto the replacement. Private results are never sent to the repair model. Use `Review` on a submitted replacement to independently count public, private and derived passes. A differential pass alone cannot certify correctness. Authoring time and tokens reduce the available campaign budget. Quality-based promotion also requires the configured gain on fully passing private tasks.
+
+### Consensus preview
+
+For deterministic single-result tasks, generate a verifier from public data alone.
+
+```csharp
+var request = new HarnessVerifierRequest(task.Id, task.Requirement, task.Examples);
+var verifier = await HarnessConsensus.GenerateAsync(request, model, ct);
+var catalog = new HarnessProjectCatalog([task with { OpenVerifier = verifier }]);
+var proposal = await catalog.RepairAsync(task.Id, model, ct);
+```
+
+Use an empty Tests array for diagnostic use only. OpenAsync requires independent scoring. Separate calls write inputs, two solvers and a predicate. Calibration and a deciding vote are bounded to eight total calls including initial authoring. Each witness runs twice per verdict. The predicate must accept a corroborated answer and reject null, a same-type mutation and any dissenting answer. A null result means abstention. Require 6–32 distinct new checks. The same model can repeat a misconception across calls, so retain independent scoring and review the input domain. Keep generated programs in an isolated process.
+
+Regressions counts previously passing public, generated and private cases lost by the proposed change. Any loss blocks delivery even if the total improves. FailedAfter counts public and generated failures only. HasIndependentTests indicates availability of private scoring, without certifying a pass.
+
+### Independent scoring preview
+
+For tasks with externally confirmed outcomes, use a pinned case file instead of an executable reference. Public projects contain two examples, a single JS module and empty Tests. The optional OpenVerifier must use consensus mode.
+
+```csharp
+var catalog = HarnessProjectCatalog.WithIndependentScoring(
+    publicProjects, File.ReadAllBytes(caseFile), approvedSha256, ct);
+var service = await catalog.WithVerifiedToolFlow(traces, links)
+    .WithRecoveryHistory(recovery)
+    .OpenAsync(root, configurationId, client, meter, ct);
+```
+
+The case file is a JSON array of HarnessIndependentEvidence records. Each contains Id, Source, Requirement and 12–72 ordered Cases. Use a distinct, versioned source identity for each task. Rows 1–2 must match the public contract. Rows 3–8 provide development feedback. The remaining 4–64 are withheld for scoring. Choose the order and approve the uppercase SHA-256 digest before running the model. Store the pin outside the writable workspace. A digest detects changes, and cannot establish that the source is correct or independent. Never approve answers generated by the same model as independent observations.
+
+The SDK rejects mismatched bindings, repeated inputs, repeated suites and disagreements between the supplied consensus and observed labels. A verifier may abstain. Its votes cannot replace private scores. Keep AuditConsensus and ReplayCases out of the agent tool surface. They support offline review only. Automatic activation uses the existing one-use validation and resource gates. An accepted version changes the isolated Harness bundle only.
+
+### Local repair preview
+
+After independent scoring with structural review enabled, call `WithRepairExperience(bytes, approvedSha256)` before attaching verified tool flow and recovery history. The history digest becomes part of the catalog identity. `ExportRepairExperience` accepts a finished main journal and a trusted boundary reader. It selects only candidate development rows and checks the generated public probes against the catalog. Use the latest candidate per task. Do not use the current task IDs in training. The host must also exclude aliases and underlying source overlap.
+
+The SDK selects prior rejected submissions by the JSON types of failed public outputs. It supplies type-specific review hints, without past solutions, private cases or historical model text. The upper median historical token usage, bounded to 4,000–12,000, sets a soft target. Before submission each generation reserves 3,072 output tokens plus a quarter of the remaining target on initial calls or an eighth on repair, respecting a lower caller limit. Prompt tokens, minimum allocations and provider behavior can exceed the target. The original campaign and promotion gates still apply to actual usage.
+
+A rejected single-module implementation stays in the attempt only. The one retry accepts full code or a module string such as `@@["return 0","return x*2"]`. The SDK requires a unique nonempty exact match. It reconstructs the entire module and runs the existing checks. The receipt contains full final source. Tool linkage independently replays the replacement. No patch can authorize delivery or bypass host grading.
+
+### Failure localization and replay
+
+`DiagnoseLocal` takes a single-module candidate and returns failed public indices, observed error classes, and a possible edit. A bounded search tries comparison, rounding and decimal coefficient changes individually. A patch needs a unique anchor and must pass every visible check in the normal JS engine. Multiple plausible edits or exhausted search cause abstention. A diagnostic category describes the observed mismatch. Only a successful counterfactual links a particular edit to the public failures. Private behavior remains an independent veto.
+
+`LearnRepair` replays a completed development source against public observations. New records associate failure class with a hash of input structure. For proportional numeric mappings the library checks a fixed family of rounding hypotheses. Two distinct archived tasks must support that repair strategy before `PreviewRepair` offers it on another task. The factor and precision are inferred again from that task's public data. No previous source or numeric coefficient is carried over. This is a restricted repair family, not arbitrary code synthesis. Old type-only records still support legacy hints.
+
+For isolated open projects, the host snapshots `attempts/<id>.json` before private scoring. Arguments, recovered source, per-case public failures, alternative edits, budgets and the native response can contain sensitive data. Keep the directory private. Interrupted workflow calls have a separate `interrupted` record if the host can still write. Recoverable evidence is limited to content delivered by the provider. Missing private results cannot be credited.
+
+### Two-module repair preview
+
+For two-file JavaScript projects, call `WithIndependentScoring(..., structuralReview: true)` with two direct examples, six additional public checks, and independent private cases. Each module needs three public direct checks and private direct coverage. Both partitions must also exercise composition through `Via`. Pin an approved source archive with `WithModuleRepairs` before attaching verified tool and recovery histories.
+
+`ExportModuleRepairs` reads a completed primary journal and accepted files from a trusted host. Only development identities and directly replayable public repairs are eligible. Review the exported source before sharing it with a model. Unlike the numeric strategy archive, this archive contains code. A digest protects the approved bytes and does not establish provenance.
+
+`PreviewModules` tries whole functions with renamed fields and input conversions that fixed earlier failures in isolation. `PreviewSubmissionRepair` preserves passing files. Ambiguous matches and failed compositions yield no proposal. The model still submits all files. Private scores and the original promotion rules remain independent. See [P1 results](../../docs/auto-harness-history/auto-harness-p1-results.md).
+
+参见 [P2 编辑范围收缩与迁移验收](../../docs/auto-harness-history/auto-harness-scope-results.md)，其中分别列出开发重放、独立保留和迁移成绩。
+
+### Shared input contracts in repository repair
+
+`RepositoryRepair.RunAsync` supports first-submission evaluation with `firstOnly: true`. Enable `boundary: true` together with reuse, normalization, binding and scope for matching Python and JavaScript JSON entry points. The SDK extracts visible declarations and binds explicit integer widths before requesting a positional contract. The model chooses parameter shapes, plus a common conversion when the specification leaves it open. The SDK emits bounded insertions and validates them in two separate clones. Missing usage, incomplete submissions and ambiguous tracked paths block acceptance. Callers must provide trusted checks and a suitable sandbox.
+
+This mode targets synchronous, single-line declarations with positional arguments and a shared scalar type. Route general edits through the existing source repair path. See the [paired study](../../docs/auto-harness-history/auto-harness-paired-results.md).
+
+[跨语言编解码与传输修复](../../docs/auto-harness-history/auto-harness-stream-results.md)记录了 Avro 与 Thrift 的首次提交、失败证据与资源门槛。
+
+### 跨文件经验复用预览
+
+`RepositoryCoordination.Learn` 从同一基线上的失败和成功提交提取已审阅的插入片段。调用方负责选择可移植的契约和片段，提供可信的本地检查器、证据目录和源码锚点。SDK 检查补丁摘要、基线、成功与失败的行为位图以及片段是否确实出现在成功补丁中。
+
+使用 `RepositoryRepair.RunAsync` 时设置 `coordinated: true, firstOnly: true`，让 `reuse` 决定是否提供经验。关闭预检、绑定、范围裁剪和专用生成器，坐标由唯一前缀锚点确定。相同锚点的文件共享一次模型生成的插入内容，各自保留原缩进和声明。设置 `SharedAnchor` 与 `SharedContract` 后，只有需求包含该完整契约且有唯一对应历史时才预填该组。无匹配和多匹配都交给模型。未配置精确契约时，词项相似度只用于推荐。宿主仍须验证历史代码与目标语言、依赖和生命周期兼容。
+
+[五文件经验开关实验](../../docs/auto-harness-history/auto-harness-coordination-results.md)包含实验边界和未通过的批次。
+
+`SingleLineAnchors` 可将特定插入位置限定为第一行非空文本。适合声明前的单行注解、装饰器和导入。不得与共享实现使用同一锚点。完整模型输出保留在请求记录中。
+
+### 从问题检索编辑位置
+
+在隔离仓库评测中，设置 `Discover=true`、`Locations={}`、`AllowedFiles=[]` 和扩展关键字 `ExtensionKeyword`。SDK 在固定提交上检索 Python 函数，并向两组展示相同的候选声明。需求可以用空行和 `Delivery policy:` 单独标记调用策略。只有存在唯一匹配的失败与成功配对记录，并且能从策略提取唯一的 limit 加减常量时，SDK 才把该段交给已验证的装饰器处理。其余情况保留完整需求。历史源码及检查命令必须经宿主批准，生成结果只能在隔离环境运行。[验收边界与证据](../../docs/auto-harness-history/auto-harness-discovery-results.md)
+
+### 上游缺陷定位预览
+
+隔离评测清单设置 `Upstream=true`、`Locations={}` 和 `AllowedFiles=[]`。SDK 从固定树检索声明，追踪部分相对导入的返回调用。跨行替换需提供从指定行开始的连续原文，不能跨过未展示的代码。经验关闭时使用同一定位结果。详见[首次配对结果](../../docs/auto-harness-history/auto-harness-upstream-results.md)。
+
+在此基础上设置 `SymptomOnly=true` 可从英文故障描述定位。SDK 在固定 Git 树上检索 Python 和 JavaScript 的生产声明，按词频、声明名、文件名、附近文档和引号内诊断信息排序。最多选取三个起点，再追踪静态返回委托。无需在问题中提供函数名。此模式仅允许提交可见源码行的普通替换，显式要求保留的单行分支只读。历史说明须有前后行为证据、问题词汇重合和旧代码依据。最多展示一条，允许不命中，不直接套用历史补丁。词法相似不能证明根因一致，仍需隔离验证。
+
+故障描述模式的工具参数包含 `line`、`end`（包含两端的显示行号）、`anchor`（原始首行或连续原文块）和 `text`。当明确的多行原文块与替换行数相同且短于模型指定范围时，SDK 保留未提到的尾部。不得越过隐藏代码或相邻顶层声明。JavaScript 编辑合成后由 `RepositoryJavaScriptReview.Validate` 进行静态检查。对能解析且函数头唯一匹配的模块，检查新增语法错误、删除后仍引用的局部变量、直接把计算改为常量或将遍历替换成类型标签的行为。保守检查可能误拒，无法覆盖所有动态引用、性能问题或语义变化。
+
+若历史修复的新增语句已唯一出现在可见代码中，且问题描述覆盖历史主题，SDK 可以指出该行供模型参考。歧义时不展示。该提示没有写入权限，复用是否有效仍看独立配对结果。

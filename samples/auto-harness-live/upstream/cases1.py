@@ -1,0 +1,23 @@
+# Each group identifies a real upstream fix. Only symptom prose enters model context.
+def py(c,api,args):return ('Python',c,api,args)
+def js(c,api,args):return ('JavaScript',c,api,args)
+def unary(*values):return [[x] for x in values]
+train=[
+ ('Empty collection must return [] before indexing.',py('6563afdd','tim_sort',unary([], [2,1],[1]))),
+ ('Empty search must return -1 before indexing.',py('13f71409','jump_search',[[[],3],[[1,3],3],[[1],1]])),
+ ('Invalid argument must throw TypeError, not return an error object.',js('894a46c','RailwayTimeConversion',unary(12,'07:05:45PM','12:00:00AM')))]
+cases=[
+ ('Python stalin_sort crashes on an empty collection (expect []). In JavaScript cycleSort mutates correctly but returns a write count instead of the sorted list. Preserve both algorithms.',py('5386e490','stalin_sort',unary([],[3,2,4],[1])),js('0da3880','cycleSort',unary([4,2,1],[1,2],[]))),
+ ('Python exponential_search should return -1 on empty input. JS checkFlatCase, CheckKebabCase and CheckPascalCase must throw TypeError on nonstrings; preserve valid inputs.',py('00fab97a','exponential_search',[[[],7],[[1,2,4],2],[[1,3],3]]),*[js('a5945e3',n,unary(23,None,'abc','AlphaBeta','a-b')) for n in ['checkFlatCase','CheckKebabCase','CheckPascalCase']]),
+ ('Zero cases across integer APIs: Python least_common_multiple_slow and least_common_multiple_fast return 0 if either operand is zero. JavaScript GetEuclidGCD(0,0) must return 0. Keep ordinary results.',*[py('4aca14b6',n,[[0,0],[0,4],[3,0],[12,8],[3,7]]) for n in ['least_common_multiple_slow','least_common_multiple_fast']],js('c067a34','GetEuclidGCD',[[0,0],[4,0],[0,4],[15,10]])),
+ ('exponential_moving_average incorrectly smooths a one-period window. Every sample must pass through unchanged at size 1. Preserve larger window initialization.',py('32e2d504','exponential_moving_average',[[[1,4,5],1],[[3,-2],1],[[2,5,3,8,6],3],[[1],2]])),
+ ('num_digits_fast undercounts decimal powers of ten. Count digits of the magnitude exactly, including negative values and neighbors of powers.',py('140d410b','num_digits_fast',unary(1000,-1000,10**15,999,0,10**15-1))),
+ ('find_pattern counts spurious hits inside its own prefix. Count only text matches, including overlaps. Keep Z search.',py('d0370dba','find_pattern',[['aa','a'],['aaa','aaaaa'],['ab','ababa'],['xy','abc']])),
+ ('trailing_zeroes loses integer precision on very large decimal multiples of ten. Preserve zero and negative handling.',py('9cf9ad21','trailing_zeroes',unary(1000000000000000010,10**30,234000,-10,0))),
+ ('tree_sort silently drops duplicates. Preserve every occurrence in sorted order and retain the binary tree traversal.',py('7dbc8a19','tree_sort',unary([2,1,2,3],[4,4,4],[],[3,2,1]))),
+ ('interpolation_search_by_recursion reads outside the collection for empty, exhausted or out-of-range searches. Return None on misses and the correct index for hits.',py('eb06d0d8','interpolation_search_by_recursion',[[[],1],[[0,5,7,10,15],16],[[0,5,7,10,15],-1],[[3,5],5],[[5],5],[[0,3,6,12,14,15,20],10]])),
+ ('binary_search and binary_search_by_recursion must both find the leftmost duplicate in ascending input. Respect explicit recursive subranges and keep -1 for misses.',*[py('1d46ea50',n,[[[1,2,2,2,3],2],[[4,4,4],4],[[1,2],2],[[1,3],2]]+([[[2,2,2,2],2,1,3]] if n.endswith('recursion') else [])) for n in ['binary_search','binary_search_by_recursion']]),
+ ('DateDayDifference miscounts elapsed days around month and leap boundaries. Gregorian day numbers require separate floors for each quotient. Preserve date validation.',js('f13eec1','DateDayDifference',[[a,b] for a,b in [('28/02/2000','01/03/2000'),('31/12/1999','01/01/2000'),('01/01/1900','01/03/1900'),('01/02/2003','01/03/2003'),('01/01/2020','01/01/2020'),('17/08/2002','10/10/2020')]])),
+ ('Bisection findRoot rejects exact endpoint or midpoint roots. Support both, keep throwing for invalid nonbracketing intervals.',js('34a663a','findRoot',[[0,3,0],[-2,0,0],[-1,1,0],[-1,3,0.33],[1,3,0]])),
+ ('Python strip_url_params2 compares just the first character of query keys. Keep the first full key occurrence, apply exclusions even at index zero and preserve order. JavaScript DateToDay must throw TypeError for invalid input rather than returning errors.',('keon','558e3c9','strip_url_params2',[['x?ab=1&ac=2&ab=3'],['x?ab=1&c=2',['ab']],['x'],['x?a=2&a=3']]),js('2fe0dfd','DateToDay',unary(12,'99/15/2022','18/12/2020','02/03/2014'))),
+ ('Python roman_to_int crashes on empty text; return 0. JavaScript bucketSort orders numbers lexicographically within buckets. Preserve ascending numeric order and existing API.',('keon','f39a07e','roman_to_int',unary('','XL','MCM','IV')),js('877356f','bucketSort',[[[10,2,1],20],[[7,9,11],5],[[1,2,3],5],[[],4]]))]

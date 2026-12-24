@@ -240,6 +240,10 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
                     var delta = evt["delta"];
                     switch (delta?["type"]?.GetValue<string>())
                     {
+                        case "thinking_delta":
+                            ThinkingDeltaCount++;
+                            break;
+
                         case "text_delta":
                             if (delta!["text"]?.GetValue<string>() is { Length: > 0 } text)
                                 updates.Add(new ChatResponseUpdate(ChatRole.Assistant, text));

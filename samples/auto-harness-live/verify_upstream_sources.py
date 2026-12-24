@@ -1,0 +1,45 @@
+"""Verify local frozen inputs against upstream git objects without executing any source."""
+from pathlib import Path
+import hashlib,json,subprocess,sys
+
+def read(p):return json.loads(p.read_bytes())
+def require(condition,label):
+    if not condition:raise ValueError(label)
+def git(r,*args):return subprocess.check_output(['git','-C',r,*args],text=True).strip()
+def verify(d):
+    sealed=read(d/'seal.json')
+    for name in ['batch.json','training.json','reference.json']:
+        file=d/name
+        match,=[v for k,v in sealed.items() if Path(k).resolve()==file.resolve()]
+        require(hashlib.sha256(file.read_bytes()).hexdigest()==match,name)
+    tasks=read(d/'batch.json')
+    refs=read(d/'reference.json')
+    trained=set()
+    training=read(d/'training.json')
+    require(len(training)==len(tasks['Experience']),'history length')
+    for g,h in zip(training,tasks['Experience']):
+        r=d.parent/g['repo']
+        require(git(r,'rev-parse',g['fix']+'^')==g['base'],g['api'])
+        require(h['Commit']==g['fix'] and h['Before']==g['bits'] and not all(g['bits']) and all(h['After']),g['api'])
+        require(git(r,'diff','-U'+str(g.get('context',0)),g['base'],g['fix'],'--',g['path'].split('/',1)[1])==h['Change'],g['api'])
+        trained.add(g['fix'])
+    seen={}
+    for task in tasks['Tasks']:
+        key=task['Id']
+        plan=task['Plan']
+        require(not plan['AllowedFiles'] and not task['Locations'] and task['Upstream'],key)
+        for g in refs[key]['groups']:
+            r=d.parent/g['repo']
+            require(git(r,'rev-parse',g['fix']+'^')==g['base'],key)
+            require(git(r,'rev-parse',g['base']+'^{tree}')==git(plan['Repository'],'rev-parse',plan['BaseCommit']+':'+g['repo']),key)
+            path=g['path'].split('/',1)[1]
+            require(path in git(r,'diff','--name-only',g['base'],g['fix']).splitlines(),path)
+            require(g['bits']==[x==y and type(x)==type(y) for x,y in zip(g['before'],g['after'])] and not all(g['bits']),key)
+            require(g['fix'] not in trained and seen.setdefault(g['fix'],key)==key,key)
+    for old in d.parent.glob('study-*/reference.json'):
+        if int(old.parent.name.split('-')[-1])>=int(d.name.split('-')[-1]):continue
+        for key,ref in read(old).items():
+            if all(t.get('SymptomOnly') for t in tasks['Tasks']) or list(old.parent.glob('wall/'+key+'-*.start')):
+                require(not any(g['fix'] in seen for g in ref['groups']),'repeated upstream fix')
+    print('Verified source trees, training patches and disjoint targets:',len(seen))
+if __name__=='__main__':verify(Path(sys.argv[1]).resolve())

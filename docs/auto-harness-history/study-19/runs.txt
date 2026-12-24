@@ -1,0 +1,15 @@
+issue-11 255ec674f8cea860a0fb96c3d0f80d024db91126
+issue-12 80aed6c6a7f2df0dd692b395675068bc60c10908
+issue-13 7c3a3718d58b2a37b254cac6accf5f69232d609b
+issue-14 3d476e90c8b08f442e2427f87615e13f991bb071
+e57d9ea78450f0f5eef8dcfb23931604a55645d21b236411ef2a2f8f7d7de65c
+Verified source trees, training patches and disjoint targets: 14
+issue-1 False 959 [] limit ['move_zeros'] ['00011']
+issue-1 True 1004 [] limit ['move_zeros'] ['00011']
+issue-2 True 3258 [] Palindrome ['ternarySearchRecursive', 'checkWordOccurrence', 'validateCreditCard'] [] {"error":"First line does not match visible source."}
+issue-1 cold 2 Candidate check failed/timed out; no patch approved. 959 8.246891 0
+host-wall issue-1 cold 9.089137833 0
+issue-1 memory 2 Candidate check failed/timed out; no patch approved. 1004 5.0175588 0
+host-wall issue-1 memory 5.491846292 0
+host-wall issue-2 memory 38.531578708 1
+host-wall issue-2 cold 128.476575666 1

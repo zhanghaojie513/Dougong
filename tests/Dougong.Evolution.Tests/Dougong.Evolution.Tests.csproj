@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/Dougong.Ai/Dougong.Ai.csproj" />
     <Using Include="Xunit" />
     <ProjectReference Include="../../src/Dougong.Evolution/Dougong.Evolution.csproj" />
     <ProjectReference Include="../../samples/evolution-manual/evolution-manual.csproj" ReferenceOutputAssembly="false" />

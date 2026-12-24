@@ -153,12 +153,9 @@ public sealed class HttpClientChatClient : IChatClient
         var decodedContentCount = 0;
         var sawTerminalSignal = false;
 
-        while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
+        await foreach (var payload in ReadPayloads(reader, cancellationToken).ConfigureAwait(false))
         {
-            // 只处理 SSE 的 data 行；注释行与 event 行不含负载。
-            if (!line.StartsWith("data: ", StringComparison.Ordinal)) continue;
-            var payload = line[6..];
-            if (payload is "[DONE]") { sawTerminalSignal = true; break; }
+            if (payload.Trim() == "[DONE]") { sawTerminalSignal = true; break; }
 
             payloadCount++;
             updates.Clear();
@@ -202,20 +199,24 @@ public sealed class HttpClientChatClient : IChatClient
         // 有终结信号时允许零内容（模型确实可以什么都不说）。
         if (payloadCount == 0 && !sawTerminalSignal && decoder.Usage is null)
         {
-            throw new InvalidWireResponseException(
+            throw WireFailure(payloadCount,
                 "响应体里没有任何 SSE 数据帧，也没有终结信号——"
                 + "这不是本协议的有效响应。常见原因：网关返回了 HTML 错误页、"
                 + "代理改写了响应、或端点路径指向了非流式接口。"
                 + "（HTTP 状态码是 200，所以不会走状态码错误分支。）");
         }
 
-        // 看到了负载但一条内容都没解出来 ⇒ 协议实现与 provider 输出不符。
-        // 这是 SDK 侧要修的问题，不能当成"模型没说话"。
         if (payloadCount > 0 && decodedContentCount == 0)
         {
-            throw new InvalidWireResponseException(
-                $"收到 {payloadCount} 条 SSE 数据帧，但解析不出任何内容——"
-                + "协议实现与该 provider 的实际输出不符。");
+            var detail = decoder.StopReason switch
+            {
+                "max_tokens" or "length" => "已达到输出上限。",
+                null when !sawTerminalSignal => "未收到终止信号。",
+                _ => "已收到终止信号。",
+            };
+            throw WireFailure(payloadCount,
+                $"收到 {payloadCount} 条 SSE 数据帧，其中 {decoder.ThinkingDeltaCount} 条 thinking_delta，"
+                + $"未解析出正文或工具调用。{detail}");
         }
 
         if (!sawTerminalSignal && !decoder.IsTerminal && decoder.Usage is { } usage)
@@ -224,6 +225,52 @@ public sealed class HttpClientChatClient : IChatClient
             // 自定义附加属性对它们不可见，账目会静默丢失。
             yield return new ChatResponseUpdate(ChatRole.Assistant, [new UsageContent(usage)]);
         }
+    }
+
+    private static InvalidWireResponseException WireFailure(int count, string message)
+    {
+        var error = new InvalidWireResponseException(message);
+        error.Data["dougong.sse.payloadCount"] = count;
+        return error;
+    }
+
+    // A data field may omit the space after the colon. Join partial JSON
+    // objects until the event boundary. Some providers omit blank lines
+    // between complete objects, so dispatch those immediately.
+    private static async IAsyncEnumerable<string> ReadPayloads(
+        StreamReader reader, [EnumeratorCancellation] CancellationToken ct)
+    {
+        StringBuilder? pending = null;
+        while (await reader.ReadLineAsync(ct).ConfigureAwait(false) is { } line)
+        {
+            if (line.Length == 0)
+            {
+                if (pending != null) yield return pending.ToString();
+                pending = null;
+                continue;
+            }
+            if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+            var value = line.StartsWith("data: ", StringComparison.Ordinal) ? line[6..] : line[5..];
+            if (pending != null)
+            {
+                pending.Append('\n').Append(value);
+                if (pending.Length > 16 * 1024 * 1024)
+                    throw new InvalidWireResponseException("SSE event exceeds 16 MiB.");
+                continue;
+            }
+            if (string.IsNullOrWhiteSpace(value)) continue;
+            if (value.TrimStart().StartsWith('{') && !CompleteObject(value))
+                pending = new StringBuilder(value);
+            else
+                yield return value;
+        }
+        if (pending != null) yield return pending.ToString();
+    }
+
+    private static bool CompleteObject(string value)
+    {
+        try { using var json = JsonDocument.Parse(value); return true; }
+        catch (JsonException) { return false; }
     }
 
     /// <summary>

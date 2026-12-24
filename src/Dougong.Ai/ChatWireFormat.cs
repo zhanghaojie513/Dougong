@@ -63,6 +63,8 @@ public abstract class ChatStreamDecoder
     /// </remarks>
     public string? StopReason { get; protected set; }
 
+    internal int ThinkingDeltaCount { get; set; }
+
     /// <summary>解码一条负载，把产生的结果追加到 <paramref name="updates"/>。</summary>
     public abstract void Decode(string payload, List<ChatResponseUpdate> updates);
 

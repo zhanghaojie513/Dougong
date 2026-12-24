@@ -1,0 +1,7 @@
+from cases6 import train,py,unary,ram,cases as previous
+train=train+[('Negative integer path components should read from the end.',ram('f512a47a','path',[[[-1],[1,2]],[[0],[1,2]],[['x'],{'x':3}]]))]
+cases=[
+ ('JS assocPath fails to update nested arrays with negative indices. Preserve siblings when traversing an intermediate negative index and update a negative final array slot without mutating the input. Keep string keys intact.',ram('c1bb88ae','assocPath',[[[-1,'x'],4,[{'y':1},{'z':3}]],[['a',-1],7,{'a':[1,2]}],[[-2,-1],0,[[3,5],[1,4]]],[['x'],1,{}],[['-1'],2,{'a':3}],[[1],4,[5,6]]]),ram('c1bb88ae','_assoc',[[-1,7,[4,5]],[-2,3,[1,2]],[0,8,[3]],['key',4,{}]])),
+ ('JS equals incorrectly considers regular expressions equal when only dotAll, hasIndices or unicodeSets differs. Preserve existing equality of other values. Python cyclic_sort must reject numbers outside 1 through list length and duplicates with ValueError before mutating.',ram('8f58cb76','equals',[['s',''],['d',''],['v',''],['g','g'],['i',''],[None,None]]),py('c2318ab6','cyclic_sort',unary([1,2,2],[1,5],[4,2,1],[1],[3,1,2],[]))),
+ ('Python intro_sort depth exhaustion sorts outside its requested half-open range. Fix its heap_sort fallback to operate in place only on the requested slice. Keep heap sorting and the original list identity including omitted bounds.',py('a7a298e4','intro_sort',[[[90,5,4,3,2,1,-10],1,6,2,0],[[5,4,3,2,1],0,5,2,0],[[10,3,1,-1],1,3,5,0]]),py('a7a298e4','heap_sort',[[[7,4,1,-2],1,3],[[5,4,3]],[[9,3,2,1],1]])),
+ *previous[3:]]

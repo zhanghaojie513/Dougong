@@ -16,15 +16,15 @@
 
 | 原始目标 | 当前实际实现 | 尚缺 |
 |---|---|---|
-| 反馈与执行证据 | 已有Agent会话日志、IMessageFeedbackStore；本轮接入AutoHarnessIntake | 跨会话问题聚合、领域数据脱敏策略 |
-| 区分应用/基座/环境/偏好问题 | 本轮新增有证据引用的宿主诊断、双层路由、未完成/未知结果否决 | 内置领域诊断器；不能从差评类别证明根因 |
-| 建立可复现任务 | Skill及整包评测契约、历史任务适配器、SDK仓库验证 | 自动生成并验证领域任务；执行环境仍由宿主提供 |
+| 反馈与执行证据 | Agent会话日志、IMessageFeedbackStore、AutoHarnessIntake；`HarnessEvidenceRedaction` 可在送模前过滤常见密钥和个人标识；`AutoHarnessAggregator` 按会话汇总相同信号 | 领域专用脱敏规则仍由宿主补充；脱敏不能证明载荷可外发 |
+| 区分应用/基座/环境/偏好问题 | 有证据引用的宿主诊断、双层路由、未完成/未知结果否决；`EvidenceHarnessDiagnoser` 可按已提交工具失败和构建故障分流 | 诊断只给出假设，不能从差评或单次工具失败证明根因 |
+| 建立可复现任务 | Skill及整包评测契约、历史任务适配器、SDK仓库验证；`HarnessTaskFactory` 可从已完成失败回合生成评测任务 | 执行环境、领域检查和任务代表性仍由宿主提供 |
 | 生成应用能力候选 | 已有Skill生成器；已接入整包候选生成、类型化策略校验和实际Agent加载 | 更复杂的领域资产/依赖规则 |
 | 隔离评测和比较 | Skill与整包开发/留出评测；整包已加入质量、耗时、token、费用和逐检查回归门槛 | 价格和领域检查准确性、强隔离由宿主负责 |
-| 激活/会话绑定/回滚 | Skill与整个应用能力包的不可变版本、原子激活、持久会话绑定和回滚 | 晋级后生产健康监控 |
-| SDK基座进化 | 已接入实际补丁生成、固定提交双clone构建/回归验证、待审包输出 | 共性根因自动发现；真实代码评审/采用由宿主负责 |
-| 持续运行 | 当前是宿主显式调用；工单持久去重、有限预算 | 调度、跨运行统计和明确的失败恢复流程 |
-| 已证明Agent变好 | 机制/集成验证通过；真实Skill两候选未通过 | 独立真实任务上的有效改善证据 |
+| 激活/会话绑定/回滚 | Skill与整个应用能力包的不可变版本、原子激活、持久会话绑定和回滚；`ContinuousAutoHarness` 按宿主健康样本窗口监控并回滚本监督器晋级的版本 | 宿主必须提供真实健康样本；没有样本时不会自动监控生产流量 |
+| SDK基座进化 | 已接入实际补丁生成、固定提交双clone构建/回归验证、待审包输出；跨会话聚合可列出重复信号 | 重复信号不是已证明的共性根因；真实代码评审/采用由宿主负责 |
+| 持续运行 | 工单持久去重、有限预算；`AutoHarnessScheduler` 可按宿主会话列表重复采集并写下跨运行统计 | 调度不重试中断认领，也不自动晋级；失败恢复仍须宿主显式检查 |
+| 已证明Agent变好 | 机制/集成验证通过；部分隔离编程批次晋级 | 第 17–19 批真实上游缺陷评测未通过开发门槛；独立真实任务上的稳定改善仍缺证据 |
 
 历史实验代码提供评测设施与失败证据，不等于完整Auto Harness。不存在“通过测试数量多，所以自进化已经有效”的结论。
 
@@ -42,7 +42,7 @@
   → Environment / Preference / Investigate：进入相应调查队列
 ```
 
-不会将评价写回原Agent上下文，不改原会话、反馈、SDK代码或激活指针。反馈是调查线索。默认 `ConservativeHarnessDiagnoser` 仅将服务/成本类别送环境排查、交互类别送偏好调查，其他送一般调查；不会由差评自动选定Skill或SDK优化器。
+不会将评价写回原Agent上下文，不改原会话、反馈、SDK代码或激活指针。反馈是调查线索。默认 `ConservativeHarnessDiagnoser` 仅将服务/成本类别送环境排查、交互类别送偏好调查，其他送一般调查；不会由差评自动选定Skill或SDK优化器。需要按已提交记录分流时，可改用 `EvidenceHarnessDiagnoser`。`ChatSdkPatchPlanner`、`ChatHarnessBundleOptimizer` 和 `ChatExecutableHarnessPatchPlanner` 会在送模前调用 `HarnessEvidenceRedaction.Redact`。宿主自备规划器仍须自行过滤。本地工单保留原文。
 
 宿主的诊断器可以从领域证据定位到Application/Sdk，但SDK只能校验证据序号存在，无法证明诊断推理正确。模型诊断、用户备注和方案内容都不是激活授权。完整运行终态也不代表任务正确；实际验收仍是后续独立步骤。
 
@@ -455,3 +455,13 @@ SDK 从公开信号、状态输出和下游输入匹配出路径，无需在公�
 python3 samples/auto-harness-live/audit_projects.py artifacts/desktop-chat/open-02
 dotnet run --project samples/auto-harness-live -c Release -- project-open-audit artifacts/desktop-chat/open-02 artifacts/desktop-chat/repairs-01
 ```
+
+## 2026-12-23 至 2026-12-24 真实上游缺陷评测
+
+第 17–19 批都停在开发阶段，保留题和迁移题没有发给模型。原成绩保持原样，离线定位和 SSE 调试结果没有回填。原始证据包、测试工作树、全部请求和响应没有找回，不能用新运行补历史空缺。详见[实验恢复记录](auto-harness-history/README.md)和[上游评测记录](auto-harness-history/auto-harness-upstream-results.md)。
+
+- 第 17 批：第 4 题开启经验侧响应中断，整批中止。
+- 第 18 批：两侧首次通过都是 3/10，经验命中 0，Token 比 1.553、耗时比 1.644，质量和资源门槛都没过。
+- 第 19 批：4 次调度、1 个完成配对后中止。第一题两侧都定位到 `move_zeros`，各通过 2/5。第二题经验侧提交首行与可见源码不符；关闭经验侧在 8,196 个 SSE 负载后中断。
+
+这批之后接入了中断后的定位调整、独立行为评分、模块复用和 SSE 诊断。这些改动还没有用一批全新冻结题做独立配对，因此还不能认定修复收益已经成立。当前版本是 `0.2.0-alpha.10`。

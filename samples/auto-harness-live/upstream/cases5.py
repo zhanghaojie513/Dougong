@@ -1,0 +1,17 @@
+from cases4 import train,py,unary,cases as previous
+def ram(commit,name,args):return ('ramda',commit,name,args)
+def dates(commit,name,args):return ('dates',commit,name,args)
+def extrema(name,recursive):
+ return ('Python','77b243e6',name,[[[],0,0],[[1,2],-3,1],[[1,2],0,2],[[2,3,1],0,2],[[5],0,0]] if recursive else unary([],[2,3,1],[-1,3]))
+cases=[
+ ('find_max and find_min, both iterative and recursive variants: raise ValueError for empty sequences. In recursive variants raise IndexError if either bound is outside Python indexing range. Preserve valid results.',*[extrema(n,r) for n in ('find_max','find_min') for r in (False,True)]),
+ ('For abs_max, abs_max_sort and absMin raise ValueError on empty lists. JS mergeWithKey should treat null operands as empty objects, preserving the merge callback.',py('a4d68d69','abs_max',unary([],[-5,2],[3,1])),py('a4d68d69','abs_max_sort',unary([],[-5,2],[3,1])),py('a4d68d69','absMin',unary([],[-5,2],[3,1])),ram('7f37e8a4','mergeWithKey',[[{'a':3},None],[None,{'b':2}],[{'x':1},{'x':4}]])),
+ ('All volume routines vol_cube vol_spherical_cap vol_cuboid vol_cone vol_right_circ_cone vol_prism vol_pyramid vol_sphere vol_hemisphere vol_circular_cylinder vol_conical_frustum must raise ValueError when any dimension is negative. Preserve nonnegative dimensions and formulas.',*[py('922887c3','vol_'+name,[[2]*n,[0]*n]+[[(-1 if j==k else 3) for j in range(n)] for k in range(n)]) for name,n in [('cube',1),('spherical_cap',2),('cuboid',3),('cone',2),('right_circ_cone',2),('prism',2),('pyramid',2),('sphere',1),('hemisphere',1),('circular_cylinder',2),('conical_frustum',3)]]),
+ ('JS differenceInDays differenceInMonths differenceInYears and differenceInISOWeekYears sometimes return negative zero on partial units. Normalize zero results to positive zero without changing nonzero differences or invalid dates.',*[dates('0bf213354',n,[[1577836800000-1,1577836800000],[1609718400000-1,1609718400000],[1577836800000,1612224000000],[1612224000000,1577836800000],[0,0]]) for n in ('differenceInDays','differenceInMonths','differenceInYears','differenceInISOWeekYears')]),
+ ('JavaScript min and JavaScript max should return an invalid Date for empty collections or null rather than undefined. Keep valid dates and invalid date propagation.',*[dates('061bdce3e',n,unary([],None,[123,456],[987])) for n in ('min','max')]),
+ ('Python rec_linear_search should raise ValueError for any invalid bound, not a generic exception. Preserve search behavior.',py('9ea9f2c8','rec_linear_search',[[[1],-1,0,1],[[1],0,5,1],[[1,3],0,1,3],[[1],0,0,2]])),
+ ('JS swap flattens array-valued elements while exchanging two list entries. Preserve element nesting and keep nonarray behavior.',ram('165d2ae6','swap',[[0,1,[[1],[2,3]]],[0,2,[1,2,[3]]],[0,1,['a','b']],[0,1,'abc']])),
+ ('JS modifyPath should apply the callback to the entire object when the path is empty. Preserve nonobject behavior and regular nested paths.',ram('241f8112','modifyPath',[[[],{'n':1}],[[],[2]],[[0],[1,2]],[['x'],{'x':5}],[[],1]])),
+ ('JS once must rethrow the identical original exception on every call if the first invocation threw, including falsy thrown values. Do not run the function twice. Preserve successful memoization.',ram('5c8f6e6b','once',unary('normal','error','zero'))),
+ ('Python is_sorted consumes stack contents during a successful sortedness check. Restore all elements in original order after returning true.',('keon','92ed657','is_sorted',unary([1,2,3],[1,1],[1],[]))),
+ *previous[10:]]

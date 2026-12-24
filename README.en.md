@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.8-orange?style=flat-square" alt="Version 0.2.0-alpha.8"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.2.0--alpha.10-orange?style=flat-square" alt="Version 0.2.0-alpha.10"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -46,10 +46,11 @@ organised into action through clear connections.
 
 ## Current Status
 
-**[0.2.0-alpha.8](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8) was published to NuGet on December 18, 2026.** All nine packages targeting `net11.0` passed post-release verification, including eight SDK libraries and one CLI tool.
+The development build passed **657 tests** locally. See the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
 
-- The [release build](https://github.com/zhanghaojie513/Dougong/actions/runs/50239673480) passed on Windows and Ubuntu with **464 tests** and **84 self-check suites**.
-- The [changelog](CHANGELOG.md) covers differential verification, code repair and fixes to streaming token accounting across three model protocols.
+The current version is **[0.2.0-alpha.10](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.10)**, targeting `net11.0`. It includes eight SDK libraries and one CLI tool.
+
+- The [changelog](CHANGELOG.md) covers independent scoring, repository localization and repair previews, and SSE parsing fixes. Upstream batches 17–19 did not pass the development gates; see the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
 
 **Verified capabilities**:
 
@@ -85,7 +86,7 @@ only).
 
 ## Auto Harness
 
-[Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.8) uses task feedback to improve prompts, tool selection, context policies and completion checks. `HarnessService` compares the original and candidate on the same tasks. The host can activate a candidate under its promotion policy once it clears quality, resource and independent holdout checks. Existing sessions stay pinned to their original version.
+[Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.2.0-alpha.10) uses task feedback to improve prompts, tool selection, context policies and completion checks. `HarnessService` compares the original and candidate on the same tasks. The host can activate a candidate under its promotion policy once it clears quality, resource and independent holdout checks. Existing sessions stay pinned to their original version.
 
 **Open programming tasks** now support differential testing. The model writes an input generator from the requirements and public examples. The SDK computes expected outputs using a host-provided reference implementation and uses discrepancies to propose repairs. This mode currently supports single-file synchronous JavaScript functions with one JSON argument. Proposals leave the workspace unchanged.
 
@@ -153,15 +154,16 @@ Dougong focuses on the **supporting layer** for agents — not on any particular
 | `Dougong.Hosting` | Host assembly: kernel wiring, lease adapters, service resolution. Shared by CLI and Desktop | **Complete** (ApiCompat-guarded) |
 | `Dougong.Cli` | Headless reference host: REPL + `--acp` + `--doctor` + `--report` | **Complete** (tool, not a library) |
 | `Dougong.HostProtocol` | Host contracts for sessions, turns, approvals and engine state | **Complete** (ApiCompat-guarded) |
-| `Dougong.Evolution` | Auto Harness, differential verification, repair proposals and isolated promotion | Published, ApiCompat baseline pending |
+| `Dougong.Evolution` | Auto Harness, differential verification, repair proposals and isolated promotion | **Complete** (ApiCompat-guarded) |
 | `Dougong.Telemetry` | OpenTelemetry bridge | Not started (metrics already exposed via BCL `Meter`) |
 
 ## Install
 
-**Install from nuget.org**:
+To install the CLI, use the [0.2.0-alpha.10 installation instructions](docs/cli-install.md). To build and install from the repository root, run
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.8
+dotnet pack src/Dougong.Cli -c Release -o ./artifacts/tool
+dotnet tool install --global Dougong.Cli --version 0.2.0-alpha.10 --add-source ./artifacts/tool
 dougong --doctor      # check the environment first; it reports each item and the next step
 dougong               # start a conversation (model config required)
 ```
@@ -185,9 +187,9 @@ dougong --version     # confirm which version you landed on
 **As a library**, install the packages you need in a .NET 11 project. This example includes the runtime, model connectors and optional Auto Harness.
 
 ```bash
-dotnet add package Dougong.Agent --version 0.2.0-alpha.8
-dotnet add package Dougong.Ai --version 0.2.0-alpha.8
-dotnet add package Dougong.Evolution --version 0.2.0-alpha.8
+dotnet add package Dougong.Agent --version 0.2.0-alpha.10
+dotnet add package Dougong.Ai --version 0.2.0-alpha.10
+dotnet add package Dougong.Evolution --version 0.2.0-alpha.10
 ```
 
 See the [embedding guide](docs/embedding-guide.md) for a 20-line minimal example.
@@ -223,7 +225,7 @@ To publish to nuget.org use `bash scripts/publish-nuget.sh` (run with `--dry-run
 It pushes in dependency order, stops on the first failure, and never reads or prints the
 API key (taken only from the `NUGET_API_KEY` environment variable).
 
-Run `bash scripts/verify-release.sh --wait` after publishing to verify the NuGet index, public API and runtime behavior. Seven libraries have ApiCompat baselines. The CLI ships as a tool and Evolution has no baseline yet.
+Run `bash scripts/verify-release.sh --wait` after publishing to verify the NuGet index, public API and runtime behavior. Eight libraries have ApiCompat baselines. The CLI ships as a tool and is outside that contract.
 
 ### Provider configuration
 

@@ -14,6 +14,92 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["learn-pairs",var sourceRoot,var selections])
+{
+    var pairConfig=new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var memory=new List<RepositoryLesson>();
+    foreach(var entry in JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllBytes(selections))!)
+    {
+        var pairSource=Path.Combine(sourceRoot,".dougong-desktop","auto-harness","service");
+        string FileFor(string arm,string role)=>Path.Combine(Directory.EnumerateDirectories(
+            Path.Combine(Directory.EnumerateDirectories(pairSource).Single(),"repository-"+arm)).Single(),entry.Key,role,"run.json");
+        RepositoryRepairRun Read(string file)=>JsonSerializer.Deserialize<RepositoryRepairRun>(File.ReadAllBytes(file),pairConfig)!;
+        var success=FileFor("memory","candidate");
+        var request=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(success)!,"request-1.json")));
+        var text=request.GetProperty("edits")[0].GetProperty("group0").GetString()!;
+        memory.Add(RepositoryCoordination.Learn(Read(FileFor("cold","baseline")),Read(success),entry.Value,text));
+    }
+    Console.WriteLine(JsonSerializer.Serialize(memory));
+    return;
+}
+if(args is [var pairMode,var pairRoot,var pairSeal,var pairParent] && pairMode is "paired-gate" or "flow-gate" or "memory-gate" or "memory-transfer")
+{
+    await RepositoryGate.Run(pairRoot,Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(pairRoot,"batch.json")))),pairParent,true,true,true,pairSeal,pairMode=="flow-gate",pairMode is "memory-gate" or "memory-transfer",pairMode=="memory-transfer");
+    return;
+}
+if(args is ["thrift-reserve",var reservedRoot,var reserveStage])
+{
+    await ThriftReserve.Run(reservedRoot,reserveStage);
+    return;
+}
+if(args is [var verifyMode,var studyRoot,var studyPin,var studyEnd] && verifyMode is "preflight-verify" or "binding-verify")
+{
+    await RepositoryReplay.Preflight(studyRoot,studyPin,int.Parse(studyEnd),verifyMode=="binding-verify");
+    return;
+}
+if(args is ["repository-first",var firstFile,var firstPin,var firstSource,var firstOut])
+{
+    var repair=new RepositoryRepair(File.ReadAllBytes(firstFile),firstPin);
+    foreach(var id in Directory.GetDirectories(firstSource).Select(Path.GetFileName).Order())
+    {
+        var dir=Path.Combine(firstSource,id!,"candidate");
+        var projection=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(dir,"projection.json")));
+        if(projection.GetProperty("edits").GetArrayLength()>0)continue;
+        var request=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(dir,"request-1.json")));
+        var review=await repair.ReviewFirstAsync(id!,request.GetProperty("edits")[0],Path.Combine(firstOut,id!));
+        Console.WriteLine($"{id} {review.Outcome}");
+    }
+    return;
+}
+if(args is ["repository-review",var manualFile,var manualPin,var editsFolder,var reviewFolder])
+{
+    var repair=new RepositoryRepair(File.ReadAllBytes(manualFile),manualPin);
+    var options=new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    foreach(var file in Directory.EnumerateFiles(editsFolder,"*.json").Order())
+    {
+        var id=Path.GetFileNameWithoutExtension(file);
+        var ranges=JsonSerializer.Deserialize<RepositoryRange[]>(File.ReadAllBytes(file),options)!;
+        var manualReview=await repair.ReplayAsync(id,ranges,Path.Combine(reviewFolder,id));
+        Console.WriteLine($"{id} {manualReview.Outcome} {manualReview.Directory}");
+    }
+    return;
+}
+if(args is ["scope-revision",var revisionFolder,var revisionSeal])
+{
+    await ScopeRevision.Run(Path.GetFullPath(revisionFolder),revisionSeal);
+    return;
+}
+if(args is [var gateMode,var cohortRoot,var cohortPin,var campaignParent] && gateMode is "repository-gate" or "preflight-gate" or "binding-gate" or "scope-gate")
+{
+    await RepositoryGate.Run(cohortRoot,cohortPin,campaignParent,gateMode!="repository-gate",gateMode is "binding-gate" or "scope-gate",gateMode=="scope-gate");
+    return;
+}
+if(args is [var modeName,var repoBatchFile,var manifestPin,var recordsPath,var replayPath] && modeName is "repository-replay" or "repository-paired")
+{
+    await RepositoryReplay.Run(repoBatchFile,manifestPin,recordsPath,replayPath,modeName=="repository-paired");
+    return;
+}
+
+if(args is ["module-replay",var recordsDir,var modulePin,var recordsPin])
+{
+    ModuleStudy.Run(recordsDir,modulePin,recordsPin);
+    return;
+}
+if(args is ["module-compare" or "module-submissions",var folder,var freezeHash])
+{
+    ModuleStudy.Compare(folder,freezeHash,args[0]=="module-submissions");
+    return;
+}
 if (args is ["project-open-audit", var batch, var repairs])
 {
     OpenAudit.Run(batch,repairs);
@@ -165,6 +251,31 @@ if (args is ["project-flow",var directory])
         }
     }
     Console.WriteLine(catalog.Digest);
+    return;
+}
+if (args is ["consensus-audit",var probeBatch,var probePin])
+{
+    IndependentAudit.Compare(probeBatch,probePin);
+    return;
+}
+if (args is ["repair-learn" or "repair-compare",var cohort,var casesPin,var lessonsPin])
+{
+    RepairStudy.Run(cohort,casesPin,lessonsPin,args[0]=="repair-learn");
+    return;
+}
+if (args is ["repair-export",var archive,var archivePin])
+{
+    Console.WriteLine(System.Text.Encoding.UTF8.GetString(IndependentAudit.Export(archive,archivePin)));
+    return;
+}
+if (args is ["repair-audit",var repairBatch,var repairPin,var experiencePin])
+{
+    IndependentAudit.Run(repairBatch,repairPin,2,experiencePin);
+    return;
+}
+if (args is ["independent-audit" or "independent-audit-v1",var batchDirectory,var approvedPin])
+{
+    IndependentAudit.Run(batchDirectory,approvedPin,args[0]=="independent-audit-v1" ? 1 : 2);
     return;
 }
 if (args is ["project-preflight",var manifestPath])

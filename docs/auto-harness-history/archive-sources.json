@@ -1,0 +1,262 @@
+{
+  "artifacts/p2/stream-01-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    5993
+  ],
+  "artifacts/p2/stream-02-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6248
+  ],
+  "artifacts/p2/stream-03-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6328
+  ],
+  "artifacts/p2/stream-04-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6425
+  ],
+  "artifacts/p2/stream-05-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6512
+  ],
+  "artifacts/p2/stream-06-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6604
+  ],
+  "artifacts/p2/stream-07-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6804
+  ],
+  "artifacts/p2/stream-08-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    6936
+  ],
+  "artifacts/p2/stream-09-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    7091
+  ],
+  "artifacts/p2/wire-02-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    18497
+  ],
+  "artifacts/p2/wire-03-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    18671
+  ],
+  "artifacts/p2/wire-04-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    18845
+  ],
+  "artifacts/transfer/coord-03-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    7580
+  ],
+  "artifacts/transfer/coord-05-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    7921
+  ],
+  "artifacts/transfer/coord-06-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    8125
+  ],
+  "artifacts/transfer/coord-09-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    8555
+  ],
+  "artifacts/transfer/coord-10-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    8637
+  ],
+  "artifacts/transfer/coord-12-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    9198
+  ],
+  "artifacts/transfer/coord-13-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    9361
+  ],
+  "artifacts/transfer/discovery-03-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    9883
+  ],
+  "artifacts/transfer/discovery-04-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    9945
+  ],
+  "artifacts/transfer/discovery-06-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    19083
+  ],
+  "artifacts/transfer/discovery-07-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    19359
+  ],
+  "artifacts/transfer/discovery-09-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    19474
+  ],
+  "artifacts/upstream/clone-regression-c1-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    11059
+  ],
+  "artifacts/upstream/clone-regression-c10-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    12387
+  ],
+  "artifacts/upstream/clone-regression-c12-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    12487
+  ],
+  "artifacts/upstream/clone-regression-c15-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13434
+  ],
+  "artifacts/upstream/clone-regression-c16-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13792
+  ],
+  "artifacts/upstream/clone-regression-c17-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    14548
+  ],
+  "artifacts/upstream/clone-regression-c18-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15092
+  ],
+  "artifacts/upstream/clone-regression-c19-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15092
+  ],
+  "artifacts/upstream/clone-regression-c3-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    11293
+  ],
+  "artifacts/upstream/clone-regression-c6-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    11569
+  ],
+  "artifacts/upstream/clone-regression-c7-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    11700
+  ],
+  "artifacts/upstream/clone-regression-c8-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    11767
+  ],
+  "artifacts/upstream/clone-regression-c9-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    12316
+  ],
+  "artifacts/upstream/complex-regression-x1-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    12621
+  ],
+  "artifacts/upstream/complex-regression-x2-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13817
+  ],
+  "artifacts/upstream/complex-regression-x3-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13586
+  ],
+  "artifacts/upstream/complex-regression-x4-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13706
+  ],
+  "artifacts/upstream/complex-regression-x5-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    13950
+  ],
+  "artifacts/upstream/complex-regression-x6-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15034
+  ],
+  "artifacts/upstream/complex-regression-x7-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15034
+  ],
+  "artifacts/upstream/complex-regression-x8-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15269
+  ],
+  "artifacts/upstream/complex-regression-x9-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    15314
+  ],
+  "artifacts/upstream/study-1-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    21001
+  ],
+  "artifacts/upstream/study-10-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    10231
+  ],
+  "artifacts/upstream/study-11-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    10685
+  ],
+  "artifacts/upstream/study-12-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    14383
+  ],
+  "artifacts/upstream/study-13-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    14383
+  ],
+  "artifacts/upstream/study-14-evidence.zip": [
+    "rollout-2026-12-15T17-31-44-01a2790b-2ab9-7d00-a5cd-67a6e70551fb.jsonl",
+    14383
+  ],
+  "artifacts/upstream/study-15-evidence.zip": [
+    "rollout-2026-12-23T15-48-15-01a2a1df-4be4-75e1-8f72-d9aba7d39ccc.jsonl",
+    461
+  ],
+  "artifacts/upstream/study-16-evidence.zip": [
+    "rollout-2026-12-23T15-48-15-01a2a1df-4be4-75e1-8f72-d9aba7d39ccc.jsonl",
+    461
+  ],
+  "artifacts/upstream/study-17-evidence.zip": [
+    "rollout-2026-12-23T15-48-15-01a2a1df-4be4-75e1-8f72-d9aba7d39ccc.jsonl",
+    471
+  ],
+  "artifacts/upstream/study-18-evidence.zip": [
+    "rollout-2026-12-23T15-48-15-01a2a1df-4be4-75e1-8f72-d9aba7d39ccc.jsonl",
+    901
+  ],
+  "artifacts/upstream/study-19-evidence.zip": [
+    "rollout-2026-12-23T16-23-08-01a2a1ff-3be8-78a2-afdb-b2dcf48320f4.jsonl",
+    498
+  ],
+  "artifacts/upstream/study-2-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    21001
+  ],
+  "artifacts/upstream/study-3-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20131
+  ],
+  "artifacts/upstream/study-4-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20296
+  ],
+  "artifacts/upstream/study-5-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20561
+  ],
+  "artifacts/upstream/study-6-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20723
+  ],
+  "artifacts/upstream/study-7-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20868
+  ],
+  "artifacts/upstream/study-8-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    20949
+  ],
+  "artifacts/upstream/study-9-evidence.zip": [
+    "rollout-2026-12-11T14-44-40-01a263d8-c443-7d51-9312-7119dd271a68.jsonl",
+    21064
+  ]
+}

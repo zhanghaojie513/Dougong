@@ -266,12 +266,32 @@ public sealed class HarnessService
         var edit = options.Edits?.Start(task);
         var project = options.Projects?.Start(task);
         if (project != null) project.ReviewBeforeSubmit = HarnessWorkflowPolicy.Read(session.Bundle).EditSequence;
-        var run = await session.RunWorkflowAsync(new(session.Binding.SessionId, id, [], task.Prompt, 12), usage, project?.Tools ?? edit?.Tools ?? tools(task.Key), approver,
-            authorizeOutput: r => options.LosslessTool != null && r.ToolId == options.LosslessTool && (project == null || project.Receipt != null && r.Result?.Content.GetRawText() == project.Receipt)
-                && (edit == null || edit.Verified && r.Result?.Content.GetRawText() == task.Reference), ct: deadline.Token).WaitAsync(deadline.Token);
+        usage.Project=project;
+        HarnessWorkflowResult run;
+        try
+        {
+            run = await session.RunWorkflowAsync(new(session.Binding.SessionId, id, [], task.Prompt, 12), usage, project?.Tools ?? edit?.Tools ?? tools(task.Key), approver,
+                authorizeOutput: r => options.LosslessTool != null && r.ToolId == options.LosslessTool && (project == null || project.Receipt != null && r.Result?.Content.GetRawText() == project.Receipt)
+                    && (edit == null || edit.Verified && r.Result?.Content.GetRawText() == task.Reference), ct: deadline.Token).WaitAsync(deadline.Token);
+        }
+        catch(Exception error) when(project?.IsOpen==true && error is not OutOfMemoryException)
+        {
+            await HarnessFiles.Publish(Path.Combine(Root,"interrupted",id+".json"),
+                new {id,session.Binding,task.Key,errorType=error.GetType().Name,project.Shared,project.Submissions,
+                    project.Learned,usage.Requests,usage.Limits,usage.Bills,usage.Truncated},CancellationToken.None);
+            throw;
+        }
+        if (project?.IsOpen==true)
+        {
+            // Snapshot before independent grading. Never project stored diagnostics back into the prompt.
+            await HarnessFiles.Publish(Path.Combine(Root,"attempts",id+".json"),
+                new {id,session.Binding,task.Key,project.Shared,project.Submissions,project.Learned,
+                    usage.Requests,usage.Limits,usage.Bills,usage.Truncated,run.Trace,run.NativeText},CancellationToken.None);
+        }
         var trace = run.Trace;
         var checks = contract.Rubric.Grade(project?.Receipt ?? task.Reference, run.Output, id).ToList();
         int? behaviorPassed = null;
+        bool verifiedDeliveryMismatch = false;
         if (project != null)
         {
             var valid = project.Receipt is { } receipt && trace.Calls.Count >= 2 &&
@@ -305,6 +325,7 @@ public sealed class HarnessService
             if (options.Projects?.Recovery is { } recovery)
             {
                 var decision = recovery.Diagnose(trace,project.Rejections,valid ? Hash(project.Receipt!) : null);
+                verifiedDeliveryMismatch = decision is {Stage:"delivery", MayDeliver:true};
                 checks.Add(new("recovery",decision.MayDeliver && decision.FirstDivergence == null,id));
                 await HarnessFiles.Publish(Path.Combine(Root,"recovery",id+".json"),
                     new { recovery.Digest, decision },deadline.Token);
@@ -313,7 +334,8 @@ public sealed class HarnessService
             {
                 checks.Add(new("boundary",valid && project.BoundaryPassed==project.Generated.Count,id));
                 await HarnessFiles.Publish(Path.Combine(Root,"boundaries",id+".json"),
-                    new {project.Generated,project.Discovered,project.Faults,project.DraftDigest,project.DraftMatched,project.CorrectedAttempts,project.BoundaryPassed,project.ReviewBeforeSubmit,project.Decisions},deadline.Token);
+                    new {project.Shared,project.Submissions,project.Learned,
+                        repairMatches=project.Learned?.Source!=null ? project.Learned.EvidenceIds.Length : project.ActiveRepair?.Matches,localEdit=project.ActiveRepair?.Used,usage.Limits,project.Generated,project.Discovered,project.Faults,project.DraftDigest,project.DraftMatched,project.CorrectedAttempts,project.BoundaryPassed,project.ReviewBeforeSubmit,project.Decisions},deadline.Token);
             }
         }
         else if (edit != null)
@@ -343,13 +365,15 @@ public sealed class HarnessService
             contract.Rubric.Grade(task.Reference, body, id).All(c => c.Passed);
         var score = new HarnessTaskEvaluation(complete, pass, checks, new(pass ? 1 : 0, (decimal)watch.Elapsed.TotalSeconds,
             new(measured ? usage.Bills.Sum() : null, null, "PLAN")), string.Join(", ", checks.Where(c => !c.Passed).Select(c => c.Name + " failed")) + (pass ? "" : " Goal: " + options.Goal), id)
-        { ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated, verifiedJsonFence = fenced, isolatedEdit = edit != null, rejectedEdits = edit?.Rejections ?? project?.Rejections, projectTask = project != null, openVerifier = project?.IsOpen == true, behaviorPassed, behaviorTotal = project?.Count, boundaryTotal=project?.Generated.Count, boundaryPassed=project?.BoundaryPassed }, Json) };
-        await HarnessFiles.Publish(Path.Combine(Root, "executions", id + ".json"), new { run.Output, session.Binding, score }, ct);
+        { ProbePasses = project?.ProbePasses, ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated, verifiedJsonFence = fenced, verifiedDeliveryMismatch, isolatedEdit = edit != null, rejectedEdits = edit?.Rejections ?? project?.Rejections, projectTask = project != null, openVerifier = project?.IsOpen == true, behaviorPassed, behaviorTotal = project?.Count, boundaryTotal=project?.Generated.Count, boundaryPassed=project?.BoundaryPassed }, Json) };
+        await HarnessFiles.Publish(Path.Combine(Root, "executions", id + ".json"), new { run.Output, run.NativeText, session.Binding, score }, ct);
         return new(run.Output, score, session.Binding, false);
     }
 
     private sealed class Meter(IChatClient client, Func<UsageDetails, HarnessResourceUsage> measure) : DelegatingChatClient(client)
     {
+        internal HarnessProjectCatalog.Attempt? Project;
+        internal List<int> Limits {get;}=[];
         internal int Requests;
         internal bool Truncated;
         internal List<long> Bills { get; } = [];
@@ -357,6 +381,13 @@ public sealed class HarnessService
             ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             if (++Requests > 12) throw new InvalidOperationException("Request limit reached.");
+            if (Project?.ActiveRepair is {} repair && Project.Submitted==null && Project.Rejections<2)
+            {
+                options=options?.Clone() ?? new();
+                int limit=Math.Min(options.MaxOutputTokens??8192,repair.Limit(Bills.Sum(),Project.Rejections));
+                options.MaxOutputTokens=limit;
+                Limits.Add(limit);
+            }
             long? bill = null;
             await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken))
             {

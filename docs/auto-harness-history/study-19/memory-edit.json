@@ -1,0 +1,12 @@
+[
+  {
+    "edits": [
+      {
+        "anchor": "const isPalindrome = (str) => {",
+        "end": 6,
+        "line": 1,
+        "text": "const isPalindrome = (str, low = 0, high = str.length - 1) => {\n  if (typeof str !== 'string') {\n    throw new TypeError('Input should be a string')\n  }\n  if (low >= high) {\n    return true\n  }\n  if (str[low] !== str[high]) {\n    return false\n  }\n  return isPalindrome(str, low + 1, high - 1)\n}"
+      }
+    ]
+  }
+]

@@ -132,31 +132,36 @@ public sealed class AutoHarnessTests : IDisposable
         Assert.Equal(header+"Return plain text.",proposal.Bundle.Assets.Single(a=>a.Kind==HarnessAssetKind.Skill).Content);
     }
 
-    private sealed class OpenEval(bool codeImproves):IHarnessBundleEvaluator
+    private sealed class OpenEval(bool codeImproves, bool swap = false):IHarnessBundleEvaluator
     {
         public Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest r,CancellationToken ct)
         {
             var pass=r.Task.Id.StartsWith('v') || r.Bundle.Assets.Any(a=>a.Target=="auto-guidance");
-            return Task.FromResult(new HarnessTaskEvaluation(true,pass,
+            var row = new HarnessTaskEvaluation(true,pass,
                 [new("task",pass,r.Task.Id),new("behavior",pass || !codeImproves,r.Task.Id)],
                 new(pass?1:0,1,new(20,0,"USD")),"host",r.Task.Id)
-                { ExecutionEvidence=JsonSerializer.SerializeToElement(new { openVerifier=true }) });
+                { ExecutionEvidence=JsonSerializer.SerializeToElement(new { openVerifier=true }) };
+            if (!swap) return Task.FromResult(row);
+            var json = JsonSerializer.SerializeToNode(row)!;
+            json["ProbePasses"] = pass ? "011" : "100";
+            return Task.FromResult(json.Deserialize<HarnessTaskEvaluation>()!);
         }
     }
 
     [Theory]
-    [InlineData(false,HarnessEvolutionOutcome.NoImprovement)]
-    [InlineData(true,HarnessEvolutionOutcome.ValidatedCandidate)]
-    public async Task OpenCodeRequiresMoreThanBetterReceipts(bool codeImproves,HarnessEvolutionOutcome expected)
+    [InlineData(true,HarnessEvolutionOutcome.NoImprovement,true)]
+    [InlineData(false,HarnessEvolutionOutcome.NoImprovement,false)]
+    [InlineData(true,HarnessEvolutionOutcome.ValidatedCandidate,false)]
+    public async Task OpenCodeRequiresMoreThanBetterReceipts(bool codeImproves,HarnessEvolutionOutcome expected,bool swap)
     {
         var store=new HarnessBundleStore(root);
         await store.ActivateAsync(await store.ImportAsync(HarnessBundleTests.Bundle("test")),0,"test");
         using var client=new Client(JsonSerializer.Serialize(new{diagnosis="format",hypothesis="clarify",evidenceIds=new[]{"d1"},systemInstruction="Return JSON"}));
-        var result=await new AutoHarness(store,client,new OpenEval(codeImproves),u=>new(u.TotalTokenCount,0,"USD"),root)
+        var result=await new AutoHarness(store,client,new OpenEval(codeImproves,swap),u=>new(u.TotalTokenCount,0,"USD"),root)
             .OptimizeAsync(new("application","holdout","test",[new("d1","one"),new("d2","two")],
                 [new("v1","private-validation"),new("v2","private-validation")]){Repeats=1,MaximumRounds=1});
         Assert.Equal(expected,result.Evaluation.Outcome);
-        Assert.Equal(codeImproves ? 8 : 4,result.Evaluation.TaskExecutions);
+        Assert.Equal(codeImproves && !swap ? 8 : 4,result.Evaluation.TaskExecutions);
     }
 
     private sealed class Eval(bool reject):IHarnessBundleEvaluator

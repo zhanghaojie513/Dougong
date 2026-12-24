@@ -7,6 +7,11 @@ public sealed record HarnessTaskMetrics(decimal Quality, decimal ElapsedSeconds,
 public sealed record HarnessTaskEvaluation(bool Completed, bool Passed, IReadOnlyList<HarnessCheckResult> Checks,
     HarnessTaskMetrics? Metrics, string Feedback, string EvidenceId)
 {
+    // Kept out of optimizer observations. One bit per private and derived probe, in frozen order.
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    internal string? ProbePasses { get; init; }
+
     /// <summary>Bounded host-supplied execution excerpts. Model assertions remain untrusted; never replace checks.</summary>
     public JsonElement? ExecutionEvidence { get; init; }
 }

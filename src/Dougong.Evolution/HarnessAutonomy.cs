@@ -75,7 +75,9 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
             !row.Checks.Any(c=>c.Name=="reference" && !c.Passed) ||
             !row.Checks.Any(c=>c.Name=="source" && c.Passed) ||
             !row.Checks.Any(c=>c.Name=="behavior" && c.Passed) ||
-            row.Checks.Any(c=>!c.Passed && c.Name is not ("json" or "reference"))) return false;
+            row.Checks.Any(c=>!c.Passed && c.Name is not ("json" or "reference") &&
+                !(c.Name=="recovery" && e.TryGetProperty("verifiedDeliveryMismatch",out var flag) &&
+                    flag.ValueKind==JsonValueKind.True))) return false;
         try
         {
             var trace=raw.Deserialize<HarnessRunTrace>(HarnessBundleRules.Json);

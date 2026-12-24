@@ -1,0 +1,138 @@
+using System.Text.RegularExpressions;
+
+namespace Dougong.Evolution;
+
+/// <summary>Localize an issue without checker metadata or an API-name lookup.
+/// Rank production declarations using their surrounding prose, body and path.</summary>
+public static class RepositorySymptoms
+{
+    private static readonly HashSet<string> Stop=new("the and for with must should has this from that not are but use return returns function javascript python input value preserve keep instead using only code result into".Split());
+    private static HashSet<string> Words(string text)=>Regex.Matches(Regex.Replace(text,@"([a-z])([A-Z])","$1 $2").ToLowerInvariant(),@"[a-z]{3,}")
+        .Select(m=>m.Value).Where(x=>!Stop.Contains(x))
+        .Select(x=>Regex.Replace(Regex.Replace(Regex.Replace(x,@"([bdgmnprt])\1(?=ing$)","$1"),@"(?<=...)(?:ies|ied)$","y"),@"(?<=...)(?:ing|ed|s|ive|ion|ly)$","")).ToHashSet();
+
+    public static RepositoryUpstream.Site[] Locate(string index,string issue)
+    {
+        var terms=Words(issue);
+        var protocols=Regex.Matches(issue,@"__\w+__").Select(m=>m.Value).Distinct().ToArray();
+        var literals=Regex.Matches(issue,"\"([^\"\n]{6,120})\"").Select(m=>m.Groups[1].Value).ToArray();
+        var optional=Regex.IsMatch(issue,@"(?i)\b(?:optional|omitted|absent|missing)\b");
+        var recursive=Regex.IsMatch(issue,@"(?i)\brecurs(?:ion|ive|ively)\b");
+        var candidates=new List<(RepositoryUpstream.Site Site,HashSet<string> Signature,HashSet<string> Context,HashSet<string> Description,bool Literal,bool Protocol,HashSet<string> Parameters,HashSet<string>[] Operations,int Structure)>();
+        foreach(var file in index.Split('\n').Select(line=>Regex.Match(line,@"^[a-fA-F0-9]+[:\-]([a-zA-Z0-9_./-]+\.(?:py|js))[:\-](\d+)[:\-](.*)$"))
+            .Where(m=>m.Success).GroupBy(m=>m.Groups[1].Value))
+        {
+            if(Regex.IsMatch(file.Key,@"(?i)(^|/)(__tests__|tests?|docs?|examples?|vendor|dist|build)(/|_)|\.(test|spec)\."))continue;
+            var lines=file.ToDictionary(m=>int.Parse(m.Groups[2].Value),m=>m.Groups[3].Value);
+            foreach(var (n,line) in lines)
+            {
+                var m=Regex.Match(line,@"^(?:export )?(?:default )?(?:async )?(?:function|def|class|(?:const|let|var)(?=.*(?:function|=>|=\s*\w+\())) (\w+)");
+                if(!m.Success)continue;
+                var name=m.Groups[1].Value;
+                var python=file.Key.EndsWith(".py",StringComparison.Ordinal);
+                var body=Enumerable.Range(n+1,26).Where(lines.ContainsKey).Select(i=>lines[i])
+                    .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])).ToArray();
+                var text=python?line+"\n"+string.Join("\n",body):string.Join("\n",Enumerable.Range(n-48,75).Where(lines.ContainsKey).Select(i=>lines[i]));
+                var signature=Words(name+" "+Path.GetFileNameWithoutExtension(file.Key));
+                var context=Words(text);
+                var structure=0;
+                // Require the same optional parameter in both the signature
+                // and a conditional, or a self-call with a matching type check.
+                if(optional && python)
+                {
+                    var parameters=Regex.Matches(line,@"\b(\w+)\s*=\s*None\b");
+                    structure=parameters.Count(m=>body.Any(l=>Regex.IsMatch(l,
+                        @"^\s*(?:if|elif)\s+.*\b"+m.Groups[1].Value+@"\b")))*10;
+                }
+                if(recursive && body.Any(l=>Regex.IsMatch(l,@"\b"+name+@"\s*\(")))
+                {
+                    structure+=10;
+                    if(terms.Contains("type") && body.Any(l=>Regex.IsMatch(l,@"\b(?:typeof|isinstance)\b")))
+                    {
+                        structure+=20;
+                        if(body.Any(l=>Regex.IsMatch(l,@"\b(?:typeof|isinstance)\b") &&
+                           Words(l).Intersect(terms).Any(t=>t is "str" or "string" or "number" or "bool" or "int")))
+                            structure+=30;
+                    }
+                }
+                var operations=body.Select(l=>l.Split('#')[0].Split("//")[0])
+                    .Select(l=>Regex.Matches(l,@"\b([A-Za-z_]\w*)\s*\(")
+                        .SelectMany(call=>Words(call.Groups[1].Value)).ToHashSet())
+                    .Where(set=>set.Count>0).ToArray();
+                var description=python?Words(string.Join(" ",body.Take(5))):Words(string.Join(" ",Enumerable.Range(n-48,48).Where(lines.ContainsKey)
+                    .Select(i=>lines[i].Trim()).Where(l=>l.StartsWith("*")&&!l.Contains('@'))));
+                if(!terms.Overlaps(signature) && !terms.Overlaps(context) &&
+                   !terms.Any(t=>t.Length>=4 && signature.Contains(t+"e")))continue;
+                candidates.Add((new(file.Key,n,name),signature,context,description,literals.Any(v=>text.Contains(v,StringComparison.Ordinal)),
+                    protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(line),operations,structure));
+            }
+        }
+        var weights=terms.ToDictionary(t=>t,t=>Math.Log(1+(double)candidates.Count/(1+candidates.Count(c=>c.Context.Contains(t)))));
+        var repeatedDiagnostic=candidates.Count(c=>c.Literal)>1;
+        var subject=terms.Take(2).ToArray();
+        var focus=terms.Take(5).ToArray();
+        var uniqueDescriptions=focus.Take(3).Where(t=>candidates.Count(c=>c.Description.Contains(t))==1).ToHashSet();
+        // Reward a subject phrase present in a single identifier, including
+        // abbreviations. A prefix alone never adds a new candidate.
+        static bool Covers(HashSet<string> words,string term) =>
+            words.Contains(term) || (term.Length>=6 && words.Any(w=>w.Length>=3 &&
+                (w.Length<term.Length && term.StartsWith(w,StringComparison.Ordinal) ||
+                 w.Length==term.Length+1 && w.EndsWith(term,StringComparison.Ordinal))));
+        var ranked=candidates.Select(c=>
+        {
+            var subjectMatch=subject.Length==2 && subject.All(w=>Covers(c.Signature,w)) &&
+                subject.Any(c.Signature.Contains);
+            var emphasis=subject.Length==2 && subject.All(c.Context.Contains)?2:1;
+            // Allow adverbs and modifiers between words of a declaration.
+            // Ignore the rest of the report here: it often describes other calls.
+            var head=terms.Take(5).Where(t=>Covers(c.Signature,t)).ToArray();
+            var phrase=head.Length>=2 && head.Any(c.Signature.Contains)
+                ? 6*head.Sum(t=>weights[t]) : 0;
+            var score=terms.Sum(w=>weights[w]*((c.Signature.Contains(w)?2:0)+
+                (c.Context.Contains(w)?1:0)+(c.Description.Contains(w)?3:0)));
+            // A requested diagnostic already present in several siblings is
+            // weak evidence. Prefer a named operation and its parameter list.
+            var python=c.Site.Path.EndsWith(".py",StringComparison.Ordinal);
+            var name=Words(c.Site.Name);
+            var op=focus.Where(t=>name.Contains(t) || t.Length>=4 && name.Contains(t+"e")).ToArray();
+            double hint=c.Structure;
+            // Prefer the operation itself over a reference in adjacent prose.
+            // Inflection can drop a silent e (rotating -> rotate).
+            if(python && name.Count==1 && focus.Length>0 && name.Contains(focus[0]+"e"))
+            {
+                hint+=weights[focus[0]]*32;
+                var domain=Words(string.Join(" ",c.Site.Path.Split('/').SkipLast(1).Select(d=>d.TrimEnd('s'))));
+                hint+=focus.Skip(1).Where(domain.Contains).Sum(t=>weights[t])*22;
+            }
+            if(!python && name.Count>=2 && name.IsSubsetOf(terms))
+                hint+=name.Sum(t=>weights[t])*6;
+            // Match operations in the implementation even when the public
+            // declaration is an unrelated alias. Require independent context.
+            var callScore=c.Operations.Select(set=>
+            {
+                var matched=terms.Where(t=>t.Length>=4 && (set.Contains(t) || set.Contains(t+"e"))).ToArray();
+                if(matched.Length>=2)return matched.Sum(t=>weights[t])*18;
+                return matched.Length==1 && matched[0]==focus[0] ? weights[matched[0]]*10 : 0;
+            }).DefaultIfEmpty().Max();
+            if(python)hint+=callScore;
+            if(python)
+            {
+                if(repeatedDiagnostic && !c.Site.Name.Contains('_') && name.Count==1 && op.Length>0)
+                    hint+=op.Sum(t=>weights[t])*24;
+                if(c.Protocol)hint+=30;
+                if(op.Length>0 && focus.Length>=3 && focus.Take(3).All(t=>c.Parameters.Contains(t) || op.Contains(t)))
+                    hint+=focus.Take(3).Sum(t=>weights[t])*6;
+                var distinctive=uniqueDescriptions.Where(c.Description.Contains).ToArray();
+                if(distinctive.Length>0 && focus.Count(c.Description.Contains)>=2)
+                    hint+=distinctive.Sum(t=>weights[t])*10;
+            }
+            return (c.Site,Score:hint+(c.Literal?repeatedDiagnostic?10:100:0)+emphasis*score+phrase+
+                (subjectMatch?subject.Sum(w=>weights[w])*3:0));
+        })
+            .OrderByDescending(c=>c.Score).ThenBy(c=>c.Site.Path,StringComparer.Ordinal).ThenBy(c=>c.Site.Line).ToArray();
+        if(ranked.Length==0 || ranked[0].Score<=0)throw new InvalidDataException("No production evidence for these symptoms.");
+        var selected=ranked.TakeWhile(r=>r.Score>=ranked[0].Score*.80).Take(3).Select(r=>r.Site).ToArray();
+        foreach(var site in selected)SdkPatchRules.Path(site.Path);
+        return selected;
+    }
+}

@@ -122,12 +122,19 @@ public static class HarnessWorkflow
             value.TryGetProperty("unchanged",out var unchanged) && unchanged.ValueKind == JsonValueKind.True;
         internal string? InspectId, Target;
         internal int Recoveries;
+        private bool localRepair;
         internal void Finish(ToolDispatchResult r)
         {
             lock(Done)
             {
                 pending.Remove(r.ToolId);
-                if (policy.EditSequence && Rejected(r)) { Recoveries++; return; }
+                if (policy.EditSequence && Rejected(r))
+                {
+                    Recoveries++;
+                    if (Recoveries==1 && r.ToolId==HarnessProjectCatalog.Stage)
+                        localRepair=r.Result!.Content.TryGetProperty("localEdit",out var edit) && edit.ValueKind==JsonValueKind.String;
+                    return;
+                }
                 if (r.Outcome == ToolCallOutcome.Succeeded)
                 {
                     if (policy.EditSequence && r.ToolId == HarnessEditCatalog.Read &&
@@ -146,7 +153,11 @@ public static class HarnessWorkflow
             lock(Done) return Allowed(id) && (!policy.SuppressSuccessfulRepeats || pending.Add(id));
         }
         internal string? ReceiptId;
-        internal string? Hint => policy.EditSequence && Recoveries == 1 && ReceiptId == null
+        internal string? Hint => localRepair && ReceiptId==null && Recoveries>=2
+            ? "No submission attempts remain. Respond FAILED only, without source or explanation."
+            : localRepair && ReceiptId==null && Recoveries==1
+            ? "No changes were made. Call submit_project once using the local @@ edit format from the rejection. Only use full code if no unique anchor exists."
+            : policy.EditSequence && Recoveries == 1 && ReceiptId == null
             ? policy.ResultTool == HarnessProjectCatalog.Stage ? "No changes were made. Correct the public failure and resubmit all modules together."
             : "The rejected proposal made no changes. Re-read the original target in context. Correct only the requested line and retry stage_edit." :
             Done.Count > 0 ? policy.AfterToolInstruction : null;

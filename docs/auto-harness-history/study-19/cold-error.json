@@ -1,0 +1,8 @@
+{
+  "id": "issue-2",
+  "reuse": false,
+  "dispatch": "f2ea136d7fc34661be829c2ddf74231b",
+  "seconds": 127.9660288,
+  "error": "InvalidWireResponseException",
+  "ssePayloadCount": 8196
+}

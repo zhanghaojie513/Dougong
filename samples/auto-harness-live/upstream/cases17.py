@@ -1,0 +1,17 @@
+from cases16 import train,more,dates,py
+cases=[
+ ('Splitting an iterable into list chunks should reject a negative size with ValueError containing "n must be at least 0". Zero size should yield nothing. Preserve unlimited size and the final short list.',more('0e6acdf','chunked',[[[1,2],-1],[[1,2],0],[[1,2,3],2],[[1,2],None]])),
+ ('An iterator supporting lookahead read through a reverse slice with explicit nonnegative start and omitted stop exhausts the input. Consume only through that start. Keep forward and full reverse results.',more('e6ce1b0','peekable',[[3,None,-1],[2,None,-2],[None,None,-1],[1,3,1]])),
+ ('Finding the final element of an iterable with disabled reverse iteration (__reversed__ set to None) should use forward iteration. Preserve empty fallback and ordinary sequences.',more('cca3294','last',[[[1,2],True],[[],True],[[2,3],False]])),
+ ('Strict sampling with counts fails to reject a request larger than the total population. Raise ValueError for an undersized population and keep exact-size samples.',more('ae37eb3','sample',[[[1,2],3],[[1,1],3],[[2,2],4]])),
+ ('Strict broadcast zipping should reject unequal lengths even if the earlier iterable has just one extra element. Preserve equal lengths and scalar expansion.',more('395bdfc','zip_broadcast',[[[1,2],[3]],[[1],[2,3]],[[1],[2]],[3,[1,2]]])),
+ ('Distinct permutations of mutually incomparable items must preserve both boolean True and integer 1 even though they compare equal. Keep ordinary duplicate elimination.',more('53cbb6b','distinct_permutations',[[[1,True,'a']],[[1,1,2]]])),
+ ('Iterative merge sort leaves some two-element inputs unsorted. Preserve odd length results and singletons.',py('5bac76','iter_merge_sort',[[[2,1]],[[4,3,2,1]],[[1]],[[3,1,2]]])),
+ ('Difference in full years around leap day is off by one when comparing February 29 with March 1. Keep signed results and ordinary anniversaries.',dates('0e7b55e','differenceInYears',[['2004-02-29','2002-03-01'],['2002-03-01','2004-02-29'],['2004-02-29','2002-02-28'],['2004-05-01','2002-05-01']])),
+ ('Adding one business day on a weekend should reach Monday. Subtracting one should reach Friday. Keep weekday offsets.',dates('0bed38f','addBusinessDays',[['2020-01-11',1],['2020-01-12',-1],['2020-01-10',1],['2020-01-08',2]])),
+ ('Difference in business days miscounts when either endpoint is a weekend. Count weekdays from the second date, excluding the first date.',dates('838c09a','differenceInBusinessDays',[['2019-07-20','2019-07-18'],['2019-07-18','2019-07-20'],['2019-07-19','2019-07-18']])),
+ ('Adding negative business days should move backwards across weekends. Keep positive offsets.',dates('45f88b9','addBusinessDays',[['2014-09-15',-10],['2014-09-15',-1],['2014-09-15',1]])),
+ ('Repeating each item of an iterable should allow bounded consumption from an unbounded source without reading the entire input. Keep finite results.',more('fb89af0','repeat_each',[[True,2],[False,2]])),
+ ('Great circle distance on a sphere should use geodetic latitude and a mean Earth radius of 6371000 meters. Preserve zero for coincident locations.',py('12d064','haversine_distance',[[0,0,0,1],[30,10,60,20],[1,1,1,1]])),
+ ('Evenly balanced chunks should have a full first group with bounded lookahead before yielding the first group on long inputs. Keep short inputs intact.',more('49a4b3c','chunked_even',[[list(range(40)),2,'budget'],[[1],2,'budget']])),
+]

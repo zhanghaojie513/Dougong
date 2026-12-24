@@ -53,7 +53,11 @@ internal static class SdkFixture
     {
         var start = new ProcessStartInfo("git") { WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var arg in args) start.ArgumentList.Add(arg);
-        foreach (var key in start.Environment.Keys.ToArray()) if (new[] { "KEY", "TOKEN", "SECRET" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
+        foreach (var key in start.Environment.Keys.ToArray())
+        {
+            if (key.StartsWith("GIT_CONFIG", StringComparison.OrdinalIgnoreCase)) continue;
+            if (new[] { "KEY", "TOKEN", "SECRET" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
+        }
         using var process = Process.Start(start)!; var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync(); if (process.ExitCode != 0) throw new IOException("Fixture git command failed: " + await stderr); return await stdout;
     }

@@ -1,0 +1,25 @@
+from cases9 import train,py,unary,ram,cases as prior
+def keon(rev,name,args):return ('keon',rev,name,args)
+train=train+[
+ ('Zero pivot in elimination: choose the largest absolute pivot below the diagonal and swap both matrix rows and right-hand values.',prior[1][1]),
+ ('Placeholder and excess arguments: preserve unresolved slots independently of arity, clamp the remaining count at zero.',prior[9][1]),
+ ('Multi-character separator split must consume full nonoverlapping tokens and preserve empty fields.',prior[7][1]),
+ ('Deep clone of enumerable properties must recurse with shared identity tracking, including symbol keys and cycles.',prior[0][1]),
+ ('Negative destination and source indices count from the original array length before moving an item.',prior[5][1]),
+ ('Null property reads pass undefined to predicates instead of dereferencing null.',ram('c29a727b','propSatisfies',[['x',None],['x',{}],['x',{'x':3}]])),
+ ('Palindrome recursion must compare both ends even for two characters.',py('544f48ff','is_palindrome_recursive',unary('ab','aa','abba')))]
+cases=[
+ ('JS hasPath must return false when the root or an intermediate object is null. Preserve existing final properties with null values. Python longest_subsequence drops a longer nondecreasing suffix when its first element is below the pivot.',ram('4cd4e4bb','hasPath',[[['a'],None],[['a','b'],{'a':None}],[['a'],{'a':None}],[[],{}],[['a','b'],{'a':{'b':0}}]]),py('4c92de5e','longest_subsequence',unary([28,26,12,23,35,39],[8,7,5,7],[2,3,4],[],[1,1,2]))),
+ ('JS propIs should resolve negative integer indices relative to array length and treat null property lookup as undefined. Python is_palindrome, is_palindrome_reverse and is_palindrome_two_pointer should keep digits, ignore punctuation and handle punctuation-only text.',ram('d7b33564','propIs',[[-1,[1,2]],[-2,[1,'a']],[0,[2]],['k',None],['k',{'k':'x'}]]),*[keon('b8f9dca',n,unary('!!!','a1b2a','12','ab','A a','a!2a')) for n in ['is_palindrome','is_palindrome_reverse','is_palindrome_two_pointer']]),
+ ('JS _reduce should return its initial accumulator on a null list without calling the reducer. Python Matrix island traversal should only join cells equal to 1 and return a real boolean from is_safe.',ram('6aadd7b7','_reduce',[[7,None],[4,[]],[2,[1,2]]]),py('0c7f1f24','Matrix',unary([[1,2,1]],[[1,0]],[[0,0]],[[2]],[[1,0],[0,1]]))),
+ ('JS clone should deep clone objects with their original prototype and copy only own enumerable properties. Python longest_palindrome must preserve literal # characters and keep its linear algorithm.',ram('04fa9ef9','_clone',unary('proto','protoEmpty','base','list')),keon('c760a1b','longest_palindrome',unary('#','a#a','ab##ba','aba','abba',''))),
+ ('JS min, JS max, JS minBy and JS maxBy must consistently break incomparable or coercively equal comparisons by type name then string value. Keep ordinary numerical ordering and return the original argument.',*[ram('37c568af',name,[[1,'1'],['1',1],[2,1],[1,2],[False,0],[0,False]]) for name in ['min','max','minBy','maxBy']]),
+ ('JS _isPlaceholder should recognize a placeholder from another version by its @@functional/placeholder marker set to boolean true on a non-null object. Do not accept other truthy markers.',ram('32254004','_isPlaceholder',unary({'@@functional/placeholder':True},{'@@functional/placeholder':1},None,{},'x'))),
+ ('JS clone returns the same reference for typed arrays. Copy data to an independent array of the same numeric type while preserving plain arrays and objects.',ram('84af1609','_clone',unary('Uint8Array','Float64Array','Int16Array','list','base'))),
+ ('Python bubble_sort_iterative and bubble_sort_recursive must use only less-than comparisons when sorting comparable items. Preserve stable ties.',*[py('7f81fcd6',n,unary([3,1,2],[2,1,2],[],[7])) for n in ['bubble_sort_iterative','bubble_sort_recursive']]),
+ ('JS clone should deep clone objects without a prototype, including ones that shadow hasOwnProperty. Preserve own properties and prototype.',ram('beafc3c7','_clone',unary('nullProto','shadow','base','list'))),
+ ('JS dissocPath treats integer keys on objects as array offsets. Distinguish arrays from objects at every level, including nested integer keys.',ram('94135ca7','dissocPath',[[[0],{'0':'x','1':'y'}],[[0,'k'],{'0':{'k':2,'x':3}}],[[0],[1,2]],[['a'],{'a':1,'b':2}],[[],{}]])),
+ ('JS clone must preserve a nonenumerable Error cause, deep copy it and retain the original error prototype and message.',ram('88bd7efa','_clone',unary('cause','nestedCause','base','list'))),
+ ('JS propOr should return the fallback for missing and null properties, preserving valid falsy values.',ram('e26fe5bd','propOr',[[7,'a',x] for x in [{'a':None},{},{'a':False},{'a':0},{'a':3}]])),
+ ('JS move must clamp out-of-range source and destination indices to the nearest endpoint after resolving negative indices. Preserve input.',ram('3763592a','move',[[a,b,[1,2,3,4]] for a,b in [(8,0),(0,-8),(-9,2),(2,9),(0,1),(-1,-2)]])),
+ ('JS filter should prefer fantasy-land/filter over filter for custom functors and preserve the ordinary array fallback.',ram('a09581f9','filter',unary('both','ordinary','array')))]

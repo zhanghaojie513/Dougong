@@ -10,7 +10,7 @@
 本项目处于 `0.x`，**不做向后兼容承诺**，但**每条公开 API 变更都会被自动检出并记录**。
 完整规则见 [docs/compat-policy.md](docs/compat-policy.md)，要点：
 
-- 五个 SDK 包（Kernel / Agent / Ai / Mcp / Acp）都启用了 `EnablePackageValidation`，
+- 八个 SDK 库（Kernel / Agent / Hosting / Ai / Mcp / Acp / HostProtocol / Evolution）都启用了 `EnablePackageValidation`，
   公开 API 的增删改会在 `dotnet pack` 时报 `CP****` 错误
 - 删改公开 API 前先标 `[Obsolete]` 并写清替代方案，至少跨一个次版本
 - **行为变化**（默认值、语义、输出格式）ApiCompat 检不出，必须在这里单独记一行
@@ -18,6 +18,30 @@
 **这里只写"对使用者有影响"的变化**，不写内部重构。
 
 ---
+
+## [0.2.0-alpha.10] — 未发布
+
+### Added
+
+- Auto Harness 增加证据脱敏、基于已提交工具与构建记录的诊断、跨会话问题聚合、从失败回合生成评测任务，以及可持久统计的多会话调度。这些入口只产出待审材料，不激活版本，也不证明根因或真实任务收益。
+- 八个 SDK 库的 ApiCompat 基线统一到 `0.2.0-alpha.10`。
+
+### Fixed
+
+- SDK 补丁验证、可执行扩展进程和生命周期样例向 Git 子进程保留 `GIT_CONFIG_*`。原先会去掉名称含 `KEY` 的 `GIT_CONFIG_KEY_n`，却留下 `GIT_CONFIG_COUNT`，导致固定提交读取失败。
+- `ChatSdkPatchPlanner`、`ChatHarnessBundleOptimizer` 和 `ChatExecutableHarnessPatchPlanner` 在送模前过滤常见密钥和个人标识。本地证据原文保持不变。脱敏不能证明载荷可外发。
+- 空响应诊断记录 thinking delta 数量。第 19 批中断请求没有重发，离线结果不计入原成绩。
+
+## [0.2.0-alpha.9] — 2026-12-23
+
+### Added
+
+- Dougong.Evolution 增加无宿主参考实现时的共识验证与独立行为评分、本地及双模块修复经验复用、隔离仓库补丁，以及按故障描述定位 Python 和 JavaScript 生产声明。
+- Auto Harness 增加多份验证结果的一致性检查。仓库修复预览仍须隔离验证，词法相似不能证明根因一致。
+
+### Fixed
+
+- Dougong.Ai 支持省略冒号后空格的 SSE 数据和跨行事件。空响应异常记录负载数量，并区分输出达到上限和缺失终止信号。
 
 ## [0.2.0-alpha.8] — 2026-12-18
 

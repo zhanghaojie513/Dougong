@@ -1,0 +1,523 @@
+[
+  {
+    "issue": 1,
+    "report": "Filtering an array by optional lower and upper limits treats a zero bound as absent. Distinguish zero from None and preserve inclusive endpoints and omitted limits.",
+    "repository": "keon",
+    "revision": "95ad7b2",
+    "api": "limit",
+    "inputs": [
+      [
+        [
+          -1,
+          0,
+          1
+        ],
+        0,
+        null
+      ],
+      [
+        [
+          -1,
+          0,
+          1
+        ],
+        null,
+        0
+      ],
+      [
+        [
+          -1,
+          0,
+          1
+        ],
+        0,
+        0
+      ],
+      [
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        1,
+        2
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "afterPreview": "[[0, 1], [-1, 0], [0], [2, 1], [1, 2]]"
+  },
+  {
+    "issue": 2,
+    "report": "Recursive checking of strings that read the same backwards should throw TypeError for non-string arguments rather than coercing them. Preserve empty strings and matching and nonmatching words.",
+    "repository": "js",
+    "revision": "6f1edd1",
+    "api": "Palindrome",
+    "inputs": [
+      [
+        121
+      ],
+      [
+        false
+      ],
+      [
+        ""
+      ],
+      [
+        "abc"
+      ],
+      [
+        "aba"
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['!TypeError', '!TypeError', True, False, True]"
+  },
+  {
+    "issue": 3,
+    "report": "Reversing 32 bits of a nonnegative integer should return the reversed integer rather than a bit string. Check type before comparing with zero, use TypeError for nonintegers and ValueError for negative integers.",
+    "repository": "py",
+    "revision": "060fd8e",
+    "api": "reverse_bit",
+    "inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        6
+      ],
+      [
+        -1
+      ],
+      [
+        -1.5
+      ],
+      [
+        "2"
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ],
+    "afterPreview": "[0, 2147483648, 1610612736, '!ValueError', '!TypeError', '!TypeError']"
+  },
+  {
+    "issue": 4,
+    "report": "Polygon side validation should raise ValueError for fewer than three sides and for nonpositive lengths. Preserve strict polygon inequality and avoid modifying the caller’s list.",
+    "repository": "py",
+    "revision": "8562a37",
+    "api": "check_polygon",
+    "inputs": [
+      [
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          -1,
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          2
+        ]
+      ]
+    ],
+    "before": [
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['!ValueError', '!ValueError', True, False, '!ValueError']"
+  },
+  {
+    "issue": 5,
+    "report": "ASCII uppercase conversion corrupts supplementary Unicode characters. Transform only lowercase ASCII letters and preserve emoji, punctuation and non-ASCII letters.",
+    "repository": "js",
+    "revision": "35ba618",
+    "api": "upper",
+    "inputs": [
+      [
+        "a😀z"
+      ],
+      [
+        "𝄞x"
+      ],
+      [
+        "éABC"
+      ],
+      [
+        "abc!"
+      ],
+      [
+        ""
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['A😀Z', '𝄞X', 'éABC', 'ABC!', '']"
+  },
+  {
+    "issue": 6,
+    "report": "Recursive product of the integers from one to n should check integer type before numeric constraints. A string or None must raise ValueError. Preserve the negative argument error and base cases.",
+    "repository": "py",
+    "revision": "99ebd1a",
+    "api": "factorial",
+    "inputs": [
+      [
+        "3"
+      ],
+      [
+        null
+      ],
+      [
+        -1
+      ],
+      [
+        0
+      ],
+      [
+        5
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['!ValueError', '!ValueError', '!ValueError', 1, 120]"
+  },
+  {
+    "issue": 7,
+    "report": "Computing a square root by Newton iteration should throw TypeError if either the radicand or the precision is not a finite number. Keep default precision and explicit iteration counts.",
+    "repository": "js",
+    "revision": "2c1052d",
+    "api": "sqrt",
+    "inputs": [
+      [
+        "4"
+      ],
+      [
+        4,
+        "3"
+      ],
+      [
+        null
+      ],
+      [
+        4
+      ],
+      [
+        9,
+        4
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "afterPreview": "['!TypeError', '!TypeError', '!TypeError', 2, 3.00009155413138]"
+  },
+  {
+    "issue": 8,
+    "report": "Combination sums should reject an empty candidate list and negative candidates with ValueError before backtracking. Preserve repeated use of positive candidates and unattainable targets.",
+    "repository": "py",
+    "revision": "e6b5d26",
+    "api": "combination_sum",
+    "inputs": [
+      [
+        [],
+        1
+      ],
+      [
+        [
+          -1,
+          2
+        ],
+        2
+      ],
+      [
+        [
+          2,
+          3,
+          6,
+          7
+        ],
+        7
+      ],
+      [
+        [
+          2
+        ],
+        3
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "afterPreview": "['!ValueError', '!ValueError', [[2, 2, 3], [7]], []]"
+  },
+  {
+    "issue": 9,
+    "report": "The longest non-repeating substring routine returning both length and substring should return the actual longest window, including overlaps after a repeated letter. For None return a pair of zero and the empty string. Correct the first version.",
+    "repository": "keon",
+    "revision": "f438cd3",
+    "api": "get_longest_non_repeat_v1",
+    "inputs": [
+      [
+        "dvdf"
+      ],
+      [
+        "abcbde"
+      ],
+      [
+        "abc"
+      ],
+      [
+        null
+      ],
+      [
+        ""
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      false,
+      true
+    ],
+    "afterPreview": "[[3, 'vdf'], [4, 'cbde'], [3, 'abc'], [0, ''], [0, '']]"
+  },
+  {
+    "issue": 10,
+    "report": "Checking whether a string reads the same backwards should compare Unicode code points, including emoji. Keep the existing status strings for empty, matching and nonmatching inputs.",
+    "repository": "js",
+    "revision": "4bc2b28",
+    "api": "checkPalindrome",
+    "inputs": [
+      [
+        "😀"
+      ],
+      [
+        "😀a😀"
+      ],
+      [
+        "aba"
+      ],
+      [
+        "ab"
+      ],
+      [
+        ""
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['Palindrome', 'Palindrome', 'Palindrome', 'Not a Palindrome', 'Empty string']"
+  },
+  {
+    "issue": 11,
+    "report": "Recursive binary search should take the search value as the second argument followed by optional low and high bounds. Return -1 for empty or missing values.",
+    "repository": "js",
+    "revision": "833d05d",
+    "api": "binarySearch",
+    "inputs": [
+      [
+        [
+          1,
+          3,
+          5
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3,
+          5
+        ],
+        5
+      ],
+      [
+        [
+          1,
+          3,
+          5
+        ],
+        4
+      ],
+      [
+        [],
+        2
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "afterPreview": "[1, 2, -1, -1]"
+  },
+  {
+    "issue": 12,
+    "report": "Checking numbers equal to the sum of their proper divisors should raise ValueError with message \"number must be an integer\" for noninteger inputs. Preserve answers for positive and negative integers.",
+    "repository": "py",
+    "revision": "b5c8fbf",
+    "api": "perfect",
+    "inputs": [
+      [
+        "3"
+      ],
+      [
+        1.5
+      ],
+      [
+        6
+      ],
+      [
+        5
+      ],
+      [
+        -2
+      ]
+    ],
+    "before": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['number must be an integer', 'number must be an integer', True, False, False]"
+  },
+  {
+    "issue": 13,
+    "report": "Phone number formatting should throw TypeError for numeric arguments instead of silently converting them. Preserve ten-digit strings including leading zeros and reject invalid strings.",
+    "repository": "js",
+    "revision": "c865654",
+    "api": "formatPhoneNumber",
+    "inputs": [
+      [
+        1234567890
+      ],
+      [
+        "0123456789"
+      ],
+      [
+        "123"
+      ],
+      [
+        "1234567890"
+      ]
+    ],
+    "before": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "['!TypeError', '(012) 345-6789', '!TypeError', '(123) 456-7890']"
+  },
+  {
+    "issue": 14,
+    "report": "Armstrong number detection should reject nonnumbers as false before numeric comparison, including objects that cannot be converted to primitives. Preserve positive and negative cases.",
+    "repository": "js",
+    "revision": "964ba04",
+    "api": "armstrongNumber",
+    "inputs": [
+      [
+        {
+          "valueOf": null,
+          "toString": null
+        }
+      ],
+      [
+        153
+      ],
+      [
+        123
+      ],
+      [
+        -1
+      ],
+      [
+        "153"
+      ]
+    ],
+    "before": [
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "afterPreview": "[False, True, False, False, False]"
+  }
+]

@@ -139,7 +139,10 @@ public static class HarnessExtensionPackages
                     RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 start.ArgumentList.Add(Path.Combine(work, package.Manifest.EntryPoint));
                 foreach (var key in start.Environment.Keys.ToArray())
+                {
+                    if (key.StartsWith("GIT_CONFIG", StringComparison.OrdinalIgnoreCase)) continue;
                     if (new[] { "KEY", "TOKEN", "SECRET", "PASSWORD" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
+                }
                 using var process = Process.Start(start) ?? throw new IOException("Could not start extension.");
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 limit.CancelAfter(TimeSpan.FromSeconds(Math.Min(10, (double)checkpoint.RemainingSeconds)));

@@ -80,6 +80,44 @@ public sealed class ChatHarnessOptimizerTests
         await Assert.ThrowsAsync<InvalidDataException>(() => planner.ProposeAsync(Evidence, new(HarnessRoute.Application, "wrong lane", [2]), default));
     }
     [Fact]
+    public async Task Sdk_patch_generation_redacts_secrets_before_the_model_sees_evidence()
+    {
+        var evidence = Evidence with
+        {
+            Feedback = Evidence.Feedback with { Note = "contact ops@example.com" },
+            Records = [Evidence.Records[0], new(2, StoreRecordKind.ModelResponse, JsonSerializer.SerializeToElement(new { text = "token sk-secretvalue99" }))],
+        };
+        using var client = new Client((messages, _) =>
+        {
+            Assert.DoesNotContain("ops@example.com", messages[1].Text);
+            Assert.DoesNotContain("sk-secretvalue99", messages[1].Text);
+            Assert.Contains("[redacted]", messages[1].Text);
+            Assert.Contains("Value.cs", messages[1].Text);
+            return new(new ChatMessage(ChatRole.Assistant, JsonSerializer.Serialize(new { hypothesis = "Fix", evidenceSequences = new[] { 2 }, patch = SdkPatchValidatorTests.Patch })));
+        });
+        var planner = new ChatSdkPatchPlanner(client, new(new string('a', 40), new Dictionary<string, string> { ["Value.cs"] = "old" }));
+        var result = await planner.ProposeAsync(evidence, new(HarnessRoute.Sdk, "Host diagnosis for ops@example.com", [2]), default);
+        Assert.Equal(HarnessAssetKind.SdkPatch, Assert.Single(result.Changes).Kind);
+        Assert.Contains("sk-secretvalue99", evidence.Records[1].Payload.GetRawText());
+    }
+    [Fact]
+    public async Task Bundle_optimizer_redacts_secrets_in_development_observations()
+    {
+        var request = new HarnessOptimizationRequest(HarnessBundleTests.Bundle("old"),
+            [new("d1", "mail a@example.com", "password=hunter2", [new("task", false, "proof")], "proof", false, null)]);
+        using var client = new Client((messages, _) =>
+        {
+            Assert.DoesNotContain("a@example.com", messages[1].Text);
+            Assert.DoesNotContain("hunter2", messages[1].Text);
+            Assert.Contains("[redacted]", messages[1].Text);
+            Assert.Contains("d1", messages[1].Text);
+            return new(new ChatMessage(ChatRole.Assistant, JsonSerializer.Serialize(new
+            { bundle = HarnessBundleTests.Bundle("new"), hypothesis = "Fix", sourceTaskIds = new[] { "d1" } })));
+        });
+        var result = await new ChatHarnessBundleOptimizer(client, _ => 0).ProposeAsync(request, default);
+        Assert.Equal("new", result.Bundle.Assets.Single(a => a.Kind == HarnessAssetKind.SystemPrompt).Content);
+    }
+    [Fact]
     public async Task Generated_sdk_proposals_cannot_cite_unrelated_log_records()
     {
         using var client = new Client((_, _) => new(new ChatMessage(ChatRole.Assistant, "{\"hypothesis\":\"Fix\",\"evidenceSequences\":[999],\"patch\":\"diff\"}")));

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.AI;
 using System.Diagnostics;
 using Dougong.Evolution;
 
@@ -32,6 +33,38 @@ public sealed class SdkPatchValidatorTests : IDisposable
         new("regression", "dotnet", ["run", "--project", "Fixture.csproj", "--no-build"], BaselineExpectedExitCode: 1),
     ]);
     private SdkPatchValidationPlan FastPlan(string commit) => new(Source, commit, ["Value.cs"], [new("head", "git", ["rev-parse", "--verify", "HEAD"])]) { RequireObservedImprovement = false };
+    [Fact]
+    public async Task Case_alias_on_a_target_is_rejected_before_either_check()
+    {
+        await Setup();
+        var blob=(await Run(Source,"rev-parse","HEAD:Value.cs")).Text.Trim();
+        Assert.Equal(0,(await Run(Source,"-c","core.ignorecase=false","update-index","--add","--cacheinfo","100644",blob,"value.cs")).Code);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","alias")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var validator=new SdkPatchValidator(Path.Combine(_root,"validation"));
+        var result=await validator.ValidateAsync(FastPlan(commit),Patch);
+        Assert.Equal(SdkPatchValidationOutcome.Incomplete,result.Outcome);
+        Assert.Empty(result.Checks);
+    }
+
+    [Fact]
+    public async Task Canonical_patch_checks_only_introduced_whitespace()
+    {
+        await Setup();
+        var old="// legacy  \n"+Old;
+        await File.WriteAllTextAsync(Path.Combine(Source,"Value.cs"),old);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qam","legacy")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var validator=new SdkPatchValidator(Path.Combine(_root,"validation"));
+        var captured=await validator.CaptureSourceAsync(Source,commit,["Value.cs"]);
+        var plan=FastPlan(commit);
+        string Diff(string value)=>HarnessSourceEdits.CreatePatch(captured,[new("Value.cs",old.Replace("1;",value))]);
+        Assert.Equal(SdkPatchValidationOutcome.ReviewReady,(await validator.ValidateAsync(plan,Diff("2;"))).Outcome);
+        var rejected=await validator.ValidateAsync(plan,Diff("2;  \n"));
+        Assert.Equal(SdkPatchValidationOutcome.Rejected,rejected.Outcome);
+        Assert.Contains("whitespace",rejected.Reason);
+    }
+
     [Fact]
     public async Task Pinned_clones_fix_a_real_executable_regression_and_leave_dirty_original_untouched()
     {
@@ -104,4 +137,44 @@ public sealed class SdkPatchValidatorTests : IDisposable
         await Assert.ThrowsAsync<InvalidDataException>(() => new SdkPatchValidator(Path.Combine(_root, "validation")).ValidateAsync(plan, rename));
     }
     public void Dispose() { OwnedTestDirectory.Delete(_root); }
+    [Fact]
+    public async Task SymptomRepairUsesBoundedContextForOversizedPythonModule()
+    {
+        await Setup();
+        var body=string.Concat(Enumerable.Repeat("# unrelated details outside the scope\n",5000))+
+            "def rate(amount):\n    return amount * 2\n\ndef other():\n    pass\n";
+        await File.WriteAllTextAsync(Path.Combine(Source,"billing.py"),body);
+        Assert.Equal(0,(await Run(Source,"add","billing.py")).Code);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","large")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var plan=new SdkPatchValidationPlan(Source,commit,[],
+            [new("check",Path.Combine((await Run(Source,"--exec-path")).Text.Trim(),OperatingSystem.IsWindows()?"git.exe":"git"),["grep","-F","amount * 3","--","billing.py"],BaselineExpectedExitCode:1)]);
+        var batch=new RepositoryRepairBatch([new("billing","Rate must triple the amount.",new(),plan){Upstream=true,SymptomOnly=true}],
+            [new(new string('b',40),"Other behavior","-other",[true,false],[true,true])]);
+        var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(batch);
+        var harness=new RepositoryRepair(raw,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)));
+        using var model=new FixedRate();
+        var run=await harness.RunAsync("billing",false,Path.Combine(_root,"result"),model,_=>new(12,null,"PLAN"),
+            firstOnly:true,coordinated:true);
+        Assert.Equal(0,(int)run.Validation.Outcome);
+        Assert.Equal(body,await File.ReadAllTextAsync(Path.Combine(Source,"billing.py")));
+    }
+
+    private sealed class FixedRate : IChatClient
+    {
+        public void Dispose(){}
+        public object? GetService(Type serviceType,object? serviceKey=null)=>null;
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,ChatOptions? options=null,
+            CancellationToken cancellationToken=default)
+        {
+            var prompt=messages.Last().Text;
+            Assert.DoesNotContain("unrelated details",prompt);
+            Assert.Contains("2|    return amount * 2",prompt);
+            var args=new Dictionary<string,object?> {["edits"]=new[]{new{line=2,end=2,anchor="    return amount * 2",text="    return amount * 3"}}};
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                [new FunctionCallContent("call","submit_fix",args)])){Usage=new UsageDetails{TotalTokenCount=12}});
+        }
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
+            ChatOptions? options=null,CancellationToken cancellationToken=default)=>throw new NotSupportedException();
+    }
 }

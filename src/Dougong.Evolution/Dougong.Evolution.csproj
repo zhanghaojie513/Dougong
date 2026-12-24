@@ -2,6 +2,9 @@
   <PropertyGroup>
     <Description>Optional feedback-driven Auto Harness with atomic capability bundles, measured evolution, and isolated SDK patch review.</Description>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- Compare against the 0.2.0-alpha.10 package. Additions are recorded;
+         removals and signature changes fail pack. Update the baseline on release. -->
+    <PackageValidationBaselinePath>$(MSBuildThisFileDirectory)../../artifacts/baseline/$(AssemblyName).nupkg</PackageValidationBaselinePath>
     <PackageReadmeFile>evolution-readme.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>

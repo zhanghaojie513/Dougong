@@ -27,6 +27,30 @@ public sealed class SdkPatchValidator
 {
     private readonly string _root;
     public SdkPatchValidator(string root) { ArgumentException.ThrowIfNullOrWhiteSpace(root); _root = Path.GetFullPath(root); Directory.CreateDirectory(_root); }
+    internal static async Task<string> DeclarationIndex(string repository,string commit,CancellationToken ct)
+    {
+        SdkPatchRules.Commit(commit);
+        var result=await Command(repository,"git",["grep","-n","-I","-E","^def ",commit,"--","*.py"],30,ct,4194304);
+        if(result.ExitCode!=0 || result.Truncated)throw new InvalidDataException("Incomplete pinned declaration index.");
+        return result.Output;
+    }
+
+    internal static async Task<string> SymptomIndex(string repository,string commit,CancellationToken ct)
+    {
+        SdkPatchRules.Commit(commit);
+        var result=await Command(repository,"git",["grep","-n","-I","-B","48","-A","26","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--","*.py","*.js"],30,ct,33554432);
+        if(result.ExitCode!=0 || result.Truncated)throw new InvalidDataException("Incomplete symptom index.");
+        return result.Output;
+    }
+
+    internal static async Task<string> ProductionIndex(string repository,string commit,CancellationToken ct)
+    {
+        SdkPatchRules.Commit(commit);
+        var result=await Command(repository,"git",["grep","-n","-I","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--","*.py","*.js"],30,ct,4194304);
+        if(result.ExitCode!=0 || result.Truncated)throw new InvalidDataException("Incomplete source index.");
+        return result.Output;
+    }
+
     internal string CreateGenerationDirectory() =>
         Directory.CreateDirectory(Path.Combine(_root, "generation-" + Guid.NewGuid().ToString("N"))).FullName;
 
@@ -38,12 +62,47 @@ public sealed class SdkPatchValidator
         foreach (var path in paths)
         {
             SdkPatchRules.Path(path);
-            var content = await Command(repository, "git", ["show", baseCommit + ":" + path], 30, ct);
+            // Source blobs are host input, separate from the 64 KiB diagnostic log.
+            var content = await Command(repository, "git", ["show", baseCommit + ":" + path], 30, ct, 131072);
             if (content.ExitCode != 0 || content.Truncated) throw new InvalidDataException("Pinned source file unavailable or too large.");
             files.Add(path, content.Output);
         }
         return new(baseCommit, files);
     }
+    // The public full-blob API remains strict. For large Python modules retrieve only
+    // indexed definitions, preserving physical coordinates and bounded hunk context.
+    internal async Task<SdkPatchSource> CaptureSitesAsync(string repo,string commit,RepositoryUpstream.Site[] sites,CancellationToken ct)
+    {
+        var paths=sites.Select(s=>s.Path).Distinct().ToArray();
+        if(paths.Length is <1 or >16)throw new InvalidDataException("Invalid site count.");
+        var files=new Dictionary<string,string>(StringComparer.Ordinal);
+        foreach(var path in paths)
+        {
+            try { files[path]=(await CaptureSourceAsync(repo,commit,[path],ct)).Files[path]; }
+            catch(InvalidDataException) when(path.EndsWith(".py",StringComparison.Ordinal))
+            {
+                var selected=sites.Where(s=>s.Path==path).ToArray();
+                if(selected.Any(s=>!Regex.IsMatch(s.Name,@"^\w+$")))throw;
+                var pattern="^(async )?(def|class) ("+string.Join("|",selected.Select(s=>s.Name))+")([^[:alnum:]_]|$)";
+                var result=await Command(repo,"git",["grep","-h","-n","-I","-B","5","-A","308","-E",pattern,commit,"--",path],30,ct,131072);
+                if(result.ExitCode!=0 || result.Truncated)throw;
+                var text=new StringBuilder();
+                int position=0;
+                foreach(var row in result.Output.Split('\n'))
+                {
+                    if(row is "" or "--")continue;
+                    int i=row.IndexOfAny([':', '-']);
+                    if(i<1 || !int.TryParse(row[..i],out int line) || line<=position || line>131072)throw;
+                    text.Append('\n',line-position-1).Append(row.AsSpan(i+1)).Append('\n');
+                    if(text.Length>131072)throw;
+                    position=line;
+                }
+                files[path]=text.ToString();
+            }
+        }
+        return new(commit,files);
+    }
+
     public async Task<SdkPatchValidationResult> ValidateAsync(SdkPatchValidationPlan plan, string patch, CancellationToken cancellationToken = default)
     {
         plan = Freeze(plan); ValidatePatchText(patch);
@@ -68,7 +127,27 @@ public sealed class SdkPatchValidator
             var cloned = await Command(directory, "git", ["clone", "--no-hardlinks", "--no-checkout", "--quiet", "--", plan.Repository, path], 60, ct);
             if (cloned.ExitCode != 0) return false;
             var checkout = await Command(path, "git", ["-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", plan.BaseCommit], 60, ct);
-            return checkout.ExitCode == 0;
+            if (checkout.ExitCode != 0) return false;
+            // Some historical commits store CRLF blobs and also request text normalization.
+            // Only override a clone-local attribute if the checkout is byte-identical to HEAD.
+            var dirty = await Command(path, "git", ["diff", "--name-only", "-z", "HEAD", "--"], 30, ct);
+            if (dirty.ExitCode != 0 || dirty.Truncated) return false;
+            if (dirty.Output.Length == 0) return true;
+            var names = dirty.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+            if (names.Length > 16) return false;
+            foreach (var file in names)
+            {
+                SdkPatchRules.Path(file);
+                if (new FileInfo(Path.Combine(path,file)).LinkTarget != null) return false;
+                var expected = await Command(path,"git",["rev-parse","HEAD:"+file],30,ct);
+                var raw = await Command(path,"git",["hash-object","--no-filters","--",file],30,ct);
+                var eol = await Command(path,"git",["ls-files","--eol","--",file],30,ct);
+                if (expected.ExitCode!=0 || raw.ExitCode!=0 || raw.Output!=expected.Output ||
+                    eol.ExitCode!=0 || !Regex.IsMatch(eol.Output,@"^i/crlf +w/crlf +attr/text eol=crlf\s")) return false;
+            }
+            await File.AppendAllLinesAsync(Path.Combine(path,".git","info","attributes"),
+                names.Select(file=>"/"+file+" -text !eol"),ct);
+            return (await Command(path,"git",["diff","--exit-code","HEAD","--"],30,ct)).ExitCode==0;
         }
         async Task<bool> RunChecks(string name)
         {
@@ -88,12 +167,19 @@ public sealed class SdkPatchValidator
             var commitCheck = await Command(plan.Repository, "git", ["rev-parse", "--verify", plan.BaseCommit + "^{commit}"], 30, ct);
             if (rootCheck.ExitCode != 0 || rootCheck.Output.Trim().Length != 0 || commitCheck.ExitCode != 0 || commitCheck.Output.Trim() != plan.BaseCommit)
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Use the exact local repository root and a full pinned commit.");
-            if (!await Clone("baseline")) return await Finish(SdkPatchValidationOutcome.Incomplete, "Could not create the pinned baseline clone.");
+            var cloned = await Task.WhenAll(Clone("baseline"), Clone("candidate"));
+            if (!cloned.All(x => x)) return await Finish(SdkPatchValidationOutcome.Incomplete, "Could not create both pinned clones.");
+            // A case-folded filesystem can map two tracked names onto one file.
+            // Detect aliases before running either check, even for byte-identical blobs.
+            var names = await Command(Path.Combine(directory, "candidate"), "git",
+                ["ls-files", "-z", "--", ..plan.AllowedFiles.Select(p => ":(icase,literal)" + p)], 30, ct);
+            var tracked = names.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+            if (names.ExitCode != 0 || names.Truncated || tracked.Distinct(StringComparer.OrdinalIgnoreCase).Count() != tracked.Length)
+                return await Finish(SdkPatchValidationOutcome.Incomplete, "Ambiguous or unreadable tracked paths.");
             if (!await RunChecks("baseline")) return await Finish(SdkPatchValidationOutcome.Incomplete, "Baseline did not match predeclared check outcomes; no candidate score.");
             if ((await Command(Path.Combine(directory, "baseline"), "git", ["rev-parse", "HEAD"], 30, ct)).Output.Trim() != plan.BaseCommit
                 || (await Command(Path.Combine(directory, "baseline"), "git", ["diff", "--exit-code", "HEAD", "--"], 30, ct)).ExitCode != 0)
                 return await Finish(SdkPatchValidationOutcome.Incomplete, "Baseline checks modified tracked source.");
-            if (!await Clone("candidate")) return await Finish(SdkPatchValidationOutcome.Incomplete, "Could not create the candidate clone.");
             var work = Path.Combine(directory, "candidate");
             var stat = await Command(work, "git", ["apply", "--numstat", "--", patchFile], 30, ct);
             if (stat.ExitCode != 0 || stat.Truncated) return await Finish(SdkPatchValidationOutcome.Rejected, "Patch has no valid bounded textual diff.");
@@ -110,10 +196,14 @@ public sealed class SdkPatchValidator
                 changed.Add(path);
             }
             if (changed.Count == 0 || changed.Count > 16) return await Finish(SdkPatchValidationOutcome.Rejected, "No bounded source changes.");
-            var verify = await Command(work, "git", ["apply", "--check", "--index", "--whitespace=error", "--", patchFile], 30, ct);
+            var verify = await Command(work, "git", ["apply", "--check", "--index", "--whitespace=nowarn", "--", patchFile], 30, ct);
             if (verify.ExitCode != 0) return await Finish(SdkPatchValidationOutcome.Rejected, "Patch does not apply cleanly to the pinned revision.");
-            if ((await Command(work, "git", ["apply", "--index", "--whitespace=error", "--", patchFile], 30, ct)).ExitCode != 0)
+            if ((await Command(work, "git", ["apply", "--index", "--whitespace=nowarn", "--", patchFile], 30, ct)).ExitCode != 0)
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Patch application failed in the candidate clone.");
+            // Canonical full-file patches repeat unchanged lines. Enforce whitespace on
+            // actual staged changes, including new blank lines at EOF, before running code.
+            if ((await Command(work, "git", ["diff", "--cached", "--check", "HEAD", "--"], 30, ct)).ExitCode != 0)
+                return await Finish(SdkPatchValidationOutcome.Rejected, "Patch introduces whitespace errors or conflict markers.");
             var expectedDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (expectedDiff.Truncated || string.IsNullOrWhiteSpace(expectedDiff.Output)) return await Finish(SdkPatchValidationOutcome.Rejected, "No reviewable source diff.");
             if (!await RunChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Candidate check failed/timed out; no patch approved.");
@@ -150,19 +240,24 @@ public sealed class SdkPatchValidator
             throw new InvalidDataException("Require a bounded text patch without symlink/submodule modes.");
     }
     private sealed record ProcessOutput(int ExitCode, bool TimedOut, string Output, bool Truncated, decimal Seconds);
-    private static async Task<ProcessOutput> Command(string directory, string executable, IReadOnlyList<string> arguments, int seconds, CancellationToken ct)
+    private static async Task<ProcessOutput> Command(string directory, string executable, IReadOnlyList<string> arguments, int seconds, CancellationToken ct, int outputLimit=65536)
     {
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         foreach (var key in start.Environment.Keys.ToArray())
+        {
+            // Git's command-line config uses GIT_CONFIG_KEY_n. Stripping names that
+            // contain KEY while leaving GIT_CONFIG_COUNT set makes git refuse to start.
+            if (key.StartsWith("GIT_CONFIG", StringComparison.OrdinalIgnoreCase)) continue;
             if (new[] { "KEY", "TOKEN", "SECRET", "PASSWORD" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
+        }
         start.Environment["GIT_TERMINAL_PROMPT"] = "0"; start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         var clock = Stopwatch.StartNew(); using var process = Process.Start(start) ?? throw new IOException("Cannot start host repository check.");
         async Task<(string Text, bool Truncated)> Read(StreamReader reader)
         {
             var result = new StringBuilder(); var buffer = new char[4096]; int count; bool truncated = false;
             while ((count = await reader.ReadAsync(buffer)) > 0)
-            { var keep = Math.Min(count, Math.Max(0, 65536 - result.Length)); result.Append(buffer, 0, keep); truncated |= keep < count; }
+            { var keep = Math.Min(count, Math.Max(0, outputLimit - result.Length)); result.Append(buffer, 0, keep); truncated |= keep < count; }
             return (result.ToString(), truncated);
         }
         var stdout = Read(process.StandardOutput); var stderr = Read(process.StandardError);

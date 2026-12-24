@@ -1,0 +1,14 @@
+156 9d7b30882d03d236a007557d8c3cfbceef39c0f6b555dee18b51d66d88f69431
+Pre-delivery reconnects 0
+Frozen upstream commits 14
+Target declaration absent issue-1 cold
+Target declaration absent issue-1 memory
+Interrupted before recorded submission issue-2 cold InvalidWireResponseException
+Target declaration absent issue-2 memory
+Incomplete issue-2 memory
+development fully scored pairs 1 wins/losses 0 0 with retrieved history 0 0 lost checks 0
+development cold {'attempts': 2, 'complete': 1, 'exactFiles': 0, 'passed': 0, 'checks': 2, 'total': 5, 'tokens': 959, 'seconds': 137.565713499, 'history': 0, 'located': 0, 'declarationHits': 0, 'missingUsage': 1}
+development memory {'attempts': 2, 'complete': 1, 'exactFiles': 0, 'passed': 0, 'checks': 2, 'total': 5, 'tokens': 4262, 'seconds': 44.023424999999996, 'history': 0, 'located': 0, 'declarationHits': 0}
+Unique dispatches 4 active policy recorded False
+Recorded retrievals: 2
+abstain

@@ -230,6 +230,7 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         foreach (var old in original)
         {
             var next = candidate.Single(t => t.TaskId == old.TaskId && t.Repeat == old.Repeat);
+            if (LostProbe(old.Result,next.Result)) reasons.Add("probe-regression:" + old.TaskId);
             foreach (var check in old.Result.Checks.Where(c => c.Passed && !next.Result.Checks.Any(n => n.Name == c.Name && n.Passed)))
                 reasons.Add("check-regression:" + old.TaskId + ":" + check.Name);
             if (next.Result.Metrics!.Quality < old.Result.Metrics!.Quality) reasons.Add("quality-regression:" + old.TaskId);
@@ -245,6 +246,14 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             if (policy.RequireCostMetrics && b.Sum(m => m.Usage.Cost!.Value) > a.Sum(m => m.Usage.Cost!.Value) * policy.MaximumCostRatio) reasons.Add("cost-ratio-exceeded");
         }
         return reasons.Count == 0 ? "quality-and-resource-gates-passed" : string.Join(";", reasons);
+    }
+
+    private static bool LostProbe(HarnessTaskEvaluation original, HarnessTaskEvaluation candidate)
+    {
+        if (original.ProbePasses is not { } before) return false;
+        var after = candidate.ProbePasses;
+        return after == null || before.Length != after.Length ||
+            before.Where((bit,i) => bit == '1' && after[i] != '1').Any();
     }
 
     // A better receipt alone cannot promote an open programming campaign.
@@ -264,7 +273,7 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         foreach (var old in original)
         {
             var next = candidate.Single(t => t.TaskId == old.TaskId && t.Repeat == old.Repeat);
-            if (old.Result.Checks.Any(c => c.Passed && !next.Result.Checks.Any(n => n.Name == c.Name && n.Passed))
+            if (LostProbe(old.Result,next.Result) || old.Result.Checks.Any(c => c.Passed && !next.Result.Checks.Any(n => n.Name == c.Name && n.Passed))
                 || old.Result.Passed && !next.Result.Passed || next.Result.Metrics!.Quality < old.Result.Metrics!.Quality) return false;
         }
         var a = original.Select(t => t.Result.Metrics!).ToArray(); var b = candidate.Select(t => t.Result.Metrics!).ToArray();
