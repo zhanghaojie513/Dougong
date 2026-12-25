@@ -91,7 +91,7 @@ dotnet test --project tests/Dougong.Evolution.Tests -c Release
 
 The sample uses the real Agent/dispatcher and a deterministic model seam. It demonstrates original/new session loading, rollback, and reopening a previous session; it does not claim to measure Skill quality or validate a remote provider.
 
-Package validation compares this library with the `0.3.0-alpha.1` baseline in `artifacts/baseline/Dougong.Evolution.nupkg`. Package creation and publishing remain a separate host/release decision.
+Package validation compares this library with the `0.3.0-alpha.2` baseline in `artifacts/baseline/Dougong.Evolution.nupkg`. Package creation and publishing remain a separate host/release decision.
 
 ## Cross-session intake, redaction and scheduling
 

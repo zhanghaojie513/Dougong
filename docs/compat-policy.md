@@ -31,7 +31,7 @@
 | `Dougong.Mcp` | ✅ | MCP 工具桥接 |
 | `Dougong.Acp` | ✅ | ACP Agent 端 |
 | `Dougong.HostProtocol` | ✅ | 宿主与运行时之间的会话、回合、审批和引擎状态契约 |
-| `Dougong.Evolution` | ✅ | Auto Harness、差分验证、修复建议与隔离晋级。基线为 `0.3.0-alpha.1` |
+| `Dougong.Evolution` | ✅ | Auto Harness、差分验证、修复建议与隔离晋级。基线为 `0.3.0-alpha.2` |
 | `Dougong.Cli` | ❌ | 它是**工具**不是库（`PackAsTool`）。公开类型面向命令行用户，不是 API 消费者 |
 
 `Dougong.Telemetry` 尚不存在（见 `README.md` 的能力表）。它出现时同样纳入。
