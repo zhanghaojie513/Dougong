@@ -131,7 +131,9 @@ public sealed class AgenticPatchCampaignTests : IDisposable
             delivery);
 
         Assert.NotNull(result.Validation);
-        Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Validation.Outcome);
+        Assert.True(
+            result.Validation.Outcome == SdkPatchValidationOutcome.ReviewReady,
+            $"Expected ReviewReady but got {result.Validation.Outcome}: {result.Validation.Reason} | Checks: {string.Join("; ", result.Validation.Checks.Select(c => $"{c.Phase}/{c.Name}=exit:{c.ExitCode},timeout:{c.TimedOut}"))}");
         Assert.True(result.Validation.ImprovementObserved);
         Assert.Equal(4, result.Validation.Checks.Count);
         Assert.Equal("Return Helper.Expected (2) from Value.Compute().", result.Hypothesis);
@@ -181,7 +183,9 @@ public sealed class AgenticPatchCampaignTests : IDisposable
         var result = await campaign.RunAsync(FastPlan(commit), new Dictionary<string, string> { ["verify"] = "status was broken" });
 
         Assert.NotNull(result.Validation);
-        Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Validation.Outcome);
+        Assert.True(
+            result.Validation.Outcome == SdkPatchValidationOutcome.ReviewReady,
+            $"Expected ReviewReady but got {result.Validation.Outcome}: {result.Validation.Reason} | Checks: {string.Join("; ", result.Validation.Checks.Select(c => $"{c.Phase}/{c.Name}=exit:{c.ExitCode},timeout:{c.TimedOut}"))}");
         var submits = result.Steps.Where(s => s.ToolId == "submit_patch").ToArray();
         Assert.Equal(2, submits.Length);
         Assert.False(submits[0].Succeeded);
@@ -212,7 +216,9 @@ public sealed class AgenticPatchCampaignTests : IDisposable
             new Dictionary<string, string> { ["verify"] = $"Failed with token {secret} in log" });
 
         Assert.NotNull(result.Validation);
-        Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Validation.Outcome);
+        Assert.True(
+            result.Validation.Outcome == SdkPatchValidationOutcome.ReviewReady,
+            $"Expected ReviewReady but got {result.Validation.Outcome}: {result.Validation.Reason} | Checks: {string.Join("; ", result.Validation.Checks.Select(c => $"{c.Phase}/{c.Name}=exit:{c.ExitCode},timeout:{c.TimedOut}"))}");
         Assert.DoesNotContain(secret, string.Join("\n", client.ObservedUserPrompts));
         Assert.Contains(result.Steps, s => s.ToolId == "read_file" && !s.Succeeded);
         Assert.Contains(result.Steps, s => s.ToolId == "edit_file" && !s.Succeeded && s.Summary.Contains("denied", StringComparison.OrdinalIgnoreCase));
@@ -298,7 +304,9 @@ public sealed class AgenticPatchCampaignTests : IDisposable
         var result = await campaign.RunAsync(plan, new Dictionary<string, string> { ["verify"] = "status was broken" });
 
         Assert.NotNull(result.Validation);
-        Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Validation!.Outcome);
+        Assert.True(
+            result.Validation!.Outcome == SdkPatchValidationOutcome.ReviewReady,
+            $"Expected ReviewReady but got {result.Validation.Outcome}: {result.Validation.Reason} | Checks: {string.Join("; ", result.Validation.Checks.Select(c => $"{c.Phase}/{c.Name}=exit:{c.ExitCode},timeout:{c.TimedOut}"))}");
         Assert.Contains(result.Steps, s => s.ToolId == "edit_file" && s.Succeeded);
         var patched = await File.ReadAllBytesAsync(Path.Combine(result.Validation.Directory, "candidate", "target.txt"));
         Assert.Equal("status=fixed\r\nnote=keep\r\n"u8.ToArray(), patched);

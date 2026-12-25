@@ -115,5 +115,5 @@ public sealed class HarnessBundleTests : IDisposable
     {
         public ValueTask<ToolApprovalDecision> RequestApprovalAsync(ToolApprovalRequest r, CancellationToken ct = default) => ValueTask.FromResult(ToolApprovalDecision.Allow("fixture"));
     }
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

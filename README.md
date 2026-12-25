@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.3.0--alpha.2-orange?style=flat-square" alt="Version 0.3.0-alpha.2"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.3.0--alpha.3-orange?style=flat-square" alt="Version 0.3.0-alpha.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -40,9 +40,9 @@
 
 ## 当前状态
 
-当前开发版在本地通过 **676 项测试**。见[实验恢复记录](docs/auto-harness-history/README.md)。
+当前开发版在本地通过 **682 项测试**。见[实验恢复记录](docs/auto-harness-history/README.md)。
 
-当前版本是 **[0.3.0-alpha.2](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.2)**，目标框架为 `net11.0`。包含 8 个 SDK 库和 1 个 CLI 工具。
+当前版本是 **[0.3.0-alpha.3](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.3)**，目标框架为 `net11.0`。包含 8 个 SDK 库和 1 个 CLI 工具。
 
 - [更新日志](CHANGELOG.md)记录了独立评分、仓库定位与修复预览，以及 SSE 解析修复。第 17–19 批真实上游评测未通过开发门槛，详见[实验恢复记录](docs/auto-harness-history/README.md)。
 
@@ -82,7 +82,7 @@ ACP Registry 上架（仓库已开源，剩认证方式一条：Registry 只接�
 
 ## Auto Harness
 
-通过 [Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.2)，宿主可以用真实任务的反馈改进 Agent 的提示词、工具选择、上下文策略和完成检查。`HarnessService` 负责在同一批任务上比较原版与候选。候选通过质量、资源和独立保留集检查后，宿主才可按策略激活新版本。已有会话继续使用原版本。
+通过 [Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.3)，宿主可以用真实任务的反馈改进 Agent 的提示词、工具选择、上下文策略和完成检查。`HarnessService` 负责在同一批任务上比较原版与候选。候选通过质量、资源和独立保留集检查后，宿主才可按策略激活新版本。已有会话继续使用原版本。
 
 **开放式编程验证**是本版新增能力。模型根据需求和公开示例编写测试输入生成器，SDK 用宿主提供的参考实现计算预期结果，再根据差异提出修复。当前支持单文件、接收一个 JSON 参数的同步 JavaScript 函数。修复建议不会直接覆盖工作区。
 
@@ -156,11 +156,11 @@ Dougong 关注的是 Agent 的**承托层**，而不是某一个模型或某一�
 
 ## 安装
 
-安装 CLI 请看 [0.3.0-alpha.2 安装命令](docs/cli-install.md)。如需从源码安装，在仓库根目录执行以下命令。
+安装 CLI 请看 [0.3.0-alpha.3 安装命令](docs/cli-install.md)。如需从源码安装，在仓库根目录执行以下命令。
 
 ```bash
 dotnet pack src/Dougong.Cli -c Release -o ./artifacts/tool
-dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.2 --add-source ./artifacts/tool
+dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.3 --add-source ./artifacts/tool
 dougong --doctor      # 先确认环境，它会逐项检查并给出下一步
 dougong               # 开始对话（需要配置模型）
 ```
@@ -183,9 +183,9 @@ dougong --version     # 确认升到了哪个版本
 **作为库使用**，在 .NET 11 项目中按需选择包。以下命令安装 Agent 运行时、模型连接器和可选的 Auto Harness。
 
 ```bash
-dotnet add package Dougong.Agent --version 0.3.0-alpha.2
-dotnet add package Dougong.Ai --version 0.3.0-alpha.2
-dotnet add package Dougong.Evolution --version 0.3.0-alpha.2
+dotnet add package Dougong.Agent --version 0.3.0-alpha.3
+dotnet add package Dougong.Ai --version 0.3.0-alpha.3
+dotnet add package Dougong.Evolution --version 0.3.0-alpha.3
 ```
 
 20 行的最小嵌入示例见 [嵌入指南](docs/embedding-guide.md)。

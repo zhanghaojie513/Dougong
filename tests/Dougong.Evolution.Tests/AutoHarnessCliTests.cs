@@ -13,7 +13,7 @@ public sealed class AutoHarnessCliTests : IDisposable
 
     public void Dispose()
     {
-        try { if (Directory.Exists(_root)) Directory.Delete(_root, true); } catch (IOException) { }
+        try { OwnedTestDirectory.Delete(_root); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
     [Fact]
@@ -29,6 +29,7 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(0, help.ExitCode);
         Assert.Contains("work-orders", help.Stdout);
         Assert.Contains("run-app", help.Stdout);
+        Assert.Contains("评审制品", help.Stdout);
         Assert.Contains("rollback", help.Stdout);
 
         var badApp = await RunCliAsync(cliDll, "harness", "run-app");
@@ -101,14 +102,35 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(2, afterApprove.Revision);
 
         // Double-approval and path-traversal proposal IDs are rejected fail-closed.
-        var dupApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "p1", "--reason", "Repeat");
-        Assert.Equal(2, dupApprove.ExitCode);
+        var dupApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "prop-1", "--reason", "Repeat");
+        Assert.NotEqual(0, dupApprove.ExitCode);
         var traversalApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "../../evil", "--reason", "Escape");
         Assert.Equal(2, traversalApprove.ExitCode);
         var badArtifactDir = await RunCliAsync(cliDll, "harness", "run-app",
             "--repo", _root, "--allowed", "a.cs", "--test-cmd", "echo ok", "--artifact-dir", "/etc",
             "--entry", "a.dll", "--artifacts", "a.dll", "--bundle", "demo", "--failure", "fail");
         Assert.Equal(2, badArtifactDir.ExitCode);
+
+        // Non-activatable review artifact (IncompleteEvaluation, as registered by run-app without holdout evaluation)
+        // MUST be rejected by HarnessHostActivationGate on approve without changing the active bundle.
+        var incompleteEval = new HarnessEvolutionResult("run-app-review", HarnessEvolutionOutcome.IncompleteEvaluation, v2, v1, 0, 1, 50, 0m, "review artifact only");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "review-only-1.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "review-only-1",
+            campaignId = "run-app-review",
+            bundleName = "demo",
+            candidate = v1,
+            evaluation = incompleteEval,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var rejectIncomplete = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "review-only-1", "--reason", "Attempt premature activation");
+        Assert.NotEqual(0, rejectIncomplete.ExitCode);
+        Assert.False(File.Exists(Path.Combine(propDir, "review-only-1.decision.json")));
+        var stillV2 = await store.GetActiveAsync("demo");
+        Assert.NotNull(stillV2);
+        Assert.Equal(v2, stillV2!.Version);
+        Assert.Equal(2, stillV2.Revision);
 
         // Rollback atomically reverts to v1.
         var rolled = await RunCliAsync(cliDll, "harness", "rollback", "--root", harnessRoot, "--bundle", "demo", "--reason", "Revert test", "--json");

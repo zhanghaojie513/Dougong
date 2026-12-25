@@ -11,7 +11,7 @@ public enum HarnessPluginIsolationMode
     /// <summary>Runs inside the host process in a collectible AssemblyLoadContext.</summary>
     InProcessCollectible,
 
-    /// <summary>Runs inside a dedicated child process with sanitized environment, hard timeouts, and memory limits.</summary>
+    /// <summary>Runs inside a dedicated child process with sanitized environment, per-call timeouts, and a working-set watchdog (process-level isolation, not an OS sandbox).</summary>
     OutOfProcessWorker
 }
 
@@ -132,11 +132,21 @@ public static class HarnessPluginWorkerHost
                             var toolId = p.GetProperty("toolId").GetString()!;
                             if (!tools.TryGetValue(toolId, out var tool))
                                 throw new InvalidOperationException($"Unknown plugin tool '{toolId}'.");
-                            var args = p.GetProperty("arguments");
+                            var args = p.TryGetProperty("arguments", out var argsEl) ? argsEl : default;
+                            ToolPermission permission;
+                            try { permission = tool.DescribePermission(args) ?? ToolPermission.Unknown; }
+                            catch { permission = ToolPermission.Unknown; }
+                            ToolExecutionPlan execution;
+                            try { execution = tool.DescribeExecution(args) ?? ToolExecutionPlan.Serial; }
+                            catch { execution = ToolExecutionPlan.Serial; }
+                            IReadOnlyList<string> fileDependencies;
+                            try { fileDependencies = tool.DescribeFileDependencies(args) ?? []; }
+                            catch { fileDependencies = []; }
                             await WriteResponseAsync(rpcOut, id, new
                             {
-                                permission = tool.DescribePermission(args),
-                                execution = tool.DescribeExecution(args)
+                                permission,
+                                execution,
+                                fileDependencies
                             }, null).ConfigureAwait(false);
                             break;
                         }
@@ -268,9 +278,10 @@ public static class HarnessPluginWorkerHost
 }
 
 /// <summary>
-/// Out-of-process isolated execution proxy for a verified <c>agent-plugin.v1</c> extension.
-/// Enforces environment secret stripping, hard per-call timeouts, working-set memory limits,
-/// response byte caps, and clean process-tree teardown on fault or disposal.
+/// Out-of-process execution proxy for a verified <c>agent-plugin.v1</c> extension.
+/// Provides process-level isolation (environment secret stripping, hard per-call timeouts,
+/// in-flight working-set memory watchdog, response byte caps, and clean process-tree teardown);
+/// this is process isolation, not an OS security sandbox.
 /// </summary>
 public sealed class IsolatedHarnessPlugin : IAsyncDisposable
 {
@@ -342,11 +353,9 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         await HarnessExtensionPackages.VerifyAsync(packagesRoot, reference, ct).ConfigureAwait(false);
 
         var workerDll = ResolveWorkerAssemblyPath(options);
-        var evolutionDll = typeof(IsolatedHarnessPlugin).Assembly.Location;
-        if (string.IsNullOrWhiteSpace(evolutionDll) || !File.Exists(evolutionDll))
-            throw new InvalidOperationException("Cannot locate Dougong.Evolution.dll for out-of-process plugin worker.");
+        var evolutionDll = ResolveEvolutionAssemblyPath(workerDll);
 
-        var sandboxHome = Path.Combine(Path.GetTempPath(), "dougong-plugin-sandbox-" + Guid.NewGuid().ToString("N"));
+        var sandboxHome = Path.Combine(Path.GetTempPath(), "dougong-plugin-worker-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(sandboxHome);
         var workDir = string.IsNullOrWhiteSpace(options.WorkingDirectory) ? sandboxHome : Path.GetFullPath(options.WorkingDirectory);
 
@@ -463,14 +472,28 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             var payload = JsonSerializer.Serialize(new { id, method, @params = parameters }, Json);
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(timeout);
+            using var memoryCts = new CancellationTokenSource();
+            using var rpcCts = CancellationTokenSource.CreateLinkedTokenSource(timeoutCts.Token, memoryCts.Token);
+            using var watchdogStopCts = new CancellationTokenSource();
+            long breachedWorkingSet = 0;
+
+            var watchdog = WatchMemoryLimitAsync(watchdogStopCts.Token, actual =>
+            {
+                Interlocked.CompareExchange(ref breachedWorkingSet, actual, 0);
+                KillProcessTree(_process);
+                try { memoryCts.Cancel(); } catch { }
+            });
 
             try
             {
-                await _process.StandardInput.WriteLineAsync(payload.AsMemory(), timeoutCts.Token).ConfigureAwait(false);
-                await _process.StandardInput.FlushAsync(timeoutCts.Token).ConfigureAwait(false);
+                await _process.StandardInput.WriteLineAsync(payload.AsMemory(), rpcCts.Token).ConfigureAwait(false);
+                await _process.StandardInput.FlushAsync(rpcCts.Token).ConfigureAwait(false);
 
-                var responseLine = await ReadBoundedLineAsync(_process.StandardOutput, _options.MaxResponseBytes, timeoutCts.Token)
+                var responseLine = await ReadBoundedLineAsync(_process.StandardOutput, _options.MaxResponseBytes, rpcCts.Token)
                     .ConfigureAwait(false);
+                var breachedAfterRead = Volatile.Read(ref breachedWorkingSet);
+                if (breachedAfterRead > 0)
+                    throw CreateMemoryLimitFault(breachedAfterRead);
                 if (responseLine is null)
                 {
                     KillProcessTree(_process);
@@ -492,6 +515,10 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
                     throw new HarnessPluginFaultException("ProtocolError", $"Worker response for '{method}' omitted result.");
                 return result.Clone();
             }
+            catch (OperationCanceledException) when (Volatile.Read(ref breachedWorkingSet) is > 0 and var breached)
+            {
+                throw CreateMemoryLimitFault(breached);
+            }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested && timeoutCts.IsCancellationRequested)
             {
                 KillProcessTree(_process);
@@ -499,14 +526,25 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             }
             catch (HarnessPluginFaultException ex)
             {
+                var breached = Volatile.Read(ref breachedWorkingSet);
+                if (breached > 0 && ex.FaultKind != "MemoryLimitExceeded")
+                    throw CreateMemoryLimitFault(breached);
                 if (ex.FaultKind is "ResponseTooLarge" or "ProtocolError" or "WorkerCrashed" or "MemoryLimitExceeded")
                     KillProcessTree(_process);
                 throw;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                var breached = Volatile.Read(ref breachedWorkingSet);
+                if (breached > 0)
+                    throw CreateMemoryLimitFault(breached);
                 KillProcessTree(_process);
                 throw new HarnessPluginFaultException("ProtocolError", $"Isolated plugin worker communication failed during '{method}': {ex.Message}", ex);
+            }
+            finally
+            {
+                try { watchdogStopCts.Cancel(); } catch { }
+                try { await watchdog.ConfigureAwait(false); } catch { }
             }
         }
         finally
@@ -515,20 +553,77 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         }
     }
 
-    private void CheckMemoryLimit()
+    private HarnessPluginFaultException CreateMemoryLimitFault(long actual) =>
+        new("MemoryLimitExceeded",
+            $"Isolated plugin worker working set ({actual} B) exceeded limit ({_options.MaxWorkingSetBytes} B) and was terminated.");
+
+    private async Task WatchMemoryLimitAsync(CancellationToken ct, Action<long> onBreach)
     {
         try
         {
-            _process.Refresh();
-            if (!_process.HasExited && _process.WorkingSet64 > _options.MaxWorkingSetBytes)
+            while (!ct.IsCancellationRequested)
             {
-                var actual = _process.WorkingSet64;
-                KillProcessTree(_process);
-                throw new HarnessPluginFaultException("MemoryLimitExceeded",
-                    $"Isolated plugin worker working set ({actual} B) exceeded limit ({_options.MaxWorkingSetBytes} B) and was terminated.");
+                await Task.Delay(50, ct).ConfigureAwait(false);
+                if (TryGetExceededWorkingSet(out var actual))
+                {
+                    onBreach(actual);
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private bool TryGetExceededWorkingSet(out long actual)
+    {
+        actual = 0;
+        try
+        {
+            _process.Refresh();
+            if (!_process.HasExited)
+            {
+                var workingSet = _process.WorkingSet64;
+                if (workingSet > _options.MaxWorkingSetBytes)
+                {
+                    actual = workingSet;
+                    return true;
+                }
             }
         }
         catch (InvalidOperationException) { }
+        return false;
+    }
+
+    private void CheckMemoryLimit()
+    {
+        if (TryGetExceededWorkingSet(out var actual))
+        {
+            KillProcessTree(_process);
+            throw CreateMemoryLimitFault(actual);
+        }
+    }
+
+    private JsonElement DescribeToolSync(string toolId, JsonElement arguments)
+    {
+        JsonElement safeArgs;
+        if (arguments.ValueKind == JsonValueKind.Undefined)
+        {
+            using var empty = JsonDocument.Parse("{}");
+            safeArgs = empty.RootElement.Clone();
+        }
+        else
+        {
+            safeArgs = arguments.Clone();
+        }
+
+        // Offload onto the ThreadPool so synchronous callers running under a SynchronizationContext
+        // (e.g. desktop UI threads) cannot deadlock while waiting on the async RPC gate.
+        return Task.Run(() => InvokeRpcAsync(
+            "tool/describe",
+            new { toolId, arguments = safeArgs },
+            _options.CallTimeout,
+            CancellationToken.None)).GetAwaiter().GetResult();
     }
 
     private static async Task<string?> ReadBoundedLineAsync(StreamReader reader, int maxBytes, CancellationToken ct)
@@ -598,17 +693,51 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             return full;
         }
 
-        var candidates = new[]
+        var asmLocation = typeof(IsolatedHarnessPlugin).Assembly.Location;
+        var asmDir = string.IsNullOrWhiteSpace(asmLocation) ? null : Path.GetDirectoryName(asmLocation);
+        var candidates = new List<string>
         {
-            Path.Combine(AppContext.BaseDirectory, "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.dll"),
-            Path.Combine(Path.GetDirectoryName(typeof(IsolatedHarnessPlugin).Assembly.Location) ?? AppContext.BaseDirectory,
-                "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.dll")
+            Path.Combine(AppContext.BaseDirectory, "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.dll")
         };
+        if (!string.IsNullOrWhiteSpace(asmDir))
+            candidates.Add(Path.Combine(asmDir, "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.dll"));
+
         foreach (var path in candidates)
-            if (File.Exists(path)) return path;
+            if (File.Exists(path)) return Path.GetFullPath(path);
 
         throw new FileNotFoundException(
             "Could not locate dougong-plugin-worker/Dougong.Evolution.PluginWorker.dll. Ensure Dougong.Evolution worker assets are copied to the output directory or set IsolatedPluginOptions.WorkerAssemblyPath.");
+    }
+
+    internal static string ResolveEvolutionAssemblyPath(
+        string workerDll,
+        string? assemblyLocationOverride = null,
+        string? baseDirectoryOverride = null)
+    {
+        var asmLocation = assemblyLocationOverride ?? typeof(IsolatedHarnessPlugin).Assembly.Location;
+        var baseDir = baseDirectoryOverride ?? AppContext.BaseDirectory;
+        var workerDir = string.IsNullOrWhiteSpace(workerDll) ? null : Path.GetDirectoryName(Path.GetFullPath(workerDll));
+
+        var candidates = new List<string>();
+        if (!string.IsNullOrWhiteSpace(asmLocation))
+            candidates.Add(asmLocation);
+        if (!string.IsNullOrWhiteSpace(baseDir))
+            candidates.Add(Path.Combine(baseDir, "Dougong.Evolution.dll"));
+        if (!string.IsNullOrWhiteSpace(workerDir))
+        {
+            candidates.Add(Path.Combine(workerDir, "Dougong.Evolution.dll"));
+            candidates.Add(Path.GetFullPath(Path.Combine(workerDir, "..", "Dougong.Evolution.dll")));
+        }
+
+        foreach (var candidate in candidates.Distinct(StringComparer.Ordinal))
+        {
+            if (File.Exists(candidate))
+                return Path.GetFullPath(candidate);
+        }
+
+        throw new InvalidOperationException(
+            $"Cannot locate Dougong.Evolution.dll for out-of-process plugin worker. Searched: {string.Join(", ", candidates)}. " +
+            "Single-file hosts have an empty Assembly.Location and must place Dougong.Evolution.dll in AppContext.BaseDirectory or alongside the worker assembly.");
     }
 
     private static void ValidateOptions(IsolatedPluginOptions options)
@@ -670,16 +799,78 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         }
     }
 
-    private sealed record WorkerToolMeta(
-        ToolDescriptor Descriptor,
-        ToolPermission DefaultPermission,
-        ToolExecutionPlan DefaultExecution);
+    private sealed record WorkerToolMeta(ToolDescriptor Descriptor);
 
     private sealed class WorkerProxyTool(IsolatedHarnessPlugin owner, WorkerToolMeta meta) : IAgentTool
     {
         public ToolDescriptor Descriptor => meta.Descriptor;
-        public ToolPermission DescribePermission(JsonElement arguments) => meta.DefaultPermission ?? ToolPermission.Unknown;
-        public ToolExecutionPlan DescribeExecution(JsonElement arguments) => meta.DefaultExecution ?? ToolExecutionPlan.Serial;
+
+        public ToolPermission DescribePermission(JsonElement arguments)
+        {
+            try
+            {
+                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                if (res.TryGetProperty("permission", out var permEl) && permEl.ValueKind == JsonValueKind.Object)
+                {
+                    var perm = permEl.Deserialize<ToolPermission>(Json);
+                    if (perm is not null)
+                        return perm with
+                        {
+                            Paths = perm.Paths ?? [],
+                            Commands = perm.Commands ?? [],
+                            Domains = perm.Domains ?? []
+                        };
+                }
+                return ToolPermission.Unknown;
+            }
+            catch
+            {
+                // Fail closed: never fall back to cached init-time ToolAccess.None.
+                return ToolPermission.Unknown;
+            }
+        }
+
+        public ToolExecutionPlan DescribeExecution(JsonElement arguments)
+        {
+            try
+            {
+                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                if (res.TryGetProperty("execution", out var execEl) && execEl.ValueKind == JsonValueKind.Object)
+                {
+                    var exec = execEl.Deserialize<ToolExecutionPlan>(Json);
+                    if (exec is not null)
+                        return exec with
+                        {
+                            Reads = exec.Reads ?? [],
+                            Writes = exec.Writes ?? []
+                        };
+                }
+                return ToolExecutionPlan.Serial;
+            }
+            catch
+            {
+                return ToolExecutionPlan.Serial;
+            }
+        }
+
+        public IReadOnlyList<string> DescribeFileDependencies(JsonElement arguments)
+        {
+            try
+            {
+                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                if (res.TryGetProperty("fileDependencies", out var depsEl) && depsEl.ValueKind == JsonValueKind.Array)
+                {
+                    var deps = depsEl.Deserialize<string[]>(Json);
+                    if (deps is not null)
+                        return Array.AsReadOnly(deps);
+                }
+                return [];
+            }
+            catch
+            {
+                return [];
+            }
+        }
 
         public async ValueTask<AgentToolResult> ExecuteAsync(ToolInvocation invocation, CancellationToken cancellationToken)
         {

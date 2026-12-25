@@ -10,7 +10,32 @@ public sealed class AutoHarnessGapTests : IDisposable
     private static JsonElement J(object value) => JsonSerializer.SerializeToElement(value);
     private static AutoHarnessPolicy Policy => new("gap-policy-v1");
 
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() => OwnedTestDirectory.Delete(_root);
+
+    [Fact]
+    public async Task Scheduler_RunAsync_observes_process_passes_until_cancelled()
+    {
+        var session = await Session("sched-run", failTool: true);
+        await using (session.Store) using (session.Feedback)
+        {
+            var scheduler = new AutoHarnessScheduler(Path.Combine(_root, "sched-run"), new EvidenceHarnessDiagnoser());
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var observed = 0;
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scheduler.RunAsync(
+                _ => Task.FromResult<IReadOnlyList<AutoHarnessSessionSource>>([new(session.Store, session.Feedback)]),
+                Policy,
+                TimeSpan.FromMilliseconds(40),
+                result =>
+                {
+                    observed++;
+                    Assert.True(result.Complete);
+                    if (observed >= 2) cts.Cancel();
+                },
+                cts.Token));
+            Assert.True(observed >= 1);
+            Assert.True(File.Exists(Path.Combine(_root, "sched-run", "stats.json")));
+        }
+    }
 
     private async Task<(JsonlAgentStore Store, JsonlMessageFeedbackStore Feedback)> Session(string id, bool failTool = false, string? note = null)
     {

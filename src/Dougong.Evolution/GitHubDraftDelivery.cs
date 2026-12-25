@@ -87,6 +87,13 @@ public sealed class GitHubDraftDelivery(string repository, string githubReposito
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
+        if (command is "git" or "git.exe")
+        {
+            start.ArgumentList.Add("-c");
+            start.ArgumentList.Add("core.longpaths=true");
+            start.ArgumentList.Add("-c");
+            start.ArgumentList.Add("core.autocrlf=false");
+        }
         foreach (var arg in args) start.ArgumentList.Add(arg);
         start.Environment.Remove("DOUGONG_PROVIDER_KEY");
         start.Environment["GIT_TERMINAL_PROMPT"] = "0";

@@ -78,7 +78,7 @@ public sealed class BoundaryChecksTests
             Assert.Equal(3,evidence.GetProperty("boundaryPassed").GetInt32());
             Assert.Equal(0,Assert.Single(evidence.GetProperty("correctedAttempts").EnumerateArray()).GetInt32());
         }
-        finally { if (Directory.Exists(root)) Directory.Delete(root,true); }
+        finally { OwnedTestDirectory.Delete(root); }
     }
 
     private sealed class RepairClient : IChatClient

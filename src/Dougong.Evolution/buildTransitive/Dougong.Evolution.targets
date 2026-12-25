@@ -8,5 +8,10 @@
           Link="dougong-plugin-worker/Dougong.Evolution.PluginWorker.runtimeconfig.json"
           CopyToOutputDirectory="PreserveNewest"
           Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)../tools/worker/Dougong.Evolution.PluginWorker.deps.json"
+          Condition="Exists('$(MSBuildThisFileDirectory)../tools/worker/Dougong.Evolution.PluginWorker.deps.json')"
+          Link="dougong-plugin-worker/Dougong.Evolution.PluginWorker.deps.json"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
   </ItemGroup>
 </Project>

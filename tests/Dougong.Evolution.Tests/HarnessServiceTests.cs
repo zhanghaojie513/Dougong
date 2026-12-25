@@ -8,7 +8,7 @@ namespace Dougong.Evolution.Tests;
 public sealed class HarnessServiceTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-    public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(root); }
 
     [Fact]
     public void Rubric_distinguishes_bytes_values_and_fields()

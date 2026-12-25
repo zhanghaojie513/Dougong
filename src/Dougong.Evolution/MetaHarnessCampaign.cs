@@ -277,7 +277,8 @@ public sealed class MetaHarnessCampaign
             else
             {
                 candidates.Add(((attempt, val, null), new HarnessCandidateScore(
-                    candId, true, 1.0m, 0m, 1m, 1m, diffLines, 0m, false, $"ReviewReady ({diffLines} diff lines)")));
+                    candId, true, 0m, 0m, 1m, 1m, diffLines, 0m, false,
+                    $"ReviewReady without behavior pairing ({diffLines} diff lines)")));
                 await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "PatchVerified", true, "Passed two-clone validation", ct).ConfigureAwait(false);
                 sessionReflections.Add($"Prior passing candidate {candId} passed checks via '{hyp}'; try a smaller or cleaner patch.");
             }

@@ -53,6 +53,6 @@ public sealed class JsonFeedbackTests
                 { Assets=[..bundle.Assets,new(HarnessAssetKind.Workflow,"flow","{\"unwrapJsonFence\":true}")] }));
             }
         }
-        finally { Directory.Delete(root,true); }
+        finally { OwnedTestDirectory.Delete(root); }
     }
 }

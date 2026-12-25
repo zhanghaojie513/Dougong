@@ -39,7 +39,7 @@ internal static class AutoHarnessCli
         Output.Line("  work-orders [--root DIR] [--json]                         列出脱敏待审工单、认领状态与待批激活提案");
         Output.Line("  diagnose    --sessions DIR [--root DIR] [--llm] [--json]  运行证据/语义归因诊断与跨会话聚类");
         Output.Line("  run-app     --repo DIR --allowed F1,F2 --test-cmd CMD --artifact-dir REL --entry DLL --artifacts F1,F2 --bundle NAME --failure TEXT [--build-cmd CMD] [--root DIR] [--in-process] [--json]");
-        Output.Line("                                                            运行应用层 agent-plugin.v1 战役，产出待批激活提案（不自动激活）");
+        Output.Line("                                                            运行应用层 agent-plugin.v1 两克隆补丁校验与隔离冒烟，登记不可直接激活的评审制品（不激活基线；需独立留出集评测后方可审批）");
         Output.Line("  run-meta    --repo DIR --check CMD --allowed F1,F2 --failure TEXT [--root DIR] [--candidates K] [--github-pr OWNER/REPO] [--json]");
         Output.Line("                                                            运行多候选 Meta Harness 锦标赛并交付草稿/PR");
         Output.Line("  approve     --proposal ID --reason TEXT [--root DIR]      通过 HarnessHostActivationGate 批准激活提案");
@@ -202,9 +202,12 @@ internal static class AutoHarnessCli
             var signal = item.TryGetProperty("signal", out var s) ? s.GetString() : "?";
             Output.Line($"  - [{lane}] {id?[..Math.Min(12, id.Length)]} | {signal}");
         }
-        Output.Line($"待批激活提案：{proposals.Count} 条");
+        Output.Line($"待批激活提案/评审制品：{proposals.Count} 条");
         foreach (var p in proposals)
-            Output.Line($"  - {p.ProposalId} | bundle={p.BundleName} | candidate={p.Candidate.ContentHash[..Math.Min(12, p.Candidate.ContentHash.Length)]}");
+        {
+            var activatable = p.Evaluation.Outcome is HarnessEvolutionOutcome.ValidatedCandidate or HarnessEvolutionOutcome.Promoted;
+            Output.Line($"  - {p.ProposalId} | bundle={p.BundleName} | outcome={p.Evaluation.Outcome} | activatable={(activatable ? "yes" : "no")} | candidate={p.Candidate.ContentHash[..Math.Min(12, p.Candidate.ContentHash.Length)]}");
+        }
         return 0;
     }
 
@@ -366,8 +369,8 @@ internal static class AutoHarnessCli
                 new(HarnessAssetKind.ToolPolicy, "tools", JsonSerializer.Serialize(new HarnessToolPolicy([]), Json)),
                 new(HarnessAssetKind.CompletionCheck, "checks", JsonSerializer.Serialize(new HarnessCompletionPolicy(["plugin_probe"]), Json))
             ]);
+            // Import only: never activate a seed baseline without explicit host approval.
             baseVersion = await store.ImportAsync(baseBundle, ct).ConfigureAwait(false);
-            await store.ActivateAsync(baseVersion, 0, "seed baseline for run-app", ct).ConfigureAwait(false);
         }
 
         var patchPlan = new SdkPatchValidationPlan(fullRepo, head, allowed, checks) { RequireObservedImprovement = true };
@@ -430,16 +433,18 @@ internal static class AutoHarnessCli
         var candBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
             patchResult.Winner.Hypothesis ?? $"Executable plugin update ({campaignId})", [], candidateAssets));
         var candVersion = await store.ImportAsync(candBundle, ct).ConfigureAwait(false);
+        // Two-clone patch verification + smoke-load is NOT an independent behavior/holdout evaluation.
+        // Record IncompleteEvaluation so HarnessHostActivationGate rejects activation until real evaluation runs.
         var eval = new HarnessEvolutionResult(
             campaignId,
-            HarnessEvolutionOutcome.ValidatedCandidate,
+            HarnessEvolutionOutcome.IncompleteEvaluation,
             baseVersion,
             candVersion,
-            val.Checks.Count,
+            0,
             1,
-            patchResult.TotalUsage.Tokens ?? 1,
+            patchResult.TotalUsage.Tokens ?? 0,
             patchResult.TotalUsage.Cost ?? 0m,
-            $"Two-clone verified and smoke-tested in {(inProcess ? "InProcessCollectible" : "OutOfProcessWorker")} (plugin={pluginName}, tools={toolCount}).");
+            $"Two-clone patch checks and {(inProcess ? "InProcessCollectible" : "OutOfProcessWorker")} smoke-load passed (plugin={pluginName}, tools={toolCount}), but independent behavior/holdout evaluation has not been executed; non-activatable review artifact only.");
 
         var proposal = new PendingActivationProposal(
             campaignId, campaignId, bundleName, candVersion, eval, null, DateTimeOffset.UtcNow);
@@ -449,19 +454,22 @@ internal static class AutoHarnessCli
         var okPayload = new
         {
             campaignId,
-            stage = "ProposalReady",
+            stage = "ReviewArtifactReady",
             proposalId = campaignId,
             bundleName,
             candidateHash = candVersion.ContentHash,
+            evaluationOutcome = eval.Outcome.ToString(),
+            activatable = false,
+            baselineActivated = false,
             pluginName,
             toolCount,
             isolationMode = inProcess ? "InProcessCollectible" : "OutOfProcessWorker",
             workerPid,
             activated = false,
-            nextStep = $"dougong harness approve --root \"{root}\" --proposal \"{campaignId}\" --reason \"<审批理由>\""
+            nextStep = "需先通过 ExecutableHarnessCampaign / HarnessEvolutionEngine 完成独立行为与留出集评测并产出 ValidatedCandidate，方可提交 HarnessHostActivationGate 审批激活。"
         };
         if (asJson) Output.Line(JsonSerializer.Serialize(okPayload, IndentedJson));
-        else Output.Line($"App 插件战役 {campaignId} 验证通过并已登记待批提案（plugin={pluginName}, tools={toolCount}, mode={okPayload.isolationMode}）。请运行：{okPayload.nextStep}");
+        else Output.Line($"App 插件战役 {campaignId} 已通过两克隆补丁校验与隔离冒烟，并登记不可直接激活的评审制品（plugin={pluginName}, tools={toolCount}, mode={okPayload.isolationMode}, outcome={okPayload.evaluationOutcome}）。{okPayload.nextStep}");
         return 0;
     }
 
@@ -579,7 +587,7 @@ internal static class AutoHarnessCli
             Output.Line(result.Activated
                 ? $"已批准并原子激活 bundle '{proposal.BundleName}' → 修订版 {result.Activation?.Revision}（原因：{result.Reason}）。"
                 : $"未激活 bundle '{proposal.BundleName}'（原因：{result.Reason}）。");
-        return 0;
+        return result.Activated ? 0 : 1;
     }
 
     private static async Task<int> RunRollbackAsync(string root, string[] args, bool asJson, CancellationToken ct)

@@ -104,7 +104,11 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
                 SdkPatchValidationResult validation;
                 try { validation = await validator.ValidateAsync(plan.PatchValidation, proposal.Patch, token); }
                 catch (Exception ex) when (ex is InvalidDataException or ArgumentException) { return await RejectAsync("executable-diff"); }
-                if (validation.Outcome != SdkPatchValidationOutcome.ReviewReady) return await RejectAsync("executable-checks");
+                if (validation.Outcome != SdkPatchValidationOutcome.ReviewReady)
+                {
+                    await Stage("VerifyPatchFailed", new { attempt, validation.Outcome, validation.Reason, validation.Checks });
+                    return await RejectAsync("executable-checks");
+                }
                 var artifacts = Path.Combine(validation.Directory, "candidate", plan.ArtifactDirectory);
                 var extension = await HarnessExtensionPackages.CreateAsync(artifacts, plan.EntryPoint, plan.ArtifactFiles, packages, plan.Contract, token);
                 var bundle = HarnessBundleCompiler.Apply(request.CurrentBundle, new(proposal.Hypothesis, [], [

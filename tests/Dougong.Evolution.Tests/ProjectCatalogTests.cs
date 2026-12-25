@@ -8,7 +8,7 @@ namespace Dougong.Evolution.Tests;
 public sealed class ProjectCatalogTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-    public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(root); }
     private static HarnessBehavior Probe(string module, int x, int y) =>
         new(module, JsonSerializer.SerializeToElement(x), JsonSerializer.SerializeToElement(y));
     private static HarnessProject Case() => new("double-value", "twice doubles; next adds one after doubling",

@@ -8,6 +8,7 @@
     <PackageReadmeFile>evolution-readme.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Dougong.Evolution.Tests" />
     <None Update="README.md" Pack="true" PackagePath="/evolution-readme.md" />
     <None Include="buildTransitive/Dougong.Evolution.targets" Pack="true" PackagePath="buildTransitive/Dougong.Evolution.targets" />
     <PackageReference Include="Jint" />
@@ -30,6 +31,10 @@
       <ContentWithTargetPath Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.runtimeconfig.json"
                              TargetPath="dougong-plugin-worker/Dougong.Evolution.PluginWorker.runtimeconfig.json"
                              CopyToOutputDirectory="PreserveNewest" />
+      <ContentWithTargetPath Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.deps.json"
+                             Condition="Exists('$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.deps.json')"
+                             TargetPath="dougong-plugin-worker/Dougong.Evolution.PluginWorker.deps.json"
+                             CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 
@@ -41,6 +46,10 @@
       <None Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.runtimeconfig.json"
             Pack="true"
             PackagePath="tools/worker/Dougong.Evolution.PluginWorker.runtimeconfig.json" />
+      <None Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.deps.json"
+            Condition="Exists('$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.deps.json')"
+            Pack="true"
+            PackagePath="tools/worker/Dougong.Evolution.PluginWorker.deps.json" />
     </ItemGroup>
   </Target>
 </Project>

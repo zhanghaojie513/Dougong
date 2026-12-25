@@ -19,6 +19,24 @@
 
 ---
 
+## [0.3.0-alpha.3] — 2026-12-25
+
+### Added
+
+- `Dougong.Cli` 新增 `dougong harness run-app`：在指定仓库上跑 Auto Harness 应用闭环，产出待审材料。
+
+### Fixed
+
+- 进程外插件 worker 增加 zip-bomb 上限、路径约束和检查超时；单文件宿主通过 `AppContext.BaseDirectory` 与 worker 目录定位 `Dougong.Evolution.dll`，并在 RPC 进行期间持续检查工作集上限。
+- `IsolatedHarnessPlugin` 的代理工具按真实参数向 worker 查询权限、执行计划和文件依赖；查询失败时关闭为 `ToolPermission.Unknown`，不再沿用初始化时缓存的 `ToolAccess.None`。
+- NuGet 包与输出目录补齐 `Dougong.Evolution.PluginWorker.deps.json`。
+- `HarnessReflectionLedger` 遇到损坏 JSON 时隔离原文件并失败关闭，不再把历史当成空账本；跨进程写入使用文件锁。
+- `dougong harness run-app` 不再在无审批时激活种子基线，两克隆校验加冒烟只登记不可激活的 `IncompleteEvaluation` 评审制品；`approve` 在未激活时返回非零退出码。
+- `SdkPatchValidator` 的隔离检查进程不再继承 `DOTNET_STARTUP_HOOKS`、分析器注入和 `LD_PRELOAD`/`DYLD_INSERT_LIBRARIES`。
+- `GitHubDraftDelivery` 调用 Git 时启用 `core.longpaths` 并关闭 `core.autocrlf`，避免 Windows 超长路径与 CRLF 检出破坏交付克隆。
+- Meta 锦标赛在未提供行为评估器时不再把 ReviewReady 候选记为质量增益 `1.0`；排序只依据已测到的检查结果与补丁规模。
+- 可执行补丁在非 ReviewReady 校验时先记录失败原因与检查结果，再拒绝该候选。
+
 ## [0.3.0-alpha.2] — 2026-12-25
 
 ### Added

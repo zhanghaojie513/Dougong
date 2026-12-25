@@ -12,10 +12,7 @@ public sealed class EvolutionE1Tests : IDisposable
 
     public EvolutionE1Tests() => Directory.CreateDirectory(_root);
 
-    public void Dispose()
-    {
-        try { if (Directory.Exists(_root)) Directory.Delete(_root, true); } catch (IOException) { }
-    }
+    public void Dispose() => OwnedTestDirectory.Delete(_root);
 
     [Fact]
     public async Task GroundedLlmDiagnoser_RoutesHiddenQualityFailure_AndRejectsFabricatedCitations()
@@ -101,11 +98,45 @@ public sealed class EvolutionE1Tests : IDisposable
         var clampedLines = await reopened.BuildReflectionLinesAsync("cluster-a", maxEntries: 60);
         Assert.Single(clampedLines);
 
-        // Corrupted ledger file recovers gracefully without crashing subsequent reads or writes.
+        // Corrupted ledger file MUST fail closed and be quarantined (never treated as empty history).
         var corruptFile = Directory.EnumerateFiles(ledgerDir, "*.json").First();
         await File.WriteAllTextAsync(corruptFile, "{corrupted-json");
-        var recovered = await reopened.ListAsync("cluster-a");
-        Assert.Empty(recovered);
+        var readEx = await Assert.ThrowsAsync<InvalidDataException>(() => reopened.ListAsync("cluster-a"));
+        Assert.Contains("quarantined", readEx.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.False(File.Exists(corruptFile));
+        var quarantined = Directory.EnumerateFiles(ledgerDir, "*.corrupt-*").ToArray();
+        Assert.Single(quarantined);
+        Assert.Equal("{corrupted-json", await File.ReadAllTextAsync(quarantined[0]));
+
+        // Corrupt ledger on RecordAsync also fails closed and quarantines rather than silently wiping history.
+        await File.WriteAllTextAsync(corruptFile, "{corrupted-before-write");
+        await Assert.ThrowsAsync<InvalidDataException>(() => reopened.RecordAsync(new HarnessReflectionEntry(
+            "e3", "cluster-a", "camp-3", "Should not wipe corrupt history", "PatchRejected", false, "fail", [], DateTimeOffset.UtcNow)));
+        Assert.False(File.Exists(corruptFile));
+        var allQuarantined = Directory.EnumerateFiles(ledgerDir, "*.corrupt-*").ToArray();
+        Assert.Equal(2, allQuarantined.Length);
+        Assert.Contains(allQuarantined, f => File.ReadAllText(f) == "{corrupted-before-write");
+    }
+
+    [Fact]
+    public async Task ReflectionLedger_CrossInstanceConcurrentWrites_PreserveAllEntries()
+    {
+        var ledgerDir = Path.Combine(_root, "concurrent-reflections");
+        var ledgerA = new HarnessReflectionLedger(ledgerDir);
+        var ledgerB = new HarnessReflectionLedger(ledgerDir);
+
+        var tasks = Enumerable.Range(0, 12).Select(i =>
+        {
+            var target = i % 2 == 0 ? ledgerA : ledgerB;
+            return target.RecordAsync(new HarnessReflectionEntry(
+                $"entry-{i}", "shared-scope", $"camp-{i}", $"Hypothesis {i}",
+                "PatchRejected", false, $"Failure {i}", [], DateTimeOffset.UtcNow.AddSeconds(i)));
+        });
+        await Task.WhenAll(tasks);
+
+        var items = await new HarnessReflectionLedger(ledgerDir).ListAsync("shared-scope", maxEntries: 20);
+        Assert.Equal(12, items.Count);
+        Assert.Equal(12, items.Select(e => e.Id).Distinct(StringComparer.Ordinal).Count());
     }
 
     [Fact]

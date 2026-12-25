@@ -61,7 +61,9 @@ public sealed class HarnessReflectionLedger
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
+            Directory.CreateDirectory(_root);
             var path = ScopePath(sanitized.ScopeKey);
+            await using var fileLock = await HarnessFiles.Lock(LockPath(sanitized.ScopeKey), ct).ConfigureAwait(false);
             var existing = await ReadScopeAsync(path, ct).ConfigureAwait(false);
             existing.Add(sanitized);
             if (existing.Count > MaxEntriesPerScope)
@@ -88,7 +90,9 @@ public sealed class HarnessReflectionLedger
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
+            Directory.CreateDirectory(_root);
             var path = ScopePath(trimmedScope);
+            await using var fileLock = await HarnessFiles.Lock(LockPath(trimmedScope), ct).ConfigureAwait(false);
             var existing = await ReadScopeAsync(path, ct).ConfigureAwait(false);
             return Array.AsReadOnly(existing
                 .OrderByDescending(e => e.RecordedAtUtc)
@@ -149,17 +153,30 @@ public sealed class HarnessReflectionLedger
     private string ScopePath(string scopeKey) =>
         Path.Combine(_root, HarnessFiles.Hash(Encoding.UTF8.GetBytes(scopeKey)).ToLowerInvariant() + ".json");
 
+    private string LockPath(string scopeKey) => ScopePath(scopeKey) + ".lock";
+
     private static async Task<List<HarnessReflectionEntry>> ReadScopeAsync(string path, CancellationToken ct)
     {
         if (!File.Exists(path)) return [];
         try
         {
             var bytes = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
-            return JsonSerializer.Deserialize<List<HarnessReflectionEntry>>(bytes, HarnessBundleRules.Json) ?? [];
+            var parsed = JsonSerializer.Deserialize<List<HarnessReflectionEntry>>(bytes, HarnessBundleRules.Json);
+            if (parsed is null)
+                throw new JsonException("Reflection ledger JSON deserialized to null.");
+            return parsed;
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
-            return [];
+            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff");
+            var quarantinePath = $"{path}.corrupt-{stamp}";
+            if (File.Exists(quarantinePath))
+                quarantinePath = $"{quarantinePath}-{Guid.NewGuid().ToString("N")[..8]}";
+            if (File.Exists(path))
+                await HarnessFiles.MovePublishedAsync(path, quarantinePath, overwrite: false, CancellationToken.None).ConfigureAwait(false);
+            throw new InvalidDataException(
+                $"Reflection ledger file '{Path.GetFileName(path)}' is corrupted and was quarantined to '{Path.GetFileName(quarantinePath)}'.",
+                ex);
         }
     }
 

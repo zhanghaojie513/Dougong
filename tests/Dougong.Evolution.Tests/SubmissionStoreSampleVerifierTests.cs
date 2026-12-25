@@ -37,5 +37,5 @@ public sealed class SubmissionStoreSampleVerifierTests : IDisposable
         current = proof with { Checkpoint = proof.Checkpoint with { Submitted = false } }; Assert.Null(await verifier.VerifyAsync(observation, default));
         current = proof; Assert.Null(await verifier.VerifyAsync(observation with { SessionId = "another-session" }, default));
     }
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

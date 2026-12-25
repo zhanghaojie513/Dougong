@@ -218,5 +218,5 @@ public sealed class AutoHarnessIntakeTests : IDisposable
         Assert.Contains(second.Items, x => x.Outcome == HarnessIntakeOutcome.Routed);
     }
 
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

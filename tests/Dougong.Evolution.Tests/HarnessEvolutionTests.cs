@@ -296,7 +296,7 @@ public sealed class HarnessEvolutionTests : IDisposable
         Assert.Equal(HarnessEvolutionOutcome.Promoted, result.Outcome); Assert.Equal(1037, result.KnownTokens);
     }
 
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 
     [Fact]
     public async Task TransferCannotMaskOneExpensiveDomainOrReuseEvidence()

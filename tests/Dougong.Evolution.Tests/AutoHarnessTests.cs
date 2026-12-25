@@ -8,7 +8,7 @@ namespace Dougong.Evolution.Tests;
 public sealed class AutoHarnessTests : IDisposable
 {
     private readonly string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
-    public void Dispose(){if (Directory.Exists(root)) Directory.Delete(root,true);}
+    public void Dispose()=>OwnedTestDirectory.Delete(root);
     private sealed class Client(string decision="{}",params string[] calls) : IChatClient
     {
         public int Count;

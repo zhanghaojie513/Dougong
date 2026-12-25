@@ -279,5 +279,5 @@ public sealed class LiveHarnessTests : IDisposable
         Assert.Equal("Promoted", (await campaign.CompleteCollectionAsync("Declared attempts complete")).Stage);
         Assert.Equal(8, evaluator.Calls); Assert.Equal(2, (await store.GetActiveAsync("live"))!.Revision);
     }
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

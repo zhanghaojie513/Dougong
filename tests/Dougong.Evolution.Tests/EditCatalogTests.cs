@@ -10,7 +10,7 @@ namespace Dougong.Evolution.Tests;
 public sealed class EditCatalogTests : IDisposable
 {
     private readonly string root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
-    public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root,true); }
+    public void Dispose() { OwnedTestDirectory.Delete(root); }
     private const string After = "// adjacent context\r\n    List<string> names = [];\r\n// end\r\n";
     private static HarnessEditCase Case() => new("Example.cs",2,"Use a collection expression.",
         After.Replace("List<string> names = []","var names = new List<string>()"),

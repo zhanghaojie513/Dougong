@@ -282,5 +282,5 @@ public sealed class SkillVersionStoreTests : IDisposable
         public ValueTask<ToolApprovalDecision> RequestApprovalAsync(ToolApprovalRequest request, CancellationToken cancellationToken = default)
             => ValueTask.FromResult(ToolApprovalDecision.Allow("Test registered pinned reader"));
     }
-    public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true); }
+    public void Dispose() { OwnedTestDirectory.Delete(_root); }
 }

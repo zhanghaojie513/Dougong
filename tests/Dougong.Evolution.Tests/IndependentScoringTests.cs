@@ -214,7 +214,7 @@ public sealed class IndependentScoringTests
                 .Count(f=>Path.GetFileName(f)!="plan.json"));
             Assert.Empty(Directory.GetFiles(Path.Combine(folder,"reserved")));
         }
-        finally { if(Directory.Exists(folder)) Directory.Delete(folder,true); }
+        finally { OwnedTestDirectory.Delete(folder); }
     }
 
     private sealed class Client(bool publicOnly,bool retry): IChatClient

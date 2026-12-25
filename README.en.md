@@ -20,7 +20,7 @@
   <a href="https://github.com/zhanghaojie513/Dougong"><img src="https://img.shields.io/badge/repository-Dougong-2f6f5e?style=flat-square" alt="Repository"></a>
   <a href="https://github.com/zhanghaojie513/Dougong/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/zhanghaojie513/Dougong/build.yml?style=flat-square&label=build" alt="Build"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-11.0-512bd4?style=flat-square" alt=".NET 11"></a>
-  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.3.0--alpha.2-orange?style=flat-square" alt="Version 0.3.0-alpha.2"></a>
+  <a href="https://github.com/zhanghaojie513/Dougong/releases"><img src="https://img.shields.io/badge/version-0.3.0--alpha.3-orange?style=flat-square" alt="Version 0.3.0-alpha.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f883d?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -46,9 +46,9 @@ organised into action through clear connections.
 
 ## Current Status
 
-The development build passed **676 tests** locally. See the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
+The development build passed **682 tests** locally. See the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
 
-The current version is **[0.3.0-alpha.2](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.2)**, targeting `net11.0`. It includes eight SDK libraries and one CLI tool.
+The current version is **[0.3.0-alpha.3](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.3)**, targeting `net11.0`. It includes eight SDK libraries and one CLI tool.
 
 - The [changelog](CHANGELOG.md) covers independent scoring, repository localization and repair previews, and SSE parsing fixes. Upstream batches 17–19 did not pass the development gates; see the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
 
@@ -86,7 +86,7 @@ only).
 
 ## Auto Harness
 
-[Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.2) uses task feedback to improve prompts, tool selection, context policies and completion checks. `HarnessService` compares the original and candidate on the same tasks. The host can activate a candidate under its promotion policy once it clears quality, resource and independent holdout checks. Existing sessions stay pinned to their original version.
+[Dougong.Evolution](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.3) uses task feedback to improve prompts, tool selection, context policies and completion checks. `HarnessService` compares the original and candidate on the same tasks. The host can activate a candidate under its promotion policy once it clears quality, resource and independent holdout checks. Existing sessions stay pinned to their original version.
 
 **Open programming tasks** now support differential testing. The model writes an input generator from the requirements and public examples. The SDK computes expected outputs using a host-provided reference implementation and uses discrepancies to propose repairs. This mode currently supports single-file synchronous JavaScript functions with one JSON argument. Proposals leave the workspace unchanged.
 
@@ -159,11 +159,11 @@ Dougong focuses on the **supporting layer** for agents — not on any particular
 
 ## Install
 
-To install the CLI, use the [0.3.0-alpha.2 installation instructions](docs/cli-install.md). To build and install from the repository root, run
+To install the CLI, use the [0.3.0-alpha.3 installation instructions](docs/cli-install.md). To build and install from the repository root, run
 
 ```bash
 dotnet pack src/Dougong.Cli -c Release -o ./artifacts/tool
-dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.2 --add-source ./artifacts/tool
+dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.3 --add-source ./artifacts/tool
 dougong --doctor      # check the environment first; it reports each item and the next step
 dougong               # start a conversation (model config required)
 ```
@@ -187,9 +187,9 @@ dougong --version     # confirm which version you landed on
 **As a library**, install the packages you need in a .NET 11 project. This example includes the runtime, model connectors and optional Auto Harness.
 
 ```bash
-dotnet add package Dougong.Agent --version 0.3.0-alpha.2
-dotnet add package Dougong.Ai --version 0.3.0-alpha.2
-dotnet add package Dougong.Evolution --version 0.3.0-alpha.2
+dotnet add package Dougong.Agent --version 0.3.0-alpha.3
+dotnet add package Dougong.Ai --version 0.3.0-alpha.3
+dotnet add package Dougong.Evolution --version 0.3.0-alpha.3
 ```
 
 See the [embedding guide](docs/embedding-guide.md) for a 20-line minimal example.

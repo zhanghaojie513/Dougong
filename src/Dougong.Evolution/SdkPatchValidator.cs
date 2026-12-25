@@ -265,6 +265,16 @@ public sealed class SdkPatchValidator
             // contain KEY while leaving GIT_CONFIG_COUNT set makes git refuse to start.
             if (key.StartsWith("GIT_CONFIG", StringComparison.OrdinalIgnoreCase)) continue;
             if (new[] { "KEY", "TOKEN", "SECRET", "PASSWORD" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
+            // Host process injection hooks must not leak into isolated repository checks.
+            if (key.Equals("DOTNET_STARTUP_HOOKS", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("DOTNET_STARTUP_HOOKS_DIAGNOSTICS", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("CORECLR_PROFILER", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("COR_PROFILER", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("CORECLR_ENABLE_PROFILING", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("COR_ENABLE_PROFILING", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("LD_PRELOAD", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("DYLD_INSERT_LIBRARIES", StringComparison.OrdinalIgnoreCase))
+                start.Environment.Remove(key);
         }
         start.Environment["GIT_TERMINAL_PROMPT"] = "0"; start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         var clock = Stopwatch.StartNew(); using var process = Process.Start(start) ?? throw new IOException("Cannot start host repository check.");
