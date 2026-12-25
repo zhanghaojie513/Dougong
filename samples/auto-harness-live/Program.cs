@@ -24,6 +24,16 @@ if(args is ["m1-m3-live",var m1m3Out2,var m1m3Stages])
     await M1M3LiveAcceptance.RunAsync(m1m3Out2,m1m3Stages);
     return;
 }
+if(args is ["e1-e2-live",var e1e2Out])
+{
+    await E1E2LiveAcceptance.RunAsync(e1e2Out);
+    return;
+}
+if(args is ["e1-e2-live",var e1e2Out2,var e1e2Stages])
+{
+    await E1E2LiveAcceptance.RunAsync(e1e2Out2,e1e2Stages);
+    return;
+}
 if(args is ["learn-pairs",var sourceRoot,var selections])
 {
     var pairConfig=new JsonSerializerOptions(JsonSerializerDefaults.Web);

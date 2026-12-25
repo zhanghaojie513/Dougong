@@ -158,6 +158,7 @@ public sealed class AgenticPatchCampaign
 
             var request = new AgentRunRequest(sessionId, "turn-1", [], userPrompt, options.MaxToolRounds);
             AgentRunOutcome? outcome = null;
+            string? diagnostic = null;
             await foreach (var ev in runtime.RunAsync(request, runCt))
             {
                 if (ev is AgentEvent.ToolCallCompleted && workspace.SubmittedDiff != null)
@@ -165,7 +166,11 @@ public sealed class AgenticPatchCampaign
                     outcome = AgentRunOutcome.Completed;
                     break;
                 }
-                if (ev is AgentEvent.RunFinished finished) outcome = finished.Outcome;
+                if (ev is AgentEvent.RunFinished finished)
+                {
+                    outcome = finished.Outcome;
+                    diagnostic = finished.Diagnostic;
+                }
             }
 
             if (budgetClient.UsageError != null)
@@ -179,7 +184,9 @@ public sealed class AgenticPatchCampaign
                     {
                         AgentRunOutcome.ToolRoundLimitReached => "Maximum tool rounds reached without submitting a verified patch.",
                         AgentRunOutcome.Cancelled => "Agentic patch session cancelled.",
-                        AgentRunOutcome.Failed => "Agentic patch session failed before submitting a patch.",
+                        AgentRunOutcome.Failed => string.IsNullOrWhiteSpace(diagnostic)
+                            ? "Agentic patch session failed before submitting a patch."
+                            : $"Agentic patch session failed before submitting a patch: {HarnessEvidenceRedaction.Redact(diagnostic)}",
                         _ => "Agent stopped without calling submit_patch."
                     };
                 return await FinalizeAsync(generation, null, [], budgetClient, workspace.CheckRuns, steps, null, null, stopReason);

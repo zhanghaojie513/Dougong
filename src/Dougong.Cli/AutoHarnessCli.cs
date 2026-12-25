@@ -30,7 +30,7 @@ internal static class AutoHarnessCli
         DateTimeOffset CreatedAtUtc);
 
     internal static bool Handles(string command) => command is
-        "status" or "work-orders" or "diagnose" or "run-meta" or "approve" or "reject" or "rollback";
+        "status" or "work-orders" or "diagnose" or "run-app" or "run-meta" or "approve" or "reject" or "rollback";
 
     internal static void PrintHelp()
     {
@@ -38,6 +38,8 @@ internal static class AutoHarnessCli
         Output.Line("  status      [--root DIR] [--json]                         查看监控状态、活动包、聚类与反思汇总");
         Output.Line("  work-orders [--root DIR] [--json]                         列出脱敏待审工单、认领状态与待批激活提案");
         Output.Line("  diagnose    --sessions DIR [--root DIR] [--llm] [--json]  运行证据/语义归因诊断与跨会话聚类");
+        Output.Line("  run-app     --repo DIR --allowed F1,F2 --test-cmd CMD --artifact-dir REL --entry DLL --artifacts F1,F2 --bundle NAME --failure TEXT [--build-cmd CMD] [--root DIR] [--in-process] [--json]");
+        Output.Line("                                                            运行应用层 agent-plugin.v1 战役，产出待批激活提案（不自动激活）");
         Output.Line("  run-meta    --repo DIR --check CMD --allowed F1,F2 --failure TEXT [--root DIR] [--candidates K] [--github-pr OWNER/REPO] [--json]");
         Output.Line("                                                            运行多候选 Meta Harness 锦标赛并交付草稿/PR");
         Output.Line("  approve     --proposal ID --reason TEXT [--root DIR]      通过 HarnessHostActivationGate 批准激活提案");
@@ -68,6 +70,7 @@ internal static class AutoHarnessCli
                 "status" => await RunStatusAsync(root, asJson, ct).ConfigureAwait(false),
                 "work-orders" => await RunWorkOrdersAsync(root, asJson, ct).ConfigureAwait(false),
                 "diagnose" => await RunDiagnoseAsync(root, rest, asJson, ct).ConfigureAwait(false),
+                "run-app" => await RunAppAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 "run-meta" => await RunMetaAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 "approve" => await RunDecisionAsync(root, rest, approved: true, asJson, ct).ConfigureAwait(false),
                 "reject" => await RunDecisionAsync(root, rest, approved: false, asJson, ct).ConfigureAwait(false),
@@ -294,6 +297,161 @@ internal static class AutoHarnessCli
             disposableClient?.Dispose();
             httpClient?.Dispose();
         }
+    }
+
+    private static async Task<int> RunAppAsync(string root, string[] args, bool asJson, CancellationToken ct)
+    {
+        var repo = GetOption(args, "--repo");
+        var allowedCsv = GetOption(args, "--allowed");
+        var buildCmd = GetOption(args, "--build-cmd");
+        var testCmd = GetOption(args, "--test-cmd");
+        var artifactDir = GetOption(args, "--artifact-dir");
+        var entryPoint = GetOption(args, "--entry");
+        var artifactsCsv = GetOption(args, "--artifacts");
+        var bundleName = GetOption(args, "--bundle");
+        var failureDesc = GetOption(args, "--failure");
+        var campaignId = GetOption(args, "--cluster") ?? ("app-" + DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss"));
+        var inProcess = args.Contains("--in-process");
+
+        if (string.IsNullOrWhiteSpace(repo) || string.IsNullOrWhiteSpace(allowedCsv)
+            || string.IsNullOrWhiteSpace(testCmd) || string.IsNullOrWhiteSpace(artifactDir)
+            || string.IsNullOrWhiteSpace(entryPoint) || string.IsNullOrWhiteSpace(artifactsCsv)
+            || string.IsNullOrWhiteSpace(bundleName) || string.IsNullOrWhiteSpace(failureDesc))
+            return UsageError("run-app 需要 --repo、--allowed、--test-cmd、--artifact-dir、--entry、--artifacts、--bundle 与 --failure 参数。");
+
+        var fullRepo = Path.GetFullPath(repo);
+        var head = await RunGitHeadAsync(fullRepo, ct).ConfigureAwait(false);
+        var allowed = allowedCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var artifactFiles = artifactsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var testParts = SplitCommandLine(testCmd);
+        if (testParts.Count == 0) return UsageError("--test-cmd 不能为空。");
+
+        var checks = new List<SdkRepositoryCheck>();
+        if (!string.IsNullOrWhiteSpace(buildCmd))
+        {
+            var buildParts = SplitCommandLine(buildCmd);
+            if (buildParts.Count > 0)
+                checks.Add(new("build", buildParts[0], buildParts.Skip(1).ToArray(), BaselineExpectedExitCode: 0, CandidateExpectedExitCode: 0, TimeoutSeconds: 180));
+        }
+        checks.Add(new("regression", testParts[0], testParts.Skip(1).ToArray(), BaselineExpectedExitCode: 1, CandidateExpectedExitCode: 0, TimeoutSeconds: 180));
+
+        var err = ChatClientFactory.TryResolve(null, out var catalog, out _);
+        if (err is not null || catalog is null)
+            return UsageError($"run-app 需要有效的 provider 配置：{err ?? "未配置"}");
+
+        using var http = OutboundHttp.Create(Log.Warning);
+        var client = ChatClientFactory.Create(catalog.Selected, http);
+        using var disposableClient = client as IDisposable;
+
+        var store = new HarnessBundleStore(Path.Combine(root, "store"));
+        var packagesDir = Path.Combine(root, "packages");
+        Directory.CreateDirectory(packagesDir);
+        var existingActive = await store.GetActiveAsync(bundleName, ct).ConfigureAwait(false);
+        HarnessBundle baseBundle;
+        HarnessBundleVersion baseVersion;
+        if (existingActive is not null)
+        {
+            baseVersion = existingActive.Version;
+            baseBundle = await store.ReadAsync(baseVersion, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            baseBundle = new HarnessBundle(bundleName, [
+                new(HarnessAssetKind.SystemPrompt, "main", "Use verified plugin capabilities faithfully."),
+                new(HarnessAssetKind.ContextPolicy, "context", JsonSerializer.Serialize(new HarnessContextPolicy(128_000, 4096), Json)),
+                new(HarnessAssetKind.ToolPolicy, "tools", JsonSerializer.Serialize(new HarnessToolPolicy([]), Json)),
+                new(HarnessAssetKind.CompletionCheck, "checks", JsonSerializer.Serialize(new HarnessCompletionPolicy(["plugin_probe"]), Json))
+            ]);
+            baseVersion = await store.ImportAsync(baseBundle, ct).ConfigureAwait(false);
+            await store.ActivateAsync(baseVersion, 0, "seed baseline for run-app", ct).ConfigureAwait(false);
+        }
+
+        var patchPlan = new SdkPatchValidationPlan(fullRepo, head, allowed, checks) { RequireObservedImprovement = true };
+        var ledger = new HarnessReflectionLedger(Path.Combine(root, "reflections"));
+        var workRoot = Path.Combine(root, "app-campaigns", campaignId);
+        var agentic = new AgenticPatchCampaign(
+            client,
+            new SdkPatchValidator(Path.Combine(workRoot, "patches")),
+            u => new HarnessResourceUsage((u.InputTokenCount ?? 0) + (u.OutputTokenCount ?? 0), 0m, "USD"));
+
+        var patchResult = await agentic.RunTournamentAsync(
+            patchPlan,
+            new Dictionary<string, string> { ["regression"] = failureDesc },
+            new HarnessTournamentOptions { CandidateCount = 1, TotalMaxTokens = 160_000 },
+            ledger,
+            new AgenticPatchOptions { MaxTokens = 160_000, MaxToolRounds = 16, ReflectionScopeKey = $"app:{bundleName}" },
+            ct: ct).ConfigureAwait(false);
+
+        if (patchResult.Winner?.Validation is not { Outcome: SdkPatchValidationOutcome.ReviewReady, ImprovementObserved: true } val)
+        {
+            var failPayload = new { campaignId, stage = "PatchRejected", reason = patchResult.Reason };
+            if (asJson) Output.Line(JsonSerializer.Serialize(failPayload, IndentedJson));
+            else Output.Line($"App 插件战役 {campaignId} 未通过两克隆校验：{patchResult.Reason}");
+            return 1;
+        }
+
+        var builtArtifacts = Path.Combine(val.Directory, "candidate", artifactDir);
+        var extRef = await HarnessExtensionPackages.CreateAsync(
+            builtArtifacts, entryPoint, artifactFiles, packagesDir,
+            HarnessExtensionContracts.AgentPlugin, ct).ConfigureAwait(false);
+
+        // Smoke-load the packaged plugin in the selected isolation mode (OutOfProcessWorker by default)
+        var probeCtx = new HarnessPluginContext($"probe-{campaignId}", bundleName, baseVersion.ContentHash, extRef.PackageHash);
+        string pluginName;
+        int toolCount;
+        int? workerPid = null;
+        if (inProcess)
+        {
+            await using var loaded = await LoadedHarnessPlugin.LoadAsync(packagesDir, extRef, ct).ConfigureAwait(false);
+            pluginName = loaded.Plugin.Name;
+            toolCount = (loaded.Plugin.CreateTools(probeCtx) ?? []).Count;
+        }
+        else
+        {
+            await using var isolated = await IsolatedHarnessPlugin.StartAsync(
+                packagesDir, extRef, probeCtx, new IsolatedPluginOptions { CallTimeout = TimeSpan.FromSeconds(15) }, ct).ConfigureAwait(false);
+            pluginName = isolated.PluginName;
+            toolCount = isolated.CreateProxyTools().Count;
+            workerPid = isolated.WorkerProcessId;
+        }
+
+        var candBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
+            patchResult.Winner.Hypothesis ?? $"Executable plugin update ({campaignId})", [],
+            [new(HarnessAssetKind.ExecutionExtension, "execution", JsonSerializer.Serialize(extRef, Json))]));
+        var candVersion = await store.ImportAsync(candBundle, ct).ConfigureAwait(false);
+        var eval = new HarnessEvolutionResult(
+            campaignId,
+            HarnessEvolutionOutcome.ValidatedCandidate,
+            baseVersion,
+            candVersion,
+            val.Checks.Count,
+            1,
+            patchResult.TotalUsage.Tokens ?? 1,
+            patchResult.TotalUsage.Cost ?? 0m,
+            $"Two-clone verified and smoke-tested in {(inProcess ? "InProcessCollectible" : "OutOfProcessWorker")} (plugin={pluginName}, tools={toolCount}).");
+
+        var proposal = new PendingActivationProposal(
+            campaignId, campaignId, bundleName, candVersion, eval, null, DateTimeOffset.UtcNow);
+        var propPath = Path.Combine(root, "proposals", campaignId + ".json");
+        await WriteAtomicJsonAsync(propPath, proposal, ct).ConfigureAwait(false);
+
+        var okPayload = new
+        {
+            campaignId,
+            stage = "ProposalReady",
+            proposalId = campaignId,
+            bundleName,
+            candidateHash = candVersion.ContentHash,
+            pluginName,
+            toolCount,
+            isolationMode = inProcess ? "InProcessCollectible" : "OutOfProcessWorker",
+            workerPid,
+            activated = false,
+            nextStep = $"dougong harness approve --root \"{root}\" --proposal \"{campaignId}\" --reason \"<审批理由>\""
+        };
+        if (asJson) Output.Line(JsonSerializer.Serialize(okPayload, IndentedJson));
+        else Output.Line($"App 插件战役 {campaignId} 验证通过并已登记待批提案（plugin={pluginName}, tools={toolCount}, mode={okPayload.isolationMode}）。请运行：{okPayload.nextStep}");
+        return 0;
     }
 
     private static async Task<int> RunMetaAsync(string root, string[] args, bool asJson, CancellationToken ct)

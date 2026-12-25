@@ -24,11 +24,15 @@ public sealed class AutoHarnessCliTests : IDisposable
         var sessionsDir = Path.Combine(_root, "sessions");
         Directory.CreateDirectory(sessionsDir);
 
-        // 1. Help works cleanly.
+        // 1. Help works cleanly and exposes run-app & run-meta.
         var help = await RunCliAsync(cliDll, "harness", "--help");
         Assert.Equal(0, help.ExitCode);
         Assert.Contains("work-orders", help.Stdout);
+        Assert.Contains("run-app", help.Stdout);
         Assert.Contains("rollback", help.Stdout);
+
+        var badApp = await RunCliAsync(cliDll, "harness", "run-app");
+        Assert.Equal(2, badApp.ExitCode);
 
         // 2. Seed two sessions with committed tool failure + negative feedback.
         await SeedFailingSessionAsync(sessionsDir, "s1", "Prompt with sk-secret12345678");
