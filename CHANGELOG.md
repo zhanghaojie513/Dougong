@@ -19,6 +19,22 @@
 
 ---
 
+## [0.3.0-alpha.2] — 2026-12-25
+
+### Added
+
+- `Dougong.Evolution` 新增 **E1 语义根因诊断与反思帕累托进化**：
+  - `GroundedLlmHarnessDiagnoser`（含 `GroundedDiagnoserOptions`）：确定性快路径优先，对完整但无显性报错的隐性质量失败执行受限语义归因，强校验每条 `evidenceSequences` 必须真实存在于已提交轨迹中，编造引用/超预算/超时自动安全降级至 `Investigate`。
+  - `HarnessReflectionLedger`（含 `HarnessReflectionEntry`）：按作用域持久化脱敏失败假设与否定约束，并自动向后续轮次注入 `priorReflections`。
+  - `HarnessParetoTournament`（含 `HarnessTournamentOptions`、`HarnessCandidateScore`、`HarnessTournamentResult<TCandidate>`）及 `AgenticPatchCampaign.RunTournamentAsync` / `MetaHarnessCampaign.RunTournamentAsync` / `ExecutableHarnessCampaign.RunAsync(..., HarnessReflectionLedger?)`：支持多候选进化搜索与帕累托择优，Meta 锦标赛仅对开发集胜出者单次消费一次性保留集。
+- `Dougong.Evolution` 新增 **E2 进程外隔离插件 Worker**：
+  - `IsolatedHarnessPlugin`（含 `HarnessPluginIsolationMode`、`IsolatedPluginOptions`、`HarnessPluginFaultException`、`HarnessPluginWorkerHost`）及 `HarnessPluginRuntime.CreateRuntimeWithIsolatedPlugin` / `EvaluateCompletionWithIsolatedPluginAsync`，通过随包传递的 `Dougong.Evolution.PluginWorker`（`buildTransitive/Dougong.Evolution.targets`）在独立子进程中执行 `agent-plugin.v1`（环境变量密钥剥离 + 沙箱 `HOME`/`TMPDIR` + 硬超时 + 内存看门狗 + 崩溃整树强杀）。
+- `Dougong.Cli` 新增 **E4 完整 `dougong harness` 命令闭环**：`status`、`work-orders`、`diagnose [--llm]`、`run-meta [--candidates K] [--github-pr OWNER/REPO]`、`approve`、`reject`、`rollback`，同时完整保留旧 `export|reserve|watch|once|verify|backup|restore` 归档命令兼容。
+
+### Fixed
+
+- `AgenticPatchCampaign` 与 `SdkPatchValidator` 在 Windows 隔离克隆修复中保持 LF 检出并安全清理只读 Git 对象目录。
+
 ## [0.3.0-alpha.1] — 2026-12-25
 
 ### Added

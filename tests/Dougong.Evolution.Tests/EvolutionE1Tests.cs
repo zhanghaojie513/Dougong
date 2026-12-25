@@ -129,7 +129,7 @@ public sealed class EvolutionE1Tests : IDisposable
 
         var result = await campaign.RunTournamentAsync(
             plan, failures,
-            new HarnessTournamentOptions { CandidateCount = 3, TotalMaxTokens = 50_000 },
+            new HarnessTournamentOptions { CandidateCount = 3, TotalMaxTokens = 50_000, DurationPenaltyWeight = 0m },
             ledger,
             new AgenticPatchOptions { MaxTokens = 10_000, MaxToolRounds = 8, RequireWorkspaceVerificationBeforeSubmit = false, ReflectionScopeKey = "calc-scope" });
 

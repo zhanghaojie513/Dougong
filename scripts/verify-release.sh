@@ -296,6 +296,21 @@ Require("Dougong.Evolution.AutoHarnessOrchestratorOptions", "Dougong.Evolution",
 Require("Dougong.Evolution.AutoHarnessOrchestrator", "Dougong.Evolution",
     "RunOnceAsync", "RunAsync");
 
+// Dougong.Evolution：Auto Harness E1–E2 语义诊断、反思账本、帕累托锦标赛与进程外隔离插件
+Require("Dougong.Evolution.GroundedLlmHarnessDiagnoser", "Dougong.Evolution", "DiagnoseAsync");
+
+Require("Dougong.Evolution.HarnessReflectionLedger", "Dougong.Evolution",
+    "RecordAsync", "ListAsync", "BuildReflectionLinesAsync", "BuildPromptConstraintsAsync");
+
+Require("Dougong.Evolution.HarnessParetoTournament", "Dougong.Evolution",
+    "ValidateOptions", "SelectBest", "CountDiffLines");
+
+Require("Dougong.Evolution.IsolatedHarnessPlugin", "Dougong.Evolution",
+    "StartAsync", "CreateProxyTools", "CreateProxyInterceptors",
+    "CreateProxyUserContextProvider", "EvaluateCompletionAsync", "DisposeAsync");
+
+Require("Dougong.Evolution.HarnessPluginWorkerHost", "Dougong.Evolution", "RunStdioAsync");
+
 Console.WriteLine(failures == 0 ? "API: ALL PASS" : $"API: {failures} FAILURE(S)");
 return failures == 0 ? 0 : 1;
 PROBE_CS

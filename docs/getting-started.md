@@ -57,11 +57,11 @@ Visual Studio Code：<https://code.visualstudio.com/>
 
 ### 0.4 安装当前版本（可选）
 
-安装 CLI 请看 [0.3.0-alpha.1 安装命令](cli-install.md)。如需从源码安装，在仓库根目录执行以下命令。
+安装 CLI 请看 [0.3.0-alpha.2 安装命令](cli-install.md)。如需从源码安装，在仓库根目录执行以下命令。
 
 ```bash
 dotnet pack src/Dougong.Cli -c Release -o ./artifacts/tool
-dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.1 --add-source ./artifacts/tool
+dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.2 --add-source ./artifacts/tool
 dougong --help
 ```
 
