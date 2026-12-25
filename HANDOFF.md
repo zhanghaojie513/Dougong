@@ -3,7 +3,7 @@
 > **给下一个会话的起点。** 只写"现在在哪、差什么、怎么接"。
 > 设计理由看代码注释，不要去翻旧对话。
 >
-> 最后更新：2026-12-25。当前版本统一为 `0.3.0-alpha.1`（`0.2.0-alpha.10` 已发布至 nuget.org）。
+> 最后更新：2026-12-25。当前版本统一为 `0.3.0-alpha.1`（已发布至 nuget.org 并通过 `verify-release.sh`）。
 
 ---
 
@@ -16,7 +16,7 @@ dotnet --version           # 应当 11.0.100
 bash scripts/all-checks.sh # 见第四节"已知红项"
 ```
 
-**当前版本：`0.3.0-alpha.1`，目标框架 `net11.0`。Auto Harness M1–M3（`AgenticPatchCampaign`、`agent-plugin.v1` 可回收插件、`MetaHarnessCampaign` 与 `AutoHarnessOrchestrator`）已接入并通过真模型验收，ApiCompat 基线保持 `0.2.0-alpha.10`。若再动版本号或基线，仍先遵循用户授权。**
+**当前版本：`0.3.0-alpha.1`，目标框架 `net11.0`。Auto Harness M1–M3（`AgenticPatchCampaign`、`agent-plugin.v1` 可回收插件、`MetaHarnessCampaign` 与 `AutoHarnessOrchestrator`）已发布至 nuget.org 并通过 `verify-release.sh`，八个 SDK 库的 ApiCompat 基线已刷新至 `0.3.0-alpha.1`。若再动版本号或基线，仍先遵循用户授权。**
 
 ### 必须先做的决定
 
