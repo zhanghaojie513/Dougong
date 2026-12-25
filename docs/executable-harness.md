@@ -49,6 +49,15 @@ if (decision.ContinueSubmission && HarnessExecutionBoundary.AllowsContinuation(c
 
 `OpenLocalProcess` 是显式授权的本地进程适配器，限制输入输出与执行时间，移除常见凭证环境变量。它不是 OS 沙箱；对不可信候选代码，宿主应提供容器或 VM 适配器并执行相同 `IHarnessExecutableExtension` 契约。
 
+### 通用可执行插件契约（`agent-plugin.v1`）
+
+除进程内单钩子 `submission-continuation.v1` 外，SDK 现支持通用可回收插件契约 `HarnessExtensionContracts.AgentPlugin`（`agent-plugin.v1`）：
+
+- 插件程序集实现 `IHarnessAgentPlugin`，可提供受策略过滤的 `IAgentTool`、执行前 `IToolInterceptor`、每回合动态 `UserContext` 及 `EvaluateCompletionAsync` 完成检查。
+- `LoadedHarnessPlugin.LoadAsync` 校验包与文件 SHA-256 后，在可回收 `AssemblyLoadContext` 中加载唯一插件类型并在 `DisposeAsync` 时卸载清理。
+- `PinnedHarnessSession.CreateRuntimeWithPlugin` / `EvaluateCompletionWithPluginAsync` 强校验会话绑定的扩展哈希，禁止插件遮蔽宿主工具 ID、绕过 `HarnessToolPolicy.AllowedToolIds` 或覆盖宿主检查项。
+- 配合 `AgenticExecutablePatchPlanner` 可将 `AgenticPatchCampaign` 直接接入 `ExecutableHarnessCampaign`（设置 `Contract = HarnessExtensionContracts.AgentPlugin`），并以 `HarnessHostActivationGate` 在宿主显式确认后通过 CAS 激活新版本。
+
 ## 编排与恢复
 
 `ExecutableHarnessCampaignPlan` 固定：

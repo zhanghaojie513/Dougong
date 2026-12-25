@@ -48,9 +48,13 @@ public sealed class PinnedHarnessSession
     }
 
     internal LoopAgentRuntime CreateCore(IChatClient client, IEnumerable<IAgentTool> availableTools,
-        IToolApprover approver, IAgentStore? store, string? hostSystemPrompt, Func<IAgentTool,IAgentTool>? decorate=null)
+        IToolApprover approver, IAgentStore? store, string? hostSystemPrompt, Func<IAgentTool, IAgentTool>? decorate = null,
+        IReadOnlyList<IToolInterceptor>? interceptors = null,
+        Func<AgentRunRequest, CancellationToken, ValueTask<string?>>? userContext = null)
     {
         var dispatcher = new ToolDispatcher(approver, sessionId: Binding.SessionId, store: store);
+        if (interceptors is { Count: > 0 })
+            dispatcher.Interceptors = interceptors.ToArray();
         var allowed = Tools.AllowedToolIds.ToHashSet(StringComparer.Ordinal);
         foreach (var tool in availableTools)
         {
@@ -76,7 +80,11 @@ public sealed class PinnedHarnessSession
         }
         return new LoopAgentRuntime(new OutputBoundClient(client, Context.MaximumOutputTokens), dispatcher,
             store is null ? null : new FixedStoreAccessor(store), limits: new ContextLimits
-            { ContextWindowTokens = Context.ContextWindowTokens, RequestOutputReserve = Context.MaximumOutputTokens }) { SystemPrompt = prompt };
+            { ContextWindowTokens = Context.ContextWindowTokens, RequestOutputReserve = Context.MaximumOutputTokens })
+        {
+            SystemPrompt = prompt,
+            UserContext = userContext
+        };
     }
 
     /// <summary>Host acceptance is separate from native Agent completion. Missing/duplicate/unproven checks fail.</summary>

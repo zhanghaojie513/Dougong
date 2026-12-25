@@ -131,6 +131,28 @@ var result = await validator.ValidateAsync(new SdkPatchValidationPlan(
 
 clone和目录隔离不是OS沙箱；编译后的候选和宿主检查仍有本地进程权限。验证不可信代码时，宿主须把整个验证器放入合适容器/VM，不能把这条路径当作恶意代码隔离服务。没有承诺外部数据库/API副作用的自动隔离。
 
+### 隔离 Agentic 编码与验证修复闭环（`AgenticPatchCampaign`）
+
+需要多轮探索、复现与读错修复时，可使用 `AgenticPatchCampaign`（底层复用 `LoopAgentRuntime` 与 `ToolDispatcher`）：
+
+```csharp
+var validator = new SdkPatchValidator(privateValidationDirectory);
+var campaign = new AgenticPatchCampaign(chatClient, validator, usageMeter);
+var result = await campaign.RunAsync(plan, failures,
+    new AgenticPatchOptions { MaxTokens = 120_000, MaxToolRounds = 24, MaxCheckRuns = 20 },
+    delivery: optionalGitHubDraftDelivery, ct: cancellationToken);
+```
+
+- Agent 在固定提交的独立临时 clone 中运行，只能通过受控工具只读浏览/搜索受追踪文件（`list_files`、`search_code`、`read_file`）、仅修改 `AllowedFiles` 白名单文件（`edit_file`、`revert_file`、`show_diff`），并只能按名称运行宿主预先声明的检查命令（`run_check`）。
+- 传入的失败证据与检查输出在送模前先经 `HarnessEvidenceRedaction.Redact` 脱敏；所有模型调用与检查执行均受 `MaxTokens`、`MaxToolRounds`、`MaxCheckRuns`、`Timeout` 约束，缺失或非法用量会显式失败而不补零。
+- 默认要求所有声明检查都在**最新一次编辑对应的 diff 哈希**上全部通过后，`submit_patch` 才允许封存补丁；提交后仍交给 `SdkPatchValidator.ValidateAsync` 在两份全新独立 clone 上重做基线/候选双验证，原仓库始终保持未改动。
+- 同样受本地目录/进程边界限制，不等价于 OS 沙箱；真实任务上的泛化提升仍须经独立保留集与宿主评审验证。
+
+### Meta 自身行为配对与统一编排（`MetaHarnessCampaign` 与 `AutoHarnessOrchestrator`）
+
+- **`MetaHarnessCampaign`**：把 `AgenticPatchCampaign`、双 clone `SdkPatchValidator`、可选的 `IMetaBehaviorEvaluator`（在 `baseline` / `candidate` 两份克隆上分别跑开发集与一次性留出集配对，执行质量增益、逐例/逐检查零退步和耗时/token/成本比门槛）以及 `LocalMetaDraftDelivery` / `GitHubMetaDraftDelivery` 串为完整 Meta 进化闭环；PR 标题与说明严格从实测校验与行为数据拼装。
+- **`AutoHarnessOrchestrator`**：把 `AutoHarnessScheduler` 聚合出的跨会话高优先级 `HarnessIssueCluster`、经 `HarnessTaskFactory` 提取的脱敏复现任务，按路由（`Application` / `Sdk`）以簇级独占认领分发给 M2（Expert 插件闭环）或 M3（Meta 闭环）处理器；已处理或中断认领的簇不会静默重放，且不自动绕过宿主审批激活或远端推送。
+
 ## 当前范围
 
 后续新增的可执行扩展／源码验证／行为评测／交付连接见[可执行 Harness 扩展](executable-harness.md)。其首个 worker 契约用于提交续行；本地 Package 和 PR 草稿材料交付与远程创建 PR 有明确区分。真实效果仍以独立冻结批次的原始结果为准。

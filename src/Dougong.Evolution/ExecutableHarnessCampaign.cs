@@ -10,7 +10,10 @@ public interface IExecutableHarnessPatchPlanner
 }
 /// <summary>Source, build commands, artifact inventory and evaluation gates are frozen host inputs.</summary>
 public sealed record ExecutableHarnessCampaignPlan(string Id, SdkPatchValidationPlan PatchValidation, HarnessEvolutionPlan Evaluation,
-    string ArtifactDirectory, string EntryPoint, IReadOnlyList<string> ArtifactFiles);
+    string ArtifactDirectory, string EntryPoint, IReadOnlyList<string> ArtifactFiles)
+{
+    public string Contract { get; init; } = HarnessExtensionContracts.SubmissionContinuation;
+}
 public sealed record HarnessDeliveryRequest(string CampaignId, HarnessBundle Bundle, HarnessBundleVersion Version,
     HarnessExtensionReference Extension, string PackagePath, SdkPatchValidationResult PatchValidation, HarnessEvolutionResult Evaluation)
 {
@@ -84,7 +87,7 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
                 catch (Exception ex) when (ex is InvalidDataException or ArgumentException) { return Reject("executable-diff"); }
                 if (validation.Outcome != SdkPatchValidationOutcome.ReviewReady) return Reject("executable-checks");
                 var artifacts = Path.Combine(validation.Directory, "candidate", plan.ArtifactDirectory);
-                var extension = await HarnessExtensionPackages.CreateAsync(artifacts, plan.EntryPoint, plan.ArtifactFiles, packages, token);
+                var extension = await HarnessExtensionPackages.CreateAsync(artifacts, plan.EntryPoint, plan.ArtifactFiles, packages, plan.Contract, token);
                 var bundle = HarnessBundleCompiler.Apply(request.CurrentBundle, new(proposal.Hypothesis, [], [
                     new(HarnessAssetKind.ExecutionExtension, "execution", JsonSerializer.Serialize(extension, HarnessBundleRules.Json))]));
                 var version = await store.ImportAsync(bundle, token);

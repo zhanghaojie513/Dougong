@@ -352,3 +352,24 @@ This mode targets synchronous, single-line declarations with positional argument
 故障描述模式的工具参数包含 `line`、`end`（包含两端的显示行号）、`anchor`（原始首行或连续原文块）和 `text`。当明确的多行原文块与替换行数相同且短于模型指定范围时，SDK 保留未提到的尾部。不得越过隐藏代码或相邻顶层声明。JavaScript 编辑合成后由 `RepositoryJavaScriptReview.Validate` 进行静态检查。对能解析且函数头唯一匹配的模块，检查新增语法错误、删除后仍引用的局部变量、直接把计算改为常量或将遍历替换成类型标签的行为。保守检查可能误拒，无法覆盖所有动态引用、性能问题或语义变化。
 
 若历史修复的新增语句已唯一出现在可见代码中，且问题描述覆盖历史主题，SDK 可以指出该行供模型参考。歧义时不展示。该提示没有写入权限，复用是否有效仍看独立配对结果。
+
+### Isolated agentic patch loop
+
+Use `AgenticPatchCampaign` when one-shot source diffs are insufficient and the repair agent needs iterative exploration, reproduction and test-driven fixes inside a disposable clone at `plan.BaseCommit`:
+
+- Runs a bounded `LoopAgentRuntime` + `ToolDispatcher` session with read-only repo tools (`list_files`, `search_code`, `read_file`), allowlist-restricted editing (`edit_file`, `revert_file`, `show_diff`), host-declared check execution (`run_check`) and explicit handoff (`submit_patch`).
+- Requires every host check to pass on the latest working-tree diff hash before sealing (unless `RequireWorkspaceVerificationBeforeSubmit` is explicitly disabled), enforces token/round/check/time budgets and rejects missing usage.
+- Independently re-verifies any sealed diff in two fresh clones via `SdkPatchValidator.ValidateAsync` before optional `ISdkPatchDelivery`. Directory isolation is not an OS sandbox.
+
+### General collectible Harness plugins (`agent-plugin.v1`)
+
+For executable Harness capabilities beyond `submission-continuation.v1`, package a .NET class library implementing `IHarnessAgentPlugin` using `HarnessExtensionPackages.CreateAsync(..., HarnessExtensionContracts.AgentPlugin)` and `ExecutableHarnessCampaignPlan { Contract = HarnessExtensionContracts.AgentPlugin }`:
+
+- `LoadedHarnessPlugin.LoadAsync` verifies package/file SHA-256 digests and loads the plugin inside a collectible `AssemblyLoadContext`.
+- `PinnedHarnessSession.CreateRuntimeWithPlugin` and `EvaluateCompletionWithPluginAsync` bind the verified plugin to a pinned runtime (contributing tools filtered by `AllowedToolIds`, pre-execution `IToolInterceptor`s, per-turn `UserContext`, and completion checks without allowing tool shadowing or host-check overwrites).
+- `AgenticExecutablePatchPlanner` connects `AgenticPatchCampaign` into `ExecutableHarnessCampaign`, and `HarnessHostActivationGate` enforces an explicit host accept/reject confirmation before CAS activation.
+
+### Meta behavior pairing and unified orchestration
+
+- `MetaHarnessCampaign` chains `AgenticPatchCampaign` → two-clone `SdkPatchValidator` → optional `IMetaBehaviorEvaluator` (paired baseline/candidate development and one-use holdout behavior evaluation with zero per-task/per-check regression and resource gates) → fact-grounded `MetaPullRequestDraft` via `LocalMetaDraftDelivery` or opt-in `GitHubMetaDraftDelivery`.
+- `AutoHarnessOrchestrator` bridges `AutoHarnessScheduler` issue clusters and `HarnessTaskFactory` work orders into host-registered Expert (`Application`) and Meta (`Sdk`) handlers with durable per-cluster deduplication and non-replaying interrupted claims.

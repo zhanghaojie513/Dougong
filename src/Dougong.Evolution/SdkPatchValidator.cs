@@ -121,34 +121,8 @@ public sealed class SdkPatchValidator
             await File.WriteAllTextAsync(Path.Combine(directory, "review.md"), report, CancellationToken.None);
             return result;
         }
-        async Task<bool> Clone(string name)
-        {
-            var path = Path.Combine(directory, name);
-            var cloned = await Command(directory, "git", ["clone", "--no-hardlinks", "--no-checkout", "--quiet", "--", plan.Repository, path], 60, ct);
-            if (cloned.ExitCode != 0) return false;
-            var checkout = await Command(path, "git", ["-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", plan.BaseCommit], 60, ct);
-            if (checkout.ExitCode != 0) return false;
-            // Some historical commits store CRLF blobs and also request text normalization.
-            // Only override a clone-local attribute if the checkout is byte-identical to HEAD.
-            var dirty = await Command(path, "git", ["diff", "--name-only", "-z", "HEAD", "--"], 30, ct);
-            if (dirty.ExitCode != 0 || dirty.Truncated) return false;
-            if (dirty.Output.Length == 0) return true;
-            var names = dirty.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
-            if (names.Length > 16) return false;
-            foreach (var file in names)
-            {
-                SdkPatchRules.Path(file);
-                if (new FileInfo(Path.Combine(path,file)).LinkTarget != null) return false;
-                var expected = await Command(path,"git",["rev-parse","HEAD:"+file],30,ct);
-                var raw = await Command(path,"git",["hash-object","--no-filters","--",file],30,ct);
-                var eol = await Command(path,"git",["ls-files","--eol","--",file],30,ct);
-                if (expected.ExitCode!=0 || raw.ExitCode!=0 || raw.Output!=expected.Output ||
-                    eol.ExitCode!=0 || !Regex.IsMatch(eol.Output,@"^i/crlf +w/crlf +attr/text eol=crlf\s")) return false;
-            }
-            await File.AppendAllLinesAsync(Path.Combine(path,".git","info","attributes"),
-                names.Select(file=>"/"+file+" -text !eol"),ct);
-            return (await Command(path,"git",["diff","--exit-code","HEAD","--"],30,ct)).ExitCode==0;
-        }
+        async Task<bool> Clone(string name) =>
+            await CloneAtCommitAsync(plan.Repository, plan.BaseCommit, Path.Combine(directory, name), ct);
         async Task<bool> RunChecks(string name)
         {
             foreach (var check in plan.Checks)
@@ -220,7 +194,37 @@ public sealed class SdkPatchValidator
         catch (Exception ex) when (ex is not IOException and not UnauthorizedAccessException)
         { return await Finish(SdkPatchValidationOutcome.Failed, "Validation failed: " + ex.GetType().Name); }
     }
-    private static SdkPatchValidationPlan Freeze(SdkPatchValidationPlan plan)
+    internal static async Task<bool> CloneAtCommitAsync(string repository, string baseCommit, string destination, CancellationToken ct)
+    {
+        var parent = Path.GetDirectoryName(destination) ?? throw new ArgumentException("Invalid clone destination.");
+        Directory.CreateDirectory(parent);
+        var cloned = await Command(parent, "git", ["clone", "--no-hardlinks", "--no-checkout", "--quiet", "--", repository, destination], 60, ct);
+        if (cloned.ExitCode != 0) return false;
+        var checkout = await Command(destination, "git", ["-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", baseCommit], 60, ct);
+        if (checkout.ExitCode != 0) return false;
+        // Some historical commits store CRLF blobs and also request text normalization.
+        // Only override a clone-local attribute if the checkout is byte-identical to HEAD.
+        var dirty = await Command(destination, "git", ["diff", "--name-only", "-z", "HEAD", "--"], 30, ct);
+        if (dirty.ExitCode != 0 || dirty.Truncated) return false;
+        if (dirty.Output.Length == 0) return true;
+        var names = dirty.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        if (names.Length > 16) return false;
+        foreach (var file in names)
+        {
+            SdkPatchRules.Path(file);
+            if (new FileInfo(Path.Combine(destination, file)).LinkTarget != null) return false;
+            var expected = await Command(destination, "git", ["rev-parse", "HEAD:" + file], 30, ct);
+            var raw = await Command(destination, "git", ["hash-object", "--no-filters", "--", file], 30, ct);
+            var eol = await Command(destination, "git", ["ls-files", "--eol", "--", file], 30, ct);
+            if (expected.ExitCode != 0 || raw.ExitCode != 0 || raw.Output != expected.Output ||
+                eol.ExitCode != 0 || !Regex.IsMatch(eol.Output, @"^i/crlf +w/crlf +attr/text eol=crlf\s")) return false;
+        }
+        await File.AppendAllLinesAsync(Path.Combine(destination, ".git", "info", "attributes"),
+            names.Select(file => "/" + file + " -text !eol"), ct);
+        return (await Command(destination, "git", ["diff", "--exit-code", "HEAD", "--"], 30, ct)).ExitCode == 0;
+    }
+
+    internal static SdkPatchValidationPlan Freeze(SdkPatchValidationPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan); SdkPatchRules.Commit(plan.BaseCommit); ArgumentException.ThrowIfNullOrWhiteSpace(plan.Repository);
         ArgumentNullException.ThrowIfNull(plan.AllowedFiles); ArgumentNullException.ThrowIfNull(plan.Checks);
@@ -239,8 +243,8 @@ public sealed class SdkPatchValidator
             || patch.Contains("GIT binary patch", StringComparison.Ordinal) || patch.Contains(" 120000", StringComparison.Ordinal) || patch.Contains(" 160000", StringComparison.Ordinal))
             throw new InvalidDataException("Require a bounded text patch without symlink/submodule modes.");
     }
-    private sealed record ProcessOutput(int ExitCode, bool TimedOut, string Output, bool Truncated, decimal Seconds);
-    private static async Task<ProcessOutput> Command(string directory, string executable, IReadOnlyList<string> arguments, int seconds, CancellationToken ct, int outputLimit=65536)
+    internal sealed record ProcessOutput(int ExitCode, bool TimedOut, string Output, bool Truncated, decimal Seconds);
+    internal static async Task<ProcessOutput> Command(string directory, string executable, IReadOnlyList<string> arguments, int seconds, CancellationToken ct, int outputLimit=65536)
     {
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
         // Git for Windows defaults core.longpaths to false, so clone object/pack

@@ -19,7 +19,16 @@
 
 ---
 
-## [0.2.0-alpha.10] — 未发布
+## [0.2.0-alpha.11] — 2026-12-25
+
+### Added
+
+- `Dougong.Evolution` 新增基于 `LoopAgentRuntime` 的隔离 Agentic 编码与验证修复闭环 `AgenticPatchCampaign`（含 `AgenticPatchOptions`、`AgenticToolStep`、`AgenticPatchResult`），在固定提交的临时 clone 中支持只读代码探索、白名单文件编辑与回退、宿主声明检查迭代验证、最新 diff 哈希门禁以及双 clone 独立复核。
+- 新增通用可回收插件扩展契约 `agent-plugin.v1`（`HarnessExtensionContracts.AgentPlugin`、`IHarnessAgentPlugin`、`LoadedHarnessPlugin`、`HarnessPluginRuntime`），支持在可回收 `AssemblyLoadContext` 中加载并绑定工具、执行前 `IToolInterceptor`、动态 `UserContext` 与完成检查，禁止遮蔽宿主工具、偷渡未授权工具或覆盖宿主检查。
+- 新增 `AgenticExecutablePatchPlanner` 与 `HarnessHostActivationGate`，将 Agentic 代码修复接入 `ExecutableHarnessCampaign`，并以显式宿主确认闸门保护 CAS 原子激活。
+- 新增 `MetaHarnessCampaign`（含 `IMetaBehaviorEvaluator`、`MetaBehaviorPlan`、`LocalMetaDraftDelivery`、`GitHubMetaDraftDelivery`）与统一编排入口 `AutoHarnessOrchestrator`，打通跨会话聚类→复现任务提取→簇级去重认领→Expert/Meta 进化→一次性留出行为配对与实测草稿 PR 交付。
+
+## [0.2.0-alpha.10] — 2026-12-24
 
 ### Added
 

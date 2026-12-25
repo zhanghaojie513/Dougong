@@ -14,6 +14,16 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["m1-m3-live",var m1m3Out])
+{
+    await M1M3LiveAcceptance.RunAsync(m1m3Out);
+    return;
+}
+if(args is ["m1-m3-live",var m1m3Out2,var m1m3Stages])
+{
+    await M1M3LiveAcceptance.RunAsync(m1m3Out2,m1m3Stages);
+    return;
+}
 if(args is ["learn-pairs",var sourceRoot,var selections])
 {
     var pairConfig=new JsonSerializerOptions(JsonSerializerDefaults.Web);

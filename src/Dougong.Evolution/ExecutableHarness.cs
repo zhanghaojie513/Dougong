@@ -35,7 +35,8 @@ public static class HarnessExtensionPackages
     private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
     internal static void ValidateReference(HarnessExtensionReference reference)
     {
-        if (reference.Contract != "submission-continuation.v1" || reference.PackageHash is null || reference.PackageHash.Length != 64
+        if (reference.Contract is not (HarnessExtensionContracts.SubmissionContinuation or HarnessExtensionContracts.AgentPlugin)
+            || reference.PackageHash is null || reference.PackageHash.Length != 64
             || reference.PackageHash.Any(c => !Uri.IsHexDigit(c))) throw new InvalidDataException("Invalid execution extension reference.");
     }
     private static void FileName(string name)
@@ -43,9 +44,15 @@ public static class HarnessExtensionPackages
         if (string.IsNullOrWhiteSpace(name) || name.Length > 128 || name.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
             || name is "." or ".." || name == "manifest.json") throw new InvalidDataException("Require a plain artifact file name.");
     }
+    public static Task<HarnessExtensionReference> CreateAsync(string artifactDirectory, string entryPoint,
+        IReadOnlyList<string> files, string packageDirectory, CancellationToken ct = default) =>
+        CreateAsync(artifactDirectory, entryPoint, files, packageDirectory, HarnessExtensionContracts.SubmissionContinuation, ct);
+
     public static async Task<HarnessExtensionReference> CreateAsync(string artifactDirectory, string entryPoint,
-        IReadOnlyList<string> files, string packageDirectory, CancellationToken ct = default)
+        IReadOnlyList<string> files, string packageDirectory, string contract, CancellationToken ct = default)
     {
+        if (contract is not (HarnessExtensionContracts.SubmissionContinuation or HarnessExtensionContracts.AgentPlugin))
+            throw new InvalidDataException("Unsupported execution extension contract.");
         FileName(entryPoint);
         if (!entryPoint.EndsWith(".dll", StringComparison.Ordinal) || files.Count is < 1 or > 32
             || files.Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Count || !files.Contains(entryPoint)) throw new InvalidDataException("Invalid package inventory.");
@@ -58,7 +65,7 @@ public static class HarnessExtensionPackages
             if (size > MaximumPackageBytes) throw new InvalidDataException("Package too large.");
             content.Add(file, bytes);
         }
-        var manifest = new HarnessExtensionManifest("submission-continuation.v1", entryPoint, content.Select(p => new HarnessExtensionFile(p.Key, Hash(p.Value))).ToArray());
+        var manifest = new HarnessExtensionManifest(contract, entryPoint, content.Select(p => new HarnessExtensionFile(p.Key, Hash(p.Value))).ToArray());
         using var memory = new MemoryStream();
         using (var zip = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
         {
@@ -70,7 +77,7 @@ public static class HarnessExtensionPackages
             }
         }
         var package = memory.ToArray(); if (package.Length > MaximumPackageBytes) throw new InvalidDataException("Package too large.");
-        var reference = new HarnessExtensionReference(Hash(package)); Directory.CreateDirectory(packageDirectory);
+        var reference = new HarnessExtensionReference(Hash(package), contract); Directory.CreateDirectory(packageDirectory);
         var target = Resolve(packageDirectory, reference);
         if (!File.Exists(target))
         {
@@ -91,7 +98,7 @@ public static class HarnessExtensionPackages
     public static async Task<HarnessExtensionManifest> VerifyAsync(string packageDirectory, HarnessExtensionReference reference, CancellationToken ct = default)
         => (await ReadAsync(packageDirectory, reference, ct)).Manifest;
 
-    private static async Task<(HarnessExtensionManifest Manifest, Dictionary<string, byte[]> Files)> ReadAsync(string directory, HarnessExtensionReference reference, CancellationToken ct)
+    internal static async Task<(HarnessExtensionManifest Manifest, Dictionary<string, byte[]> Files)> ReadAsync(string directory, HarnessExtensionReference reference, CancellationToken ct)
     {
         var path = Resolve(directory, reference);
         if (new FileInfo(path).Length > MaximumPackageBytes) throw new InvalidDataException("Package too large.");
@@ -123,7 +130,12 @@ public static class HarnessExtensionPackages
 
     /// <summary>Explicit host-authorized local process execution. Use a host container/VM adapter for untrusted workers.</summary>
     public static IHarnessExecutableExtension OpenLocalProcess(string packageDirectory, HarnessExtensionReference reference)
-    { ValidateReference(reference); return new LocalProcessExtension(packageDirectory, reference); }
+    {
+        ValidateReference(reference);
+        if (reference.Contract != HarnessExtensionContracts.SubmissionContinuation)
+            throw new InvalidDataException("OpenLocalProcess only supports submission-continuation.v1 packages.");
+        return new LocalProcessExtension(packageDirectory, reference);
+    }
 
     private sealed class LocalProcessExtension(string directory, HarnessExtensionReference reference) : IHarnessExecutableExtension
     {
