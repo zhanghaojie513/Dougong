@@ -40,7 +40,7 @@
 
 ## 当前状态
 
-当前开发版在本地通过 **667 项测试**。见[实验恢复记录](docs/auto-harness-history/README.md)。
+当前开发版在本地通过 **668 项测试**。见[实验恢复记录](docs/auto-harness-history/README.md)。
 
 当前版本是 **[0.3.0-alpha.1](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.1)**，目标框架为 `net11.0`。包含 8 个 SDK 库和 1 个 CLI 工具。
 

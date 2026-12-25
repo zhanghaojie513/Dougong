@@ -263,17 +263,54 @@ public sealed class AgenticPatchCampaignTests : IDisposable
             campaign.RunAsync(FastPlan(commit), new Dictionary<string, string> { ["verify"] = "broken" }));
     }
 
+    [Fact]
+    public async Task Crlf_working_tree_accepts_lf_edit_anchors_and_keeps_crlf()
+    {
+        Directory.CreateDirectory(Source);
+        await File.WriteAllBytesAsync(Path.Combine(Source, "target.txt"), "status=broken\r\nnote=keep\r\n"u8.ToArray());
+        await File.WriteAllTextAsync(Path.Combine(Source, ".gitignore"), "bin/\nobj/\n");
+        foreach (var args in new[]
+        {
+            new[] { "init", "-q" },
+            ["config", "user.email", "fixture@example.invalid"],
+            ["config", "user.name", "Fixture"],
+            ["-c", "core.autocrlf=false", "add", "."],
+            ["-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "crlf fixture"]
+        })
+            Assert.Equal(0, (await Git(Source, args)).Code);
+        var commit = (await Git(Source, "rev-parse", "HEAD")).Text.Trim();
+        Assert.Equal("i/crlf", (await Git(Source, "-c", "core.autocrlf=false", "ls-files", "--eol", "--", "target.txt")).Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]);
+
+        var client = new ScriptedToolClient(
+        [
+            [
+                Call("c1", "read_file", new { path = "target.txt", startLine = 1, endLine = 2 }),
+                Call("c2", "edit_file", new { path = "target.txt", before = "status=broken\nnote=keep", after = "status=fixed\nnote=keep" }),
+                Call("c3", "run_check", new { name = "verify" }),
+                Call("c4", "submit_patch", new { hypothesis = "Mark the CRLF fixture fixed.", evidenceIds = new[] { "verify" } })
+            ]
+        ]);
+        var plan = new SdkPatchValidationPlan(Source, commit, ["target.txt"], [
+            new("verify", "git", ["grep", "-F", "-q", "status=fixed", "--", "target.txt"], BaselineExpectedExitCode: 1)
+        ]);
+        var validator = new SdkPatchValidator(Path.Combine(_root, "validation"));
+        var campaign = new AgenticPatchCampaign(client, validator, Meter);
+        var result = await campaign.RunAsync(plan, new Dictionary<string, string> { ["verify"] = "status was broken" });
+
+        Assert.NotNull(result.Validation);
+        Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Validation!.Outcome);
+        Assert.Contains(result.Steps, s => s.ToolId == "edit_file" && s.Succeeded);
+        var patched = await File.ReadAllBytesAsync(Path.Combine(result.Validation.Directory, "candidate", "target.txt"));
+        Assert.Equal("status=fixed\r\nnote=keep\r\n"u8.ToArray(), patched);
+    }
+
     private static FunctionCallContent Call(string id, string name, object args)
     {
         var dict = JsonSerializer.Deserialize<Dictionary<string, object?>>(JsonSerializer.Serialize(args))!;
         return new FunctionCallContent(id, name, dict);
     }
 
-    public void Dispose()
-    {
-        try { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
-        catch (IOException) { }
-    }
+    public void Dispose() => OwnedTestDirectory.Delete(_root);
 
     private sealed class RecordingDelivery : ISdkPatchDelivery
     {

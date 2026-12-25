@@ -387,11 +387,7 @@ public sealed class HarnessPluginExtensionTests : IDisposable
         return new FunctionCallContent(id, name, dict);
     }
 
-    public void Dispose()
-    {
-        try { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
-        catch (IOException) { }
-    }
+    public void Dispose() => OwnedTestDirectory.Delete(_root);
 
     private sealed class AllowAllApprover : IToolApprover
     {

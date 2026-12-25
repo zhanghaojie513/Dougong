@@ -176,7 +176,7 @@ public sealed class SdkPatchValidator
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Patch application failed in the candidate clone.");
             // Canonical full-file patches repeat unchanged lines. Enforce whitespace on
             // actual staged changes, including new blank lines at EOF, before running code.
-            if ((await Command(work, "git", ["diff", "--cached", "--check", "HEAD", "--"], 30, ct)).ExitCode != 0)
+            if ((await Command(work, "git", ["-c", "core.whitespace=cr-at-eol", "diff", "--cached", "--check", "HEAD", "--"], 30, ct)).ExitCode != 0)
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Patch introduces whitespace errors or conflict markers.");
             var expectedDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (expectedDiff.Truncated || string.IsNullOrWhiteSpace(expectedDiff.Output)) return await Finish(SdkPatchValidationOutcome.Rejected, "No reviewable source diff.");
@@ -249,10 +249,14 @@ public sealed class SdkPatchValidator
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
         // Git for Windows defaults core.longpaths to false, so clone object/pack
         // writes fail once nested validation directories exceed MAX_PATH (260).
+        // It also defaults core.autocrlf to true, which checks LF blobs out as CRLF
+        // and breaks isolated edit anchors plus git grep line-end matches.
         if (IsGitExecutable(executable))
         {
             start.ArgumentList.Add("-c");
             start.ArgumentList.Add("core.longpaths=true");
+            start.ArgumentList.Add("-c");
+            start.ArgumentList.Add("core.autocrlf=false");
         }
         foreach (var arg in arguments) start.ArgumentList.Add(arg);
         foreach (var key in start.Environment.Keys.ToArray())

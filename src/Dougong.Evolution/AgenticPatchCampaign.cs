@@ -268,7 +268,7 @@ public sealed class AgenticPatchCampaign
 
     private static void TryDeleteDirectory(string path)
     {
-        try { if (Directory.Exists(path)) Directory.Delete(path, true); }
+        try { if (Directory.Exists(path)) OwnedDirectory.Delete(path); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
     }
@@ -575,18 +575,18 @@ public sealed class AgenticPatchCampaign
             var bytes = await File.ReadAllBytesAsync(full, ct);
             var hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
             var content = Utf8NoBom.GetString(hasBom ? bytes.AsSpan(3) : bytes);
-            var first = content.IndexOf(before, StringComparison.Ordinal);
-            if (first < 0)
+            var locate = LocateUniqueEdit(content, before, after);
+            if (locate.Status == EditLocateStatus.Missing)
             {
                 RecordStep("edit_file", false, $"anchor not found in {path}", (decimal)clock.Elapsed.TotalSeconds);
                 return Ok(new { error = "Exact before substring not found. Read the file and copy exact text including whitespace." });
             }
-            if (first != content.LastIndexOf(before, StringComparison.Ordinal))
+            if (locate.Status == EditLocateStatus.Ambiguous)
             {
                 RecordStep("edit_file", false, $"ambiguous anchor in {path}", (decimal)clock.Elapsed.TotalSeconds);
                 return Ok(new { error = "before substring appears multiple times; include more surrounding lines." });
             }
-            var updated = content.Remove(first, before.Length).Insert(first, after);
+            var updated = content.Remove(locate.Start, locate.Length).Insert(locate.Start, locate.Replacement);
             if (Encoding.UTF8.GetByteCount(updated) > 262144)
             {
                 RecordStep("edit_file", false, "file exceeds size limit", (decimal)clock.Elapsed.TotalSeconds);
@@ -702,7 +702,7 @@ public sealed class AgenticPatchCampaign
                 return Ok(new { accepted = false, error = "Tracked files outside allowedFiles were modified." });
             }
 
-            var ws = await SdkPatchValidator.Command(_root, "git", ["diff", "--check", "HEAD", "--"], 30, ct, 8192);
+            var ws = await SdkPatchValidator.Command(_root, "git", ["-c", "core.whitespace=cr-at-eol", "diff", "--check", "HEAD", "--"], 30, ct, 8192);
             if (ws.ExitCode != 0)
             {
                 RecordStep("submit_patch", false, "whitespace or conflict error", (decimal)clock.Elapsed.TotalSeconds);
@@ -750,6 +750,57 @@ public sealed class AgenticPatchCampaign
             var run = await SdkPatchValidator.Command(_root, "git", ["diff", "--binary", "HEAD", "--"], 30, ct, 262144);
             if (run.ExitCode != 0 || run.Truncated) return null;
             return HarnessFiles.Hash(Encoding.UTF8.GetBytes(run.Output));
+        }
+
+        private enum EditLocateStatus { Found, Missing, Ambiguous }
+
+        private readonly record struct EditLocateResult(EditLocateStatus Status, int Start, int Length, string Replacement);
+
+        // read_file normalizes CRLF to LF, so edit anchors copied from that view must still
+        // match a CRLF working tree and keep the file's original newline style.
+        private static EditLocateResult LocateUniqueEdit(string content, string before, string after)
+        {
+            var exact = content.IndexOf(before, StringComparison.Ordinal);
+            if (exact >= 0)
+            {
+                return exact != content.LastIndexOf(before, StringComparison.Ordinal)
+                    ? new(EditLocateStatus.Ambiguous, 0, 0, after)
+                    : new(EditLocateStatus.Found, exact, before.Length, after);
+            }
+
+            var normalizedContent = NormalizeNewlines(content);
+            var normalizedBefore = NormalizeNewlines(before);
+            var normalized = normalizedContent.IndexOf(normalizedBefore, StringComparison.Ordinal);
+            if (normalized < 0) return new(EditLocateStatus.Missing, 0, 0, after);
+            if (normalized != normalizedContent.LastIndexOf(normalizedBefore, StringComparison.Ordinal))
+                return new(EditLocateStatus.Ambiguous, 0, 0, after);
+
+            var map = BuildNewlineMap(content, normalizedContent.Length);
+            var start = map[normalized];
+            var end = map[normalized + normalizedBefore.Length];
+            var matched = content.AsSpan(start, end - start);
+            var newline = matched.Contains("\r\n", StringComparison.Ordinal) ||
+                (matched.IndexOf('\n') < 0 && content.Contains("\r\n", StringComparison.Ordinal))
+                ? "\r\n"
+                : "\n";
+            var replacement = NormalizeNewlines(after).Replace("\n", newline, StringComparison.Ordinal);
+            return new(EditLocateStatus.Found, start, end - start, replacement);
+        }
+
+        private static string NormalizeNewlines(string value) =>
+            value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+
+        private static int[] BuildNewlineMap(string content, int normalizedLength)
+        {
+            var map = new int[normalizedLength + 1];
+            var normalized = 0;
+            for (var original = 0; original < content.Length; normalized++)
+            {
+                map[normalized] = original;
+                original += content[original] == '\r' && original + 1 < content.Length && content[original + 1] == '\n' ? 2 : 1;
+            }
+            map[normalized] = content.Length;
+            return map;
         }
 
         private bool TryValidateRelativePath(string path, out string fullPath, out string? error)

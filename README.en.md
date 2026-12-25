@@ -46,7 +46,7 @@ organised into action through clear connections.
 
 ## Current Status
 
-The development build passed **667 tests** locally. See the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
+The development build passed **668 tests** locally. See the [experiment recovery notes](docs/auto-harness-history/README.md) (Chinese).
 
 The current version is **[0.3.0-alpha.1](https://www.nuget.org/packages/Dougong.Evolution/0.3.0-alpha.1)**, targeting `net11.0`. It includes eight SDK libraries and one CLI tool.
 

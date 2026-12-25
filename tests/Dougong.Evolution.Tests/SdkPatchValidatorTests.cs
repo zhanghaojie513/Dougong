@@ -77,6 +77,7 @@ public sealed class SdkPatchValidatorTests : IDisposable
         var result = await validator.ValidateAsync(FullPlan(commit), Patch);
         Assert.Equal(SdkPatchValidationOutcome.ReviewReady, result.Outcome);
         Assert.True(result.ImprovementObserved); Assert.True(result.RequiresCodeReview); Assert.Equal(4, result.Checks.Count);
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(Old), await File.ReadAllBytesAsync(Path.Combine(result.Directory, "baseline", "Value.cs")));
         Assert.Equal("uncommitted local work\n", await File.ReadAllTextAsync(Path.Combine(Source, "Value.cs")));
         Assert.Equal(before, (await Run(Source, "status", "--porcelain")).Text);
         Assert.Equal(commit, (await Run(Source, "rev-parse", "HEAD")).Text.Trim());
