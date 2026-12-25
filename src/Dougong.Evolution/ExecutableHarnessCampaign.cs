@@ -13,6 +13,7 @@ public sealed record ExecutableHarnessCampaignPlan(string Id, SdkPatchValidation
     string ArtifactDirectory, string EntryPoint, IReadOnlyList<string> ArtifactFiles)
 {
     public string Contract { get; init; } = HarnessExtensionContracts.SubmissionContinuation;
+    public string? ReflectionScopeKey { get; init; }
 }
 public sealed record HarnessDeliveryRequest(string CampaignId, HarnessBundle Bundle, HarnessBundleVersion Version,
     HarnessExtensionReference Extension, string PackagePath, SdkPatchValidationResult PatchValidation, HarnessEvolutionResult Evaluation)
@@ -34,7 +35,13 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
     IHarnessBundleEvaluator evaluator, IHarnessChangeDelivery delivery)
 {
     private sealed record Candidate(string BundleHash, HarnessExtensionReference Extension, SdkPatchValidationResult Validation);
-    public async Task<ExecutableHarnessCampaignResult> RunAsync(ExecutableHarnessCampaignPlan plan, CancellationToken ct = default)
+    public Task<ExecutableHarnessCampaignResult> RunAsync(ExecutableHarnessCampaignPlan plan, CancellationToken ct = default) =>
+        RunAsync(plan, ledger: null, ct);
+
+    public async Task<ExecutableHarnessCampaignResult> RunAsync(
+        ExecutableHarnessCampaignPlan plan,
+        HarnessReflectionLedger? ledger,
+        CancellationToken ct = default)
     {
         HarnessBundleRules.CheckName(plan.Id);
         if (Path.IsPathRooted(plan.ArtifactDirectory) || plan.ArtifactDirectory.Split('/', '\\').Any(p => p is ".." or "." or "")
@@ -64,6 +71,7 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
         var candidates = new List<Candidate>(); int round = 0;
         var packages = Path.Combine(Path.GetFullPath(root), "packages");
         var validator = new SdkPatchValidator(Path.Combine(directory, "patches"));
+        var scopeKey = string.IsNullOrWhiteSpace(plan.ReflectionScopeKey) ? $"executable:{plan.Evaluation.BundleName}" : plan.ReflectionScopeKey;
         try
         {
             await Stage("CaptureSource");
@@ -74,18 +82,29 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
                 var attempt = ++round; await Stage("Generate", new { attempt });
                 var proposal = await planner.ProposeAsync(new(source, request), token);
                 await HarnessFiles.Publish(Path.Combine(directory, "proposal-" + attempt + ".json"), proposal, CancellationToken.None);
-                HarnessOptimizationProposal Reject(string reason) => new(request.CurrentBundle, proposal.Hypothesis, proposal.SourceTaskIds ?? [],
-                    proposal.Usage ?? new(null, null, plan.Evaluation.Currency)) { RejectionRule = reason };
+                async Task<HarnessOptimizationProposal> RejectAsync(string reason)
+                {
+                    if (ledger is not null && !string.IsNullOrWhiteSpace(proposal.Hypothesis))
+                    {
+                        await ledger.RecordAsync(new HarnessReflectionEntry(
+                            Guid.NewGuid().ToString("N"), scopeKey, $"{plan.Id}-r{attempt}",
+                            proposal.Hypothesis, reason, false, $"Rejected by executable gate: {reason}",
+                            [$"Avoid repeating rejected executable hypothesis: {proposal.Hypothesis}"],
+                            DateTimeOffset.UtcNow), token);
+                    }
+                    return new(request.CurrentBundle, proposal.Hypothesis, proposal.SourceTaskIds ?? [],
+                        proposal.Usage ?? new(null, null, plan.Evaluation.Currency)) { RejectionRule = reason };
+                }
                 if (proposal.Usage is null || proposal.Usage.Currency != plan.Evaluation.Currency || proposal.Usage.Tokens < 0 || proposal.Usage.Cost < 0
                     || plan.Evaluation.MaximumCampaignTokens is not null && proposal.Usage.Tokens is null
-                    || plan.Evaluation.MaximumCampaignCost is not null && proposal.Usage.Cost is null) return Reject("executable-usage");
+                    || plan.Evaluation.MaximumCampaignCost is not null && proposal.Usage.Cost is null) return await RejectAsync("executable-usage");
                 if (proposal.SourceTaskIds is null || proposal.SourceTaskIds.Count == 0 || proposal.SourceTaskIds.Any(id => !request.Observations.Any(o => o.TaskId == id))
-                    || string.IsNullOrWhiteSpace(proposal.Hypothesis)) return Reject("executable-grounding");
+                    || string.IsNullOrWhiteSpace(proposal.Hypothesis)) return await RejectAsync("executable-grounding");
                 await Stage("VerifyPatch", new { attempt });
                 SdkPatchValidationResult validation;
                 try { validation = await validator.ValidateAsync(plan.PatchValidation, proposal.Patch, token); }
-                catch (Exception ex) when (ex is InvalidDataException or ArgumentException) { return Reject("executable-diff"); }
-                if (validation.Outcome != SdkPatchValidationOutcome.ReviewReady) return Reject("executable-checks");
+                catch (Exception ex) when (ex is InvalidDataException or ArgumentException) { return await RejectAsync("executable-diff"); }
+                if (validation.Outcome != SdkPatchValidationOutcome.ReviewReady) return await RejectAsync("executable-checks");
                 var artifacts = Path.Combine(validation.Directory, "candidate", plan.ArtifactDirectory);
                 var extension = await HarnessExtensionPackages.CreateAsync(artifacts, plan.EntryPoint, plan.ArtifactFiles, packages, plan.Contract, token);
                 var bundle = HarnessBundleCompiler.Apply(request.CurrentBundle, new(proposal.Hypothesis, [], [
@@ -101,6 +120,14 @@ public sealed class ExecutableHarnessCampaign(string root, HarnessBundleStore st
             await HarnessFiles.Publish(Path.Combine(directory, "evaluation.json"), result, CancellationToken.None);
             if (result.Outcome is not (HarnessEvolutionOutcome.Promoted or HarnessEvolutionOutcome.ValidatedCandidate) || result.Candidate is null)
             {
+                if (ledger is not null)
+                {
+                    await ledger.RecordAsync(new HarnessReflectionEntry(
+                        Guid.NewGuid().ToString("N"), scopeKey, plan.Id,
+                        $"Executable campaign {plan.Id}", "NotDelivered", false, result.Reason,
+                        [$"Prior executable campaign {plan.Id} failed independent behavior gates: {result.Reason}"],
+                        DateTimeOffset.UtcNow), CancellationToken.None);
+                }
                 var rejected = new ExecutableHarnessCampaignResult(plan.Id, "NotDelivered", result, null, "Independent behavior/resource acceptance did not pass: " + result.Reason);
                 await HarnessFiles.Publish(Path.Combine(directory, "result.json"), rejected, CancellationToken.None); await Stage("NotDelivered"); return rejected;
             }

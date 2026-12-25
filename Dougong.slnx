@@ -30,6 +30,7 @@
   <Project Path="samples/m1-minimal-agent/m1-minimal-agent.csproj" />
   <Project Path="samples/m2-acp-mcp/m2-acp-mcp.csproj" />
   <Project Path="src/Dougong.Evolution/Dougong.Evolution.csproj" />
+  <Project Path="src/Dougong.Evolution.PluginWorker/Dougong.Evolution.PluginWorker.csproj" />
   <Project Path="tests/Dougong.Evolution.Tests/Dougong.Evolution.Tests.csproj" />
   <Project Path="samples/evolution-manual/evolution-manual.csproj" />
 </Solution>

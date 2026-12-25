@@ -24,10 +24,23 @@ internal sealed class PackageHarness(string root, IChatClient client) : IHarness
 
     internal static async Task<int> RunAsync(string[] args)
     {
+        if (args.Length == 0 || args[0] is "--help" or "-h")
+        {
+            AutoHarnessCli.PrintHelp();
+            return 0;
+        }
+        if (AutoHarnessCli.Handles(args[0]))
+        {
+            using var cliStop = new CancellationTokenSource();
+            void OnCancel(object? sender, ConsoleCancelEventArgs e) { e.Cancel = true; cliStop.Cancel(); }
+            Console.CancelKeyPress += OnCancel;
+            try { return await AutoHarnessCli.RunAsync(args, cliStop.Token).ConfigureAwait(false); }
+            finally { Console.CancelKeyPress -= OnCancel; }
+        }
         if (args is not (["export" or "reserve", _, _] or ["watch" or "once" or "verify", _] or ["verify" or "backup", _, _] or ["restore", _, _, _]))
         {
-            Console.Error.WriteLine("dougong harness (export|reserve) ROOT FILE.nupkg | (watch|once) ROOT | verify ROOT [SHA256] | backup ROOT BACKUP_DIR | restore BACKUP_DIR NEW_ROOT SHA256\n仅处理允许存档的包。export 会将清单发送给模型，watch/once 可自动付费评测并切换版本。");
-            return args is ["--help"] ? 0 : 2;
+            AutoHarnessCli.PrintHelp();
+            return 2;
         }
         using var stop = new CancellationTokenSource();
         void Cancel(object? sender, ConsoleCancelEventArgs e) { e.Cancel = true; stop.Cancel(); }

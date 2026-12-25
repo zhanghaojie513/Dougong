@@ -289,6 +289,103 @@ public static class HarnessPluginRuntime
         return new HarnessPluginCompletionOutcome(accepted, Array.AsReadOnly(combined));
     }
 
+    /// <summary>
+    /// Creates a <see cref="LoopAgentRuntime"/> combining host tools/interceptors/context with those provided by
+    /// an out-of-process <see cref="IsolatedHarnessPlugin"/> worker. Enforces identical non-shadowing and
+    /// <see cref="HarnessToolPolicy.AllowedToolIds"/> rules as the in-process collectible path.
+    /// </summary>
+    public static LoopAgentRuntime CreateRuntimeWithIsolatedPlugin(
+        this PinnedHarnessSession session,
+        IsolatedHarnessPlugin plugin,
+        IChatClient client,
+        IEnumerable<IAgentTool> hostTools,
+        IToolApprover approver,
+        IAgentStore? store = null,
+        string? hostSystemPrompt = null,
+        IReadOnlyList<IToolInterceptor>? hostInterceptors = null,
+        Func<AgentRunRequest, CancellationToken, ValueTask<string?>>? hostUserContext = null)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(plugin);
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(hostTools);
+        ArgumentNullException.ThrowIfNull(approver);
+        if (session.ExecutionExtension is null || session.ExecutionExtension != plugin.Reference)
+            throw new InvalidDataException("Isolated plugin does not match the session's pinned execution extension reference.");
+
+        var hostToolList = hostTools.ToArray();
+        var hostIds = hostToolList.Select(t => t.Descriptor.Id).ToHashSet(StringComparer.Ordinal);
+        var pluginTools = plugin.CreateProxyTools();
+        foreach (var tool in pluginTools)
+        {
+            if (hostIds.Contains(tool.Descriptor.Id))
+                throw new InvalidDataException($"Plugin tool '{tool.Descriptor.Id}' cannot shadow a host tool.");
+        }
+
+        var interceptors = new List<IToolInterceptor>();
+        if (hostInterceptors is { Count: > 0 }) interceptors.AddRange(hostInterceptors);
+        interceptors.AddRange(plugin.CreateProxyInterceptors());
+
+        var pluginContextProvider = plugin.CreateProxyUserContextProvider();
+        Func<AgentRunRequest, CancellationToken, ValueTask<string?>>? combinedContext = (hostUserContext, pluginContextProvider) switch
+        {
+            (null, null) => null,
+            (not null, null) => hostUserContext,
+            (null, not null) => pluginContextProvider,
+            (not null, not null) => async (req, ct) =>
+            {
+                var a = await hostUserContext(req, ct).ConfigureAwait(false);
+                var b = await pluginContextProvider(req, ct).ConfigureAwait(false);
+                if (string.IsNullOrWhiteSpace(a)) return b;
+                if (string.IsNullOrWhiteSpace(b)) return a;
+                return a + "\n\n" + b;
+            }
+        };
+
+        return session.CreateCore(
+            client,
+            hostToolList.Concat(pluginTools),
+            approver,
+            store,
+            hostSystemPrompt,
+            interceptors: interceptors,
+            userContext: combinedContext);
+    }
+
+    /// <summary>
+    /// Runs the out-of-process isolated plugin's completion checks without allowing overwrites of host checks.
+    /// </summary>
+    public static async Task<HarnessPluginCompletionOutcome> EvaluateCompletionWithIsolatedPluginAsync(
+        this PinnedHarnessSession session,
+        IsolatedHarnessPlugin plugin,
+        AgentRunRequest request,
+        AgentRunOutcome nativeOutcome,
+        string nativeText,
+        IReadOnlyList<HarnessCheckResult>? hostChecks = null,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(plugin);
+        ArgumentNullException.ThrowIfNull(request);
+        if (session.ExecutionExtension is null || session.ExecutionExtension != plugin.Reference)
+            throw new InvalidDataException("Isolated plugin does not match the session's pinned execution extension reference.");
+
+        var hostList = hostChecks?.ToArray() ?? [];
+        var hostNames = hostList.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var pluginChecks = await plugin.EvaluateCompletionAsync(request, nativeOutcome, nativeText ?? "", ct)
+            .ConfigureAwait(false);
+        foreach (var check in pluginChecks)
+        {
+            if (check is null) throw new InvalidDataException("Plugin returned a null completion check.");
+            if (hostNames.Contains(check.Name))
+                throw new InvalidDataException($"Plugin completion check '{check.Name}' cannot overwrite a host check.");
+        }
+
+        var combined = hostList.Concat(pluginChecks).ToArray();
+        var accepted = session.AcceptCompletion(nativeOutcome, combined);
+        return new HarnessPluginCompletionOutcome(accepted, Array.AsReadOnly(combined));
+    }
+
     private static void VerifyPinnedPlugin(PinnedHarnessSession session, LoadedHarnessPlugin plugin)
     {
         if (session.ExecutionExtension is null || session.ExecutionExtension != plugin.Reference)

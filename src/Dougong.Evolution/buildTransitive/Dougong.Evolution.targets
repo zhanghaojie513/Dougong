@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)../tools/worker/Dougong.Evolution.PluginWorker.dll')">
+    <None Include="$(MSBuildThisFileDirectory)../tools/worker/Dougong.Evolution.PluginWorker.dll"
+          Link="dougong-plugin-worker/Dougong.Evolution.PluginWorker.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)../tools/worker/Dougong.Evolution.PluginWorker.runtimeconfig.json"
+          Link="dougong-plugin-worker/Dougong.Evolution.PluginWorker.runtimeconfig.json"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+</Project>

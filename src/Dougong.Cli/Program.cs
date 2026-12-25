@@ -638,7 +638,7 @@ public static class Program
         Output.Line("用法：");
         Output.Line("  dougong                           启动对话（需要 provider 配置）");
         Output.Line("  dougong model                     选择 provider 与模型，写回配置文件");
-        Output.Line("  dougong harness --help            包清单导出、持续评测与证据归档");
+        Output.Line("  dougong harness --help            Auto Harness 状态、诊断、工单、审阅激活与回滚");
         Output.Line("  dougong --doctor                  启动自检：逐项检查环境并给出下一步");
         Output.Line("  dougong --report                  输出诊断信息包（不含密钥与对话内容）");
         Output.Line("  dougong --version                 显示版本");

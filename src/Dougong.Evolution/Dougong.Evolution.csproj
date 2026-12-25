@@ -9,7 +9,38 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="README.md" Pack="true" PackagePath="/evolution-readme.md" />
+    <None Include="buildTransitive/Dougong.Evolution.targets" Pack="true" PackagePath="buildTransitive/Dougong.Evolution.targets" />
     <PackageReference Include="Jint" />
     <ProjectReference Include="../Dougong.Agent/Dougong.Agent.csproj" />
+    <ProjectReference Include="../Dougong.Evolution.PluginWorker/Dougong.Evolution.PluginWorker.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <_PluginWorkerOutDir>$(MSBuildThisFileDirectory)../Dougong.Evolution.PluginWorker/bin/$(Configuration)/net11.0/</_PluginWorkerOutDir>
+  </PropertyGroup>
+
+  <Target Name="StagePluginWorkerForOutput" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup Condition="Exists('$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.dll')">
+      <ContentWithTargetPath Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.dll"
+                             TargetPath="dougong-plugin-worker/Dougong.Evolution.PluginWorker.dll"
+                             CopyToOutputDirectory="PreserveNewest" />
+      <ContentWithTargetPath Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.runtimeconfig.json"
+                             TargetPath="dougong-plugin-worker/Dougong.Evolution.PluginWorker.runtimeconfig.json"
+                             CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="StagePluginWorkerForPack" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <ItemGroup Condition="Exists('$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.dll')">
+      <None Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.dll"
+            Pack="true"
+            PackagePath="tools/worker/Dougong.Evolution.PluginWorker.dll" />
+      <None Include="$(_PluginWorkerOutDir)Dougong.Evolution.PluginWorker.runtimeconfig.json"
+            Pack="true"
+            PackagePath="tools/worker/Dougong.Evolution.PluginWorker.runtimeconfig.json" />
+    </ItemGroup>
+  </Target>
 </Project>

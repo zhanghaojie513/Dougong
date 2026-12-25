@@ -16,6 +16,8 @@ public sealed record AgenticPatchOptions
     public int MaxOutputTokens { get; init; } = 8192;
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(15);
     public bool RequireWorkspaceVerificationBeforeSubmit { get; init; } = true;
+    public IReadOnlyList<string>? PriorReflections { get; init; }
+    public string? ReflectionScopeKey { get; init; }
 }
 
 /// <summary>One auditable tool invocation recorded during an agentic patch session.</summary>
@@ -32,6 +34,15 @@ public sealed record AgenticPatchResult(
     string GenerationDirectory,
     SdkPatchValidationResult? Validation,
     Uri? PullRequest,
+    string Reason);
+
+/// <summary>Outcome of a multi-candidate Pareto tournament across independent agentic repair attempts.</summary>
+public sealed record AgenticPatchTournamentResult(
+    AgenticPatchResult? Winner,
+    HarnessCandidateScore? WinnerScore,
+    IReadOnlyList<AgenticPatchResult> Attempts,
+    IReadOnlyList<HarnessCandidateScore> Scores,
+    HarnessResourceUsage TotalUsage,
     string Reason);
 
 /// <summary>
@@ -117,6 +128,11 @@ public sealed class AgenticPatchCampaign
             {
                 SystemPrompt = BuildSystemPrompt(plan, options)
             };
+            var redactedReflections = (options.PriorReflections ?? [])
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .Select(r => HarnessEvidenceRedaction.Redact(r.Trim()))
+                .Take(16)
+                .ToArray();
             var userPrompt = JsonSerializer.Serialize(new
             {
                 baseCommit = plan.BaseCommit,
@@ -130,6 +146,7 @@ public sealed class AgenticPatchCampaign
                 }),
                 failures = redactedFailures,
                 allowedEvidenceIds = redactedFailures.Keys.ToArray(),
+                priorReflections = redactedReflections,
                 limits = new
                 {
                     options.MaxToolRounds,
@@ -205,6 +222,132 @@ public sealed class AgenticPatchCampaign
             budgetClient, workspace.CheckRuns, steps, validation, pr, validation.Reason);
     }
 
+    /// <summary>
+    /// Runs up to <see cref="HarnessTournamentOptions.CandidateCount"/> independent agentic repair attempts,
+    /// feeding prior falsified hypotheses via <paramref name="ledger"/> and selecting the Pareto-optimal
+    /// verified patch before invoking <paramref name="delivery"/>.
+    /// </summary>
+    public async Task<AgenticPatchTournamentResult> RunTournamentAsync(
+        SdkPatchValidationPlan plan,
+        IReadOnlyDictionary<string, string> failures,
+        HarnessTournamentOptions tournament,
+        HarnessReflectionLedger? ledger = null,
+        AgenticPatchOptions? baseOptions = null,
+        ISdkPatchDelivery? delivery = null,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(failures);
+        HarnessParetoTournament.ValidateOptions(tournament);
+        baseOptions ??= new AgenticPatchOptions();
+        ValidateOptions(baseOptions);
+
+        var scopeKey = string.IsNullOrWhiteSpace(baseOptions.ReflectionScopeKey)
+            ? plan.BaseCommit + ":" + string.Join(",", plan.AllowedFiles.Order(StringComparer.Ordinal))
+            : baseOptions.ReflectionScopeKey;
+
+        var attempts = new List<AgenticPatchResult>();
+        var scoredCandidates = new List<(AgenticPatchResult Candidate, HarnessCandidateScore Metrics)>();
+        var sessionReflections = new List<string>(baseOptions.PriorReflections ?? []);
+        long usedTokens = 0;
+        decimal? usedCost = null;
+        string? currency = null;
+
+        for (var i = 0; i < tournament.CandidateCount; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var remainingTokens = tournament.TotalMaxTokens - usedTokens;
+            if (remainingTokens < 1024) break;
+
+            var combinedReflections = new List<string>();
+            if (ledger is not null)
+                combinedReflections.AddRange(await ledger.BuildReflectionLinesAsync(scopeKey, ct: ct).ConfigureAwait(false));
+            foreach (var r in sessionReflections)
+                if (!combinedReflections.Contains(r, StringComparer.Ordinal))
+                    combinedReflections.Add(r);
+
+            var attemptOptions = baseOptions with
+            {
+                MaxTokens = Math.Min(baseOptions.MaxTokens, remainingTokens),
+                PriorReflections = Array.AsReadOnly(combinedReflections.ToArray()),
+                ReflectionScopeKey = scopeKey
+            };
+
+            var attempt = await RunAsync(plan, failures, attemptOptions, delivery: null, ct).ConfigureAwait(false);
+            attempts.Add(attempt);
+            if (attempt.Usage.Tokens is > 0) usedTokens = checked(usedTokens + attempt.Usage.Tokens.Value);
+            if (attempt.Usage.Cost is >= 0)
+            {
+                usedCost = (usedCost ?? 0m) + attempt.Usage.Cost.Value;
+                currency ??= attempt.Usage.Currency;
+            }
+
+            var passed = attempt.Validation is { Outcome: SdkPatchValidationOutcome.ReviewReady, ImprovementObserved: true };
+            var diffLines = 0;
+            decimal durationRatio = 1m;
+            decimal devGain = 0m;
+            if (attempt.Validation is { } val)
+            {
+                var diffPath = Path.Combine(val.Directory, "candidate.diff");
+                if (File.Exists(diffPath))
+                    diffLines = HarnessParetoTournament.CountDiffLines(await File.ReadAllTextAsync(diffPath, ct).ConfigureAwait(false));
+
+                var baseChecks = val.Checks.Where(c => c.Phase == "baseline").ToArray();
+                var candChecks = val.Checks.Where(c => c.Phase == "candidate").ToArray();
+                var baseSec = baseChecks.Sum(c => c.ElapsedSeconds);
+                var candSec = candChecks.Sum(c => c.ElapsedSeconds);
+                if (baseSec > 0 && candSec >= 0) durationRatio = candSec / baseSec;
+                if (passed) devGain = 1.0m;
+            }
+
+            var tokenRatio = baseOptions.MaxTokens > 0 && attempt.Usage.Tokens is > 0
+                ? (decimal)attempt.Usage.Tokens.Value / Math.Max(1L, Math.Min(baseOptions.MaxTokens, tournament.TotalMaxTokens))
+                : 1m;
+            var candidateId = $"candidate-{i + 1}";
+            var summary = passed
+                ? $"ReviewReady ({diffLines} diff lines, {attempt.Usage.Tokens ?? 0} tokens): {attempt.Hypothesis}"
+                : $"Rejected: {attempt.Reason}";
+            scoredCandidates.Add((attempt, new HarnessCandidateScore(
+                candidateId, passed, devGain, 0m, durationRatio, tokenRatio, diffLines, 0m, false, summary)));
+
+            var hyp = string.IsNullOrWhiteSpace(attempt.Hypothesis) ? $"attempt-{i + 1}" : attempt.Hypothesis;
+            if (ledger is not null)
+            {
+                await ledger.RecordAsync(new HarnessReflectionEntry(
+                    Guid.NewGuid().ToString("N"),
+                    scopeKey,
+                    candidateId,
+                    hyp,
+                    passed ? "PatchVerified" : "PatchRejected",
+                    passed,
+                    passed ? "Passed two-clone validation" : attempt.Reason,
+                    passed ? [] : [$"Do not repeat failed patch approach: {hyp}"],
+                    DateTimeOffset.UtcNow), ct).ConfigureAwait(false);
+            }
+
+            sessionReflections.Add(passed
+                ? $"Prior passing candidate {candidateId} already tried: {hyp}. Explore an alternative simpler or faster fix."
+                : $"Prior failed candidate {candidateId} tried: {hyp} -> failed: {attempt.Reason}. Do not repeat.");
+        }
+
+        var selected = HarnessParetoTournament.SelectBest(scoredCandidates, tournament);
+        var winner = selected.Winner;
+        if (winner is not null && delivery is not null && winner.Validation is { Outcome: SdkPatchValidationOutcome.ReviewReady, ImprovementObserved: true } winVal)
+        {
+            var pr = await delivery.DeliverAsync(winVal, ct).ConfigureAwait(false);
+            winner = winner with { PullRequest = pr };
+        }
+
+        var totalUsage = new HarnessResourceUsage(usedTokens, usedCost, currency ?? "USD");
+        return new AgenticPatchTournamentResult(
+            winner,
+            selected.WinnerScore,
+            Array.AsReadOnly(attempts.ToArray()),
+            selected.Scores,
+            totalUsage,
+            selected.Reason);
+    }
+
     private static async Task<AgenticPatchResult> FinalizeAsync(
         string generation,
         string? hypothesis,
@@ -263,6 +406,7 @@ public sealed class AgenticPatchCampaign
         - Never edit tests or files outside allowedFiles.
         - Preserve public APIs, permissions, and existing passing checks.
         - Do not add dependencies, network calls, or external commands.
+        - Do not repeat any falsified hypothesis listed in priorReflections.
         - Workspace verification required before submit: {options.RequireWorkspaceVerificationBeforeSubmit}.
         """;
 

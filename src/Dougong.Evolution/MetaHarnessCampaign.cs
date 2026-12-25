@@ -66,6 +66,15 @@ public sealed record MetaHarnessResult(
     Uri? PullRequest,
     string Reason);
 
+/// <summary>Outcome of a multi-candidate Pareto Meta Harness tournament (holdout evaluated once on the selected dev winner).</summary>
+public sealed record MetaHarnessTournamentResult(
+    string CampaignId,
+    string Stage,
+    MetaHarnessResult? Winner,
+    HarnessCandidateScore? WinnerScore,
+    IReadOnlyList<HarnessCandidateScore> Scores,
+    string Reason);
+
 /// <summary>
 /// End-to-end Meta Harness campaign for evolving base SDK code:
 /// 1. Runs <see cref="AgenticPatchCampaign"/> in an isolated clone (explore -> reproduce -> edit -> verify).
@@ -153,6 +162,247 @@ public sealed class MetaHarnessCampaign
                 : "Validated patch cleared development and one-use holdout behavior gates.");
         await HarnessFiles.Publish(resultPath, completed, CancellationToken.None).ConfigureAwait(false);
         return completed;
+    }
+
+    /// <summary>
+    /// Multi-candidate Meta Harness tournament: runs up to <see cref="HarnessTournamentOptions.CandidateCount"/>
+    /// agentic candidates with reflection feedback, scores verified patches on development behavior tasks,
+    /// selects the Pareto-optimal development winner, and only then claims and evaluates the one-use validation holdout once.
+    /// </summary>
+    public async Task<MetaHarnessTournamentResult> RunTournamentAsync(
+        string campaignId,
+        SdkPatchValidationPlan patchPlan,
+        IReadOnlyDictionary<string, string> failures,
+        HarnessTournamentOptions tournament,
+        HarnessReflectionLedger? ledger = null,
+        MetaBehaviorPlan? behaviorPlan = null,
+        IMetaBehaviorEvaluator? behaviorEvaluator = null,
+        AgenticPatchOptions? agenticOptions = null,
+        IMetaPatchDelivery? delivery = null,
+        CancellationToken ct = default)
+    {
+        HarnessBundleRules.CheckName(campaignId);
+        HarnessParetoTournament.ValidateOptions(tournament);
+        if ((behaviorPlan is null) != (behaviorEvaluator is null))
+            throw new ArgumentException("Provide both behaviorPlan and behaviorEvaluator together, or omit both.");
+        if (behaviorPlan is not null) ValidateBehaviorPlan(behaviorPlan);
+
+        var dir = Path.Combine(_root, "campaigns", campaignId);
+        Directory.CreateDirectory(dir);
+        await using var lease = new FileStream(Path.Combine(dir, "campaign.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+        var tournamentResultPath = Path.Combine(dir, "tournament-result.json");
+        if (File.Exists(tournamentResultPath))
+            return JsonSerializer.Deserialize<MetaHarnessTournamentResult>(await File.ReadAllBytesAsync(tournamentResultPath, ct), HarnessBundleRules.Json)
+                ?? throw new InvalidDataException("Corrupted tournament result.");
+
+        agenticOptions ??= new AgenticPatchOptions();
+        var scopeKey = string.IsNullOrWhiteSpace(agenticOptions.ReflectionScopeKey)
+            ? $"meta:{campaignId}:{patchPlan.BaseCommit}"
+            : agenticOptions.ReflectionScopeKey;
+
+        var candidates = new List<((AgenticPatchResult Agentic, SdkPatchValidationResult? Validation, PairSummary? DevSummary) Item, HarnessCandidateScore Metrics)>();
+        var sessionReflections = new List<string>(agenticOptions.PriorReflections ?? []);
+        long usedTokens = 0;
+
+        for (var i = 0; i < tournament.CandidateCount; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var remaining = tournament.TotalMaxTokens - usedTokens;
+            if (remaining < 1024) break;
+
+            var combinedReflections = new List<string>();
+            if (ledger is not null)
+                combinedReflections.AddRange(await ledger.BuildReflectionLinesAsync(scopeKey, ct: ct).ConfigureAwait(false));
+            foreach (var r in sessionReflections)
+                if (!combinedReflections.Contains(r, StringComparer.Ordinal))
+                    combinedReflections.Add(r);
+
+            var attemptOpts = agenticOptions with
+            {
+                MaxTokens = Math.Min(agenticOptions.MaxTokens, remaining),
+                PriorReflections = Array.AsReadOnly(combinedReflections.ToArray()),
+                ReflectionScopeKey = scopeKey
+            };
+
+            var candId = $"{campaignId}-c{i + 1}";
+            var attempt = await _agentic.RunAsync(patchPlan, failures, attemptOpts, delivery: null, ct).ConfigureAwait(false);
+            if (attempt.Usage.Tokens is > 0) usedTokens = checked(usedTokens + attempt.Usage.Tokens.Value);
+
+            var hyp = string.IsNullOrWhiteSpace(attempt.Hypothesis) ? candId : attempt.Hypothesis;
+            if (attempt.Validation is not { Outcome: SdkPatchValidationOutcome.ReviewReady, ImprovementObserved: true } val)
+            {
+                var reason = attempt.Validation?.Reason ?? attempt.Reason;
+                candidates.Add(((attempt, null, null), new HarnessCandidateScore(candId, false, 0m, 0m, 1m, 1m, 0, 0m, false, "PatchRejected: " + reason)));
+                await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "PatchRejected", false, reason, ct).ConfigureAwait(false);
+                sessionReflections.Add($"Candidate {candId} failed patch validation ({hyp}): {reason}");
+                continue;
+            }
+
+            var diffPath = Path.Combine(val.Directory, "candidate.diff");
+            var diffLines = File.Exists(diffPath)
+                ? HarnessParetoTournament.CountDiffLines(await File.ReadAllTextAsync(diffPath, ct).ConfigureAwait(false))
+                : 0;
+
+            if (behaviorPlan is not null && behaviorEvaluator is not null)
+            {
+                var gates = behaviorPlan.Gates ?? new HarnessPromotionPolicy();
+                var baselineDir = Path.Combine(val.Directory, "baseline");
+                var candidateDir = Path.Combine(val.Directory, "candidate");
+                var devTasks = Array.AsReadOnly(behaviorPlan.DevelopmentTasks.ToArray());
+                var baseDev = await behaviorEvaluator.EvaluateAsync(new(candId, "development", "baseline", baselineDir, devTasks), ct).ConfigureAwait(false);
+                var candDev = await behaviorEvaluator.EvaluateAsync(new(candId, "development", "candidate", candidateDir, devTasks), ct).ConfigureAwait(false);
+                if (!TrySummarizePair("development", devTasks, baseDev, candDev, gates, requireGain: true, out var dev, out var devErr))
+                {
+                    candidates.Add(((attempt, val, null), new HarnessCandidateScore(candId, false, 0m, 0m, 1m, 1m, diffLines, 0m, false, "DevelopmentRejected: " + devErr)));
+                    await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "DevelopmentRejected", false, devErr!, ct).ConfigureAwait(false);
+                    sessionReflections.Add($"Candidate {candId} failed development pairing ({hyp}): {devErr}");
+                    continue;
+                }
+
+                var gain = dev.CandQuality - dev.BaseQuality;
+                candidates.Add(((attempt, val, dev), new HarnessCandidateScore(
+                    candId, true, gain, 0m, dev.DurationRatio, dev.TokenRatio, diffLines, 0m, false,
+                    $"Dev gain {gain:F3}, duration {dev.DurationRatio:F3}x, tokens {dev.TokenRatio:F3}x, diff {diffLines} lines")));
+                await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "DevelopmentPassed", true, $"Dev gain {gain:F3}", ct).ConfigureAwait(false);
+                sessionReflections.Add($"Prior passing candidate {candId} achieved dev gain {gain:F3} via '{hyp}'; try a cleaner or higher-gain alternative.");
+            }
+            else
+            {
+                candidates.Add(((attempt, val, null), new HarnessCandidateScore(
+                    candId, true, 1.0m, 0m, 1m, 1m, diffLines, 0m, false, $"ReviewReady ({diffLines} diff lines)")));
+                await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "PatchVerified", true, "Passed two-clone validation", ct).ConfigureAwait(false);
+                sessionReflections.Add($"Prior passing candidate {candId} passed checks via '{hyp}'; try a smaller or cleaner patch.");
+            }
+        }
+
+        var selected = HarnessParetoTournament.SelectBest(candidates, tournament);
+        if (selected.Winner.Agentic is null || selected.Winner.Validation is null)
+        {
+            var rejected = new MetaHarnessTournamentResult(campaignId, "NoPassingCandidate", null, null, selected.Scores, selected.Reason);
+            await HarnessFiles.Publish(tournamentResultPath, rejected, CancellationToken.None).ConfigureAwait(false);
+            return rejected;
+        }
+
+        var winAgentic = selected.Winner.Agentic;
+        var winValidation = selected.Winner.Validation;
+        MetaBehaviorComparison? finalBehavior = null;
+        if (behaviorPlan is not null && behaviorEvaluator is not null && selected.Winner.DevSummary is { } devSum)
+        {
+            finalBehavior = await EvaluateHoldoutOnlyAsync(campaignId, winValidation, behaviorPlan, behaviorEvaluator, devSum, ct).ConfigureAwait(false);
+            await HarnessFiles.Publish(Path.Combine(dir, "behavior.json"), finalBehavior, CancellationToken.None).ConfigureAwait(false);
+            if (!finalBehavior.Passed)
+            {
+                var hyp = string.IsNullOrWhiteSpace(winAgentic.Hypothesis) ? campaignId : winAgentic.Hypothesis;
+                await RecordReflectionAsync(ledger, scopeKey, campaignId, hyp, "HoldoutRejected", false, finalBehavior.Reason, ct).ConfigureAwait(false);
+                var holdoutFail = new MetaHarnessResult(campaignId, "BehaviorRejected", winAgentic, finalBehavior, null, null, finalBehavior.Reason);
+                var failedTourn = new MetaHarnessTournamentResult(campaignId, "BehaviorRejected", holdoutFail, selected.WinnerScore, selected.Scores, finalBehavior.Reason);
+                await HarnessFiles.Publish(tournamentResultPath, failedTourn, CancellationToken.None).ConfigureAwait(false);
+                return failedTourn;
+            }
+        }
+
+        var draft = BuildDraft(campaignId, winAgentic, winValidation, finalBehavior);
+        await HarnessFiles.Publish(Path.Combine(dir, "draft.json"), draft, CancellationToken.None).ConfigureAwait(false);
+        Uri? pr = null;
+        if (delivery is not null)
+            pr = await delivery.DeliverAsync(draft, ct).ConfigureAwait(false);
+
+        var winnerResult = new MetaHarnessResult(
+            campaignId,
+            delivery is null ? "ReviewReady" : "Delivered",
+            winAgentic,
+            finalBehavior,
+            draft,
+            pr,
+            selected.Reason + (finalBehavior is null ? "" : " " + finalBehavior.Reason));
+        await HarnessFiles.Publish(Path.Combine(dir, "result.json"), winnerResult, CancellationToken.None).ConfigureAwait(false);
+
+        var completedTourn = new MetaHarnessTournamentResult(
+            campaignId,
+            winnerResult.Stage,
+            winnerResult,
+            selected.WinnerScore,
+            selected.Scores,
+            winnerResult.Reason);
+        await HarnessFiles.Publish(tournamentResultPath, completedTourn, CancellationToken.None).ConfigureAwait(false);
+        return completedTourn;
+    }
+
+    private async Task<MetaBehaviorComparison> EvaluateHoldoutOnlyAsync(
+        string campaignId,
+        SdkPatchValidationResult validation,
+        MetaBehaviorPlan plan,
+        IMetaBehaviorEvaluator evaluator,
+        PairSummary dev,
+        CancellationToken ct)
+    {
+        var gates = plan.Gates ?? new HarnessPromotionPolicy();
+        var baselineDir = Path.Combine(validation.Directory, "baseline");
+        var candidateDir = Path.Combine(validation.Directory, "candidate");
+        var valTasks = Array.AsReadOnly(plan.ValidationTasks.ToArray());
+
+        var holdoutDir = Path.Combine(_root, "holdouts");
+        Directory.CreateDirectory(holdoutDir);
+        var claimPath = Path.Combine(holdoutDir, HarnessFiles.Hash(Encoding.UTF8.GetBytes(plan.EvaluationSetId)) + ".json");
+        try
+        {
+            await using var claim = new FileStream(claimPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await JsonSerializer.SerializeAsync(claim, new
+            {
+                plan.EvaluationSetId,
+                campaignId,
+                validation.PatchHash,
+                claimedAt = DateTimeOffset.UtcNow
+            }, HarnessBundleRules.Json, ct).ConfigureAwait(false);
+        }
+        catch (IOException) when (File.Exists(claimPath))
+        {
+            return FailedComparison($"Validation holdout set '{plan.EvaluationSetId}' has already been consumed.");
+        }
+
+        var baseVal = await evaluator.EvaluateAsync(new(campaignId, "validation", "baseline", baselineDir, valTasks), ct).ConfigureAwait(false);
+        var candVal = await evaluator.EvaluateAsync(new(campaignId, "validation", "candidate", candidateDir, valTasks), ct).ConfigureAwait(false);
+        if (!TrySummarizePair("validation", valTasks, baseVal, candVal, gates, requireGain: false, out var val, out var valErr))
+        {
+            return new MetaBehaviorComparison(false, dev.BaseQuality, dev.CandQuality, val.BaseQuality, val.CandQuality,
+                dev.DurationRatio, dev.TokenRatio, val.DurationRatio, val.TokenRatio, valErr!);
+        }
+
+        return new MetaBehaviorComparison(
+            true,
+            dev.BaseQuality,
+            dev.CandQuality,
+            val.BaseQuality,
+            val.CandQuality,
+            dev.DurationRatio,
+            dev.TokenRatio,
+            val.DurationRatio,
+            val.TokenRatio,
+            $"Development quality {dev.BaseQuality:F3} -> {dev.CandQuality:F3}; holdout {val.BaseQuality:F3} -> {val.CandQuality:F3} with zero regressions.");
+    }
+
+    private static Task RecordReflectionAsync(
+        HarnessReflectionLedger? ledger,
+        string scopeKey,
+        string campaignId,
+        string hypothesis,
+        string stage,
+        bool succeeded,
+        string summary,
+        CancellationToken ct)
+    {
+        if (ledger is null) return Task.CompletedTask;
+        return ledger.RecordAsync(new HarnessReflectionEntry(
+            Guid.NewGuid().ToString("N"),
+            scopeKey,
+            campaignId,
+            hypothesis,
+            stage,
+            succeeded,
+            summary,
+            succeeded ? [] : [$"Avoid repeating failed Meta hypothesis: {hypothesis}"],
+            DateTimeOffset.UtcNow), ct);
     }
 
     private async Task<MetaBehaviorComparison> EvaluateBehaviorAsync(
