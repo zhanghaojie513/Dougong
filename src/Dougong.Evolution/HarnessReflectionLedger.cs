@@ -83,12 +83,22 @@ public sealed class HarnessReflectionLedger
         if (maxEntries is < 1 or > MaxEntriesPerScope)
             throw new ArgumentOutOfRangeException(nameof(maxEntries));
 
-        var path = ScopePath(scopeKey.Trim());
-        var existing = await ReadScopeAsync(path, ct).ConfigureAwait(false);
-        return Array.AsReadOnly(existing
-            .OrderByDescending(e => e.RecordedAtUtc)
-            .Take(maxEntries)
-            .ToArray());
+        var trimmedScope = scopeKey.Trim();
+        var gate = _locks.GetOrAdd(trimmedScope, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var path = ScopePath(trimmedScope);
+            var existing = await ReadScopeAsync(path, ct).ConfigureAwait(false);
+            return Array.AsReadOnly(existing
+                .OrderByDescending(e => e.RecordedAtUtc)
+                .Take(maxEntries)
+                .ToArray());
+        }
+        finally
+        {
+            gate.Release();
+        }
     }
 
     public async Task<IReadOnlyList<string>> BuildReflectionLinesAsync(
@@ -98,9 +108,10 @@ public sealed class HarnessReflectionLedger
         CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(scopeKey);
+        if (maxEntries is < 1 or > MaxEntriesPerScope) throw new ArgumentOutOfRangeException(nameof(maxEntries));
         if (maxChars < 256) throw new ArgumentOutOfRangeException(nameof(maxChars));
 
-        var entries = await ListAsync(scopeKey, maxEntries * 2, ct).ConfigureAwait(false);
+        var entries = await ListAsync(scopeKey, Math.Min(MaxEntriesPerScope, maxEntries * 2), ct).ConfigureAwait(false);
         var failed = entries.Where(e => !e.Succeeded).Take(maxEntries).ToArray();
         var lines = new List<string>();
         var used = 0;
@@ -141,8 +152,15 @@ public sealed class HarnessReflectionLedger
     private static async Task<List<HarnessReflectionEntry>> ReadScopeAsync(string path, CancellationToken ct)
     {
         if (!File.Exists(path)) return [];
-        var bytes = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<List<HarnessReflectionEntry>>(bytes, HarnessBundleRules.Json) ?? [];
+        try
+        {
+            var bytes = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
+            return JsonSerializer.Deserialize<List<HarnessReflectionEntry>>(bytes, HarnessBundleRules.Json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
     }
 
     private static string TrimMax(string text, int max) => text.Length <= max ? text : text[..max];

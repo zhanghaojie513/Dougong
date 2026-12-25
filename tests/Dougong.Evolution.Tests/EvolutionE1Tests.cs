@@ -55,7 +55,12 @@ public sealed class EvolutionE1Tests : IDisposable
             .DiagnoseAsync(evidence, CancellationToken.None);
         Assert.Equal(HarnessRoute.Investigate, overBudget.Route);
 
-        // 5. Fast-path deterministic cases (e.g. ServiceStability -> Environment) spend zero model calls.
+        // 5. Numeric or undefined enum string routes are rejected fail-closed.
+        var numericRouteClient = new FakeDiagnoserClient("""{"route":"999","reason":"Undefined enum","evidenceSequences":[1]}""", 80);
+        var numericDowngraded = await new GroundedLlmHarnessDiagnoser(numericRouteClient).DiagnoseAsync(evidence, CancellationToken.None);
+        Assert.Equal(HarnessRoute.Investigate, numericDowngraded.Route);
+
+        // 6. Fast-path deterministic cases (e.g. ServiceStability -> Environment) spend zero model calls.
         var envEvidence = evidence with { Feedback = feedback with { Category = FeedbackCategory.ServiceStability } };
         var zeroCallClient = new FakeDiagnoserClient("""{"route":"Application","reason":"unused","evidenceSequences":[1]}""", 10);
         var envDiag = await new GroundedLlmHarnessDiagnoser(zeroCallClient).DiagnoseAsync(envEvidence, CancellationToken.None);
@@ -91,6 +96,16 @@ public sealed class EvolutionE1Tests : IDisposable
         Assert.Single(lines);
         Assert.Contains("[PatchRejected]", lines[0]);
         Assert.DoesNotContain("Use decimal arithmetic", lines[0]);
+
+        // High maxEntries (> 50) must clamp safely instead of throwing ArgumentOutOfRangeException.
+        var clampedLines = await reopened.BuildReflectionLinesAsync("cluster-a", maxEntries: 60);
+        Assert.Single(clampedLines);
+
+        // Corrupted ledger file recovers gracefully without crashing subsequent reads or writes.
+        var corruptFile = Directory.EnumerateFiles(ledgerDir, "*.json").First();
+        await File.WriteAllTextAsync(corruptFile, "{corrupted-json");
+        var recovered = await reopened.ListAsync("cluster-a");
+        Assert.Empty(recovered);
     }
 
     [Fact]

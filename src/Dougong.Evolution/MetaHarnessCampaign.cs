@@ -249,6 +249,13 @@ public sealed class MetaHarnessCampaign
                 var gates = behaviorPlan.Gates ?? new HarnessPromotionPolicy();
                 var baselineDir = Path.Combine(val.Directory, "baseline");
                 var candidateDir = Path.Combine(val.Directory, "candidate");
+                if (!Directory.Exists(baselineDir) || !Directory.Exists(candidateDir))
+                {
+                    const string missingErr = "Validated baseline/candidate clone directories are missing.";
+                    candidates.Add(((attempt, val, null), new HarnessCandidateScore(candId, false, 0m, 0m, 1m, 1m, diffLines, 0m, false, "DevelopmentRejected: " + missingErr)));
+                    await RecordReflectionAsync(ledger, scopeKey, candId, hyp, "DevelopmentRejected", false, missingErr, ct).ConfigureAwait(false);
+                    continue;
+                }
                 var devTasks = Array.AsReadOnly(behaviorPlan.DevelopmentTasks.ToArray());
                 var baseDev = await behaviorEvaluator.EvaluateAsync(new(candId, "development", "baseline", baselineDir, devTasks), ct).ConfigureAwait(false);
                 var candDev = await behaviorEvaluator.EvaluateAsync(new(candId, "development", "candidate", candidateDir, devTasks), ct).ConfigureAwait(false);

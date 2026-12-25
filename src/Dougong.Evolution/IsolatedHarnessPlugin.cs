@@ -51,6 +51,10 @@ public static class HarnessPluginWorkerHost
     {
         Console.InputEncoding = new UTF8Encoding(false);
         Console.OutputEncoding = new UTF8Encoding(false);
+        // Reserve the original stdout pipe exclusively for JSON-RPC framing so plugin
+        // Console.WriteLine calls cannot corrupt or spoof protocol responses.
+        var rpcOut = Console.Out;
+        Console.SetOut(Console.Error);
 
         LoadedHarnessPlugin? loaded = null;
         HarnessPluginContext? pluginContext = null;
@@ -106,7 +110,7 @@ public static class HarnessPluginWorkerHost
                             }
 
                             userContextProvider = loaded.Plugin.CreateUserContextProvider(pluginContext);
-                            await WriteResponseAsync(id, new
+                            await WriteResponseAsync(rpcOut, id, new
                             {
                                 pluginName = loaded.Plugin.Name,
                                 manifest = loaded.Manifest,
@@ -129,7 +133,7 @@ public static class HarnessPluginWorkerHost
                             if (!tools.TryGetValue(toolId, out var tool))
                                 throw new InvalidOperationException($"Unknown plugin tool '{toolId}'.");
                             var args = p.GetProperty("arguments");
-                            await WriteResponseAsync(id, new
+                            await WriteResponseAsync(rpcOut, id, new
                             {
                                 permission = tool.DescribePermission(args),
                                 execution = tool.DescribeExecution(args)
@@ -145,7 +149,7 @@ public static class HarnessPluginWorkerHost
                             if (!tools.TryGetValue(invocation.ToolId, out var tool))
                                 throw new InvalidOperationException($"Unknown plugin tool '{invocation.ToolId}'.");
                             var result = await tool.ExecuteAsync(invocation, ct).ConfigureAwait(false);
-                            await WriteResponseAsync(id, new
+                            await WriteResponseAsync(rpcOut, id, new
                             {
                                 content = result.Content,
                                 details = result.Details
@@ -162,7 +166,7 @@ public static class HarnessPluginWorkerHost
                             var ctx = p.GetProperty("context").Deserialize<ToolInterceptionContext>(Json)
                                 ?? throw new InvalidDataException("Missing ToolInterceptionContext.");
                             var res = await ic.InterceptAsync(ctx, ct).ConfigureAwait(false);
-                            await WriteResponseAsync(id, res, null).ConfigureAwait(false);
+                            await WriteResponseAsync(rpcOut, id, res, null).ConfigureAwait(false);
                             break;
                         }
 
@@ -171,14 +175,14 @@ public static class HarnessPluginWorkerHost
                             EnsureInit(loaded);
                             if (userContextProvider is null)
                             {
-                                await WriteResponseAsync(id, new { text = (string?)null }, null).ConfigureAwait(false);
+                                await WriteResponseAsync(rpcOut, id, new { text = (string?)null }, null).ConfigureAwait(false);
                                 break;
                             }
                             var req = p.Deserialize<WorkerRunRequestDto>(Json)
                                 ?? throw new InvalidDataException("Missing request.");
                             var agentReq = new AgentRunRequest(req.SessionId, req.TurnId, [], req.UserInput, req.MaxToolRounds);
                             var text = await userContextProvider(agentReq, ct).ConfigureAwait(false);
-                            await WriteResponseAsync(id, new { text }, null).ConfigureAwait(false);
+                            await WriteResponseAsync(rpcOut, id, new { text }, null).ConfigureAwait(false);
                             break;
                         }
 
@@ -192,24 +196,24 @@ public static class HarnessPluginWorkerHost
                             var agentReq = new AgentRunRequest(req.SessionId, req.TurnId, [], req.UserInput, req.MaxToolRounds);
                             var checks = await loaded!.Plugin.EvaluateCompletionAsync(pluginContext!, agentReq, outcome, nativeText, ct)
                                 .ConfigureAwait(false) ?? [];
-                            await WriteResponseAsync(id, new { checks }, null).ConfigureAwait(false);
+                            await WriteResponseAsync(rpcOut, id, new { checks }, null).ConfigureAwait(false);
                             break;
                         }
 
                         case "plugin/shutdown":
                         {
-                            await WriteResponseAsync(id, new { ok = true }, null).ConfigureAwait(false);
+                            await WriteResponseAsync(rpcOut, id, new { ok = true }, null).ConfigureAwait(false);
                             return 0;
                         }
 
                         default:
-                            await WriteResponseAsync(id, null, $"Unknown method '{method}'.").ConfigureAwait(false);
+                            await WriteResponseAsync(rpcOut, id, null, $"Unknown method '{method}'.").ConfigureAwait(false);
                             break;
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    await WriteResponseAsync(id, null, $"{ex.GetType().Name}: {ex.Message}").ConfigureAwait(false);
+                    await WriteResponseAsync(rpcOut, id, null, $"{ex.GetType().Name}: {ex.Message}").ConfigureAwait(false);
                 }
             }
             return 0;
@@ -253,11 +257,11 @@ public static class HarnessPluginWorkerHost
         }
     }
 
-    private static async Task WriteResponseAsync(string id, object? result, string? error)
+    private static async Task WriteResponseAsync(TextWriter rpcOut, string id, object? result, string? error)
     {
         var payload = JsonSerializer.Serialize(new { id, result, error }, Json);
-        await Console.Out.WriteLineAsync(payload).ConfigureAwait(false);
-        await Console.Out.FlushAsync().ConfigureAwait(false);
+        await rpcOut.WriteLineAsync(payload).ConfigureAwait(false);
+        await rpcOut.FlushAsync().ConfigureAwait(false);
     }
 
     internal sealed record WorkerRunRequestDto(string SessionId, string TurnId, string UserInput, int MaxToolRounds);
@@ -271,25 +275,26 @@ public static class HarnessPluginWorkerHost
 public sealed class IsolatedHarnessPlugin : IAsyncDisposable
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private static readonly string[] SensitiveEnvTokens =
-    [
-        "KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH", "COOKIE",
-        "DOUGONG_PROVIDER", "NUGET_", "GITHUB_", "OPENAI_", "ANTHROPIC_", "MIMO_", "AWS_", "AZURE_", "GOOGLE_"
-    ];
+    private static readonly HashSet<string> AllowedWorkerEnvKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC",
+        "DOTNET_ROOT", "DOTNET_ROOT(x86)", "DOTNET_HOST_PATH", "DOTNET_MULTILEVEL_LOOKUP",
+        "LANG", "TZ", "TERM", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS"
+    };
 
     private readonly Process _process;
     private readonly IsolatedPluginOptions _options;
     private readonly string _sandboxHome;
     private readonly SemaphoreSlim _rpcGate = new(1, 1);
-    private readonly IReadOnlyList<WorkerToolMeta> _toolMetas;
-    private readonly IReadOnlyList<string> _interceptorNames;
-    private readonly bool _hasUserContextProvider;
+    private IReadOnlyList<WorkerToolMeta> _toolMetas;
+    private IReadOnlyList<string> _interceptorNames;
+    private bool _hasUserContextProvider;
     private int _nextId;
     private bool _disposed;
 
     public HarnessExtensionReference Reference { get; }
-    public HarnessExtensionManifest Manifest { get; }
-    public string PluginName { get; }
+    public HarnessExtensionManifest Manifest { get; private set; }
+    public string PluginName { get; private set; }
     public HarnessPluginContext Context { get; }
     public int? WorkerProcessId => _disposed ? null : SafePid();
 
@@ -371,28 +376,26 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             // Drain stderr asynchronously with a bounded cap so worker logs never deadlock pipe buffers.
             _ = DrainBoundedStderrAsync(process.StandardError);
 
-            var temp = new IsolatedHarnessPlugin(
+            var instance = new IsolatedHarnessPlugin(
                 process, options, sandboxHome, reference,
                 new HarnessExtensionManifest(reference.Contract, "", []),
                 "", context, [], [], false);
 
-            var initResult = await temp.InvokeRpcAsync(
+            var initResult = await instance.InvokeRpcAsync(
                 "plugin/init",
                 new { packagesRoot = Path.GetFullPath(packagesRoot), reference, context },
                 options.StartupTimeout,
                 ct).ConfigureAwait(false);
 
-            var pluginName = initResult.GetProperty("pluginName").GetString()
+            instance.PluginName = initResult.GetProperty("pluginName").GetString()
                 ?? throw new InvalidDataException("Worker init missing pluginName.");
-            var manifest = initResult.GetProperty("manifest").Deserialize<HarnessExtensionManifest>(Json)
+            instance.Manifest = initResult.GetProperty("manifest").Deserialize<HarnessExtensionManifest>(Json)
                 ?? throw new InvalidDataException("Worker init missing manifest.");
-            var tools = initResult.GetProperty("tools").Deserialize<WorkerToolMeta[]>(Json) ?? [];
-            var interceptors = initResult.GetProperty("interceptors").Deserialize<string[]>(Json) ?? [];
-            var hasContext = initResult.TryGetProperty("hasUserContextProvider", out var hc) && hc.GetBoolean();
+            instance._toolMetas = Array.AsReadOnly(initResult.GetProperty("tools").Deserialize<WorkerToolMeta[]>(Json) ?? []);
+            instance._interceptorNames = Array.AsReadOnly(initResult.GetProperty("interceptors").Deserialize<string[]>(Json) ?? []);
+            instance._hasUserContextProvider = initResult.TryGetProperty("hasUserContextProvider", out var hc) && hc.GetBoolean();
 
-            return new IsolatedHarnessPlugin(
-                process, options, sandboxHome, reference, manifest, pluginName, context,
-                Array.AsReadOnly(tools), Array.AsReadOnly(interceptors), hasContext);
+            return instance;
         }
         catch
         {
@@ -478,6 +481,11 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
 
                 using var doc = JsonDocument.Parse(responseLine);
                 var root = doc.RootElement;
+                if (!root.TryGetProperty("id", out var respId) || respId.ValueKind != JsonValueKind.String || respId.GetString() != id)
+                {
+                    KillProcessTree(_process);
+                    throw new HarnessPluginFaultException("ProtocolError", $"Worker response id mismatch for '{method}' (expected '{id}').");
+                }
                 if (root.TryGetProperty("error", out var err) && err.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(err.GetString()))
                     throw new HarnessPluginFaultException("PluginError", err.GetString()!);
                 if (!root.TryGetProperty("result", out var result))
@@ -489,8 +497,10 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
                 KillProcessTree(_process);
                 throw new HarnessPluginFaultException("Timeout", $"Isolated plugin worker timed out after {timeout.TotalSeconds:F1}s during '{method}' and was terminated.");
             }
-            catch (HarnessPluginFaultException)
+            catch (HarnessPluginFaultException ex)
             {
+                if (ex.FaultKind is "ResponseTooLarge" or "ProtocolError" or "WorkerCrashed" or "MemoryLimitExceeded")
+                    KillProcessTree(_process);
                 throw;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -525,6 +535,7 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
     {
         var sb = new StringBuilder();
         var buffer = new char[1];
+        var utf8Bytes = 0;
         while (true)
         {
             var read = await reader.ReadAsync(buffer.AsMemory(0, 1), ct).ConfigureAwait(false);
@@ -533,9 +544,10 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             var ch = buffer[0];
             if (ch == '\n')
                 return sb.ToString().TrimEnd('\r');
-            sb.Append(ch);
-            if (sb.Length > maxBytes)
+            utf8Bytes += ch <= 0x7F ? 1 : ch <= 0x7FF ? 2 : char.IsSurrogate(ch) ? 2 : 3;
+            if (utf8Bytes > maxBytes)
                 throw new HarnessPluginFaultException("ResponseTooLarge", $"Isolated plugin worker exceeded max response size ({maxBytes} bytes).");
+            sb.Append(ch);
         }
     }
 
@@ -549,22 +561,32 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         catch { }
     }
 
-    private static void SanitizeEnvironment(ProcessStartInfo psi, string sandboxHome)
+    internal static void SanitizeWorkerEnvironment(ProcessStartInfo psi, string sandboxHome)
     {
-        var keys = psi.Environment.Keys.ToArray();
-        foreach (var key in keys)
+        // Strict allowlist: drops all host credentials, proxy secrets, SSH_AUTH_SOCK,
+        // DOTNET_STARTUP_HOOKS, CORECLR_PROFILER*, LD_PRELOAD, DYLD_INSERT_LIBRARIES, etc.
+        var kept = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in psi.Environment)
         {
-            var upper = key.ToUpperInvariant();
-            if (SensitiveEnvTokens.Any(tok => upper.Contains(tok, StringComparison.Ordinal)))
-                psi.Environment.Remove(key);
+            if (kv.Value is null) continue;
+            if (AllowedWorkerEnvKeys.Contains(kv.Key) || kv.Key.StartsWith("LC_", StringComparison.OrdinalIgnoreCase))
+                kept[kv.Key] = kv.Value;
         }
+        psi.Environment.Clear();
+        foreach (var kv in kept)
+            psi.Environment[kv.Key] = kv.Value;
+
         psi.Environment["HOME"] = sandboxHome;
         psi.Environment["USERPROFILE"] = sandboxHome;
         psi.Environment["TMPDIR"] = sandboxHome;
         psi.Environment["TEMP"] = sandboxHome;
         psi.Environment["TMP"] = sandboxHome;
         psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+        psi.Environment["DOTNET_NOLOGO"] = "1";
     }
+
+    private static void SanitizeEnvironment(ProcessStartInfo psi, string sandboxHome) =>
+        SanitizeWorkerEnvironment(psi, sandboxHome);
 
     private static string ResolveWorkerAssemblyPath(IsolatedPluginOptions options)
     {

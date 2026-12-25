@@ -100,6 +100,16 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(v2, afterApprove!.Version);
         Assert.Equal(2, afterApprove.Revision);
 
+        // Double-approval and path-traversal proposal IDs are rejected fail-closed.
+        var dupApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "p1", "--reason", "Repeat");
+        Assert.Equal(2, dupApprove.ExitCode);
+        var traversalApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "../../evil", "--reason", "Escape");
+        Assert.Equal(2, traversalApprove.ExitCode);
+        var badArtifactDir = await RunCliAsync(cliDll, "harness", "run-app",
+            "--repo", _root, "--allowed", "a.cs", "--test-cmd", "echo ok", "--artifact-dir", "/etc",
+            "--entry", "a.dll", "--artifacts", "a.dll", "--bundle", "demo", "--failure", "fail");
+        Assert.Equal(2, badArtifactDir.ExitCode);
+
         // Rollback atomically reverts to v1.
         var rolled = await RunCliAsync(cliDll, "harness", "rollback", "--root", harnessRoot, "--bundle", "demo", "--reason", "Revert test", "--json");
         Assert.True(rolled.ExitCode == 0, rolled.Stderr + "\n" + rolled.Stdout);

@@ -21,8 +21,14 @@ public sealed class IsolatedHarnessPluginTests : IDisposable
         var (packagesRoot, extRef) = await BuildTestPluginPackageAsync();
         var prevProviderKey = Environment.GetEnvironmentVariable("DOUGONG_PROVIDER_KEY");
         var prevSecret = Environment.GetEnvironmentVariable("MY_SECRET_TOKEN");
+        var prevProxy = Environment.GetEnvironmentVariable("HTTPS_PROXY");
+        var prevSsh = Environment.GetEnvironmentVariable("SSH_AUTH_SOCK");
+        var prevHook = Environment.GetEnvironmentVariable("DOTNET_STARTUP_HOOKS");
         Environment.SetEnvironmentVariable("DOUGONG_PROVIDER_KEY", "sk-host-secret-never-leak");
         Environment.SetEnvironmentVariable("MY_SECRET_TOKEN", "tok-host-secret-never-leak");
+        Environment.SetEnvironmentVariable("HTTPS_PROXY", "http://user:pass@proxy.invalid:8080");
+        Environment.SetEnvironmentVariable("SSH_AUTH_SOCK", "/tmp/fake-agent.sock");
+        Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", "/tmp/nonexistent-hook.dll");
         try
         {
             var context = new HarnessPluginContext("sess-e2", "test-bundle", "bundle-hash", extRef.PackageHash);
@@ -34,7 +40,7 @@ public sealed class IsolatedHarnessPluginTests : IDisposable
             Assert.NotNull(isolated.WorkerProcessId);
             Assert.NotEqual(Environment.ProcessId, isolated.WorkerProcessId);
 
-            // 1. Proxy tool executes in child process and cannot see stripped host secrets.
+            // 1. Proxy tool executes in child process, ignores plugin Console.WriteLine noise, and cannot see stripped host secrets/hooks.
             var tools = isolated.CreateProxyTools();
             var echoTool = Assert.Single(tools, t => t.Descriptor.Id == "isolated_echo");
             var args = JsonDocument.Parse("""{"msg":"hello-e2"}""").RootElement.Clone();
@@ -44,6 +50,9 @@ public sealed class IsolatedHarnessPluginTests : IDisposable
             Assert.Equal(isolated.WorkerProcessId, result.Content.GetProperty("pid").GetInt32());
             Assert.Equal(JsonValueKind.Null, result.Content.GetProperty("providerKey").ValueKind);
             Assert.Equal(JsonValueKind.Null, result.Content.GetProperty("secretToken").ValueKind);
+            Assert.Equal(JsonValueKind.Null, result.Content.GetProperty("httpsProxy").ValueKind);
+            Assert.Equal(JsonValueKind.Null, result.Content.GetProperty("sshSock").ValueKind);
+            Assert.Equal(JsonValueKind.Null, result.Content.GetProperty("startupHooks").ValueKind);
 
             // 2. Proxy interceptor runs out-of-process.
             var interceptor = Assert.Single(isolated.CreateProxyInterceptors());
@@ -73,6 +82,9 @@ public sealed class IsolatedHarnessPluginTests : IDisposable
         {
             Environment.SetEnvironmentVariable("DOUGONG_PROVIDER_KEY", prevProviderKey);
             Environment.SetEnvironmentVariable("MY_SECRET_TOKEN", prevSecret);
+            Environment.SetEnvironmentVariable("HTTPS_PROXY", prevProxy);
+            Environment.SetEnvironmentVariable("SSH_AUTH_SOCK", prevSsh);
+            Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", prevHook);
         }
     }
 
@@ -146,13 +158,18 @@ public sealed class IsolatedHarnessPluginTests : IDisposable
                     public ToolExecutionPlan DescribeExecution(JsonElement arguments) => ToolExecutionPlan.Serial;
                     public ValueTask<AgentToolResult> ExecuteAsync(ToolInvocation invocation, CancellationToken ct)
                     {
+                        // Plugin stdout logging must be redirected to stderr and never corrupt JSON-RPC framing.
+                        Console.WriteLine("{\"id\":\"spoof\",\"result\":{\"fake\":true}}");
                         var msg = invocation.Arguments.TryGetProperty("msg", out var m) ? m.GetString() : "";
                         var payload = JsonSerializer.SerializeToElement(new
                         {
                             msg,
                             pid = Environment.ProcessId,
                             providerKey = Environment.GetEnvironmentVariable("DOUGONG_PROVIDER_KEY"),
-                            secretToken = Environment.GetEnvironmentVariable("MY_SECRET_TOKEN")
+                            secretToken = Environment.GetEnvironmentVariable("MY_SECRET_TOKEN"),
+                            httpsProxy = Environment.GetEnvironmentVariable("HTTPS_PROXY"),
+                            sshSock = Environment.GetEnvironmentVariable("SSH_AUTH_SOCK"),
+                            startupHooks = Environment.GetEnvironmentVariable("DOTNET_STARTUP_HOOKS")
                         });
                         return ValueTask.FromResult(new AgentToolResult(payload));
                     }

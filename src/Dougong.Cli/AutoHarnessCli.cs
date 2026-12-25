@@ -318,6 +318,10 @@ internal static class AutoHarnessCli
             || string.IsNullOrWhiteSpace(entryPoint) || string.IsNullOrWhiteSpace(artifactsCsv)
             || string.IsNullOrWhiteSpace(bundleName) || string.IsNullOrWhiteSpace(failureDesc))
             return UsageError("run-app 需要 --repo、--allowed、--test-cmd、--artifact-dir、--entry、--artifacts、--bundle 与 --failure 参数。");
+        if (!IsSafeIdentifier(campaignId) || !IsSafeIdentifier(bundleName))
+            return UsageError("--cluster 与 --bundle 仅允许字母、数字、点、横杠与下划线（禁止路径穿越）。");
+        if (Path.IsPathRooted(artifactDir))
+            return UsageError("--artifact-dir 必须是候选克隆内的相对路径。");
 
         var fullRepo = Path.GetFullPath(repo);
         var head = await RunGitHeadAsync(fullRepo, ct).ConfigureAwait(false);
@@ -331,9 +335,9 @@ internal static class AutoHarnessCli
         {
             var buildParts = SplitCommandLine(buildCmd);
             if (buildParts.Count > 0)
-                checks.Add(new("build", buildParts[0], buildParts.Skip(1).ToArray(), BaselineExpectedExitCode: 0, CandidateExpectedExitCode: 0, TimeoutSeconds: 180));
+                checks.Add(new("build", buildParts[0], buildParts.Skip(1).ToArray(), BaselineExpectedExitCode: 0, CandidateExpectedExitCode: 0, TimeoutSeconds: 120));
         }
-        checks.Add(new("regression", testParts[0], testParts.Skip(1).ToArray(), BaselineExpectedExitCode: 1, CandidateExpectedExitCode: 0, TimeoutSeconds: 180));
+        checks.Add(new("regression", testParts[0], testParts.Skip(1).ToArray(), BaselineExpectedExitCode: 1, CandidateExpectedExitCode: 0, TimeoutSeconds: 120));
 
         var err = ChatClientFactory.TryResolve(null, out var catalog, out _);
         if (err is not null || catalog is null)
@@ -390,7 +394,8 @@ internal static class AutoHarnessCli
             return 1;
         }
 
-        var builtArtifacts = Path.Combine(val.Directory, "candidate", artifactDir);
+        var candidateRoot = Path.GetFullPath(Path.Combine(val.Directory, "candidate"));
+        var builtArtifacts = ResolveConfinedDirectory(candidateRoot, artifactDir);
         var extRef = await HarnessExtensionPackages.CreateAsync(
             builtArtifacts, entryPoint, artifactFiles, packagesDir,
             HarnessExtensionContracts.AgentPlugin, ct).ConfigureAwait(false);
@@ -398,26 +403,32 @@ internal static class AutoHarnessCli
         // Smoke-load the packaged plugin in the selected isolation mode (OutOfProcessWorker by default)
         var probeCtx = new HarnessPluginContext($"probe-{campaignId}", bundleName, baseVersion.ContentHash, extRef.PackageHash);
         string pluginName;
-        int toolCount;
+        string[] discoveredToolIds;
         int? workerPid = null;
         if (inProcess)
         {
             await using var loaded = await LoadedHarnessPlugin.LoadAsync(packagesDir, extRef, ct).ConfigureAwait(false);
             pluginName = loaded.Plugin.Name;
-            toolCount = (loaded.Plugin.CreateTools(probeCtx) ?? []).Count;
+            discoveredToolIds = (loaded.Plugin.CreateTools(probeCtx) ?? []).Where(t => t is not null).Select(t => t.Descriptor.Id).Distinct(StringComparer.Ordinal).ToArray();
         }
         else
         {
             await using var isolated = await IsolatedHarnessPlugin.StartAsync(
                 packagesDir, extRef, probeCtx, new IsolatedPluginOptions { CallTimeout = TimeSpan.FromSeconds(15) }, ct).ConfigureAwait(false);
             pluginName = isolated.PluginName;
-            toolCount = isolated.CreateProxyTools().Count;
+            discoveredToolIds = isolated.CreateProxyTools().Select(t => t.Descriptor.Id).Distinct(StringComparer.Ordinal).ToArray();
             workerPid = isolated.WorkerProcessId;
         }
+        var toolCount = discoveredToolIds.Length;
 
+        var candidateAssets = new List<HarnessAssetChange>
+        {
+            new(HarnessAssetKind.ExecutionExtension, "execution", JsonSerializer.Serialize(extRef, Json))
+        };
+        if (existingActive is null && discoveredToolIds.Length > 0)
+            candidateAssets.Add(new(HarnessAssetKind.ToolPolicy, "tools", JsonSerializer.Serialize(new HarnessToolPolicy(discoveredToolIds), Json)));
         var candBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
-            patchResult.Winner.Hypothesis ?? $"Executable plugin update ({campaignId})", [],
-            [new(HarnessAssetKind.ExecutionExtension, "execution", JsonSerializer.Serialize(extRef, Json))]));
+            patchResult.Winner.Hypothesis ?? $"Executable plugin update ({campaignId})", [], candidateAssets));
         var candVersion = await store.ImportAsync(candBundle, ct).ConfigureAwait(false);
         var eval = new HarnessEvolutionResult(
             campaignId,
@@ -493,7 +504,7 @@ internal static class AutoHarnessCli
             fullRepo,
             head,
             allowed,
-            [new("regression", cmdParts[0], cmdParts.Skip(1).ToArray(), BaselineExpectedExitCode: 1, CandidateExpectedExitCode: 0, TimeoutSeconds: 180)])
+            [new("regression", cmdParts[0], cmdParts.Skip(1).ToArray(), BaselineExpectedExitCode: 1, CandidateExpectedExitCode: 0, TimeoutSeconds: 120)])
         { RequireObservedImprovement = true };
 
         var baseBranch = GetOption(args, "--base-branch") ?? "main";
@@ -523,12 +534,20 @@ internal static class AutoHarnessCli
         var reason = GetOption(args, "--reason");
         if (string.IsNullOrWhiteSpace(proposalId))
             return UsageError("必须提供 --proposal <ID>。");
+        if (!IsSafeIdentifier(proposalId))
+            return UsageError("--proposal 标识无效（禁止路径穿越）。");
         if (string.IsNullOrWhiteSpace(reason))
             return UsageError("激活审批强制要求非空 --reason（fail-closed）。");
 
-        var propPath = Path.Combine(root, "proposals", proposalId + ".json");
+        var propDir = Path.GetFullPath(Path.Combine(root, "proposals"));
+        var propPath = Path.GetFullPath(Path.Combine(propDir, proposalId + ".json"));
+        if (!propPath.StartsWith(propDir + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            return UsageError("--proposal 路径越界。");
         if (!File.Exists(propPath))
             return UsageError($"找不到提案：{propPath}");
+        var decisionPath = Path.Combine(propDir, proposalId + ".decision.json");
+        if (File.Exists(decisionPath))
+            return UsageError($"提案 '{proposalId}' 已完成审批决策，禁止重复审批或覆盖。");
 
         var proposal = JsonSerializer.Deserialize<PendingActivationProposal>(await File.ReadAllBytesAsync(propPath, ct).ConfigureAwait(false), Json)
             ?? throw new InvalidDataException("提案文件损坏。");
@@ -544,7 +563,6 @@ internal static class AutoHarnessCli
             proposal.Delivery,
             ct).ConfigureAwait(false);
 
-        var decisionPath = Path.Combine(root, "proposals", proposalId + ".decision.json");
         await WriteAtomicJsonAsync(decisionPath, new
         {
             proposalId,
@@ -691,6 +709,29 @@ internal static class AutoHarnessCli
         for (var i = 0; i < args.Length - 1; i++)
             if (args[i] == flag) return args[i + 1];
         return null;
+    }
+
+    private static bool IsSafeIdentifier(string value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && value.Length <= 128
+        && !value.Contains("..", StringComparison.Ordinal)
+        && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
+
+    private static string ResolveConfinedDirectory(string rootDir, string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath) || Path.IsPathRooted(relativePath))
+            throw new InvalidDataException("Artifact directory must be a relative path inside the candidate clone.");
+        var fullRoot = Path.GetFullPath(rootDir);
+        var fullTarget = Path.GetFullPath(Path.Combine(fullRoot, relativePath));
+        if (!string.Equals(fullTarget, fullRoot, StringComparison.Ordinal)
+            && !fullTarget.StartsWith(fullRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidDataException("Artifact directory escapes the validated candidate clone.");
+        for (var probe = fullTarget; probe.Length > fullRoot.Length; probe = Path.GetDirectoryName(probe)!)
+        {
+            if (Directory.Exists(probe) && new DirectoryInfo(probe).LinkTarget is not null)
+                throw new InvalidDataException("Artifact directory must not traverse symlinks.");
+        }
+        return fullTarget;
     }
 
     private static int UsageError(string message)

@@ -104,8 +104,12 @@ public sealed class GroundedLlmHarnessDiagnoser : IHarnessDiagnoser
             if (root.ValueKind != JsonValueKind.Object)
                 return Downgrade(fallback, "Grounded LLM diagnosis must return a JSON object; downgraded to Investigate.");
 
-            if (!root.TryGetProperty("route", out var routeEl) || routeEl.ValueKind != JsonValueKind.String
-                || !Enum.TryParse<HarnessRoute>(routeEl.GetString(), ignoreCase: true, out var route)
+            if (!root.TryGetProperty("route", out var routeEl) || routeEl.ValueKind != JsonValueKind.String)
+                return Downgrade(fallback, "Grounded LLM diagnosis returned an invalid or disallowed route; downgraded to Investigate.");
+            var routeText = routeEl.GetString()!.Trim();
+            if (routeText.Length == 0 || !char.IsAsciiLetter(routeText[0])
+                || !Enum.TryParse<HarnessRoute>(routeText, ignoreCase: true, out var route)
+                || !Enum.IsDefined(route)
                 || route == HarnessRoute.Reconcile)
                 return Downgrade(fallback, "Grounded LLM diagnosis returned an invalid or disallowed route; downgraded to Investigate.");
 

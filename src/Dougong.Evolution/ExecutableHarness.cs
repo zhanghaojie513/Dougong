@@ -105,13 +105,29 @@ public static class HarnessExtensionPackages
         var bytes = await File.ReadAllBytesAsync(path, ct);
         if (!Hash(bytes).Equals(reference.PackageHash, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Package hash mismatch.");
         using var memory = new MemoryStream(bytes); using var zip = new ZipArchive(memory, ZipArchiveMode.Read);
-        if (zip.Entries.Count is < 2 or > 33 || zip.Entries.Sum(e => e.Length) > MaximumPackageBytes) throw new InvalidDataException("Invalid archive inventory.");
+        if (zip.Entries.Count is < 2 or > 33) throw new InvalidDataException("Invalid archive inventory.");
+        long declaredTotal = 0;
+        foreach (var e in zip.Entries)
+        {
+            if (e.Length < 0 || e.Length > MaximumPackageBytes || (declaredTotal += e.Length) > MaximumPackageBytes)
+                throw new InvalidDataException("Invalid archive inventory.");
+        }
         var content = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        long actualTotal = 0;
+        var chunk = new byte[8192];
         foreach (var entry in zip.Entries)
         {
             if (entry.FullName != "manifest.json") FileName(entry.FullName);
             if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000) throw new InvalidDataException("No archive symlinks.");
-            await using var stream = entry.Open(); using var item = new MemoryStream(); await stream.CopyToAsync(item, ct);
+            await using var stream = entry.Open();
+            using var item = new MemoryStream();
+            int read;
+            while ((read = await stream.ReadAsync(chunk, ct)) > 0)
+            {
+                actualTotal += read;
+                if (actualTotal > MaximumPackageBytes) throw new InvalidDataException("Package decompressed size exceeds limit.");
+                item.Write(chunk, 0, read);
+            }
             if (!content.TryAdd(entry.FullName, item.ToArray())) throw new InvalidDataException("Duplicate archive entry.");
         }
         if (!content.Remove("manifest.json", out var raw)) throw new InvalidDataException("Missing manifest.");
@@ -150,11 +166,7 @@ public static class HarnessExtensionPackages
                 var start = new ProcessStartInfo("dotnet") { WorkingDirectory = work, UseShellExecute = false,
                     RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 start.ArgumentList.Add(Path.Combine(work, package.Manifest.EntryPoint));
-                foreach (var key in start.Environment.Keys.ToArray())
-                {
-                    if (key.StartsWith("GIT_CONFIG", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (new[] { "KEY", "TOKEN", "SECRET", "PASSWORD" }.Any(s => key.Contains(s, StringComparison.OrdinalIgnoreCase))) start.Environment.Remove(key);
-                }
+                IsolatedHarnessPlugin.SanitizeWorkerEnvironment(start, work);
                 using var process = Process.Start(start) ?? throw new IOException("Could not start extension.");
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 limit.CancelAfter(TimeSpan.FromSeconds(Math.Min(10, (double)checkpoint.RemainingSeconds)));
