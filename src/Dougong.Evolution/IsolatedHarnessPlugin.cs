@@ -747,6 +747,11 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
             throw new ArgumentException("Invalid isolated plugin options.", nameof(options));
     }
 
+    private bool IsWorkerExited()
+    {
+        try { return _process.HasExited; } catch { return true; }
+    }
+
     private int? SafePid()
     {
         try { return _process.HasExited ? null : _process.Id; } catch { return null; }
@@ -803,13 +808,57 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
 
     private sealed class WorkerProxyTool(IsolatedHarnessPlugin owner, WorkerToolMeta meta) : IAgentTool
     {
+        private readonly object _describeCacheLock = new();
+        private string? _lastDescribeArgs;
+        private long _lastDescribeTimestamp;
+        private JsonElement _lastDescribePayload;
+
         public ToolDescriptor Descriptor => meta.Descriptor;
+
+        private JsonElement DescribeCachedOrLive(JsonElement arguments)
+        {
+            var raw = arguments.ValueKind == JsonValueKind.Undefined ? "{}" : arguments.GetRawText();
+            var now = Stopwatch.GetTimestamp();
+            if (!owner._disposed && !owner.IsWorkerExited())
+            {
+                lock (_describeCacheLock)
+                {
+                    if (_lastDescribeArgs == raw
+                        && _lastDescribePayload.ValueKind == JsonValueKind.Object
+                        && Stopwatch.GetElapsedTime(_lastDescribeTimestamp, now) < TimeSpan.FromSeconds(2))
+                    {
+                        return _lastDescribePayload;
+                    }
+                }
+            }
+
+            try
+            {
+                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                lock (_describeCacheLock)
+                {
+                    _lastDescribeArgs = raw;
+                    _lastDescribeTimestamp = Stopwatch.GetTimestamp();
+                    _lastDescribePayload = res;
+                }
+                return res;
+            }
+            catch
+            {
+                lock (_describeCacheLock)
+                {
+                    _lastDescribeArgs = null;
+                    _lastDescribePayload = default;
+                }
+                throw;
+            }
+        }
 
         public ToolPermission DescribePermission(JsonElement arguments)
         {
             try
             {
-                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                var res = DescribeCachedOrLive(arguments);
                 if (res.TryGetProperty("permission", out var permEl) && permEl.ValueKind == JsonValueKind.Object)
                 {
                     var perm = permEl.Deserialize<ToolPermission>(Json);
@@ -834,7 +883,7 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         {
             try
             {
-                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                var res = DescribeCachedOrLive(arguments);
                 if (res.TryGetProperty("execution", out var execEl) && execEl.ValueKind == JsonValueKind.Object)
                 {
                     var exec = execEl.Deserialize<ToolExecutionPlan>(Json);
@@ -857,7 +906,7 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
         {
             try
             {
-                var res = owner.DescribeToolSync(meta.Descriptor.Id, arguments);
+                var res = DescribeCachedOrLive(arguments);
                 if (res.TryGetProperty("fileDependencies", out var depsEl) && depsEl.ValueKind == JsonValueKind.Array)
                 {
                     var deps = depsEl.Deserialize<string[]>(Json);

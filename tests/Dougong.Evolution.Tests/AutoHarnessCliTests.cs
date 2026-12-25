@@ -132,6 +132,30 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(v2, stillV2!.Version);
         Assert.Equal(2, stillV2.Revision);
 
+        // Explicit reject MUST succeed (exit 0) for both IncompleteEvaluation artifacts and ValidatedCandidate proposals.
+        var dismissedReview = await RunCliAsync(cliDll, "harness", "reject", "--root", harnessRoot, "--proposal", "review-only-1", "--reason", "Discard unverified artifact", "--json");
+        Assert.True(dismissedReview.ExitCode == 0, dismissedReview.Stderr + "\n" + dismissedReview.Stdout);
+        Assert.True(File.Exists(Path.Combine(propDir, "review-only-1.decision.json")));
+
+        var rejectableEval = new HarnessEvolutionResult("run-reject", HarnessEvolutionOutcome.ValidatedCandidate, v2, v1, 2, 1, 80, 0m, "validated");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "prop-reject-1.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "prop-reject-1",
+            campaignId = "camp-reject-1",
+            bundleName = "demo",
+            candidate = v1,
+            evaluation = rejectableEval,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var rejectedValid = await RunCliAsync(cliDll, "harness", "reject", "--root", harnessRoot, "--proposal", "prop-reject-1", "--reason", "Operator declined rollout", "--json");
+        Assert.True(rejectedValid.ExitCode == 0, rejectedValid.Stderr + "\n" + rejectedValid.Stdout);
+        Assert.True(File.Exists(Path.Combine(propDir, "prop-reject-1.decision.json")));
+        var afterReject = await store.GetActiveAsync("demo");
+        Assert.NotNull(afterReject);
+        Assert.Equal(v2, afterReject!.Version);
+        Assert.Equal(2, afterReject.Revision);
+
         // Rollback atomically reverts to v1.
         var rolled = await RunCliAsync(cliDll, "harness", "rollback", "--root", harnessRoot, "--bundle", "demo", "--reason", "Revert test", "--json");
         Assert.True(rolled.ExitCode == 0, rolled.Stderr + "\n" + rolled.Stdout);

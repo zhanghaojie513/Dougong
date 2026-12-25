@@ -561,15 +561,23 @@ internal static class AutoHarnessCli
             ?? throw new InvalidDataException("提案文件损坏。");
 
         var store = new HarnessBundleStore(Path.Combine(root, "store"));
-        var gate = new HarnessHostActivationGate(store, (_, _) =>
-            Task.FromResult(new HarnessActivationDecision(approved, reason.Trim())));
-
-        var result = await gate.RequestActivationAsync(
-            proposal.CampaignId,
-            proposal.Candidate,
-            proposal.Evaluation,
-            proposal.Delivery,
-            ct).ConfigureAwait(false);
+        HarnessHostActivationResult result;
+        if (!approved)
+        {
+            var current = await store.GetActiveAsync(proposal.BundleName, ct).ConfigureAwait(false);
+            result = new HarnessHostActivationResult(false, current, reason.Trim());
+        }
+        else
+        {
+            var gate = new HarnessHostActivationGate(store, (_, _) =>
+                Task.FromResult(new HarnessActivationDecision(true, reason.Trim())));
+            result = await gate.RequestActivationAsync(
+                proposal.CampaignId,
+                proposal.Candidate,
+                proposal.Evaluation,
+                proposal.Delivery,
+                ct).ConfigureAwait(false);
+        }
 
         await WriteAtomicJsonAsync(decisionPath, new
         {
@@ -584,10 +592,12 @@ internal static class AutoHarnessCli
         if (asJson)
             Output.Line(JsonSerializer.Serialize(result, IndentedJson));
         else
-            Output.Line(result.Activated
-                ? $"已批准并原子激活 bundle '{proposal.BundleName}' → 修订版 {result.Activation?.Revision}（原因：{result.Reason}）。"
-                : $"未激活 bundle '{proposal.BundleName}'（原因：{result.Reason}）。");
-        return result.Activated ? 0 : 1;
+            Output.Line(!approved
+                ? $"已拒绝提案 '{proposalId}'（bundle '{proposal.BundleName}' 未激活，原因：{result.Reason}）。"
+                : result.Activated
+                    ? $"已批准并原子激活 bundle '{proposal.BundleName}' → 修订版 {result.Activation?.Revision}（原因：{result.Reason}）。"
+                    : $"未激活 bundle '{proposal.BundleName}'（原因：{result.Reason}）。");
+        return !approved || result.Activated ? 0 : 1;
     }
 
     private static async Task<int> RunRollbackAsync(string root, string[] args, bool asJson, CancellationToken ct)
