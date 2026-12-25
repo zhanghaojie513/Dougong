@@ -94,23 +94,26 @@ echo "== 2. 下载并核对包内容 =="
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# 只验 Ai、HostProtocol 与新增 Evolution：前两者承载公开 API 是否真的推上去，
-# Evolution 则确认新包能被下载且包含可加载的主程序集。
-CHECK_PACKAGES=(Ai HostProtocol Evolution)
+# 下载完整依赖链（HostProtocol / Kernel / Agent / Evolution）与 Ai：
+# 既确认每个包都能下载且包含可加载的主程序集，也为下方孤立 restore
+# 提供精确来源，保证反射核对加载的是刚从 nuget.org 下下来的 DLL。
+CHECK_PACKAGES=(HostProtocol Kernel Agent Evolution Ai)
+mkdir -p "$WORK/feed"
 
 for pkg in "${CHECK_PACKAGES[@]}"; do
   lower="$(echo "dougong.$pkg" | tr '[:upper:]' '[:lower:]')"
   # lower 已经含 dougong. 前缀，不能再拼一次。
   url="$SOURCE/$lower/$VERSION/$lower.$VERSION.nupkg"
+  nupkg="$WORK/feed/Dougong.$pkg.$VERSION.nupkg"
   printf '  %-14s ' "$pkg"
 
-  if ! curl -sfL --max-time 120 "$url" -o "$WORK/$pkg.nupkg"; then
+  if ! curl -sfL --max-time 120 "$url" -o "$nupkg"; then
     echo "下载失败"
     exit 1
   fi
 
   mkdir -p "$WORK/$pkg"
-  if ! unzip -qo "$WORK/$pkg.nupkg" -d "$WORK/$pkg"; then
+  if ! unzip -qo "$nupkg" -d "$WORK/$pkg"; then
     echo "解包失败"
     exit 1
   fi
@@ -126,10 +129,31 @@ done
 echo
 echo "== 3. 反射核对公开类型 =="
 
-# 用临时工程引真实 DLL，而不是靠字符串搜字节：
+# 用临时工程通过包依赖图引真实 DLL，而不是靠字符串搜字节：
 # 字符串可能出现在注释、资源或调试信息里，"能搜到"不等于"能用"。
+# packageSourceMapping 钉死 Dougong.* 只从刚下载的 $WORK/feed 解析，
+# 外部传递依赖（如 Jint、Microsoft.Extensions.AI.Abstractions）从 nuget.org 解析。
 PROBE="$WORK/probe"
 mkdir -p "$PROBE"
+FEED_DIR="$(cygpath -w "$WORK/feed" 2>/dev/null || echo "$WORK/feed")"
+
+cat > "$WORK/NuGet.Config" <<EOF
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="downloaded" value="$FEED_DIR" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="downloaded">
+      <package pattern="Dougong.*" />
+    </packageSource>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+EOF
 
 cat > "$PROBE/probe.csproj" <<EOF
 <Project Sdk="Microsoft.NET.Sdk">
@@ -140,15 +164,20 @@ cat > "$PROBE/probe.csproj" <<EOF
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Dougong.Ai">
-      <HintPath>$(cygpath -w "$WORK/Ai/lib/net11.0/Dougong.Ai.dll" 2>/dev/null || echo "$WORK/Ai/lib/net11.0/Dougong.Ai.dll")</HintPath>
-    </Reference>
-    <Reference Include="Dougong.HostProtocol">
-      <HintPath>$(cygpath -w "$WORK/HostProtocol/lib/net11.0/Dougong.HostProtocol.dll" 2>/dev/null || echo "$WORK/HostProtocol/lib/net11.0/Dougong.HostProtocol.dll")</HintPath>
-    </Reference>
+    <PackageReference Include="Dougong.Ai" Version="$VERSION" />
+    <PackageReference Include="Dougong.HostProtocol" Version="$VERSION" />
+    <PackageReference Include="Dougong.Evolution" Version="$VERSION" />
   </ItemGroup>
 </Project>
 EOF
+
+if ! "$DOTNET" restore "$PROBE/probe.csproj" \
+     --configfile "$WORK/NuGet.Config" \
+     -p:RestorePackagesPath="$WORK/packages" \
+     --nologo >/dev/null; then
+  echo "探针工程 restore 失败" >&2
+  exit 1
+fi
 
 # 断言清单。**新增公开类型时在这里加一行**，否则"发上去了"这件事
 # 没有检查——而这正是本脚本存在的理由。
@@ -157,15 +186,15 @@ using System.Reflection;
 
 var failures = 0;
 
-// **显式 LoadFrom**：只用 <Reference> 引用时程序集不会被预加载，
+// **显式 LoadFrom**：只用引用项时程序集不会被预加载，
 // AppDomain.GetAssemblies() 里查不到它——实测踩到过，6 条断言全报"无法加载"。
 // 而那只说明加载方式错了，不是包有问题。
 var probeDir = AppContext.BaseDirectory;
-var aiPath = Path.Combine(probeDir, "Dougong.Ai.dll");
-var protocolPath = Path.Combine(probeDir, "Dougong.HostProtocol.dll");
-
-if (File.Exists(aiPath)) Assembly.LoadFrom(aiPath);
-if (File.Exists(protocolPath)) Assembly.LoadFrom(protocolPath);
+foreach (var dll in new[] { "Dougong.Ai.dll", "Dougong.HostProtocol.dll", "Dougong.Evolution.dll" })
+{
+    var path = Path.Combine(probeDir, dll);
+    if (File.Exists(path)) Assembly.LoadFrom(path);
+}
 
 void Require(string typeName, string asmHint, params string[] members)
 {
@@ -173,7 +202,7 @@ void Require(string typeName, string asmHint, params string[] members)
         .FirstOrDefault(a => a.GetName().Name == asmHint);
     if (asm is null)
     {
-        Console.WriteLine($"FAIL 无法加载 {asmHint}（查找路径 {aiPath} / {protocolPath}）");
+        Console.WriteLine($"FAIL 无法加载 {asmHint}（查找目录 {probeDir}）");
         failures++;
         return;
     }
@@ -188,9 +217,10 @@ void Require(string typeName, string asmHint, params string[] members)
 
     foreach (var member in members)
     {
-        var found = type.GetProperty(member, BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance) is not null
-            || type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
-                   .Any(m => m.Name == member);
+        var flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance;
+        var found = type.GetProperty(member, flags) is not null
+            || type.GetField(member, flags) is not null
+            || type.GetMethods(flags).Any(m => m.Name == member);
 
         if (!found)
         {
@@ -219,49 +249,91 @@ Require("Dougong.Ai.ProviderConfigFile", "Dougong.Ai", "DefaultPath", "TryLoad")
 Require("Dougong.HostProtocol.HostProtocolContract", "Dougong.HostProtocol",
     "Json", "RegisterDerivedType", "RegisteredExtensions");
 
+// Dougong.Evolution：核心服务 + Auto Harness M1–M3 公开契约
+Require("Dougong.Evolution.HarnessService", "Dougong.Evolution",
+    "OpenAsync", "AdvanceAsync", "RunAsync", "ActiveAsync",
+    "EvaluateProjectTransferAsync", "ReserveAsync", "ServeAsync");
+
+Require("Dougong.Evolution.AgenticPatchOptions", "Dougong.Evolution",
+    "MaxTokens", "MaxToolRounds", "MaxCheckRuns", "MaxOutputTokens",
+    "Timeout", "RequireWorkspaceVerificationBeforeSubmit");
+
+Require("Dougong.Evolution.AgenticPatchCampaign", "Dougong.Evolution", "RunAsync");
+
+Require("Dougong.Evolution.AgenticPatchResult", "Dougong.Evolution",
+    "Hypothesis", "EvidenceIds", "Usage", "ModelRequests", "CheckRuns",
+    "Steps", "Validation", "PullRequest", "Reason");
+
+Require("Dougong.Evolution.HarnessExtensionContracts", "Dougong.Evolution",
+    "SubmissionContinuation", "AgentPlugin");
+
+Require("Dougong.Evolution.IHarnessAgentPlugin", "Dougong.Evolution",
+    "Name", "CreateTools", "CreateInterceptors",
+    "CreateUserContextProvider", "EvaluateCompletionAsync");
+
+Require("Dougong.Evolution.LoadedHarnessPlugin", "Dougong.Evolution",
+    "Reference", "Manifest", "Plugin", "LoadAsync", "DisposeAsync");
+
+Require("Dougong.Evolution.HarnessPluginRuntime", "Dougong.Evolution",
+    "CreateEvaluationSession", "CreateRuntimeWithPlugin", "EvaluateCompletionWithPluginAsync");
+
+Require("Dougong.Evolution.AgenticExecutablePatchPlanner", "Dougong.Evolution", "ProposeAsync");
+
+Require("Dougong.Evolution.HarnessHostActivationGate", "Dougong.Evolution",
+    "RequestActivationAsync");
+
+Require("Dougong.Evolution.IMetaBehaviorEvaluator", "Dougong.Evolution", "EvaluateAsync");
+
+Require("Dougong.Evolution.MetaHarnessCampaign", "Dougong.Evolution", "RunAsync");
+
+Require("Dougong.Evolution.LocalMetaDraftDelivery", "Dougong.Evolution", "DeliverAsync");
+
+Require("Dougong.Evolution.GitHubMetaDraftDelivery", "Dougong.Evolution", "DeliverAsync");
+
+Require("Dougong.Evolution.AutoHarnessOrchestratorOptions", "Dougong.Evolution",
+    "MinimumSessions", "MaxClustersPerRun");
+
+Require("Dougong.Evolution.AutoHarnessOrchestrator", "Dougong.Evolution",
+    "RunOnceAsync", "RunAsync");
+
 Console.WriteLine(failures == 0 ? "API: ALL PASS" : $"API: {failures} FAILURE(S)");
 return failures == 0 ? 0 : 1;
 PROBE_CS
 
-# 把被验的 DLL 拷贝到探针输出目录：LoadFrom 按 BaseDirectory 找。
-# 不拷的话 AppContext.BaseDirectory 里没有它们，查找必然失败。
-PROBE_OUT="$PROBE/bin/Release/net11.0"
-mkdir -p "$PROBE_OUT"
-cp "$WORK/Ai/lib/net11.0/Dougong.Ai.dll" "$PROBE_OUT/"
-cp "$WORK/HostProtocol/lib/net11.0/Dougong.HostProtocol.dll" "$PROBE_OUT/"
-
-if ! "$DOTNET" run --project "$PROBE/probe.csproj" -c Release 2>&1 | tail -20; then
+if ! api_out="$("$DOTNET" run --project "$PROBE/probe.csproj" -c Release --no-restore -p:RestorePackagesPath="$WORK/packages" 2>&1)"; then
+  printf '%s\n' "$api_out" | tail -20
   echo "反射核对失败" >&2
   exit 1
 fi
+printf '%s\n' "$api_out" | tail -20
 
-if ! "$DOTNET" run --project "$PROBE/probe.csproj" -c Release 2>&1 | grep -q "API: ALL PASS"; then
+if ! printf '%s\n' "$api_out" | grep -q "API: ALL PASS"; then
   echo
   echo "公开 API 核对不通过：包里的内容与预期不符。" >&2
   exit 1
 fi
 
 echo
-echo "== 4. 行为核对：DougongHome 的边界 =="
+echo "== 4. 行为核对：DougongHome 与 Dougong.Evolution 的边界 =="
 
-# 只钉一件已经在本地测过、但值得在**发布包上**再确认的事：
-# 空值必须当未设置。dsh 的原文是 "a blank override never resolves the home
-# to the current working directory"——做不到的话，DOUGONG_HOME="" 会让
-# 程序把数据写进当前目录，而那是极难查的故障。
+# 只钉已经在本地测过、但值得在**发布包上**再确认的不变量：
+# 1. DOUGONG_HOME 空值必须当未设置，避免把数据写进当前目录；
+# 2. Dougong.Evolution 的插件契约名与安全默认开关在发布包中保持一致。
 cat > "$PROBE/Program.cs" <<'BEHAVE_CS'
 using System.Reflection;
 
-// 与上一段同样需要显式加载：程序集不会因为 csproj 里有 Reference 就自动进来。
 var aiPath = Path.Combine(AppContext.BaseDirectory, "Dougong.Ai.dll");
-var asm = Assembly.LoadFrom(aiPath);
-var home = asm.GetType("Dougong.Ai.DougongHome")!;
+var evoPath = Path.Combine(AppContext.BaseDirectory, "Dougong.Evolution.dll");
+var aiAsm = Assembly.LoadFrom(aiPath);
+var evoAsm = Assembly.LoadFrom(evoPath);
+var home = aiAsm.GetType("Dougong.Ai.DougongHome")!;
 string Root() => (string)home.GetProperty("Root")!.GetValue(null)!;
 
 var failures = 0;
 
-void Expect(string label, string actual, string expected)
+void Expect(string label, object? actual, object? expected)
 {
-    if (actual != expected)
+    if (!Equals(actual, expected))
     {
         Console.WriteLine($"FAIL {label}: 实际 {actual}，应为 {expected}");
         failures++;
@@ -291,12 +363,40 @@ finally
     Environment.SetEnvironmentVariable("DOUGONG_HOME", saved);
 }
 
+var contracts = evoAsm.GetType("Dougong.Evolution.HarnessExtensionContracts")!;
+Expect("AgentPlugin 契约名",
+    contracts.GetField("AgentPlugin")!.GetRawConstantValue(),
+    "agent-plugin.v1");
+Expect("SubmissionContinuation 契约名",
+    contracts.GetField("SubmissionContinuation")!.GetRawConstantValue(),
+    "submission-continuation.v1");
+
+var patchOptsType = evoAsm.GetType("Dougong.Evolution.AgenticPatchOptions")!;
+var patchOpts = Activator.CreateInstance(patchOptsType)!;
+Expect("AgenticPatchOptions 默认提交前必须验证工作区",
+    patchOptsType.GetProperty("RequireWorkspaceVerificationBeforeSubmit")!.GetValue(patchOpts),
+    true);
+
+var orchOptsType = evoAsm.GetType("Dougong.Evolution.AutoHarnessOrchestratorOptions")!;
+var orchOpts = Activator.CreateInstance(orchOptsType)!;
+Expect("AutoHarnessOrchestratorOptions 默认跨会话最小聚类数",
+    orchOptsType.GetProperty("MinimumSessions")!.GetValue(orchOpts),
+    2);
+
 Console.WriteLine(failures == 0 ? "BEHAVIOR: ALL PASS" : $"BEHAVIOR: {failures} FAILURE(S)");
 return failures == 0 ? 0 : 1;
 BEHAVE_CS
 
-if ! "$DOTNET" run --project "$PROBE/probe.csproj" -c Release 2>&1 | tail -10; then
+if ! behave_out="$("$DOTNET" run --project "$PROBE/probe.csproj" -c Release --no-restore -p:RestorePackagesPath="$WORK/packages" 2>&1)"; then
+  printf '%s\n' "$behave_out" | tail -20
   echo "行为核对失败" >&2
+  exit 1
+fi
+printf '%s\n' "$behave_out" | tail -10
+
+if ! printf '%s\n' "$behave_out" | grep -q "BEHAVIOR: ALL PASS"; then
+  echo
+  echo "行为核对不通过。" >&2
   exit 1
 fi
 
