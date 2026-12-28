@@ -5,7 +5,7 @@ def digest():return hashlib.sha256(b''.join((here/n).read_bytes() for n in ['ver
 def score(root,g):
  js=g['path'].endswith('.js')
  exe=Path(g['node'] if js else sys.executable).resolve()
- module=g['repo'] in ('dates','ramda')
+ module=g['repo'] in ('dates','ramda','underscore')
  script=here/('module.cjs' if module else 'check.cjs' if js else 'check.py')
  allow=[str(exe.parent.parent),str(root),str(script)]
  if any('"' in s or '\\' in s for s in allow):raise ValueError('path')

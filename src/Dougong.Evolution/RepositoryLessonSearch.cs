@@ -118,6 +118,35 @@ internal static class RepositoryLessonSearch
             var lines=h.Change.Split('\n');
             if(lines.Count(l=>l.StartsWith("+++ "))!=1)continue;
             bool Change(string pattern)=>Regex.IsMatch(h.Change,pattern,RegexOptions.Multiline);
+            // Transfer a witnessed invariant only when both the symptom and
+            // executable operations agree. No historical code enters the prompt.
+            if(Report(@"\b(?:null|nullish|undefined|missing)\b") &&
+               Report(@"\b(?:objects?|collections?|properties|property|lookup|access|read|index|array)\b") &&
+               Has(@"\b\w+\s*\[\s*(?:0|\w+)\s*\]|\b\w+\.length\b") &&
+               Change(@"^\+ +(\w+) = \1 \|\| \{\};$"))
+                matches.Add((h,"Check the receiver before reading properties or indexes. Follow the current null contract and preserve non-null values."));
+            if(Report(@"\bnegative\b") && Report(@"\b(?:index|indices|position|offset|bounds?)\b") &&
+               Has(@"\.(?:slice|splice|substring)\(|\b\w+\[\w+\]") &&
+               Change(@"^\+ +var \w+ = (\w+) < 0 \? \w+\.length \+ \1 : \1;"))
+                matches.Add((h,"Normalize negative positions against the original length before mutation. Check both endpoints and out-of-range values."));
+            if(Report(@"\b(?:iterators?|generators?|one.pass|single.use)\b") &&
+               Report(@"\b(?:exhaust\w*|repeated\w*|repeat|twice|consum\w*)\b") &&
+               Has(@"\b(?:iter|next|list|tuple|product|zip)\(|\bfor +\w+ +in\b") &&
+               Change(@"^\+ +\w+ = tuple\(map\(tuple, .*\)\) \* repeat$"))
+                matches.Add((h,"A one-shot iterator cannot be traversed twice. Preserve the consumed items needed by later passes and respect the required laziness."));
+            if(Report(@"\b(?:size|width|length|chunks?|step)\b") &&
+               Report(@"\bnegative\b") && Report(@"\bValueError\b") &&
+               Has(@"\b(?:range|islice|count)\(|\[[^\]]*:[^\]]*\]") &&
+               Change(@"^\+ +if \w+ < 0:\n\+ +raise ValueError\(") &&
+               Report(@"\bzero\b")==Change(@"^\+ +if \w+ == 0:$"))
+                matches.Add((h,"Validate the size before slicing or advancing the iterator. Check negative and zero values separately against the requested behavior."));
+            if(Report(@"\b(?:optional|omitted|missing|default)\b") &&
+               Report(@"\b(?:bounds?|limits?|lower|upper|parameter|argument)\b") &&
+               Regex.Matches(code,@"\b(\w+)\s*=\s*None\b").Any(m=>
+                   Has(@"\b"+Regex.Escape(m.Groups[1].Value)+@"\s*(?:<|>)") &&
+                   !Has(@"\b"+Regex.Escape(m.Groups[1].Value)+@"\s+is (?:not )?None\b")) &&
+               Change(@"^\+ +.* if (\w+) is None else \1$"))
+                matches.Add((h,"Resolve each omitted argument before comparing values. Do not confuse an explicit zero or false value with omission."));
             // Reuse the precondition, not the old return type. A bare index
             // into an unrelated local variable is not evidence for this rule.
             if(Report(@"\bempty (?:strings?|sequences?|collections?|tuples?)\b") &&

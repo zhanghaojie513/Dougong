@@ -24,6 +24,25 @@ async function main(){
  const fn=mod.namespace.default
  const results=inputs.map(a=>{
    try{
+    if(api==='max' && file.startsWith('underscore/')){
+     const result=fn(...a)
+     return result===-Infinity?'!negativeInfinity':result
+    }
+    if(api==='pathOr')return fn(...vm.runInContext('('+JSON.stringify(a)+')',context))
+    if(api==='toArray')return fn(a[1]?new String(a[0]):a[0])
+    if(api==='isEqual'){
+     if(a[0]==='view'){
+      const view=xs=>new Uint8Array(xs).subarray(a[3],a[4])
+      return fn(view(a[1]),view(a[2]))
+     }
+     const number=v=>v==='nan'?NaN:v==='boxed'?new Number(NaN):v
+     return fn(number(a[0]),number(a[1]))
+    }
+    if(api==='_modify'){
+     const key=a[0]?Symbol('item'):'item'
+     const original={[key]:a[1]}
+     return [fn(key,x=>x+1,original)[key],original[key]]
+    }
     if(api==='_toString'){
      const obj={n:1};if(a[0]==='cycle')obj.self=obj
      if(a[0]==='custom'){const eq=()=>true;obj.equals=eq;obj.child={n:2,equals:eq}}

@@ -112,4 +112,24 @@ public sealed class StreamingResponseTests
         Assert.Equal(8223L,response.Usage?.TotalTokenCount);
         Assert.Empty(response.Messages.SelectMany(m=>m.Contents));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PreservesOpeningArgumentsButRejectsConflictingDeltas(bool conflict)
+    {
+        const string start = """data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","name":"submit_fix","id":"t","input":{"edits":[]}}}""";
+        const string part = """data: {"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{}"}}""";
+        const string stop = """data: {"type":"message_delta","delta":{"stop_reason":"tool_use"}}""";
+        using var http=new HttpClient(new StreamHandler(start+"\n\n"+(conflict?part+"\n\n":"")+stop+"\n\n"));
+        using var client=new HttpClientChatClient("https://example.invalid","key","model",new AnthropicMessagesFormat(),http);
+        var response=await client.GetResponseAsync([new ChatMessage(ChatRole.User,"test")]);
+        var call=Assert.Single(response.Messages.SelectMany(m=>m.Contents).OfType<FunctionCallContent>());
+        if(conflict)
+        {
+            Assert.NotNull(call.Exception);
+            Assert.Null(call.Arguments);
+        }
+        else Assert.True(call.Arguments!.ContainsKey("edits"));
+    }
 }

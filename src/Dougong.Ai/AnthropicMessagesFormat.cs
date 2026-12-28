@@ -210,7 +210,7 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
     private sealed class Decoder : ChatStreamDecoder
     {
         // index -> (id, name, 参数片段)；tool_use 块用 index 标识，不是 tool_calls[].index。
-        private readonly Dictionary<int, (string Id, string Name, System.Text.StringBuilder Args)> _blocks = [];
+        private readonly Dictionary<int, (string Id, string Name, string? Initial, System.Text.StringBuilder Args)> _blocks = [];
 
         public override void Decode(string payload, List<ChatResponseUpdate> updates)
         {
@@ -235,6 +235,7 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
                         _blocks[index] = (
                             block["id"]?.GetValue<string>() ?? string.Empty,
                             block["name"]?.GetValue<string>() ?? string.Empty,
+                            block["input"]?.ToJsonString(),
                             new System.Text.StringBuilder());
                     }
 
@@ -309,8 +310,14 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
             var contents = new List<AIContent>();
             foreach (var block in _blocks.Values)
             {
-                contents.Add(WireFormatHelpers.CreateFunctionCall(
-                    block.Id, block.Name, block.Args.ToString()));
+                // Some compatible providers put complete arguments in the
+                // opening block. Never combine two conflicting argument sources.
+                if (block.Args.Length > 0 && block.Initial is not (null or "{}"))
+                    contents.Add(new FunctionCallContent(block.Id, block.Name, null)
+                        { Exception = new JsonException("Conflicting tool argument sources.") });
+                else
+                    contents.Add(WireFormatHelpers.CreateFunctionCall(block.Id, block.Name,
+                        block.Args.Length > 0 ? block.Args.ToString() : block.Initial));
             }
 
             _blocks.Clear();

@@ -50,6 +50,10 @@ with contextlib.redirect_stdout(io.StringIO()):
       self.seen=True
       return iter([1,2])
     v=list(fn(Single() if a[0] else [1,2],3))
+   elif api=='iter_index' and len(a)==5:
+    v=list(fn(iter(a[0]) if a[4] else a[0],*a[1:4]))
+   elif api=='_chunked_even_finite':
+    v=list(fn(range(a[0]) if not a[2] else dict.fromkeys(range(a[0])),a[0],a[1]))
    elif api=='chunked':
     try:v=list(fn(*a))
     except ValueError as e:v=['ValueError','n must be at least 0' in str(e)]
@@ -92,6 +96,7 @@ with contextlib.redirect_stdout(io.StringIO()):
      raise TypeError('iteration failed')
     v=[x if isinstance(x,int) else type(x).__name__ for x in fn(broken() if a[0]=="bad" else a[0])]
    elif api=='locate':v=list(fn(a[0],lambda *xs:len(xs)==1,window_size=a[1]))
+   elif api=='_windowed_running_mean':v=list(fn(iter(a[0]),a[1]))
    elif api=='running_mean':
     class Size:
      def __index__(self):return 2
