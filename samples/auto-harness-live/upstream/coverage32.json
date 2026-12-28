@@ -1,0 +1,120 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "922887c38609650dc8eb8eaa9153605eabc45ecd",
+    "contract": "negative-raises",
+    "reason": "Computing the volume of a cube must raise ValueError for a negative side length",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "1e6c79503e0926a64618b840d009aab58e176abb",
+    "contract": "control",
+    "reason": "Parsing a relative time delta must raise ValueError for nonblank garbage containing no recognized time value and unit",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "c6012e3ea931c3a212fe9dcbf2e29f543fdadebb",
+    "contract": "control",
+    "reason": "Converting an Excel column title to a column number must handle lowercase letters the same as uppercase letters",
+    "witnesses": []
+  },
+  {
+    "id": "issue-4",
+    "fix": "00fab97a291d41f5ceab356eec7886cd131917a1",
+    "contract": "empty-search",
+    "reason": "Exponential search should return -1 for an empty sorted collection",
+    "witnesses": [
+      "13f71409f675eec1c59aef6ff2bac9d3b2a74617"
+    ]
+  },
+  {
+    "id": "issue-5",
+    "fix": "351805cd69a90486bf935e95cb675814609029b6",
+    "contract": "control",
+    "reason": "Integer to Roman numeral conversion must raise ValueError above 3999",
+    "witnesses": []
+  },
+  {
+    "id": "issue-6",
+    "fix": "050b2a6e2cf0e474b75cf48abe4aa134b97643e4",
+    "contract": "negative-raises",
+    "reason": "Generating all combinations by backtracking must raise ValueError for a negative population size",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-7",
+    "fix": "3ad90cea831ee12d9c168735cbd6fab3acac446f",
+    "contract": "negative-raises",
+    "reason": "The iterative Fibonacci sequence builder must raise ValueError for a negative index instead of a generic exception",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "af2c1c8511b2ce711459732b34310be64358a229",
+    "contract": "control",
+    "reason": "A two-input AND gate must raise ValueError for inputs outside the binary digits",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "b9955971676aad62172d704ea5f8c0f57862362f",
+    "contract": "negative-raises",
+    "reason": "The Collatz sequence generator must raise ValueError for a negative starting number",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "b814cf3781a97c273a779823b8b8ab388417b7b4",
+    "contract": "control",
+    "reason": "Recursive binary search must raise ValueError on unsorted collections",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "68473afc4b2207967453842553875aba6b9c7123",
+    "contract": "control",
+    "reason": "Lambert ellipsoidal distance must raise ValueError for latitudes outside [-90,90] or longitudes outside [-180,180]",
+    "witnesses": []
+  },
+  {
+    "id": "issue-12",
+    "fix": "5a6cc4869ad955ea96aa660fce58f1614180261d",
+    "contract": "negative-raises",
+    "reason": "Radix sorting integers must raise ValueError for negative elements",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-13",
+    "fix": "9a5a6c663cefb8cbc63329c27188f64462072a4c",
+    "contract": "negative-raises",
+    "reason": "Carmichael number checking must raise ValueError for a negative integer",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "e6b5d26d5c9cd23942a52c0210cee244f0aba85e",
+    "contract": "control",
+    "reason": "Finding combination sums must raise ValueError for an empty candidate list",
+    "witnesses": []
+  }
+]

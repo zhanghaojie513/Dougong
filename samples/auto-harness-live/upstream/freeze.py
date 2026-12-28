@@ -18,7 +18,7 @@ def group(repo,rev,api,args,after_api=None):
  for commit,label in [(base,'before'),(fix,'after')]:
   with tempfile.TemporaryDirectory() as tmp:
    folder=Path(tmp).resolve()
-   for name in [path]+(["more_itertools/recipes.py","more_itertools/more.py","more_itertools/__init__.py"] if repo=="more-itertools" else [])+(["maths/abs.py"] if path=="maths/abs_min.py" else [])+(["geodesy/haversine_distance.py"] if "lamberts" in path else [])+(["audio_filters/iir_filter.py"] if "butterworth" in path else [])+(['maths/greatest_common_divisor.py'] if 'least_common_multiple' in path else []):
+   for name in [path]+(["more_itertools/recipes.py","more_itertools/more.py","more_itertools/__init__.py"] if repo=="more-itertools" else [])+(["maths/abs.py"] if path=="maths/abs_min.py" else [])+(["geodesy/haversine_distance.py"] if "lamberts" in path else [])+(["audio_filters/iir_filter.py"] if "butterworth" in path else [])+(['maths/greatest_common_divisor.py'] if 'least_common_multiple' in path or path=='maths/carmichael_number.py' else []):
     file=folder/repo/name;file.parent.mkdir(exist_ok=True,parents=True)
     file.write_bytes(subprocess.check_output(['git','-C',r,'show',commit+':'+name]))
    if repo in ('dates','ramda','underscore','toolz','humanize','stdnum','string-utils','pydash','w3lib'):
