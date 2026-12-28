@@ -19,6 +19,9 @@ public sealed class RepositoryArchitectureTests
         Assert.Single(vectors.Rank(problem,[lesson],body));
         Assert.Empty(vectors.Rank(problem,[lesson],["    return sum(purchases)"]));
         Assert.Empty(vectors.Rank(problem,[lesson with {After=[false,true]}],body));
+        Assert.Empty(vectors.Rank(problem,[lesson,lesson,lesson,lesson],body));
+        var errorOnly=lesson with {Change="-    raise RuntimeError('unknown')\n+    return None"};
+        Assert.Empty(vectors.Rank(problem,[errorOnly],["    raise RuntimeError('unknown')"]));
         Assert.Throws<InvalidDataException>(()=>vectors.Validate(["different",lesson.Summary]));
         vectors.Vectors[RepositorySemanticIndex.Key(problem)]=[0,1];
         Assert.Empty(vectors.Rank(problem,[lesson],body));

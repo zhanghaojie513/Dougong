@@ -14,6 +14,25 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["repository-ready",var readinessManifest,var approvedDigest,var countText])
+{
+    var manifestBytes=await File.ReadAllBytesAsync(readinessManifest);
+    var readiness=new RepositoryRepair(manifestBytes,approvedDigest.ToUpperInvariant());
+    var tasksForReadiness=JsonSerializer.Deserialize<RepositoryRepairBatch>(manifestBytes)!.Tasks;
+    if(!int.TryParse(countText,out var countToCheck) || countToCheck<1 || countToCheck>tasksForReadiness.Length)
+        throw new ArgumentOutOfRangeException(nameof(countText));
+    var scratchForReadiness=Directory.CreateTempSubdirectory("dougong-ready-");
+    try
+    {
+        foreach(var taskToCheck in tasksForReadiness.Take(countToCheck))
+        {
+            await readiness.CheckReadinessAsync(taskToCheck.Id,scratchForReadiness.FullName);
+            Console.WriteLine($"{taskToCheck.Id} ready");
+        }
+    }
+    finally { scratchForReadiness.Delete(); }
+    return;
+}
 if(args is ["m1-m3-live",var m1m3Out])
 {
     await M1M3LiveAcceptance.RunAsync(m1m3Out);

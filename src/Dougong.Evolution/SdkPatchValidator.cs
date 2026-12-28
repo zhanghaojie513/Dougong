@@ -37,10 +37,36 @@ public sealed class SdkPatchValidator
         return result.Output;
     }
 
+    private const int BlobLimit=131072;
+
+    // Exclude unretrievable blobs before grep so an unrelated generated bundle
+    // cannot exhaust the index budget or prevent capture of the other roots.
+    private static async Task<string[]> IndexScope(string repository,string commit,CancellationToken ct)
+    {
+        var tree=await Command(repository,"git",["ls-tree","-r","-l","-z",commit],30,ct,16777216);
+        if(tree.ExitCode!=0 || tree.Truncated)throw new InvalidDataException("Incomplete pinned tree.");
+        var paths=new List<string>{"*.py","*.js"};
+        foreach(var entry in tree.Output.Split('\0',StringSplitOptions.RemoveEmptyEntries))
+        {
+            var split=entry.IndexOf('\t');
+            if(split<0)throw new InvalidDataException("Missing tree path.");
+            var path=entry[(split+1)..];
+            if(!path.EndsWith(".js",StringComparison.Ordinal) && !path.EndsWith(".py",StringComparison.Ordinal))continue;
+            var fields=entry[..split].Split(' ',StringSplitOptions.RemoveEmptyEntries);
+            if(fields is ["100644" or "100755","blob",_,var size] && long.TryParse(size,out var bytes) &&
+               (bytes<=BlobLimit || path.EndsWith(".py",StringComparison.Ordinal)))continue;
+            paths.Add(":(exclude,literal)"+path);
+        }
+        if(paths.Sum(s=>Encoding.UTF8.GetByteCount(s)+1)>65536)
+            throw new InvalidDataException("Too many exclusions for bounded repository search.");
+        return paths.ToArray();
+    }
+
     internal static async Task<string> SymptomIndex(string repository,string commit,CancellationToken ct)
     {
         SdkPatchRules.Commit(commit);
-        var result=await Command(repository,"git",["grep","-n","-I","-B","48","-A","64","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--","*.py","*.js"],30,ct,33554432);
+        var paths=await IndexScope(repository,commit,ct);
+        var result=await Command(repository,"git",["grep","-n","-I","-B","48","-A","64","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--",..paths],30,ct,33554432);
         if(result.ExitCode!=0 || result.Truncated)throw new InvalidDataException("Incomplete symptom index.");
         return result.Output;
     }
@@ -65,7 +91,7 @@ public sealed class SdkPatchValidator
         {
             SdkPatchRules.Path(path);
             // Source blobs are host input, separate from the 64 KiB diagnostic log.
-            var content = await Command(repository, "git", ["show", baseCommit + ":" + path], 30, ct, 131072);
+            var content = await Command(repository, "git", ["show", baseCommit + ":" + path], 30, ct, BlobLimit);
             if (content.ExitCode != 0 || content.Truncated) throw new InvalidDataException("Pinned source file unavailable or too large.");
             files.Add(path, content.Output);
         }

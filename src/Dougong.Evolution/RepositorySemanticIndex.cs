@@ -33,6 +33,9 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     private static HashSet<string> Features(string line)
     {
         var result=new HashSet<string>(StringComparer.Ordinal);
+        // Prose and error messages do not establish a shared executable operation.
+        if(Regex.IsMatch(line,@"^\s*(?:#|//|>>>|raise\b|throw\b|\w+(?:Error|Exception):)"))return result;
+        line=Regex.Replace(line,@"'[^']*'|""[^""]*""","_");
         var tokens=Regex.Matches(line,@"[a-zA-Z_]\w*|\d+|==|!=|<=|>=|&&|\|\||[^\s]").Select(m=>m.Value).ToArray();
         for(int i=0;i<tokens.Length;i++)
         {
@@ -53,11 +56,18 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         var query=Vectors[Key(issue)];
         var source=lines.Select(Features).Where(f=>f.Count>0).ToArray();
         var ranked=new List<Match>();
-        foreach(var h in history)
+        var candidates=history.Where(h=>h.Before.Any(x=>x) && h.Before.Any(x=>!x) &&
+                h.Before.Length==h.After.Length && h.After.All(x=>x))
+            .Select(h=>(Lesson:h,Similarity:Cosine(query,Vectors[Key(h.Summary)]))).ToArray();
+        if(candidates.Length==0)return [];
+        // Require separation from the query's background similarity to the
+        // corpus, especially for encoders whose vectors share a common bias.
+        var mean=candidates.Average(c=>c.Similarity);
+        var deviation=Math.Sqrt(candidates.Average(c=>Math.Pow(c.Similarity-mean,2)));
+        var threshold=candidates.Length>=4?Math.Max(.35,mean+deviation):.35;
+        foreach(var (h,similarity) in candidates)
         {
-            if(!h.Before.Any(x=>x) || !h.Before.Any(x=>!x) || h.Before.Length!=h.After.Length || !h.After.All(x=>x))continue;
-            var similarity=Cosine(query,Vectors[Key(h.Summary)]);
-            if(similarity<.35)continue;
+            if(similarity<threshold || (candidates.Length>=4 && deviation<1e-6))continue;
             var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))
                 .Select(l=>Features(l[1..])).Where(f=>f.Count>0).ToArray();
             double overlap=0;

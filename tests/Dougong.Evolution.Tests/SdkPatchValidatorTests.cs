@@ -33,6 +33,29 @@ public sealed class SdkPatchValidatorTests : IDisposable
         new("regression", "dotnet", ["run", "--project", "Fixture.csproj", "--no-build"], BaselineExpectedExitCode: 1),
     ]);
     private SdkPatchValidationPlan FastPlan(string commit) => new(Source, commit, ["Value.cs"], [new("head", "git", ["rev-parse", "--verify", "HEAD"])]) { RequireObservedImprovement = false };
+    [Fact]
+    public async Task ReadinessExcludesOversizeBlobsBeforeExpansionAndCreatesNoClaims()
+    {
+        await Setup();
+        await File.WriteAllTextAsync(Path.Combine(Source,"generated.js"),"function billing(value) {\n"+new string(' ',140000)+"return value;\n}");
+        await File.WriteAllTextAsync(Path.Combine(Source,"compute.py"),"def billing(amount):\n    return amount * 2\n");
+        Assert.Equal(0,(await Run(Source,"add",".")).Code);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","blobs")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var index=await SdkPatchValidator.SymptomIndex(Source,commit,default);
+        Assert.DoesNotContain("generated.js",index);
+        Assert.Contains("compute.py",index);
+        var exe=Path.Combine((await Run(Source,"--exec-path")).Text.Trim(),OperatingSystem.IsWindows()?"git.exe":"git");
+        var plan=new SdkPatchValidationPlan(Source,commit,[],[new("behavior",exe,["status"],1)]);
+        var batch=new RepositoryRepairBatch([new("invoice","Billing amount is wrong.",new(),plan){Upstream=true,SymptomOnly=true}],
+            [new(new string('e',40),"Prior calculation","-return subtotal",[true,false],[true,true])]);
+        var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(batch);
+        var repair=new RepositoryRepair(raw,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)));
+        var scratch=Path.Combine(_root,"readiness");
+        await repair.CheckReadinessAsync("invoice",scratch);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(scratch));
+    }
+
     [Theory]
     [InlineData("2",SdkPatchValidationOutcome.ReviewReady)]
     [InlineData("9",SdkPatchValidationOutcome.Rejected)]

@@ -177,6 +177,42 @@ public sealed class RepositoryRepair
         return await validator.ValidateAsync(task.Plan,Apply(source,shown,prepared),ct);
     }
 
+    private static async Task<(RepositoryUpstream.Site[],RepositoryCallGraph.Edge[])> ResolveSites(
+        RepositoryRepairTask task,SdkPatchValidator validator,CancellationToken ct)
+    {
+        var plan=task.Plan;
+        RepositoryCallGraph.Edge[] edges=[];
+        var sites=task.SymptomOnly
+            ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(plan.Repository,plan.BaseCommit,ct),task.Problem,out edges)
+            : RepositoryUpstream.Locate(await SdkPatchValidator.ProductionIndex(plan.Repository,plan.BaseCommit,ct),task.Problem);
+        var js=sites.Where(s=>s.Path.EndsWith(".js",StringComparison.Ordinal)).Select(s=>s.Path).Distinct().ToArray();
+        if(js.Length>0)
+        {
+            var roots=await validator.CaptureSourceAsync(plan.Repository,plan.BaseCommit,js,ct);
+            var index=await SdkPatchValidator.ProductionIndex(plan.Repository,plan.BaseCommit,ct);
+            sites=RepositoryUpstream.IncludeDelegates(index,sites,roots.Files);
+        }
+        return (sites,edges);
+    }
+
+    /// <summary>Resolve and render both arms without a client, checker execution or attempt claim.</summary>
+    public async Task CheckReadinessAsync(string id,string scratch,CancellationToken ct=default)
+    {
+        var task=batch.Tasks.Single(t=>t.Id==id);
+        if(!task.SymptomOnly)throw new InvalidOperationException("Requires symptom-only mode.");
+        var validator=new SdkPatchValidator(scratch);
+        var (sites,edges)=await ResolveSites(task,validator,ct);
+        SdkPatchValidator.Freeze(task.Plan with {AllowedFiles=sites.Select(s=>s.Path).Distinct().ToArray()});
+        var source=await validator.CaptureSitesAsync(task.Plan.Repository,task.Plan.BaseCommit,sites,ct);
+        foreach(var reuse in new[]{false,true})
+        {
+            var view=new RepositoryUpstream(sites,source.Files,task.Problem,reuse?batch.Experience:[],true,
+                reuse?batch.Semantics:null,edges);
+            _=view.LinePrompt;
+            _=view.LineSchema;
+        }
+    }
+
     public async Task<RepositoryRepairRun> RunAsync(string id,bool reuse,string root,IChatClient model,
         Func<UsageDetails,HarnessResourceUsage> meter,CancellationToken ct=default,bool normalize=false,bool binding=false,bool scoped=false,
         bool firstOnly=false,bool boundary=false,bool flow=false,bool coordinated=false)
@@ -196,17 +232,18 @@ public sealed class RepositoryRepair
         if(t.Upstream)
         {
             if(!coordinated)throw new InvalidDataException("Upstream requires a single independent submission.");
-            var index=await SdkPatchValidator.ProductionIndex(t.Plan.Repository,t.Plan.BaseCommit,token);
-            sites=t.SymptomOnly
-                ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(t.Plan.Repository,t.Plan.BaseCommit,token),t.Problem,out edges)
-                : RepositoryUpstream.Locate(index,t.Problem);
-            if(sites.Any(s=>s.Path.EndsWith(".js",StringComparison.Ordinal)))
+            try
             {
-                var roots=await validator.CaptureSourceAsync(t.Plan.Repository,t.Plan.BaseCommit,sites.Select(x=>x.Path).Distinct().ToArray(),token);
-                sites=RepositoryUpstream.IncludeDelegates(index,sites,roots.Files);
+                (sites,edges)=await ResolveSites(t,validator,token);
+                t=t with {Plan=t.Plan with {AllowedFiles=sites.Select(x=>x.Path).Distinct().ToArray()}};
+                await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),sites,token);
             }
-            t=t with {Plan=t.Plan with {AllowedFiles=sites.Select(x=>x.Path).Distinct().ToArray()}};
-            await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),sites,token);
+            catch(Exception ex)
+            {
+                await HarnessFiles.Publish(Path.Combine(dir,"preparation-failure.json"),
+                    new {id,reuse,stage="localization",error=ex.GetType().Name,dispatched=false},CancellationToken.None);
+                throw;
+            }
         }
         RepositoryDiscovery? discovery=null;
         if(t.Discover)
