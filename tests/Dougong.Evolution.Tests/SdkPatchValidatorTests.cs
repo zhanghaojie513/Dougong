@@ -170,7 +170,7 @@ public sealed class SdkPatchValidatorTests : IDisposable
         {
             var prompt=messages.Last().Text;
             Assert.DoesNotContain("unrelated details",prompt);
-            var match=System.Text.RegularExpressions.Regex.Match(prompt,@"(?m)^(2-[0-9A-F]{6})\|    return amount \* 2\r?$");
+            var match=System.Text.RegularExpressions.Regex.Match(prompt,@"(?m)^([0-9A-F]{8})\|    return amount \* 2\r?$");
             Assert.True(match.Success);
             var args=new Dictionary<string,object?> {["edits"]=new[]{new{target=match.Groups[1].Value,text="    return amount * 3"}}};
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,

@@ -5,6 +5,22 @@ namespace Dougong.Evolution.Tests;
 public class RepositorySymptomsTests
 {
     [Fact]
+    public void PrefersEditableModuleToBundledDuplicateAndRetainsParaphrasedOperation()
+    {
+        var sites=RepositorySymptoms.Locate("""
+            abc:lib/bundle.js:1:function swap(a,b) {
+            abc-lib/bundle.js-2-    return [b,a];
+            abc:lib/swap.js:1:export default function swap(a,b) {
+            abc-lib/swap.js-2-    return [b,a];
+            abc:lib/positions.js:1:function positions(values) {
+            abc-lib/positions.js-2-    return values;
+            ""","Exchanging positions fails for empty collections.");
+        Assert.Contains(sites,s=>s.Path=="lib/swap.js");
+        Assert.DoesNotContain(sites,s=>s.Path=="lib/bundle.js");
+        Assert.InRange(sites.Length,1,3);
+    }
+
+    [Fact]
     public void DistinguishesHashBasedCodeFromAnIndexWithSimilarDocumentation()
     {
         var sites=RepositorySymptoms.Locate("""

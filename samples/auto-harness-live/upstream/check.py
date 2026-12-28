@@ -13,6 +13,14 @@ class BoundedList(list):
   self.writes+=1
   if self.writes>1000:raise RuntimeError("swap budget")
   super().__setitem__(index,value)
+if file.startswith('toolz/'):
+ # Load only the modules used by the target, without triggering unrelated package imports.
+ import types
+ package=types.ModuleType('toolz')
+ package.__path__=[str(Path('toolz/toolz').resolve())]
+ sys.modules['toolz']=package
+class MeasuredList(list):
+ def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
  if file.endswith('more_itertools/recipes.py'):
   import more_itertools.recipes as module
@@ -29,8 +37,21 @@ with contextlib.redirect_stdout(io.StringIO()):
  out=[]
  for a in args:
   try:
+   if api=='accumulate':a.insert(0,lambda x,y:x+y)
+   if api=='partition_all' and len(a)==3:
+    a[1]=MeasuredList(a[1])
+    a[1].offset=a.pop()
+   if api=='reduceby':a=[a[0],lambda total,x:total+x['cost'],a[1],0]
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
-   if api=='numeric_range':
+   if api=='IndexedSet':
+    obj=fn(a[0])
+    v=obj.pop(a[1]) if a[2] else obj[a[1]]
+   elif api=='ParsedException':v=fn.from_string(a[0]).exc_type
+   elif api=='OneToOne':
+    obj=fn()
+    obj.update(a[0])
+    v=dict(obj)
+   elif api=='numeric_range':
     if a[0]=='slice':v=list(fn(5)[slice(*a[1:])])
     elif a[0]=='rev':v=list(reversed(fn(*a[1:])))
     elif a[0]=='member':

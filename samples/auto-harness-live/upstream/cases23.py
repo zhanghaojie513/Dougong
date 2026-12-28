@@ -1,0 +1,33 @@
+"""Study 23. Independent upstream revisions, same training records."""
+from cases import train
+
+cases = [
+    ('Inserting a separator between consecutive elements raises RuntimeError for an empty sequence. Produce no elements in that case and preserve singleton and longer sequences.',
+     ('toolz', 'd2eba03', 'interpose', [[0, []], [1, [2]], [0, [1, 2, 3]]])),
+    ('An ordered indexed set wraps overly negative positions around for both indexing and pop. Raise IndexError outside the range and preserve legal negative and positive positions.',
+     ('boltons', 'd0a284fc', 'IndexedSet', [[[1, 2], -3, False], [[1, 2], -3, True], [[1, 2], -1, False], [[1, 2], 0, True]])),
+    ('Cumulative reduction with a binary operator raises RuntimeError on an empty sequence without an initial value. Produce no elements then, preserving the initial element when supplied.',
+     ('toolz', 'a69f8a5', 'accumulate', [[[]], [[1, 2]], [[2], 4], [[], 3]])),
+    ('Removing keys from a dictionary raises KeyError for missing keys. Ignore absent keys, including on an empty dictionary, while continuing to remove present ones.',
+     ('toolz', '46b1726', 'dissoc', [[{'a': 1}, 'b'], [{}, 'a'], [{'a': 1}, 'a'], [{'a': 2}]])),
+    ('Parsing a traceback from a string fails with IndexError when truncated at the final frame. Allow missing exception information and preserve complete tracebacks and invalid-header diagnostics.',
+     ('boltons', '8a2a93d8', 'ParsedException', [['Traceback (most recent call last):\n  File "a", line 1, in f'], ['Traceback (most recent call last):\n  File "a", line 1, in f\n    bad()\nValueError: wrong'], ['TypeError: msg']])),
+    ('Selecting the k largest items with a non-callable key ignores column zero. Respect index zero and stable ties, preserving other columns and ordinary ordering.',
+     ('toolz', 'dd87e4f', 'topk', [[1, [[1, 3], [1, 4]], 0], [1, [[1, 3], [2, 1]], 1], [2, [1, 3, 2]]])),
+    ('Partitioning a sequence into tuples including a shorter final block silently produces corrupt output when the reported length disagrees with the final padding. Raise LookupError for inconsistent lengths and preserve valid sequences.',
+     ('toolz', '5a7e078', 'partition_all', [[3, [1, 2, 3, 4], 1], [3, [1], 1], [3, [1, 2, 3, 4], 0], [2, [1, 2], 0]])),
+    ('Updating a one-to-one mapping with an empty iterable should do nothing without raising. Preserve nonempty key and value pairs.',
+     ('boltons', '6cac49ce', 'OneToOne', [[[]], [{}], [[['a', 1]]]])),
+    ('Full outer matching of left and right sequences with both defaults supplied fails for unmatched keys on Python 3. Emit both unmatched records with the appropriate defaults and preserve inner matches.',
+     ('toolz', '80ae197', 'join', [[0, [[1]], 0, [[2]], None, None], [0, [[1]], 0, [[1]]], [0, [], 0, []]])),
+    ('Comparing sequences for differences should accept a single list of sequences as well as variadic arguments. Emit only tuples where elements disagree.',
+     ('toolz', 'bc538a0', 'diff', [[[[1, 2], [2, 2]]], [[1], [2]], [[3], [3]]])),
+    ('Sliding windows of width n should produce no tuples for an iterable shorter than n, without raising RuntimeError. Preserve overlapping windows and unit width.',
+     ('toolz', '6e04048', 'sliding_window', [[3, []], [4, [1]], [2, [1, 2, 3]], [1, [1]]])),
+    ('Grouped reduction of records by a field should accept a field name as the key, applying the binary operator from the initial value within each group. Preserve empty input.',
+     ('toolz', '687e631', 'reduceby', [['state', [{'state': 'A', 'cost': 2}, {'state': 'A', 'cost': 1}]], ['state', []], ['state', [{'state': 'B', 'cost': 4}]]])),
+    ('Grouping a sequence by key should accept an integer column index in place of a callable. Support column zero, nonzero columns and empty sequences.',
+     ('toolz', 'afc6120', 'groupby', [[0, [[1, 2], [1, 3]]], [1, [[2, 3]]], [0, []]])),
+    ('Combining two sequences by matching their left and right keys should support non-callable column indices. Preserve inner matching and empty results.',
+     ('toolz', '7da1ae1', 'join', [[0, [[1]], 0, [[2]]], [0, [[1]], 0, [[1]]], [0, [], 0, []]])),
+]

@@ -46,6 +46,15 @@ foreach(var t in batch.Tasks.Take(10)){
         if(proc.ExitCode!=0)throw new InvalidDataException(path);
     }
     var plan=new RepositoryUpstream(sites,files,t.Problem,batch.Experience.ToArray(),true);
+    const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+    var prompt=(string)typeof(RepositoryUpstream).GetProperty("LinePrompt",flags)!.GetValue(plan)!;
+    var schema=(JsonElement)typeof(RepositoryUpstream).GetProperty("LineSchema",flags)!.GetValue(plan)!;
+    var ids=schema.GetProperty("properties").GetProperty("edits").GetProperty("items")
+        .GetProperty("properties").GetProperty("target").GetProperty("enum").Deserialize<string[]>()!;
+    var shown=System.Text.RegularExpressions.Regex.Matches(prompt,@"(?m)^([A-F0-9]{8})[|]")
+        .Select(m=>m.Groups[1].Value).ToArray();
+    if(ids.Length==0 || !ids.SequenceEqual(shown) || ids.Distinct().Count()!=ids.Length)
+        throw new InvalidDataException("Visible target mismatch: "+t.Id);
     File.WriteAllText(t.Id+".json",JsonSerializer.Serialize(new {sites,plan.Prompt,plan.Evidence}));
 }
 '''.replace('var refs=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(d,"reference.json"))).RootElement;', ''))

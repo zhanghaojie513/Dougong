@@ -401,6 +401,8 @@ public sealed class RepositoryUpstream
             if(rows.Count==0 || prompt.Length>48000)throw new InvalidDataException("Invalid symptom context.");
             Evidence=evidence.ToArray();
             Prompt=prompt.ToString();
+            for(var id=1;id<=rows.Count;id++)
+                if(!targets.TryAdd(Target(id),id))throw new InvalidDataException("Ambiguous source target.");
             Schema=EditSchema();
             return;
         }
@@ -500,24 +502,28 @@ public sealed class RepositoryUpstream
         Schema=EditSchema();
     }
 
-    // The display number disambiguates identical statements. The suffix binds
-    // it to this snapshot, so a stale number cannot select a different line.
+    // One opaque ID per visible source line. Never infer a target from a
+    // partial ID or a fuzzy source match, even when the text looks unique.
+    private readonly Dictionary<string,int> targets=new(StringComparer.Ordinal);
     private string Target(int id)
     {
         var row=rows[id-1];
         var bytes=Encoding.UTF8.GetBytes($"{row.Path}\n{row.Line}\n{row.Text}");
-        return $"{id}-{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes).AsSpan(0,3))}";
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes).AsSpan(0,4));
     }
 
-    internal string LinePrompt => Regex.Replace(Prompt,@"(?m)^([1-9][0-9]*)\|([^\n]*)",m=>
+    internal string LinePrompt => Regex.Replace(
+        Regex.Replace(Prompt,@"(?m)^Line ([1-9][0-9]*) is a verified fix",m=>
+            int.TryParse(m.Groups[1].Value,out var id) && id<=rows.Count
+                ? $"Line {Target(id)} is a verified fix" : m.Value),@"(?m)^([1-9][0-9]*)\|([^\n]*)",m=>
         int.TryParse(m.Groups[1].Value,out var id) && id<=rows.Count && rows[id-1].Text==m.Groups[2].Value.TrimEnd('\r')
             ? Target(id)+"|"+m.Groups[2].Value : m.Value);
 
-    internal static readonly JsonElement LineSchema=JsonSerializer.SerializeToElement(new {
+    internal JsonElement LineSchema => JsonSerializer.SerializeToElement(new {
         type="object", properties=new {
             edits=new { type="array",minItems=1,maxItems=32,items=new {
                 type="object",properties=new {
-                    target=new { type="string",description="Exact token before | on one visible line." },
+                    target=new { type="string",@enum=targets.Keys.ToArray(),description="Select one listed line ID. Never include source text." },
                     text=new { type="string",description="Full replacement, including indentation. Empty deletes just this line." }
                 },required=new[]{"target","text"},additionalProperties=false }}
         },required=new[]{"edits"},additionalProperties=false });
@@ -529,9 +535,9 @@ public sealed class RepositoryUpstream
         var edits=submission.GetProperty("edits").EnumerateArray().Select(edit=>
         {
             var target=edit.GetProperty("target").GetString();
-            if(target==null || !int.TryParse(target.Split('-')[0],out int id) ||
-               id<1 || id>rows.Count || target!=Target(id) || !seen.Add(id))
-                throw new InvalidDataException("Unknown, stale or repeated source target.");
+            if(target==null || !targets.TryGetValue(target,out var id))
+                throw new InvalidDataException("Unknown or stale source target.");
+            if(!seen.Add(id))throw new InvalidDataException("Repeated source target.");
             var row=rows[id-1];
             return new {line=id,end=id,anchor=row.Text,text=edit.GetProperty("text").GetString()};
         }).ToArray();

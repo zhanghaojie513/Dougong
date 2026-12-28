@@ -14,8 +14,14 @@ public sealed class RepositoryLineSubmissionTests
     {
         var source="def convert(items):\n    \"\"\"Documentation.\"\"\"\n    return list(items)";
         var plan=Plan(source);
-        var ids=Regex.Matches(plan.LinePrompt,@"(?m)^([0-9]+-[A-F0-9]{6})\|").Select(m=>m.Groups[1].Value).ToArray();
+        var ids=Regex.Matches(plan.LinePrompt,@"(?m)^([A-F0-9]{8})\|").Select(m=>m.Groups[1].Value).ToArray();
         Assert.Equal(2,ids.Length);
+        var allowed=plan.LineSchema.GetProperty("properties").GetProperty("edits").GetProperty("items")
+            .GetProperty("properties").GetProperty("target").GetProperty("enum").Deserialize<string[]>();
+        Assert.Equal(ids,allowed);
+        foreach(var bad in new[]{ids[1][2..],ids[1]+"|    return list(items)","    return list(items)","2"})
+            Assert.Throws<InvalidDataException>(()=>plan.ExpandLines(JsonSerializer.SerializeToElement(
+                new {edits=new[]{new {target=bad,text="    return items"}}})));
         var signature=new {target=ids[0],text="def convert(items, strict=False):"};
         var body=new {target=ids[1],text="    if strict:\n        return tuple(items)\n    return list(items)"};
         var request=JsonSerializer.SerializeToElement(new {edits=new[]{signature,body}});
