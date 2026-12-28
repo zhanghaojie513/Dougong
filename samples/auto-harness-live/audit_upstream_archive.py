@@ -80,8 +80,12 @@ def audit(z):
             folder,=folders
             requests=[n for n in hashes if n.startswith(folder+'request-')]
             if not requests:
-                check(rec['status']!=0,clock)
-                if folder+'interruption.json' in hashes:
+                # IPC completion alone does not imply a model response.
+                interrupted=folder+'interruption.json' in hashes
+                check(rec['status']!=0 or (interrupted and rec.get('state')=='completed'),clock)
+                if interrupted:
+                    check(folder+'run.json' not in hashes and
+                          root+'policy-store/active/repository-repair.json' not in hashes,clock)
                     stop=read(folder+'interruption.json')
                     check(stop['id']==key and stop['reuse']==rec['reuse'] and
                           0<stop['seconds']<=rec['seconds'] and stop['dispatch'] not in seen,clock)
@@ -114,6 +118,17 @@ def audit(z):
             sites=read(folder+'sites.json')
             if arm=='cold':previous=sites
             elif previous is not None:check(sites==previous,key)
+            # AgentHost can finish its IPC turn normally after rejecting an edit.
+            # Count the metered attempt above, never a scored run or a paired win.
+            rejected=folder+'invalid-1.json'
+            if rejected in hashes:
+                check(folder+'run.json' not in hashes and
+                      root+'policy-store/active/repository-repair.json' not in hashes,key)
+                reason=read(rejected)['error']
+                check(isinstance(reason,str) and reason.strip(),key)
+                values['rejected']=values.get('rejected',0)+1
+                print('Rejected',key,arm,reason)
+                continue
             run=read(folder+'run.json')
             check(run['bills']==[r['usage']['tokens']] and 0<r['modelSeconds']<=run['seconds']<=rec['seconds']<=420,key)
             v=run['validation']
