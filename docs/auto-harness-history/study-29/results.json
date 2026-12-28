@@ -1,0 +1,500 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "pydash",
+    "fix": "c24c5b0abace8def93bd88e5b22216c2d6374c6a",
+    "base": "5d14cf50851a00b8892ed58107dad2cf59f8bcf1",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "4d148c4fb82d46929a2247468dba8577",
+      "tokens": 2897,
+      "seconds": 6.934434291,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 138,
+      "budget": {
+        "edits": 32,
+        "text": 2384,
+        "payloadBytes": 4768,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "a0a6c145bee74457b31f78f279218df6",
+      "tokens": 3070,
+      "seconds": 7.338487791,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 311,
+      "budget": {
+        "edits": 32,
+        "text": 2384,
+        "payloadBytes": 4768,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "pydash",
+    "fix": "719f709ddaf65a3ad0cb7b3268c1c6cd335902b7",
+    "base": "a4f73e38946ccb29e50ab288c13dcf972757c09f",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "071bff159e5f46939df7c4ee043a2bfa",
+      "tokens": 7096,
+      "seconds": 9.019334042,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 364,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8615,
+        "outputTokens": 10663
+      },
+      "protocol": "blocks-v1",
+      "unscored": "Preflight failed: smoke"
+    },
+    "memory": {
+      "dispatch": "2db21cbc30ae4ced8314837c387c2f69",
+      "tokens": 6953,
+      "seconds": 5.244483875,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 221,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8615,
+        "outputTokens": 10663
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "w3lib",
+    "fix": "48653007947ee23e87747b37d4ab0d6f770f2e21",
+    "base": "eff68ee5e7c2336a542a18fde524f97f7b949017",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "47e0fbf65faf4147a79df59847f729e8",
+      "tokens": 9247,
+      "seconds": 16.483062458,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 1104,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10152,
+        "outputTokens": 12200
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "c5545d3ad1894d1c909c9f6e10da8a36",
+      "tokens": 8900,
+      "seconds": 11.638712083,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 757,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10152,
+        "outputTokens": 12200
+      },
+      "protocol": "blocks-v1",
+      "unscored": "Preflight failed: syntax"
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "pydash",
+    "fix": "6ec5b83e04b2a3e927d2d94ba4660070fb860abb",
+    "base": "b1be559ffab4e27edd18db34f252ea636d4e6bc4",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "a48f89610123479b838271567dcf1ac9",
+      "tokens": 5793,
+      "seconds": 15.708916208,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 1143,
+      "budget": {
+        "edits": 32,
+        "text": 3449,
+        "payloadBytes": 6899,
+        "outputTokens": 8947
+      },
+      "protocol": "blocks-v1",
+      "rejected": "Ambiguous initial indentation."
+    },
+    "memory": {
+      "dispatch": "c8d75cfcf1b5417e90c1283eaa1dcefb",
+      "tokens": 8278,
+      "seconds": 44.01812725,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 3628,
+      "budget": {
+        "edits": 32,
+        "text": 3449,
+        "payloadBytes": 6899,
+        "outputTokens": 8947
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "pydash",
+    "fix": "c4e6e42ab94604ebc74e71801992662d1ebba936",
+    "base": "d39af6e34c3d424f39ae68a21fb0ea6a4ebd9400",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "29a39174960f49638fa2947c357f4b0d",
+      "tokens": 1483,
+      "seconds": 6.831691667,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 286,
+      "budget": {
+        "edits": 9,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "b122617d7e2a449a827e5d10d4d5325d",
+      "tokens": 1406,
+      "seconds": 5.899558667,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 209,
+      "budget": {
+        "edits": 9,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "pydash",
+    "fix": "ff279e0b1b76d9ed499ed5d61625cd2ea54c82cc",
+    "base": "4ca0926017091e0025a96f0c633ef07a65039825",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "b82aca5b09b84e84b40a95242dee1022",
+      "tokens": 8594,
+      "seconds": 17.109427791,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 458,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8733,
+        "outputTokens": 10781
+      },
+      "protocol": "blocks-v1",
+      "rejected": "Ambiguous initial indentation."
+    },
+    "memory": {
+      "dispatch": "cc69633e974b4fd583c7969554c0a00c",
+      "tokens": 8361,
+      "seconds": 7.563808584,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 225,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8733,
+        "outputTokens": 10781
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "pydash",
+    "fix": "4bd2bcf620359d88b3ce3ac8ac0560d8cb21f5c8",
+    "base": "2e00f9b2ff100dd40740a724b6b868efa77ca848",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "5323bba7adb8433b8134258e46a47103",
+      "tokens": 4373,
+      "seconds": 4.713575625,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 145,
+      "budget": {
+        "edits": 32,
+        "text": 3118,
+        "payloadBytes": 6236,
+        "outputTokens": 8284
+      },
+      "protocol": "blocks-v1",
+      "unscored": "Preflight failed: smoke"
+    },
+    "memory": {
+      "dispatch": "1313bd9fd7d14b2ea338a1c3dce0f63b",
+      "tokens": 4378,
+      "seconds": 5.9575745,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 150,
+      "budget": {
+        "edits": 32,
+        "text": 3118,
+        "payloadBytes": 6236,
+        "outputTokens": 8284
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "w3lib",
+    "fix": "9be59e35a244aedde8b1d6d742e42c1cdf56fb15",
+    "base": "1dc698b15779e8ae9d5781ed56d8f25dd8e17fb1",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "9d1d73347f7c441b8a3dce20ece61cc4",
+      "tokens": 4722,
+      "seconds": 3.824721084,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 92,
+      "budget": {
+        "edits": 32,
+        "text": 3341,
+        "payloadBytes": 6683,
+        "outputTokens": 8731
+      },
+      "protocol": "blocks-v1",
+      "rejected": "Ambiguous initial indentation."
+    },
+    "memory": {
+      "dispatch": "ee5eb776e54b4b84b02ab070ae83d714",
+      "tokens": 4698,
+      "seconds": 5.137303666,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 68,
+      "budget": {
+        "edits": 32,
+        "text": 3341,
+        "payloadBytes": 6683,
+        "outputTokens": 8731
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "pydash",
+    "fix": "3c7cfd84abed66fb95b5803bed1a91776310bfbd",
+    "base": "168517cd60d4276f1aa067a49d828e7b9cef1163",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "db0ba437657c41a0911106cdbc102972",
+      "tokens": 1152,
+      "seconds": 4.030637917,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 85,
+      "budget": {
+        "edits": 5,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "afdbef2449084fb5be5fd27a21448dfd",
+      "tokens": 1124,
+      "seconds": 8.792426084,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 57,
+      "budget": {
+        "edits": 5,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "blocks-v1",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "pydash",
+    "fix": "8d535c53825f8c42bcb457fd39c5f3b89e130122",
+    "base": "3997f39b8c6d9672a0ede4a554734b3a55f9892e",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "b2233719ad59422db91ce77c01e89a37",
+      "tokens": 12562,
+      "seconds": 91.155980334,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 8335,
+      "budget": {
+        "edits": 32,
+        "text": 3143,
+        "payloadBytes": 6287,
+        "outputTokens": 8335
+      },
+      "protocol": "blocks-v1",
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "5d7c13d4e23c439fa42ea7274c40057a",
+      "tokens": 5972,
+      "seconds": 40.822697833,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 1745,
+      "budget": {
+        "edits": 32,
+        "text": 3143,
+        "payloadBytes": 6287,
+        "outputTokens": 8335
+      },
+      "protocol": "blocks-v1",
+      "rejected": "Overlapping or non-contiguous edits."
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "pydash",
+    "fix": "96a6652630f92431cfbe024771b1b9a635b0c4c3",
+    "base": "fe7a24f3391b23bed42efae91b2b931527b8758f",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "pydash",
+    "fix": "05548fb5f5d1bf09e6aa9c07db6c947b477a923b",
+    "base": "00bd926170e4e7f7cd91eec38f3af796202418f1",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "pydash",
+    "fix": "1b76ec59428c3a86dd0991190d0beb3c349d8bc2",
+    "base": "30fed1f1950d7364304d38b550bc46436bec5cc5",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "pydash",
+    "fix": "fe3c89888d5f4c4b1ea3f777400902bff569c2d5",
+    "base": "0659f5afe623b5ed6b4ea0cc33b834af454b44f3",
+    "inputs": 4
+  }
+]
