@@ -14,7 +14,12 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
-if(args is ["repository-ready",var readinessManifest,var approvedDigest,var countText])
+if(args is ["convention-probe",var fixtureFile,var fixturePin,var fixtureRoot])
+{
+    await ConventionProbe.Run(fixtureFile,fixturePin,fixtureRoot);
+    return;
+}
+if(args is ["repository-ready" or "repository-preview",var readinessManifest,var approvedDigest,var countText])
 {
     var manifestBytes=await File.ReadAllBytesAsync(readinessManifest);
     var readiness=new RepositoryRepair(manifestBytes,approvedDigest.ToUpperInvariant());
@@ -26,7 +31,9 @@ if(args is ["repository-ready",var readinessManifest,var approvedDigest,var coun
     {
         foreach(var taskToCheck in tasksForReadiness.Take(countToCheck))
         {
-            var selected=await readiness.InspectReadinessAsync(taskToCheck.Id,scratchForReadiness.FullName);
+            var (selected,advice)=await readiness.PreviewExperienceAsync(taskToCheck.Id,scratchForReadiness.FullName);
+            if(args[0]=="repository-preview")
+                Console.WriteLine(JsonSerializer.Serialize(new {taskToCheck.Id,selected,advice}));
             Console.WriteLine($"retrieval {taskToCheck.Id} {JsonSerializer.Serialize(selected)}");
             Console.WriteLine($"{taskToCheck.Id} ready");
         }

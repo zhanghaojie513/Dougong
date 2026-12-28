@@ -9,7 +9,10 @@ using Microsoft.Extensions.AI;
 namespace Dougong.Evolution;
 
 /// <summary>Local, host-approved historical source change with witnessed failing and passing checks.</summary>
-public sealed record RepositoryLesson(string Commit,string Summary,string Change,bool[] Before,bool[] After);
+public sealed record RepositoryLesson(string Commit,string Summary,string Change,bool[] Before,bool[] After)
+{
+    public string? ConventionScope {get;init;}
+}
 public sealed record RepositoryRepairTask(string Id,string Problem,Dictionary<string,string[]> Locations,
     SdkPatchValidationPlan Plan)
 {
@@ -20,6 +23,8 @@ public sealed record RepositoryRepairTask(string Id,string Problem,Dictionary<st
     /// <summary>Only the first nonempty line is an edit at these host-selected sites.
     /// The complete model response remains in the evidence directory.</summary>
     public string[] SingleLineAnchors { get; init; } = [];
+    /// <summary>Opt into a host-pinned project convention. Scoped evidence is excluded from global retrieval.</summary>
+    public string? ConventionScope {get;init;}
     public bool SymptomOnly { get; init; }
     public bool Upstream { get; init; }
     public bool Discover { get; init; }
@@ -41,8 +46,11 @@ public sealed class RepositoryRepair
     private readonly RepositoryRepairBatch batch;
     public string Digest {get;}
     public bool UsesSymptomSearch(string id)=>batch.Tasks.Single(t=>t.Id==id).SymptomOnly;
-    public RepositoryRepair(ReadOnlySpan<byte> manifest,string approvedSha256)
+    private readonly bool strategyEnabled;
+    public RepositoryRepair(ReadOnlySpan<byte> manifest,string approvedSha256):this(manifest,approvedSha256,true){}
+    public RepositoryRepair(ReadOnlySpan<byte> manifest,string approvedSha256,bool strategyEnabled)
     {
+        this.strategyEnabled=strategyEnabled;
         Digest=Convert.ToHexString(SHA256.HashData(manifest));
         if(manifest.Length is 0 or >4194304 || approvedSha256!=Digest)throw new InvalidDataException("Repository manifest drift.");
         batch=JsonSerializer.Deserialize<RepositoryRepairBatch>(manifest,new JsonSerializerOptions{AllowDuplicateProperties=false,
@@ -50,6 +58,11 @@ public sealed class RepositoryRepair
         if(batch.Tasks is not {Length:>=1 and <=128} || batch.Experience is not {Length:>=1 and <=64})
             throw new InvalidDataException("Invalid cohort.");
         batch.Semantics?.Validate(batch.Tasks.Select(t=>t.Problem).Concat(batch.Experience.Select(h=>h.Summary)));
+        if(batch.Experience.Select(h=>h.ConventionScope).Concat(batch.Tasks.Select(t=>t.ConventionScope))
+            .Any(s=>s!=null && !Regex.IsMatch(s,@"\A[a-z][a-z0-9.-]{0,63}\z")) ||
+            batch.Tasks.Any(t=>!t.SymptomOnly && t.ConventionScope!=null) ||
+            batch.Experience.Any(h=>h.ConventionScope!=null) && batch.Tasks.Any(t=>!t.SymptomOnly))
+            throw new InvalidDataException("Invalid convention scope.");
         var keys=new HashSet<string>();
         foreach(var row in batch.Experience)
         {
@@ -148,7 +161,7 @@ public sealed class RepositoryRepair
         var source=await validator.CaptureSourceAsync(task.Plan.Repository,task.Plan.BaseCommit,task.Plan.AllowedFiles,ct);
         var shown=source.Files.ToDictionary(f=>f.Key,f=>Locate(f.Value.Split('\n'),task.Locations[f.Key]));
         var patch=Apply(source,shown,ranges);
-        if(preflight) patch=Apply(source,shown,RepositoryPreflight.Prepare(source.Files,shown,ranges,reuse?batch.Experience:[]));
+        if(preflight) patch=Apply(source,shown,RepositoryPreflight.Prepare(source.Files,shown,ranges,reuse?HistoryFor(task):[]));
         return await validator.ValidateAsync(task.Plan,patch,ct);
     }
 
@@ -173,7 +186,7 @@ public sealed class RepositoryRepair
         _=Apply(source,shown,aligned);
         if(binding)aligned=RepositoryBinding.Reconcile(source.Files,shown,aligned,task.Problem);
         if(scoped)aligned=RepositoryScope.Prepare(source,task,shown,aligned);
-        var prepared=RepositoryPreflight.Prepare(source.Files,shown,aligned,batch.Experience);
+        var prepared=RepositoryPreflight.Prepare(source.Files,shown,aligned,HistoryFor(task));
         return await validator.ValidateAsync(task.Plan,Apply(source,shown,prepared),ct);
     }
 
@@ -201,7 +214,12 @@ public sealed class RepositoryRepair
 
     /// <summary>Return the selected evidence only after verifying both independent wire projections.</summary>
     public async Task<string[]> InspectReadinessAsync(string id,string scratch,CancellationToken ct=default)
+        =>(await PreviewExperienceAsync(id,scratch,ct)).Evidence;
+
+    /// <summary>Inspect the exact advisory suffix without dispatching a model or applying an edit.</summary>
+    public async Task<(string[] Evidence,string Advice)> PreviewExperienceAsync(string id,string scratch,CancellationToken ct=default)
     {
+        string advice="";
         string[] selected=[];
         string[]? original=null;
         var task=batch.Tasks.Single(t=>t.Id==id);
@@ -213,8 +231,8 @@ public sealed class RepositoryRepair
         RepositoryOutputBudget? baseline=null;
         foreach(var reuse in new[]{false,true})
         {
-            var view=new RepositoryUpstream(sites,source.Files,task.Problem,reuse?batch.Experience:[],true,
-                reuse?batch.Semantics:null,edges);
+            var view=new RepositoryUpstream(sites,source.Files,task.Problem,reuse?HistoryFor(task):[],true,
+                reuse?batch.Semantics:null,edges,task.ConventionScope,strategyEnabled);
             baseline??=view.Budget;
             if(baseline!=view.Budget)throw new InvalidDataException("Unequal paired budgets.");
             // Exercise the actual wire schema and expansion locally. No patch or validation is dispatched.
@@ -226,7 +244,7 @@ public sealed class RepositoryRepair
             if(!keys.SequenceEqual(allowed) || original!=null && !original.SequenceEqual(keys))
                 throw new InvalidDataException("Edit unit projection mismatch.");
             original=keys;
-            if(reuse)selected=view.Evidence;
+            if(reuse){selected=view.Evidence;advice=view.Reminder;}
             else if(view.Evidence.Length!=0)throw new InvalidDataException("Cold arm received experience.");
             var row=Regex.Match(rendered,@"(?m)^([0-9A-F]{8})\|[ \t]*(\w+)");
             if(!row.Success)throw new InvalidDataException("No probe anchor.");
@@ -238,8 +256,11 @@ public sealed class RepositoryRepair
             if(ToolSchemaValidator.Validate(blocks.Schema,stale)==null)
                 throw new InvalidDataException("Schema accepted an unknown target.");
         }
-        return selected;
+        return (selected,advice);
     }
+
+    private RepositoryLesson[] HistoryFor(RepositoryRepairTask task)=>
+        batch.Experience.Where(h=>h.ConventionScope==task.ConventionScope).ToArray();
 
     public async Task<RepositoryRepairRun> RunAsync(string id,bool reuse,string root,IChatClient model,
         Func<UsageDetails,HarnessResourceUsage> meter,CancellationToken ct=default,bool normalize=false,bool binding=false,bool scoped=false,
@@ -286,7 +307,7 @@ public sealed class RepositoryRepair
         if(t.Discover)
         {
             if(!coordinated)throw new InvalidDataException("Discovery requires independent first submissions.");
-            discovery=new(await SdkPatchValidator.DeclarationIndex(t.Plan.Repository,t.Plan.BaseCommit,token),t.Problem,reuse?batch.Experience:[]);
+            discovery=new(await SdkPatchValidator.DeclarationIndex(t.Plan.Repository,t.Plan.BaseCommit,token),t.Problem,reuse?HistoryFor(t):[]);
             t=t with {Plan=t.Plan with {AllowedFiles=discovery.Sites.Select(s=>s.Path).Distinct().ToArray()}};
             await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),discovery.Sites,token);
             await HarnessFiles.Publish(Path.Combine(dir,"constraint.json"),new {discovery.BoundLimit},token);
@@ -297,8 +318,8 @@ public sealed class RepositoryRepair
             : await validator.CaptureSourceAsync(t.Plan.Repository,t.Plan.BaseCommit,t.Plan.AllowedFiles,token);
         var shown=new Dictionary<string,HashSet<int>>();
         stage="projection";
-        var history=reuse?batch.Experience:[];
-        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges);
+        var history=reuse?HistoryFor(t):[];
+        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges,t.ConventionScope,strategyEnabled);
         if(t.SymptomOnly)await HarnessFiles.Publish(Path.Combine(dir,"retrieval.json"),new {edges,model=reuse?batch.Semantics?.Model:null,matches=upstream!.Matches,decisions=upstream.Decisions,selected=upstream.Evidence},token);
         if(upstream!=null)shown=upstream.Shown;
         else foreach (var (path,code) in source.Files)
@@ -437,6 +458,18 @@ public sealed class RepositoryRepair
             await HarnessFiles.Publish(Path.Combine(dir,$"intent-{attempt}.json"),
                 new {id,reuse,digest=Digest,attempt,dispatch},token);
             currentAttempt=attempt;
+            if(compiler!=null)
+            {
+                var full=messages[1].Text!;
+                var advice=upstream!.Reminder;
+                if(!full.EndsWith(advice,StringComparison.Ordinal))throw new InvalidDataException("Advice projection mismatch.");
+                await HarnessFiles.Publish(Path.Combine(dir,$"exposure-{attempt}.json"),new {
+                    dispatch,lessons,mode=!reuse?"cold":strategyEnabled?"strategy":"summary",
+                    system=RepositorySemanticIndex.Key(messages[0].Text!),schema=RepositorySemanticIndex.Key(schema.GetRawText()),
+                    source=RepositorySemanticIndex.Key(full[..(full.Length-advice.Length)]),prompt=RepositorySemanticIndex.Key(full),
+                    advice,suggestion=strategyEnabled?upstream.Suggestion:null
+                },token);
+            }
             currentDispatch=dispatch;
             stage="model";
             var began=clock.Elapsed;
@@ -497,6 +530,11 @@ public sealed class RepositoryRepair
                 if(normalize && !boundary && !flow)edits=edits.Select(e=>RepositorySubmission.Align(e,source.Files[e.Path],shown[e.Path],t.Problem)).ToArray();
                 edits=[..projection.Edits,..edits];
                 patch=Apply(source,shown,edits,t.SymptomOnly);
+                if(compiler!=null)
+                    await HarnessFiles.Publish(Path.Combine(dir,$"application-{attempt}.json"),new {
+                        dispatch,exactStrategyEdit=strategyEnabled && upstream!.Suggestion is {} proposal &&
+                            edits.Contains(proposal.Expected),edits
+                    },token);
                 if(binding)edits=RepositoryBinding.Reconcile(source.Files,shown,edits,t.Problem);
                 if(scoped)
                 {

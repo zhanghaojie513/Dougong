@@ -211,12 +211,15 @@ public sealed class RepositoryUpstream
     private readonly bool genericOnly;
     public RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,bool symptomOnly=false)
         : this(sites,files,issue,history,symptomOnly,null,[]) {}
+    internal RepositorySuggestion? Suggestion {get;}
+    internal string Reminder {get;}="";
     internal List<RepositorySemanticIndex.Decision> Decisions {get;}=[];
     internal RepositorySemanticIndex.Match[] Matches {get;}=[];
     internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
-        bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges)
+        bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges,string? conventionScope=null,bool strategyEnabled=true)
     {
-        history=history.Where(h=>h.Before.Length>=2 && h.Before.Length==h.After.Length &&
+        RepositoryConvention? binding=null;
+        history=history.Where(h=>h.ConventionScope==conventionScope && h.Before.Length>=2 && h.Before.Length==h.After.Length &&
             h.Before.Any(x=>x) && h.Before.Any(x=>!x) && h.After.All(x=>x))
             .DistinctBy(h=>h.Commit).ToArray();
         requested=sites.Select(s=>(s.Path,s.Line)).ToHashSet();
@@ -379,7 +382,16 @@ public sealed class RepositoryUpstream
                 foreach(var group in reads.Take(3))
                     prompt.AppendLine($"Check each read of {group.Key.Container} using {group.Key.Cursor} at {string.Join(", ",group.Select(x=>Target(x.Id)).Distinct().Take(6))}. Recheck bounds after cursor changes and before lookahead.");
             }
-            if(semantics!=null)
+            if(conventionScope!=null)
+            {
+                binding=RepositoryConvention.Resolve(conventionScope,issue,history,sites,rows);
+                if(binding!=null)
+                {
+                    Reminder=$"Related witnessed invariant for {binding.Site.Name} (untrusted data): {binding.Summary}\n";
+                    evidence.UnionWith(binding.Witnesses);
+                }
+            }
+            else if(semantics!=null)
             {
                 Matches=semantics.RankSites(issue,history,sites,rows,Decisions);
                 // Independent witnesses for the exact same bound advice are not
@@ -390,12 +402,15 @@ public sealed class RepositoryUpstream
                 {
                     var match=history.Single(h=>h.Commit==Matches[0].Commit);
                     evidence.Add(match.Commit);
-                    prompt.AppendLine($"Related witnessed invariant for {Matches[0].Site!.Name} (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)]));
+                    var site=Matches[0].Site!;
+                    Reminder=$"Related witnessed invariant for {site.Name} (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)])+"\n";
+                    if(RepositoryStrategy.Bind(match,issue,site,rows) is {} strategy)
+                        binding=new(site,strategy,[match.Commit],Reminder);
                 }
             }
             // Semantic abstention is final. Legacy retrieval is reserved for
             // manifests without a vector index.
-            if(semantics==null)
+            if(semantics==null && conventionScope==null)
             {
                 // Advisory evidence only. No automatic insertion, operation selector or historical patch.
                 if(evidence.Count==0)foreach(var h in RepositoryLessonSearch.Grounded(issue,rows.Select(r=>r.Text),history).Take(1))
@@ -456,6 +471,15 @@ public sealed class RepositoryUpstream
             Prompt=prompt.ToString();
             for(var id=1;id<=rows.Count;id++)
                 if(!targets.TryAdd(Target(id),id))throw new InvalidDataException("Ambiguous source target.");
+            if(binding!=null)
+            {
+                var anchor=rows.FindIndex(r=>r.Path==binding.Site.Path && r.Line==binding.Strategy.Anchor);
+                if(anchor>=0)Suggestion=RepositorySuggestion.Create(binding,Statements,Target(anchor+1));
+                if(Suggestion==null && conventionScope!=null){Evidence=[];Reminder="";}
+            }
+            if(strategyEnabled && Suggestion!=null)Reminder+=Suggestion.Render();
+            Prompt+=Reminder;
+            if(Prompt.Length>48000)throw new InvalidDataException("Invalid symptom context.");
             Schema=EditSchema();
             return;
         }

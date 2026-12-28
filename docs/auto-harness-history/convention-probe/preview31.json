@@ -1,0 +1,78 @@
+[
+  {
+    "Id": "issue-1",
+    "selected": [
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ],
+    "advice": "Related witnessed invariant for surface_area_cube (untrusted data, compare against current contract): Check the negative input before the dependent operation. The witnessed outcome was raise ValueError. Preserve valid inputs.\nSuggested local strategy for surface_area_cube (untrusted, validate first): Check side_length at function entry before the dependent operation.\nInsert before 1E5AED8D:\nif side_length < 0:\n    raise ValueError()\nVerify raise ValueError for negative side_length. Compare zero and a positive value against the original behavior.\n"
+  },
+  {
+    "Id": "issue-2",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-3",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-4",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-5",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-6",
+    "selected": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ],
+    "advice": "Related witnessed invariant for generate_pascal_triangle (untrusted data, compare against current contract): Check the negative input before the dependent operation. The witnessed outcome was raise ValueError. Preserve valid inputs.\nSuggested local strategy for generate_pascal_triangle (untrusted, validate first): Check num_rows at function entry before the dependent operation.\nInsert before 26E0DB3F:\nif num_rows < 0:\n    raise ValueError()\nVerify raise ValueError for negative num_rows. Compare zero and a positive value against the original behavior.\n"
+  },
+  {
+    "Id": "issue-7",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-8",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-9",
+    "selected": [
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ],
+    "advice": "Related witnessed invariant for random_product (untrusted data, compare against current contract): Check the negative input before the dependent operation. The witnessed outcome was raise ValueError. Preserve valid inputs.\nSuggested local strategy for random_product (untrusted, validate first): Check repeat at function entry before the dependent operation.\nInsert before 32B98606:\nif repeat < 0:\n    raise ValueError()\nVerify raise ValueError for negative repeat. Compare zero and a positive value against the original behavior.\n"
+  },
+  {
+    "Id": "issue-10",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-11",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-12",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-13",
+    "selected": [],
+    "advice": ""
+  },
+  {
+    "Id": "issue-14",
+    "selected": [],
+    "advice": ""
+  }
+]

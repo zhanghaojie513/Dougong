@@ -10,6 +10,7 @@ internal sealed class RepositoryStatementCompiler
 {
     private readonly RepositoryBlockCompiler blocks;
     private readonly RepositoryEditUnits partition;
+    internal string? UnitFor(string firstId)=>partition.Slices.FirstOrDefault(k=>k.Value.First==firstId).Key;
     internal string Render(string prompt)=>partition.Render(prompt);
     private readonly RepositoryOutputBudget budget;
     private readonly Dictionary<string,string> units;
