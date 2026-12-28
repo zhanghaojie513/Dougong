@@ -125,7 +125,7 @@ def main(number, action):
                DOUGONG_PROVIDER_KEY=cfg['apiKey'], DOUGONG_CHAT_QUALITY='1', DOUGONG_REPOSITORY_BATCH=str(batch),
                DOUGONG_REPOSITORY_SHA256=pin, DOUGONG_HARNESS_CAPTURE='1')
     (home/'wall').mkdir(exist_ok=True)
-    with (home/'scheduler.lock').open('a') as lock:
+    with (base/(home.name+'.scheduler.lock')).open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for n in range(1,11):
             for reuse in ([False,True] if n%2 else [True,False]):

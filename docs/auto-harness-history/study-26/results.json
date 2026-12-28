@@ -1,0 +1,311 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "toolz",
+    "fix": "680b418fe26f8e7d235c6a4106396baca100f8f2",
+    "base": "330f8279adf531b4b509c033441615ea547bf164",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "53fb23f2bf3f429380788c0cb009e65d",
+      "tokens": 1342,
+      "seconds": 5.319366458,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "458e49a022ae4cf5b213a1f75465bbac",
+      "tokens": 1334,
+      "seconds": 8.598954084,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "stdnum",
+    "fix": "7714db78b7e3b3d1f733dec455078bbd62a7cbb8",
+    "base": "6afa8757386fa4c4c8e0d369679c7e4b771458c6",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "7609bb1a984241c8968b7afd5b3ace02",
+      "tokens": 2279,
+      "seconds": 7.624014917,
+      "lessons": [],
+      "located": false,
+      "unscored": "Preflight failed: syntax"
+    },
+    "memory": {
+      "dispatch": "3aa4c6cd0ff04172aa4f3fe3ce0b325c",
+      "tokens": 1930,
+      "seconds": 7.130874542,
+      "lessons": [],
+      "located": false,
+      "unscored": "Preflight failed: syntax"
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "humanize",
+    "fix": "e5a3976c5a053ae681ec388308d95065e4e35498",
+    "base": "5cb0323fa93ea9b70da385f521da8df70861963a",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "4c9b957290dd47ba957df21b60154fd4",
+      "tokens": 10948,
+      "seconds": 125.664104875,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "fa7151b5cc174789a1b2ffb6d214ff00",
+      "tokens": 10948,
+      "seconds": 73.774276916,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "toolz",
+    "fix": "c696ac6f3c2962b370fe8dda78c64cf2564e1457",
+    "base": "adc70fd6231e895df47d080084ff234f65050e0b",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "0a2a19f1610248ea833ac0756832b7c6",
+      "tokens": 1664,
+      "seconds": 8.268225333,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "4d7db09a247646fc9b0f2ca16cd8a55e",
+      "tokens": 1656,
+      "seconds": 3.748613125,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "humanize",
+    "fix": "818c9b3f1654a8f488c0c6fb828b45fdca0fade6",
+    "base": "d113aeff10206c40b95d9ede08c2e1ac2cf75698",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "8d005844573e4dff99a64a6b1c1d4432",
+      "tokens": 1742,
+      "seconds": 8.216377916,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "0a964a2759e2413c800ce744dd526b9c",
+      "tokens": 2985,
+      "seconds": 21.269797791,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "stdnum",
+    "fix": "0922f3c19bd7b73a91db5de3279969f24b2f6ca4",
+    "base": "b708920a5069e5263d5ba2d10b197435d9f4bb55",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "3d6cd79be9254cee98c5e6dcaad602a9",
+      "tokens": 2449,
+      "seconds": 6.000349292,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ee0e941c7388462591f4808b0d541fe7",
+      "tokens": 2448,
+      "seconds": 4.318419209,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "humanize",
+    "fix": "77112a4cf39d57e233848f15cc0520776744d087",
+    "base": "a1574be55c878f42c2795c3944b97ab8e0248299",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "8f68b3a9fe0541bab99a9e2f90f727d1",
+      "tokens": 9440,
+      "seconds": 125.402568916,
+      "lessons": [],
+      "located": true,
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "55ecc305e04c4937be25a1441b79bf3a",
+      "tokens": 2277,
+      "seconds": 22.742503125,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: smoke"
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "stdnum",
+    "fix": "1e412ee066afaa0861b4885604aa6106a3c4c879",
+    "base": "2535bbf01258e92f7c33aa8b01c880237114cd33",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "b94884b50b29439b8a6d21dcf5ca3d92",
+      "tokens": 10101,
+      "seconds": 83.839420541,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "6ed5073f1bba4fb2bda7aa8f5c22e3fd",
+      "tokens": 10101,
+      "seconds": 83.728462583,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "humanize",
+    "fix": "318888db38ac12e5aaf3144546a11b8ebe60555d",
+    "base": "d16e6352c9785c5ab86de0133222bd22e89b0db2",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "ab6536be8e8b4ab98c78e2d62e7c242a",
+      "tokens": 5072,
+      "seconds": 4.262812791,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "b36a6447868b43b59d0c335395b8665c",
+      "tokens": 5134,
+      "seconds": 9.47509475,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "humanize",
+    "fix": "8705e2967ee610a36143e2379bf091d75a1ed9b7",
+    "base": "4569090681adf0bacdb2dbfbec2a79bd76c5cde5",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "a58856f56466404689d08d487d420a46",
+      "tokens": 3012,
+      "seconds": 11.924240583,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "75637e99c8064e44bd45bf9765c584ff",
+      "tokens": 3252,
+      "seconds": 16.279720958,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax"
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "stdnum",
+    "fix": "60533cd179e98e68ea1e337d8c3dabcf1be77717",
+    "base": "74c4c7187e712d80e84592584fda1d0f6cdc65f1",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "humanize",
+    "fix": "33119c0a88a2cd1b204e660c1d2b09c5a5b8791e",
+    "base": "f8a74b4c1342a3987d3aaa409111bcd9f3a740f7",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "stdnum",
+    "fix": "c74e3220e96b152d6f54d21e3c0b07a7977b9e36",
+    "base": "5082af48c037e51d51c1d920a1a8d1f0bbf7becb",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "humanize",
+    "fix": "b239865493e2676f3961af43a1085c29aa5428b1",
+    "base": "79c240da722c49a4fb8d7a3e0cd6d2b4f53e87a8",
+    "inputs": 4
+  }
+]

@@ -75,3 +75,28 @@ class ArchiveTests(TestCase):
         z[folder+'intent-1.json']['dispatch'] = 'different'
         with self.assertRaises(ValueError):
             verify()
+
+
+class LockTests(TestCase):
+    def test_scheduler_lock_stays_outside_snapshot(self):
+        from run_paired import main, sha
+        from contextlib import chdir
+        with TemporaryDirectory() as directory, chdir(directory):
+            base = Path('artifacts/upstream').resolve()
+            study = base/'study-1'
+            study.mkdir(parents=True)
+            (base/'hostpath1').write_text(str(base))
+            source = base/'host/src/DougongDesktop.Framework/ChatEvolution.cs'
+            source.parent.mkdir(parents=True)
+            source.touch()
+            for name in ('batch','training','reference'):
+                (study/(name+'.json')).write_text('{}')
+            cfg = base/'.dougong-desktop/provider-config.json'
+            cfg.parent.mkdir()
+            cfg.write_text(json.dumps(dict(model='glm-5.3-flash',protocol='anthropic',baseUrl='',apiKey='')))
+            with patch('run_paired.verify'), patch('run_paired.Path.home',return_value=base), patch('run_paired.attempt') as execute:
+                main(1,'seal')
+                main(1,sha(study/'seal.json'))
+                self.assertEqual(execute.call_count,20)
+                self.assertTrue((base/'study-1.scheduler.lock').exists())
+                self.assertFalse((study/'scheduler.lock').exists())
