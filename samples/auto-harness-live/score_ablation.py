@@ -69,6 +69,11 @@ def collect(folder, batch, key, arm, witnesses, seen, evidence):
     require(req['dispatch']==uid and req['id']==key and req['firstOnly'] and req['coordinated']
             and req['reuse']==reuse and req['lessons']==lessons and req['protocol']=='units-v3',f)
     row.update(tokens=req['usage']['tokens'],budget=req['budget'])
+    row['strategyOperation']=any(isinstance(call,dict) and isinstance(call.get('edits'),list)
+        and any(isinstance(edit,dict) and edit.get('op')=='apply_strategy' for edit in call['edits'])
+        for call in req['edits'])
+    if (f/'boundary.json').exists():
+        row['boundary']=read(f/'boundary.json')['mode']
     if 'failure' in row:
         return row
     app=read(f/'application-1.json')

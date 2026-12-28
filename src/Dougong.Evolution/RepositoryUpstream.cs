@@ -211,6 +211,8 @@ public sealed class RepositoryUpstream
     private readonly bool genericOnly;
     public RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,bool symptomOnly=false)
         : this(sites,files,issue,history,symptomOnly,null,[]) {}
+    private readonly bool offerStrategy;
+    internal RepositoryTargetPolicy.TargetDecision? TargetDecision {get;}
     internal RepositorySuggestion? Suggestion {get;}
     internal string Reminder {get;}="";
     internal List<RepositorySemanticIndex.Decision> Decisions {get;}=[];
@@ -218,6 +220,8 @@ public sealed class RepositoryUpstream
     internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
         bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges,string? conventionScope=null,bool strategyEnabled=true)
     {
+        offerStrategy=strategyEnabled;
+        if(symptomOnly)TargetDecision=RepositoryTargetPolicy.TrySelect(sites,issue);
         RepositoryConvention? binding=null;
         history=history.Where(h=>h.ConventionScope==conventionScope && h.Before.Length>=2 && h.Before.Length==h.After.Length &&
             h.Before.Any(x=>x) && h.Before.Any(x=>!x) && h.After.All(x=>x))
@@ -385,6 +389,7 @@ public sealed class RepositoryUpstream
             if(conventionScope!=null)
             {
                 binding=RepositoryConvention.Resolve(conventionScope,issue,history,sites,rows);
+                if(binding?.Site!=TargetDecision?.Site)binding=null;
                 if(binding!=null)
                 {
                     Reminder=$"Related witnessed invariant for {binding.Site.Name} (untrusted data): {binding.Summary}\n";
@@ -393,7 +398,7 @@ public sealed class RepositoryUpstream
             }
             else if(semantics!=null)
             {
-                Matches=semantics.RankSites(issue,history,sites,rows,Decisions);
+                Matches=semantics.RankSites(issue,history,sites,rows,Decisions).Where(m=>m.Site==TargetDecision?.Site).ToArray();
                 // Independent witnesses for the exact same bound advice are not
                 // alternatives. Keep all receipts, expose only the strongest witness.
                 var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||
@@ -599,7 +604,7 @@ public sealed class RepositoryUpstream
     // Keep the two arms on the same budget. Only visible source contributes.
     internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
 
-    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget,documentedHeaders);
+    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget,documentedHeaders,offerStrategy?Suggestion:null);
 
     internal RepositoryBlockCompiler Blocks => new(rows,targets,Budget);
 

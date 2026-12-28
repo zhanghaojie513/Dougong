@@ -40,8 +40,9 @@ internal sealed class ConventionProbe : IChatClient
             effect=proposal.Groups[3].Value;
         }
         var lines=new[]{new{depth=0,code=test},new{depth=1,code=effect}};
+        var accept=prompt.Contains("op=apply_strategy",StringComparison.Ordinal);
         var call=new FunctionCallContent("offline","submit_fix",new Dictionary<string,object?>
-            {["edits"]=new[]{new{op="insert",target,lines}}});
+            {["edits"]=new[]{new{op=accept?"apply_strategy":"insert",target,lines=accept?[]:lines}}});
         return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,[call]))
             {Usage=new UsageDetails{OutputTokenCount=1}});
     }

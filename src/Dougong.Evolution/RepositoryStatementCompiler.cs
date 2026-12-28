@@ -8,6 +8,7 @@ namespace Dougong.Evolution;
 /// neighbours belong to the host. The block compiler performs atomic range checks.</summary>
 internal sealed class RepositoryStatementCompiler
 {
+    private readonly RepositorySuggestion? suggestion;
     private readonly RepositoryBlockCompiler blocks;
     private readonly RepositoryEditUnits partition;
     internal string? UnitFor(string firstId)=>partition.Slices.FirstOrDefault(k=>k.Value.First==firstId).Key;
@@ -20,8 +21,9 @@ internal sealed class RepositoryStatementCompiler
     internal JsonElement Schema {get;}
 
     internal RepositoryStatementCompiler(IReadOnlyList<(string Path,int Line,string Text)> rows,
-        Dictionary<string,int> targets,RepositoryOutputBudget limits,IReadOnlySet<int> documentedHeaders)
+        Dictionary<string,int> targets,RepositoryOutputBudget limits,IReadOnlySet<int> documentedHeaders,RepositorySuggestion? suggestion=null)
     {
+        this.suggestion=suggestion;
         blocks=new(rows,targets,limits);
         budget=limits;
         partition=new(rows,targets);
@@ -70,7 +72,7 @@ internal sealed class RepositoryStatementCompiler
             type="object",properties=new {
                 edits=new {type="array",minItems=1,maxItems=limits.Edits,items=new {
                     type="object",properties=new {
-                        op=new {type="string",@enum=new[]{"replace","insert","delete"}},
+                        op=new {type="string",@enum=new[]{"replace","insert","delete",RepositoryStrategyOperation.OpName}},
                         target=new {type="string",@enum=keys,description="One displayed statement ID. Insert goes before it."},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
@@ -122,6 +124,7 @@ internal sealed class RepositoryStatementCompiler
     {
         if(ToolSchemaValidator.Validate(Schema,submission) is {} error)throw new InvalidDataException(error);
         budget.ValidateWire(submission);
+        if(RepositoryStrategyOperation.TryCompile(submission,suggestion) is {} proposed)return proposed;
         var edits=new Dictionary<string,Dictionary<string,string>>(StringComparer.Ordinal);
         var inserts=new Dictionary<string,string>(StringComparer.Ordinal);
         foreach(var edit in submission.GetProperty("edits").EnumerateArray())

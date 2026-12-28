@@ -70,5 +70,5 @@ internal sealed record RepositorySuggestion(string[] Witnesses,RepositoryUpstrea
     }
 
     internal string Render()=> $"Suggested local strategy for {Site.Name} (untrusted, validate first): {Strategy.Advice}\n"+
-        $"Insert before {Target}:\n"+string.Join("\n",Strategy.Lines)+"\n"+Strategy.Verification+"\n";
+        $"Insert before {Target}:\n"+string.Join("\n",Strategy.Lines)+"\n"+Strategy.Verification+$"\nTo accept this suggestion submit only op=apply_strategy, target={Target}, lines=[].\n";
 }

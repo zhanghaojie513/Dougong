@@ -12,6 +12,10 @@ public sealed record SdkPatchValidationPlan(string Repository, string BaseCommit
 {
     /// <summary>Ordered, host-owned syntax and smoke checks. All must pass before candidate grading.</summary>
     public IReadOnlyList<SdkRepositoryCheck> PreflightChecks {get;init;}=[];
+    /// <summary>Optional declaration-level line spans. When set, any diff hunk outside these spans is rejected.</summary>
+    public IReadOnlyList<SdkDeclarationScope> AllowedDeclarations { get; init; } = [];
+    /// <summary>Independent host-owned checks verifying non-target behavior did not regress. Never counted as improvement.</summary>
+    public IReadOnlyList<SdkRepositoryCheck> NonTargetChecks { get; init; } = [];
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(10);
     public bool RequireObservedImprovement { get; init; } = true;
 }
@@ -163,6 +167,19 @@ public sealed class SdkPatchValidator
             }
             return true;
         }
+        async Task<bool> RunNonTargetChecks(string name)
+        {
+            var phase = name + "-nontarget";
+            foreach (var check in plan.NonTargetChecks)
+            {
+                var run = await Command(Path.Combine(directory, name), check.Executable, check.Arguments, check.TimeoutSeconds, ct);
+                var log = Path.Combine(directory, phase + "-" + check.Name + ".json");
+                await HarnessFiles.Publish(log, run, CancellationToken.None);
+                checks.Add(new(check.Name, phase, run.ExitCode, run.TimedOut, log, run.Seconds));
+                if (run.TimedOut || run.ExitCode != 0) return false;
+            }
+            return true;
+        }
         try
         {
             var rootCheck = await Command(plan.Repository, "git", ["rev-parse", "--show-prefix"], 30, ct);
@@ -179,6 +196,7 @@ public sealed class SdkPatchValidator
             if (names.ExitCode != 0 || names.Truncated || tracked.Distinct(StringComparer.OrdinalIgnoreCase).Count() != tracked.Length)
                 return await Finish(SdkPatchValidationOutcome.Incomplete, "Ambiguous or unreadable tracked paths.");
             if (!await RunChecks("baseline")) return await Finish(SdkPatchValidationOutcome.Incomplete, "Baseline did not match predeclared check outcomes; no candidate score.");
+            if (!await RunNonTargetChecks("baseline")) return await Finish(SdkPatchValidationOutcome.Incomplete, "Baseline non-target check failed; no candidate score.");
             if ((await Command(Path.Combine(directory, "baseline"), "git", ["rev-parse", "HEAD"], 30, ct)).Output.Trim() != plan.BaseCommit
                 || (await Command(Path.Combine(directory, "baseline"), "git", ["diff", "--exit-code", "HEAD", "--"], 30, ct)).ExitCode != 0)
                 return await Finish(SdkPatchValidationOutcome.Incomplete, "Baseline checks modified tracked source.");
@@ -208,6 +226,14 @@ public sealed class SdkPatchValidator
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Patch introduces whitespace errors or conflict markers.");
             var expectedDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (expectedDiff.Truncated || string.IsNullOrWhiteSpace(expectedDiff.Output)) return await Finish(SdkPatchValidationOutcome.Rejected, "No reviewable source diff.");
+            if (plan.AllowedDeclarations.Count > 0)
+            {
+                var zeroDiff = await Command(work, "git", ["diff", "--cached", "-U0", "HEAD", "--"], 30, ct);
+                if (zeroDiff.Truncated || zeroDiff.ExitCode != 0)
+                    return await Finish(SdkPatchValidationOutcome.Incomplete, "Could not inspect declaration-level diff.");
+                if (RepositoryEditBoundary.ValidatePatchDiff(zeroDiff.Output, plan.AllowedDeclarations) is { } boundaryError)
+                    return await Finish(SdkPatchValidationOutcome.Rejected, boundaryError);
+            }
             if(plan.PreflightChecks.Count>0)
             {
                 // A preview must never seed the grading clone with generated files or cached results.
@@ -227,6 +253,7 @@ public sealed class SdkPatchValidator
                 }
             }
             if (!await RunChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Candidate check failed/timed out; no patch approved.");
+            if (!await RunNonTargetChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Non-target behavior regression detected; no patch approved.");
             var actualDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (actualDiff.Truncated || actualDiff.Output != expectedDiff.Output
                 || (await Command(work, "git", ["rev-parse", "HEAD"], 30, ct)).Output.Trim() != plan.BaseCommit
@@ -279,11 +306,33 @@ public sealed class SdkPatchValidator
         if(plan.PreflightChecks is not {Count:<=16} || plan.PreflightChecks.Any(c=>c==null ||
             !Path.IsPathFullyQualified(c.Executable) || c.BaselineExpectedExitCode!=0))
             throw new ArgumentException("Require bounded, absolute host preflight commands.");
-        var checks = plan.Checks.Concat(plan.PreflightChecks).Select(c => c with { Arguments = Array.AsReadOnly(c.Arguments.ToArray()) }).ToArray();
+        if (plan.NonTargetChecks is not { Count: <= 16 } || plan.NonTargetChecks.Any(c => c == null ||
+            !Path.IsPathFullyQualified(c.Executable) || c.BaselineExpectedExitCode != 0 || c.CandidateExpectedExitCode != 0))
+            throw new ArgumentException("Require bounded, absolute host non-target regression commands.");
+        if (plan.AllowedDeclarations is not { Count: <= 64 })
+            throw new ArgumentException("Require bounded declaration boundaries.");
+        var declarations = plan.AllowedDeclarations.Select(d =>
+        {
+            if (d is null || string.IsNullOrWhiteSpace(d.Name) || d.Name.Length > 128 || d.StartLine < 1 || d.EndLine < d.StartLine)
+                throw new ArgumentException("Invalid declaration boundary scope.");
+            SdkPatchRules.Path(d.Path);
+            return d;
+        }).ToArray();
+        var checks = plan.Checks.Concat(plan.PreflightChecks).Concat(plan.NonTargetChecks).Select(c => c with { Arguments = Array.AsReadOnly(c.Arguments.ToArray()) }).ToArray();
         if (checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != checks.Length || checks.Any(c => c is null || !Regex.IsMatch(c.Name, "\\A[a-z0-9-]{1,64}\\z")
             || string.IsNullOrWhiteSpace(c.Executable) || c.Executable.Length > 1024 || c.Arguments.Count > 64 || c.Arguments.Any(a => a is null || a.Length > 4096)
             || c.TimeoutSeconds is < 1 or > 120 || c.BaselineExpectedExitCode is < 0 or > 255 || c.CandidateExpectedExitCode != 0)) throw new ArgumentException("Checks must be bounded host-owned commands; candidate checks must pass.");
-        return plan with { Repository = Path.GetFullPath(plan.Repository), BaseCommit = plan.BaseCommit.ToLowerInvariant(), AllowedFiles = Array.AsReadOnly(plan.AllowedFiles.ToArray()), Checks = Array.AsReadOnly(checks[..plan.Checks.Count]), PreflightChecks = Array.AsReadOnly(checks[plan.Checks.Count..]) };
+        var preflightEnd = plan.Checks.Count + plan.PreflightChecks.Count;
+        return plan with
+        {
+            Repository = Path.GetFullPath(plan.Repository),
+            BaseCommit = plan.BaseCommit.ToLowerInvariant(),
+            AllowedFiles = Array.AsReadOnly(plan.AllowedFiles.ToArray()),
+            Checks = Array.AsReadOnly(checks[..plan.Checks.Count]),
+            PreflightChecks = Array.AsReadOnly(checks[plan.Checks.Count..preflightEnd]),
+            NonTargetChecks = Array.AsReadOnly(checks[preflightEnd..]),
+            AllowedDeclarations = Array.AsReadOnly(declarations)
+        };
     }
     private static void ValidatePatchText(string patch)
     {

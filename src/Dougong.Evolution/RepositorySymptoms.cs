@@ -44,6 +44,9 @@ public static class RepositorySymptoms
         var compounds=Regex.Matches(issue,@"\b[a-zA-Z]+(?:-[a-zA-Z]+)+\b")
             .Select(m=>m.Value.Replace("-","")).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var hashRisk=Regex.IsMatch(issue,@"(?i)\bunhashable\b");
+        // Keep short words inside multi-word identifiers even when they are
+        // stopwords on their own. Recognize both joined and separated spellings.
+        var phrases=RepositoryTargetPolicy.Phrases(issue);
         var results=new List<Hit>();
         foreach(var d in index.Documents)
         {
@@ -80,6 +83,9 @@ public static class RepositorySymptoms
             if(name>0 && context>0)context*=1.25;
             if(d.Site.Name.StartsWith('_'))name*=.85;
             var anchor=literals.Any(s=>d.Text.Contains(s,StringComparison.Ordinal))?500:0;
+            if(phrases.Contains(d.Site.Name.Replace("_","")) &&
+               (!d.Name.Overlaps(terms) || d.Site.Name.Split('_').Any(w=>w.Length is 1 or 2)))
+                anchor+=100;
             if(compounds.Contains(d.Site.Name.Replace("_","")))anchor+=200;
             if(hashRisk && coverage>=2 && Regex.IsMatch(d.Text,@"\b(set|frozenset|hash|dict\.fromkeys)\("))anchor+=150;
             if(name+context+operation+anchor<=0)continue;
