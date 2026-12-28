@@ -1,0 +1,296 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "humanize",
+    "fix": "0a06a3d4a12113cd5f3d0df0cfbb3e27d92499eb",
+    "base": "013969a1f7eef437f3c5e13dbd76b5466008fab8",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "4016a5b90c814669bd765b14eb1988f2",
+      "tokens": 917,
+      "seconds": 3.302907167,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "b867c65695c74d3ca6966d9901aeb4ad",
+      "tokens": 954,
+      "seconds": 7.21613525,
+      "lessons": [
+        "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+      ],
+      "located": true,
+      "unscored": 1
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "humanize",
+    "fix": "03863fed6c2ba02cfd13d5b1e0b161f680c7b966",
+    "base": "29d37fb15945433d295b942bd839ae152770eca0",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "b323b51be4454422b97c19b162238e9a",
+      "tokens": 3265,
+      "seconds": 57.002984666,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ccf488c5b1dc4a2d9b20cd27b12a01f6",
+      "tokens": 1408,
+      "seconds": 11.724025416,
+      "lessons": [],
+      "located": false,
+      "unscored": 1
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "toolz",
+    "fix": "e36b5eae0bfb311d2ef8ba3606d2310d5b31d168",
+    "base": "379a1ae344a5cdafaceb0fe144fd568285f129e1",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "520daf662e0547c4b5427664d29584f4",
+      "tokens": 1199,
+      "seconds": 8.730763375,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "af3f7c1fa6a442d6a6085c1d8812ffc5",
+      "tokens": 958,
+      "seconds": 5.119769291,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "humanize",
+    "fix": "c2c410c1521a3b1eb3efef52f3b06c2e42f7b92b",
+    "base": "976484a655df046aa6849f440a4f0cd44fc4918c",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "1549e9642871412d89e38e667666e570",
+      "tokens": 1560,
+      "seconds": 5.658951875,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ed1e51bd11dc4822a21a1ef67bc6d17c",
+      "tokens": 1935,
+      "seconds": 9.250250542,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "humanize",
+    "fix": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+    "base": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "7c47341607754d36950cfa8b94fd995b",
+      "tokens": 9060,
+      "seconds": 93.438078708,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "14d46eab5049412d8b874a8d9c580e91",
+      "tokens": 1901,
+      "seconds": 22.756442917,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "humanize",
+    "fix": "b1ee6875820839a59f1b6f4a5fedc7cad8883834",
+    "base": "dab62bfbc9ac4cd9e5d558b38723d31d453c37da",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "0b03f2bcdd694907a0ee3e4f96ef88d5",
+      "tokens": 2595,
+      "seconds": 17.276236208,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "6fc1d7e3ab8c4c919186ee7a7213c450",
+      "tokens": 3324,
+      "seconds": 23.888290084,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "humanize",
+    "fix": "ca892b368a535a79cc5e2181d052245b94fd6652",
+    "base": "f971127ce7e7770d3ff5be05cfc484bdf9302e04",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "2935e2a6624345008d5263742b47a320",
+      "tokens": 1780,
+      "seconds": 4.161489,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "64b5503e56524121a39dd77e39c31989",
+      "tokens": 2174,
+      "seconds": 15.100298375,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "humanize",
+    "fix": "392aef707c0e74341ab4a51420984e9ea6b566c5",
+    "base": "ca892b368a535a79cc5e2181d052245b94fd6652",
+    "inputs": 4,
+    "cold": {
+      "interruption": {
+        "id": "issue-8",
+        "reuse": false,
+        "dispatch": "000296b1b2094c0c90592c7c1d04e793",
+        "seconds": 299.8618372,
+        "error": "HttpIOException",
+        "ssePayloadCount": null,
+        "terminal": null,
+        "thinkingDeltas": null,
+        "reason": null,
+        "tokens": null
+      },
+      "seconds": 300.436776625,
+      "tokens": null
+    },
+    "memory": {
+      "dispatch": "c012ff6067e648cda3384b1fab4e452c",
+      "tokens": 3276,
+      "seconds": 33.838427542,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "humanize",
+    "fix": "43ebe21b5f55f0218a75074227020fb63dd45e4d",
+    "base": "7688f204a994e55f8e607675363178e5d8424523",
+    "inputs": 4
+  },
+  {
+    "id": "issue-10",
+    "repo": "humanize",
+    "fix": "0f5d2948d674a88a611f8e341c0df520767b1b80",
+    "base": "58d10b43175a22eb9ece2c6f3dcff6b6b681e2df",
+    "inputs": 5
+  },
+  {
+    "id": "issue-11",
+    "repo": "humanize",
+    "fix": "ffdf407fdfe1a5738159b989eb2df190ed780448",
+    "base": "bada0f88b4d115b96d94db1fe73b20579e84fc14",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "humanize",
+    "fix": "984526c02448110a8392dde3f5e26096dfd7c729",
+    "base": "14965a74953eb5119859975e7c452a04b481cdae",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "humanize",
+    "fix": "08cf2c3026cfd7c553e397e1d91ea069eb2a4978",
+    "base": "e1a5c7c9efe9f82edc89a2df8c2b599516a87dcb",
+    "inputs": 5
+  },
+  {
+    "id": "issue-14",
+    "repo": "humanize",
+    "fix": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+    "base": "c2c410c1521a3b1eb3efef52f3b06c2e42f7b92b",
+    "inputs": 4
+  }
+]
