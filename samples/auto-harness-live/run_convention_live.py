@@ -1,9 +1,9 @@
 """Independent real-client counterfactual diagnostic, excluded from promotion."""
 import fcntl, json, os, sys
 from pathlib import Path
-from run_ablation import base, study, sha, seal, run, orders
+from run_ablation import base, study, sha, seal, run, orders, number
 
-home=base/'ablation32'
+home=base/f'ablation{number}'
 manifest=home/'diagnostic.json'
 
 def inputs():
@@ -19,7 +19,7 @@ def inputs():
 
 if __name__=='__main__':
     os.umask(0o077)
-    with (base/'study-32.scheduler.lock').open('a') as lock:
+    with (base/f'{study.name}.scheduler.lock').open('a') as lock:
         if sys.argv[1]=='seal':
             with manifest.open('x') as stream:
                 json.dump(inputs()[1],stream,indent=2)

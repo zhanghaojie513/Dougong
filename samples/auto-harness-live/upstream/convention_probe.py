@@ -1,5 +1,5 @@
 """Offline counterfactual fixtures. Run with Python 3.12 after the Release build."""
-import hashlib, json, subprocess, sys, tempfile
+import hashlib, json, os, subprocess, sys, tempfile
 from pathlib import Path
 from verify import score, bitmap, digest
 
@@ -13,6 +13,14 @@ cases = [
     ('build_slots', 'count', 'list(range(count))', 'negative', [-3, 0, 2], [[], [0, 1]], [None, -73]),
     ('scale_width', 'width', 'width * 3', 'negative', [-5, 0, 4], [0, 12], [-41, None]),
 ]
+
+if os.environ.get('DOUGONG_STUDY')=='33':
+    cases = [
+        ('edge_span','points','points[-1] - points[0]','empty',[[],[5],[3,11]],[0,8],[-47,None]),
+        ('opening_pair','events','[events[0], events[-1]]','empty',[[],[2],[9,3]],[[2,2],[9,3]],[None,-29]),
+        ('tile_area','length','length * length','negative',[-6,0,5],[0,25],[None,-83]),
+        ('reserve_cells','capacity','[False] * capacity','negative',[-2,0,2],[[],[False,False]],[-61,None]),
+    ]
 
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',

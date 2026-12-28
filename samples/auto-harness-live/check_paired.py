@@ -24,7 +24,7 @@ def check(home, seal):
         raise ValueError('Incomplete study')
     for task in tasks:
         key, plan = task['Id'], task['Plan']
-        syntax, smoke = plan['PreflightChecks']
+        syntax, smoke, *neighbors = plan['PreflightChecks']
         behavior, = plan['Checks']
         with TemporaryDirectory() as directory:
             def git(*args):
@@ -41,6 +41,17 @@ def check(home, seal):
             path = Path(directory)/case['path']
             if not path.resolve().is_relative_to(Path(directory).resolve()):
                 raise ValueError('Unexpected smoke path')
+            for neighbor in neighbors:
+                control=json.loads(neighbor['Arguments'][-1])
+                sibling=Path(directory)/control['path']
+                if not sibling.resolve().is_relative_to(Path(directory).resolve()) or execute(neighbor,directory).returncode:
+                    raise ValueError(f'{key} invalid neighbor baseline')
+                original=sibling.read_bytes()
+                with sibling.open('a') as stream:
+                    stream.write(f"\ndef {control['api']}(*args, **kwargs): raise AssertionError()\n")
+                if not execute(neighbor,directory).returncode:
+                    raise ValueError(f'{key} changed neighbor accepted')
+                sibling.write_bytes(original)
             path.write_text('def unfinished(')
             git('add', '--', case['path'])
             if not execute(syntax, directory).returncode:

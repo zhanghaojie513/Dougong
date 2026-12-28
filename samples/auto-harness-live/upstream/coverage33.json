@@ -1,0 +1,121 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "447e02d9d89bbab2763ab99aac87ee5277b957bc",
+    "contract": "negative-raises",
+    "reason": "Iterative calculation of the product of integers from one through n should raise ValueError for a negative integer",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "d885f05e98bc327230cbc95f4ac676ee73668b89",
+    "contract": "control",
+    "reason": "Reading zero characters across multiple file streams should produce an empty string",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "3a82959b49e55a2fa80269f050e58eb3b9c4f7da",
+    "contract": "control",
+    "reason": "Game tree scoring by alternating maximizing and minimizing players should raise ValueError when the number of leaf scores is not a power of two",
+    "witnesses": []
+  },
+  {
+    "id": "issue-4",
+    "fix": "14f943ac317d6d77d9ff662490fea2e953e7d805",
+    "contract": "negative-raises",
+    "reason": "Sliding window iteration must raise ValueError for a negative step",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-5",
+    "fix": "922e7b2bfae226efa569b4441abbe7a0fb3d47de",
+    "contract": "control",
+    "reason": "Named list creation should raise ValueError for invalid Python field identifiers containing superscript digits, before attempting class generation",
+    "witnesses": []
+  },
+  {
+    "id": "issue-6",
+    "fix": "321cff5004dbe5312d865e212b94cc2443a445c2",
+    "contract": "negative-raises",
+    "reason": "The arithmetic series sum should raise ValueError for a negative number of terms",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-7",
+    "fix": "7c1d23d4485904634a6755d5978d406be534421d",
+    "contract": "negative-raises",
+    "reason": "The sieve of Eratosthenes should raise ValueError for a negative upper bound",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "0946da011904ede7492d0d83b6d8127a21ff91a4",
+    "contract": "control",
+    "reason": "The binary OR operator must check input types before comparing values",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "9ea9f2c8ff680fcdc0fbca559784be181dfacd09",
+    "contract": "negative-raises",
+    "reason": "Recursive linear search should raise ValueError for a negative lower or upper bound",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "aaf4ffe21386ae9048acd414826bd93f93e24bf5",
+    "contract": "control",
+    "reason": "Locating positions with a predicate over sliding windows must raise ValueError for a window size of zero",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "683856c3b7a381403b0ad33df89516b3b0dcd67a",
+    "contract": "control",
+    "reason": "Counting trailing zero bits must raise ValueError for zero including boolean false",
+    "witnesses": []
+  },
+  {
+    "id": "issue-12",
+    "fix": "4e5faa3d7e4008d89e0d8bf1ea87b6d9a061a16d",
+    "contract": "negative-raises",
+    "reason": "Seeking to a negative absolute position in a spooled text stream must raise ValueError",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-13",
+    "fix": "fdf095f69f428b161e939b18971812285608495a",
+    "contract": "negative-raises",
+    "reason": "Checking whether side lengths form a polygon should raise ValueError for a negative side",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "c2318ab63c820b043242695ce15f74b52714c29a",
+    "contract": "control",
+    "reason": "Cyclic sorting should raise ValueError for out of range elements above the array length before changing the input",
+    "witnesses": []
+  }
+]

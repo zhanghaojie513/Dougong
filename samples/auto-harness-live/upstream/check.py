@@ -3,6 +3,12 @@ from pathlib import Path
 file,api=sys.argv[1:]
 sys.path.insert(0,str(Path(file).parts[0]))
 args=json.load(sys.stdin)
+if file.startswith('more-itertools/') and 'from six' in Path(file).read_text():
+ import hashlib
+ compat=Path(__file__).resolve().parents[3]/'artifacts/upstream/deps33'
+ if hashlib.sha256((compat/'six.py').read_bytes()).hexdigest()!='c51c91f703d3d4b3696c923cb5fec213e05e75d9215393befac7f2fa6a3904df':
+  raise ValueError('Unexpected six version')
+ sys.path.append(str(compat))
 class ComparableItem:
  def __init__(self,n,i):self.n,self.i=n,i
  def __lt__(self,other):return self.n<other.n
@@ -71,6 +77,18 @@ with contextlib.redirect_stdout(io.StringIO()):
    elif api=='natural_list' and len(a)==2:
     v=fn(iter(a[0]) if a[1] else a[0])
    elif api=='random_product':v=fn(a[0],repeat=a[1])
+   elif api=='prime_sieve_eratosthenes':
+    with contextlib.redirect_stdout(io.StringIO()) as printed:
+     result=fn(*a)
+    v=result if result is not None else [int(x) for x in printed.getvalue().split(',') if x.strip()]
+   elif api=='namedtuple' and len(a)==4:v=list(fn(a[0],a[1])(*a[2:]))
+   elif api=='namedlist':v=list(fn('Record',a[0])._fields)
+   elif api=='SpooledStringIO':
+    obj=fn()
+    obj.write('abcdef')
+    obj.seek(*a)
+    v=obj.tell()
+   elif api=='MultiFileReader':v=fn(io.StringIO(a[0]),io.StringIO(a[1])).read(a[2])
    elif api=='parse_timedelta':v=fn(*a).total_seconds()
    elif api=='Bits':v=fn(*a).as_list()
    elif api=='html_to_unicode':v=fn(None,a[0].encode('ascii'))[0]

@@ -1,4 +1,4 @@
-"""Read-only study-32 scoring. Missing behavior receipts never earn points."""
+"""Read-only three-arm scoring. Missing behavior receipts never earn points."""
 import json, sys, zipfile, hashlib
 from pathlib import Path
 from run_paired import sha
@@ -84,6 +84,11 @@ def collect(folder, batch, key, arm, witnesses, seen, evidence):
     require(v['baseCommit']==task['Plan']['BaseCommit'],f)
     if len(v['checks'])==2:
         require(sha(f/v['id']/'candidate.diff').upper()==v['patchHash'],f)
+        for control in task['Plan'].get('PreflightChecks',[]):
+            if control['Name']=='neighbor':
+                log=read(f/v['id']/'preflight-neighbor.json')
+                require(log['exitCode']==0 and not log['timedOut'] and not log['truncated'],f)
+                row['neighbor']=json.loads(control['Arguments'][-1])['api']
         before,after=[read(f/v['id']/(phase+'-behavior.json')) for phase in ('baseline','candidate')]
         require(before['exitCode']==10 and json.loads(before['output'])==baseline,f)
         if after['exitCode'] in (0,10) and not after['timedOut']:
@@ -187,7 +192,7 @@ def audit(diagnostic,final):
         if diagnostic:
             for x,y in zip(rows[::2],rows[1::2],strict=True):
                 require(x['api']==y['api'] and x['expected']!=y['expected'] and x['cold']['prompt']==y['cold']['prompt'],x['id'])
-        output=Path('docs/auto-harness-history/study-32')
+        output=Path('docs/auto-harness-history')/study.name
         output.mkdir(parents=True,exist_ok=True)
         name='diagnostic' if diagnostic else 'results'
         target=output/(name+'.json')

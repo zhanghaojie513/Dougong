@@ -1,4 +1,4 @@
-"""Study 32. Same isolated AgentHost for all arms. No retries or held requests."""
+"""Three-arm evaluation. Same isolated AgentHost for all arms. No retries or held requests."""
 import fcntl, json, os, subprocess, sys
 from pathlib import Path
 from run_paired import attempt, sha, verify
@@ -6,8 +6,11 @@ from check_paired import check
 
 here = Path(__file__).resolve().parent
 base = Path('artifacts/upstream').resolve()
-study = base/'study-32'
-root = Path((base/'hostpath32').read_text().strip()).resolve()
+number=os.environ.get('DOUGONG_STUDY','32')
+if not number.isdecimal():
+    raise ValueError('Invalid study')
+study = base/f'study-{number}'
+root = Path((base/f'hostpath{number}').read_text().strip()).resolve()
 binary = root/'host/src/DougongDesktop.AgentHost/bin/Release/net11.0'
 host = binary/'DougongDesktop.AgentHost.dll'
 seal = study/'seal.json'
@@ -15,7 +18,8 @@ orders = ('csa','sac','acs','asc','cas','sca')
 arms = dict(c='cold',s='summary',a='strategy')
 
 def files():
-    return [study/n for n in ('batch.json','reference.json','training.json','preview.json')] + [
+    extra=[base/'deps33/six.py',here/'score_ablation.py',here/'run_convention_live.py'] if number=='33' else []
+    return extra+[study/n for n in ('batch.json','reference.json','training.json','preview.json')] + [
         root/'host/src/DougongDesktop.Framework/ChatEvolution.cs',
         root/'sdk/src/Dougong.Evolution/RepositoryRepair.cs', *binary.glob('*.dll'),
         *here.joinpath('upstream').glob('*.*'), Path(__file__).resolve(),
@@ -49,7 +53,7 @@ def run(home,batch,key,order):
 
 if __name__=='__main__':
     os.umask(0o077)
-    with (base/'study-32.scheduler.lock').open('a') as lock:
+    with (base/f'{study.name}.scheduler.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if sys.argv[1]=='seal':
             freeze()
