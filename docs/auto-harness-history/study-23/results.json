@@ -1,0 +1,348 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "toolz",
+    "fix": "d2eba0374a452c2b18fe188b04527e22bda3548c",
+    "base": "55ce42dc3b6f786ed9d4e38633cc5cfe3622a526",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "e60c430c01bd4d0bb1551c14f65cef71",
+      "tokens": 2512,
+      "seconds": 12.487596292,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        false
+      ]
+    },
+    "memory": {
+      "dispatch": "e166ce747005461893aa91001f4e0cea",
+      "tokens": 2720,
+      "seconds": 22.086312791,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "boltons",
+    "fix": "d0a284fc7ef1aebceb54798600d73be4eeb76ed8",
+    "base": "609cabe932a1ea1423b24568644945abb1b8bb84",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "64a4ace11cb6477aa4474a66e86dec96",
+      "tokens": 6188,
+      "seconds": 6.117774833,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "90f5d93824b84fa887d5b0a1a6b6573f",
+      "tokens": 6248,
+      "seconds": 13.037528042,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "toolz",
+    "fix": "a69f8a5c9d80b193fce84f5f126d09f4d3108338",
+    "base": "c789e3cff7887f64a259d1364c589e827f59a654",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "e96386552ad14b56a91d12898345938c",
+      "tokens": 879,
+      "seconds": 4.137025416,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "memory": {
+      "dispatch": "cd46db32276b434f92ccb3cc6c808df6",
+      "tokens": 1045,
+      "seconds": 6.072099667,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "toolz",
+    "fix": "46b17268bbd3c960f5471ea4dc9d68af976fc0cd",
+    "base": "2a3f08504e0a6a66a5299addf2dc761e4ed15666",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "788254be8402406e8fa9f510d6c81630",
+      "tokens": 848,
+      "seconds": 4.306512834,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "3718db4fd195439bbf044c067c25342c",
+      "tokens": 1814,
+      "seconds": 26.908576708,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "boltons",
+    "fix": "8a2a93d8213e1fa4da30c8167ab1a18caad17a17",
+    "base": "80f9eb4296daadad85db5ef6c0fd14e2f3602fa4",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "c525bdec5ca7488aba4cf31227236a92",
+      "tokens": 4861,
+      "seconds": 7.480884917,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "6a5f0d7607d946ce9ae3761a35303358",
+      "tokens": 4605,
+      "seconds": 10.268439042,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "toolz",
+    "fix": "dd87e4f20f6ef591a57f3d28f43c1d1eb1318794",
+    "base": "ee785666c0d9550f01894bad010316bce8a4667e",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "5805b5548fec444eb4423a7a5e954560",
+      "tokens": 4021,
+      "seconds": 32.276253583,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "8b400cf7dd8d4efd820b924529765669",
+      "tokens": 1912,
+      "seconds": 6.812853083,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "toolz",
+    "fix": "5a7e078c941c990dcaca53ac6920e5d5c0b1475f",
+    "base": "1fb2b9f1b69ab664a264944f4eafc290acce127d",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "15b7a5a81ff8477d948f9f308bdbf4a4",
+      "tokens": 3539,
+      "seconds": 28.603598292,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "0601ba3431f249a2ab9e291298422f2f",
+      "tokens": 2588,
+      "seconds": 16.793525833,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "boltons",
+    "fix": "6cac49ce4eba506a3582e8089bcc347c6b2fa70f",
+    "base": "985df86bbf511b244ce6acf7a9c3b8a0d09d0fb3",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "f3062e4b8fe341b195713a4fcb5677ee",
+      "tokens": 2700,
+      "seconds": 11.027131292,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "727e7ccf4f054ae3bac27980c613d2d5",
+      "tokens": 2833,
+      "seconds": 19.03580725,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "toolz",
+    "fix": "80ae19783d10852619d435253cfc2e052be7a73c",
+    "base": "85326bd35bd9bdda25287fffc3f0dff3fea30ab4",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "f0dce54ebb5b4a0390302780c1f1c219",
+      "tokens": 4087,
+      "seconds": 4.93307725,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "1732287698a24b7c9d12c34d238792f4",
+      "tokens": 4047,
+      "seconds": 3.542096167,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "toolz",
+    "fix": "bc538a0a88f2ea8186e0d46c6310d523a786b7fc",
+    "base": "e67265f68b508d9a3fc8326191e12b29c06d57b4",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "d77555256bf24f95a7f495fdabc3df95",
+      "tokens": 1528,
+      "seconds": 4.069778083,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "f248b6c1fcd340cd933a592523670221",
+      "tokens": 4235,
+      "seconds": 53.486236208,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "toolz",
+    "fix": "6e04048d2cad70f4e6e682cb33c1071f0402888a",
+    "base": "badc33245cb2ef2ae540083b9c39c4d6ee1b18e8",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "toolz",
+    "fix": "687e63169d3cba7d852a1b78078a581a632839bc",
+    "base": "afc6120b19bbd01573e4ca41d20a246fb22b2d25",
+    "inputs": 3
+  },
+  {
+    "id": "issue-13",
+    "repo": "toolz",
+    "fix": "afc6120b19bbd01573e4ca41d20a246fb22b2d25",
+    "base": "106eb0cbf571eca8bddfada17ae3e9f25fb1279c",
+    "inputs": 3
+  },
+  {
+    "id": "issue-14",
+    "repo": "toolz",
+    "fix": "7da1ae13f8bd5f49b7e3dd66f396fb8ef93fab44",
+    "base": "8f5df1c3b42b8186915e36031905da38ab3896f0",
+    "inputs": 3
+  }
+]
