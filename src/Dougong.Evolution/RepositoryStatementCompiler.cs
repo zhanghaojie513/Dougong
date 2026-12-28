@@ -60,6 +60,37 @@ internal sealed class RepositoryStatementCompiler
     private static bool Opens(string code)=>Regex.IsMatch(code,
         @"^\s*(?:async\s+)?(?:if|elif|else|for|while|with|try|except|finally|match|case|def|class)\b.*:\s*(?:#.*)?$");
 
+    // A constant depth vector has no layout information. Only infer a tree
+    // when source indentation is uniform and a suite requires nesting.
+    // Explicitly varying depths remain authoritative, never mixed with whitespace.
+    private static IEnumerable<(string Code,int Depth)> Layout(JsonElement input)
+    {
+        var rows=input.EnumerateArray().Select(line=>
+        {
+            if(!line.GetProperty("depth").TryGetInt32(out int depth) || depth<0 || depth>12)
+                throw new InvalidDataException("Invalid statement depth.");
+            var code=line.GetProperty("code").GetString()!;
+            if(code.ReplaceLineEndings("\n").Contains('\n') || string.IsNullOrWhiteSpace(code))
+                throw new InvalidDataException("Expected one nonempty source line.");
+            return (Code:code,Depth:depth);
+        }).ToArray();
+        if(rows.Length<2 || rows.Any(r=>r.Depth!=rows[0].Depth) || !rows.Any(r=>Opens(r.Code)))
+            return rows;
+
+        var widths=rows.Select(r=>r.Code.Length-r.Code.TrimStart(' ').Length).ToArray();
+        var step=widths.FirstOrDefault(w=>w>widths[0])-widths[0];
+        if(step<=0)return rows;
+        for(var i=0;i<rows.Length;i++)
+        {
+            var offset=widths[i]-widths[0];
+            if(offset<0 || offset%step!=0 || offset/step>12 ||
+               char.IsWhiteSpace(rows[i].Code[widths[i]]))
+                throw new InvalidDataException("Ambiguous statement indentation.");
+            rows[i].Depth=offset/step;
+        }
+        return rows;
+    }
+
     internal RepositoryRange[] Compile(JsonElement submission)
     {
         if(ToolSchemaValidator.Validate(Schema,submission) is {} error)throw new InvalidDataException(error);
@@ -77,18 +108,13 @@ internal sealed class RepositoryStatementCompiler
             int? origin=null;
             int depth=0;
             bool opens=false;
-            foreach(var line in edit.GetProperty("lines").EnumerateArray())
+            foreach(var (raw,level) in Layout(edit.GetProperty("lines")))
             {
-                var code=line.GetProperty("code").GetString()!;
-                if(!line.GetProperty("depth").TryGetInt32(out int level) || level<0 || level>12)
-                    throw new InvalidDataException("Invalid statement depth.");
                 origin??=level;
                 var next=level-origin.Value;
                 if(next<0 || (opens ? next!=depth+1 : next>depth))
                     throw new InvalidDataException("Invalid statement nesting.");
-                if(code.ReplaceLineEndings("\n").Contains('\n') || string.IsNullOrWhiteSpace(code))
-                    throw new InvalidDataException("Expected one nonempty source line.");
-                code=code.Trim();
+                var code=raw.Trim();
                 depth=next;
                 opens=Opens(code);
                 lines.Add(string.Concat(Enumerable.Repeat(units[target],depth))+code);

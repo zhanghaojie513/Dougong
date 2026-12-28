@@ -66,6 +66,20 @@ public sealed class RepositoryStatementTransferTests
     public void RejectsDanglingHeaderOverAnOrdinaryStatement()
         =>Assert.Throws<InvalidDataException>(()=>Render((0,"if n:")));
 
+    [Theory]
+    [InlineData(0,2)]
+    [InlineData(3,4)]
+    [InlineData(6,3)]
+    public void UniformDepthCanCarryOneUnambiguousWhitespaceTree(int margin,int width)
+    {
+        string Pad(int level)=>new(' ',margin+level*width);
+        var actual=Render((4,Pad(0)+"for item in n:"),(4,Pad(1)+"if item:"),
+            (4,Pad(2)+"return item"),(4,Pad(0)+"value = 0"));
+        Assert.Equal(Render((0,"for item in n:"),(1,"if item:"),(2,"return item"),(0,"value = 0")),actual);
+        Assert.Throws<InvalidDataException>(()=>Render((4,"if n:"),(4,Pad(1)+"return n"),(4," value = 0")));
+        Assert.Throws<InvalidDataException>(()=>Render((4,"if n:"),(4,"  return n"),(4,"    value = 0")));
+    }
+
     private static RepositoryRange Render(params (int depth,string code)[] statements)
     {
         var view=new RepositoryUpstream([new("unit.py",1,"compute")],
