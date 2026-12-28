@@ -315,7 +315,9 @@ public sealed class RepositoryRepair
                 To insert, include the original statement with new lines in the same text. To delete, use empty text.
                 For a block, edit each affected line separately. Use each target once. Never copy IDs into text.
                 A signature and its body require separate edits. Hidden lines, comments and docstrings stay in place.
-                Fix the cause, trace boundary and ordinary cases, and preserve other branches, runtime types and complexity.
+                Select the declaration whose documented operation and data flow match the issue. Keep public names and signatures unless the contract requires a change.
+                Prefer the smallest failing expression. Simulate the resulting block with untouched neighbors: no duplicated reads, missing branches or indentation drift.
+                Trace a failing boundary and an ordinary case through the final return, including the exact shape and type of each yielded item.
                 No unchanged edits, stubs, masked errors, new imports, IO, tests or prose.
                 """),new(ChatRole.User,upstream!.LinePrompt)];
         }

@@ -120,13 +120,18 @@ internal static class RepositoryLessonSearch
             bool Change(string pattern)=>Regex.IsMatch(h.Change,pattern,RegexOptions.Multiline);
             // Transfer a witnessed invariant only when both the symptom and
             // executable operations agree. No historical code enters the prompt.
+            if(Report(@"\bempty (?:iterable|sequence|iterator|input|collection|list)s?\b") &&
+               Report(@"\b(?:no (?:elements|items|output)|produce nothing|yield nothing|empty result)\b") &&
+               Has(@"(?m)^ +(?:\w+ = )?next\(\w+\)") && !Has(@"except StopIteration\b") &&
+               Change(@"^- +yield (\w+)\n\+ +if \1:\n\+ +yield \1$"))
+                matches.Add((h,"An empty input should produce no elements. Check the first iterator advance for exhaustion without consuming an extra element. Preserve the iterator contract and explicit initial values."));
             if(Report(@"\b(?:null|nullish|undefined|missing)\b") &&
                Report(@"\b(?:objects?|collections?|properties|property|lookup|access|read|index|array)\b") &&
                Has(@"\b\w+\s*\[\s*(?:0|\w+)\s*\]|\b\w+\.length\b") &&
                Change(@"^\+ +(\w+) = \1 \|\| \{\};$"))
                 matches.Add((h,"Check the receiver before reading properties or indexes. Follow the current null contract and preserve non-null values."));
-            if(Report(@"\bnegative\b") && Report(@"\b(?:index|indices|position|offset|bounds?)\b") &&
-               Has(@"\.(?:slice|splice|substring)\(|\b\w+\[\w+\]") &&
+            if(Report(@"\bnegative\b") && Report(@"\b(?:index|indices|positions?|offsets?|bounds?)\b") &&
+               Has(@"\.(?:slice|splice|substring)\(|\b\w+\[\w+\]|\+= len\(self\)") &&
                Change(@"^\+ +var \w+ = (\w+) < 0 \? \w+\.length \+ \1 : \1;"))
                 matches.Add((h,"Normalize negative positions against the original length before mutation. Check both endpoints and out-of-range values."));
             if(Report(@"\b(?:iterators?|generators?|one.pass|single.use)\b") &&
@@ -169,6 +174,11 @@ internal static class RepositoryLessonSearch
                Has(@"\b(?:typeof|Array\.isArray|Number\.is\w+|return new TypeError)\b") &&
                Change(@"^- +return new TypeError\(.*\n\+ +throw new TypeError\("))
                 matches.Add((h,"Check how invalid arguments leave the function. Returning an error object does not throw it. Validate before converting the input and preserve valid results."));
+            if(Report(@"\b(?:zero|falsey|falsy|false)\b") && Report(@"\b(?:callable|key|argument|parameter)\b") &&
+               Regex.Matches(code,@"\b(\w+)\s*=\s*None\b").Any(m=>
+                   Has(@"\bif +"+Regex.Escape(m.Groups[1].Value)+@" +and +(?:not +)?callable\("+Regex.Escape(m.Groups[1].Value)+@"\)")) &&
+               Change(@"^- +.*= (\w+) or ") && Change(@"^\+ +.* if (\w+) is None else \1$"))
+                matches.Add((h,"A falsey selector may still be explicitly supplied. Distinguish omission from zero before deciding whether a selector is callable."));
             if(Report(@"\b(?:falsey|falsy|zero|false)\b") && Report(@"\b(?:missing|absent|omitted|optional|None)\b") &&
                Has(@"\b\w+\s*=\s*None\b") && Has(@"\b(?:if|elif|and|or) +\w+\s*(?:or\b|:)") &&
                Change(@"^- +.*= (\w+) or ") && Change(@"^\+ +.* if (\w+) is None else \1$"))

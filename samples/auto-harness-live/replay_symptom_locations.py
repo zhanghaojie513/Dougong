@@ -55,11 +55,40 @@ foreach(var t in batch.Tasks.Take(10)){
         .Select(m=>m.Groups[1].Value).ToArray();
     if(ids.Length==0 || !ids.SequenceEqual(shown) || ids.Distinct().Count()!=ids.Length)
         throw new InvalidDataException("Visible target mismatch: "+t.Id);
+    // Optional protocol fixtures are used only after localization. Never
+    // provide a reference answer or upstream path to the retrieval pass.
+    if(args.Length>1 && args[1]=="--check-edits" && Path.GetFileName(d)=="study-23")
+    {
+        var edits=new List<object>();
+        void Replace(string original,string replacement)
+        {
+            var line=prompt.Split((char)10).Single(l=>l.Length>9 && l[8]=='|' && l[9..]==original);
+            edits.Add(new {target=line[..8],text=replacement});
+        }
+        switch(t.Id){
+            case "issue-1":
+                Replace("    next(inposed)","    next(inposed, None)");
+                break;
+            case "issue-3":
+                Replace("    result = next(seq) if initial == no_default else initial",
+                    "    if initial == no_default:\\n        try:\\n            result = next(seq)\\n        except StopIteration:\\n            return\\n    else:\\n        result = initial");
+                break;
+            case "issue-5":
+                Replace("        while True:","        while line_no < len(tb_lines):");
+                Replace("                if _underline_re.match(tb_lines[line_no + 1]):",
+                    "                if line_no + 1 < len(tb_lines) and _underline_re.match(tb_lines[line_no + 1]):");
+                break;
+        }
+        if(edits.Count>0){
+            var ranges=typeof(RepositoryUpstream).GetMethod("ExpandLines",flags)!.Invoke(plan,[JsonSerializer.SerializeToElement(new {edits})]);
+            File.WriteAllText(t.Id+".ranges",JsonSerializer.Serialize(ranges));
+        }
+    }
     File.WriteAllText(t.Id+".json",JsonSerializer.Serialize(new {sites,plan.Prompt,plan.Evidence}));
 }
 '''.replace('var refs=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(d,"reference.json"))).RootElement;', ''))
     subprocess.run(['dotnet', 'build', folder, '-c', 'Release', '-p:NuGetAudit=false', '-v:q'], check=True)
-    subprocess.run(['dotnet', folder / 'bin/Release/net11.0/probe.dll', study], cwd=folder, check=True)
+    subprocess.run(['dotnet', folder / 'bin/Release/net11.0/probe.dll', study, *sys.argv[2:]], cwd=folder, check=True)
     refs = json.loads((study / 'reference.json').read_bytes())
     for result in sorted(folder.glob('issue-*.json')):
         key = result.stem
@@ -73,3 +102,27 @@ foreach(var t in batch.Tasks.Take(10)){
                 return any(s['path'] == g['path'] and s['name'] == g['api'] for s in rows)
             sites = [{k.lower(): v for k, v in s.items()} for s in current['sites']]
             print(key, g['api'], hit(recorded[0]), '->', hit(sites), [s['name'] for s in sites], 'offline evidence', current['Evidence'])
+
+    if '--check-edits' in sys.argv:
+        if study.name!='study-23':
+            raise ValueError('Edit fixtures require study-23')
+        sys.path.insert(0,str(Path(__file__).resolve().parent/'upstream'))
+        from verify import score, bitmap
+        commits={t["Id"]:t["Plan"]["BaseCommit"] for t in json.loads((study/"batch.json").read_bytes())["Tasks"]}
+        for key in ('issue-1','issue-3','issue-5'):
+            group,=refs[key]['groups']
+            edits=json.loads((folder/(key+'.ranges')).read_bytes())
+            repo=study/key
+            file=group['path']
+            original=subprocess.check_output(['git','-C',repo,'show',commits[key]+':'+file]).decode().splitlines(keepends=True)
+            for edit in sorted(edits,key=lambda e:-e['Start']):
+                if edit['Path']!=file or edit['Start']!=edit['End']:
+                    raise ValueError(edit)
+                original[edit['Start']-1]=edit['Text']+chr(10)
+            with tempfile.TemporaryDirectory() as tmp:
+                tree=Path(tmp).resolve()
+                subprocess.run(['git','-C',repo,'--work-tree='+str(tree),'restore','--source='+commits[key],'--worktree','--','.'],check=True)
+                (tree/file).write_text(''.join(original))
+                if not all(bitmap(score(tree,group),group['after'])):
+                    raise ValueError(key)
+            print(key,'offline fixture passed',len(group['after']))

@@ -22,7 +22,15 @@ if file.startswith('toolz/'):
 class MeasuredList(list):
  def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
- if file.endswith('more_itertools/recipes.py'):
+ if file.startswith('humanize/'):
+  # A source checkout has no generated _version module. Load the
+  # original submodules directly, without running package metadata code.
+  import importlib,types
+  package=types.ModuleType('humanize')
+  package.__path__=[str(Path('humanize/src/humanize').resolve())]
+  sys.modules['humanize']=package
+  fn=getattr(importlib.import_module('humanize.'+Path(file).stem),api)
+ elif file.endswith('more_itertools/recipes.py'):
   import more_itertools.recipes as module
   fn=getattr(module,api)
  elif file.endswith('more_itertools/more.py'):
@@ -43,7 +51,10 @@ with contextlib.redirect_stdout(io.StringIO()):
     a[1].offset=a.pop()
    if api=='reduceby':a=[a[0],lambda total,x:total+x['cost'],a[1],0]
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
-   if api=='IndexedSet':
+   if api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
+   elif api=='natural_list' and len(a)==2:
+    v=fn(iter(a[0]) if a[1] else a[0])
+   elif api=='IndexedSet':
     obj=fn(a[0])
     v=obj.pop(a[1]) if a[2] else obj[a[1]]
    elif api=='ParsedException':v=fn.from_string(a[0]).exc_type

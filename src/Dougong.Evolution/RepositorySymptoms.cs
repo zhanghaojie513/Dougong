@@ -32,6 +32,10 @@ public static class RepositorySymptoms
             if(words.Overlaps(terms))concepts.UnionWith(words);
             if(words.Overlaps(terms.Take(2)))actions.UnionWith(words);
         }
+        // Keep compound names intact, including short connecting words that
+        // disappear from the bag of words ("many-to-one" -> ManyToOne).
+        var compounds=Regex.Matches(issue,@"\b[a-zA-Z]+(?:-[a-zA-Z]+)+\b")
+            .Select(m=>m.Value.Replace("-","")).Where(w=>w.Length>=6).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var protocols=Regex.Matches(issue,@"__\w+__").Select(m=>m.Value).Distinct().ToArray();
         var literals=Regex.Matches(issue,"\"([^\"\n]{6,120})\"").Select(m=>m.Groups[1].Value).ToArray();
         var optional=Regex.IsMatch(issue,@"(?i)\b(?:optional|omitted|absent|missing)\b");
@@ -64,6 +68,22 @@ public static class RepositorySymptoms
                 signature.UnionWith(roots);
                 var context=Words(text);
                 var structure=0;
+                if(compounds.Contains(name.Replace("_","")))structure+=90;
+                // Documentation can describe the action more accurately than
+                // an abbreviated symbol. Require the object as independent evidence.
+                if(python)
+                {
+                    var synopsis=Words(summary);
+                    var subjectWords=terms.Take(4).ToArray();
+                    bool Related(string word)=>synopsis.Any(w=>w==word || w==word+"e" || word==w+"e" ||
+                        (w.Length>=5 && word.Length>=5 && w[..5]==word[..5]));
+                    if(subjectWords.Length>=2 && Related(subjectWords[0]) && Related(subjectWords[1]) &&
+                       body.Any(l=>Regex.IsMatch(l,@"^ +(?:del |.*\.(?:pop|remove|discard)\()")))
+                        structure+=90;
+                    if(name.TrimStart('_').Length>=4 && terms.Any(t=>t.Length>name.Length &&
+                        t.StartsWith(name,StringComparison.OrdinalIgnoreCase)) && subjectWords.Any(Related))
+                        structure+=32;
+                }
                 // A hashability failure requires a hash-based operation. Look
                 // beyond long Python docstrings but stop at the next declaration.
                 var hashOperation=hashRisk && python && context.Intersect(terms).Count()>=2 &&
@@ -94,7 +114,7 @@ public static class RepositorySymptoms
                         .SelectMany(call=>Words(call.Groups[1].Value)).ToHashSet())
                     .Where(set=>set.Count>0).ToArray();
                 var description=Words(summary);
-                if(!terms.Overlaps(signature) && !terms.Overlaps(context) && !concepts.Overlaps(signature) &&
+                if(structure==0 && !terms.Overlaps(signature) && !terms.Overlaps(context) && !concepts.Overlaps(signature) &&
                    !terms.Any(t=>t.Length>=4 && signature.Contains(t+"e")))continue;
                 candidates.Add((new(file.Key,n,name),signature,context,description,literals.Any(v=>text.Contains(v,StringComparison.Ordinal)),
                     protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(line),operations,structure,hashOperation));
@@ -173,7 +193,7 @@ public static class RepositorySymptoms
             // covers paraphrases and specialized implementations.
             var aliases=name.Count(concepts.Contains);
             var module=Path.GetFileNameWithoutExtension(c.Site.Path)==c.Site.Name;
-            var semantic=aliases*5+name.Count(terms.Contains)*3+
+            var semantic=(c.Structure>=90?30:0)+aliases*5+name.Count(terms.Contains)*3+
                 Math.Min(4,c.Parameters.Count(terms.Contains))*2+
                 Math.Min(4,c.Description.Count(terms.Contains))+(module?3:0);
             if(name.Count==1 && name.Overlaps(actions))semantic+=12;

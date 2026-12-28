@@ -229,6 +229,18 @@ public sealed class RepositoryUpstream
             {
                 if(!lines[site.Line-1].Contains(site.Name,StringComparison.Ordinal))throw new InvalidDataException("Source drift.");
                 int lo=site.Line-1,hi=lo+1;
+                if(symptomOnly && py)
+                {
+                    // Keep concise original contracts beside the candidate list.
+                    // Documentation is never assigned an editable target.
+                    var header=lines.Skip(hi).Take(8).SkipWhile(l=>string.IsNullOrWhiteSpace(l)).ToArray();
+                    if(header.Length>0 && header[0].TrimStart().StartsWith("\"\"\"",StringComparison.Ordinal))
+                    {
+                        var summary=header.Select(l=>l.Trim().Trim('"').Trim()).FirstOrDefault(l=>l.Length>0);
+                        if(summary is {Length: <=180} && summary.Contains(' ') && !summary.StartsWith(">>>",StringComparison.Ordinal))
+                            prompt.AppendLine($"Read-only documentation for {site.Name}: {summary}");
+                    }
+                }
                 // A long class docstring must not hide later methods. Keep
                 // the existing 140-line budget for non-docstring source.
                 bool skipDoc=false;
@@ -345,6 +357,21 @@ public sealed class RepositoryUpstream
         }
         if(symptomOnly)
         {
+            if(rows.Any(r=>r.Path.EndsWith(".py",StringComparison.Ordinal) && Regex.IsMatch(r.Text,@"\bnext\(\w+\)")))
+                prompt.AppendLine("Trace each next() once. Preserve laziness and element shape. In a generator, return ends iteration. In a regular function returning an iterator, return an iterator even when empty. Do not consume a first item when an initial value bypasses that read.");
+            if(rows.Any(r=>r.Text.StartsWith("class ",StringComparison.Ordinal)))
+                prompt.AppendLine("Identify the method handling the reported operation. Trace its helpers before editing. Leave unrelated methods and the inverse conversion unchanged.");
+            if(Regex.IsMatch(issue,@"(?i)\b(?:IndexError|truncat\w*|out.of.range)\b"))
+            {
+                // Expose repeated lookahead and cursor reads together. An
+                // existing guard on one read says nothing about later reads.
+                var reads=rows.Select((r,i)=>(r,i)).Where(x=>x.r.Path.EndsWith(".py",StringComparison.Ordinal))
+                    .SelectMany(x=>Regex.Matches(x.r.Text,@"\b(\w+)\[\s*(\w+)\s*(?:\+\s*\d+)?\s*\]")
+                        .Select(m=>(x.r.Path,Container:m.Groups[1].Value,Cursor:m.Groups[2].Value,Id:x.i+1)))
+                    .GroupBy(x=>(x.Path,x.Container,x.Cursor)).Where(g=>g.Select(x=>x.Id).Distinct().Count()>1);
+                foreach(var group in reads.Take(3))
+                    prompt.AppendLine($"Check each read of {group.Key.Container} using {group.Key.Cursor} at {string.Join(", ",group.Select(x=>Target(x.Id)).Distinct().Take(6))}. Recheck bounds after cursor changes and before lookahead.");
+            }
             // Advisory evidence only. No automatic insertion, operation selector or historical patch.
             foreach(var h in RepositoryLessonSearch.Grounded(issue,rows.Select(r=>r.Text),history).Take(1))
             {
