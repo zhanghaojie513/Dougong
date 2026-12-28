@@ -212,7 +212,23 @@ with contextlib.redirect_stdout(io.StringIO()):
     v=[x.n for x in items] if api in ('smoothsort','shell_sort') else [[x.n,x.i] for x in items]
    elif api.startswith('bubble_sort_'):
     v=[[x.n,x.i] for x in fn([ComparableItem(n,i) for i,n in enumerate(a[0])])]
-   elif api=='adaptive_merge_sort':
+   elif api=='PrefixSum':v=fn(a[0]).get_sum(*a[1:])
+   elif api=='SegmentTree':
+    # This revision's public driver supplies its input as a module global.
+    fn.build.__globals__['A']=a[0]
+    v=fn(a[0]).N
+   elif api=='calculation_span':
+    v=[0]*len(a[0])
+    fn(a[0],v)
+   elif api=='topological_sort' and len(a)==1:
+    v=fn({int(k):values for k,values in a[0].items()})
+   elif api=='first' and len(a)==2:
+    try:v=fn(*a) if a[1] else fn(a[0])
+    except ValueError as e:v=[type(e).__name__,type(e.__cause__).__name__]
+   elif api=='heap_sort' and len(a)==2:
+    items=[ComparableItem(n,i) for i,n in enumerate(a[0])]
+    v=[x.n for x in fn(items)]
+   elif api in ('adaptive_merge_sort','merge_sort','stooge_sort'):
     v=[[x.n,x.i] for x in fn([ComparableItem(n,i) for i,n in enumerate(a[0])])]
    elif api=='BinaryHeap':
     heap=fn()
@@ -221,7 +237,7 @@ with contextlib.redirect_stdout(io.StringIO()):
    else:v=fn(*a)
    if hasattr(v,'__next__'):v=list(v)
    if hasattr(v,"a_coeffs"):v=v.a_coeffs+v.b_coeffs
-   if api in ('intro_sort','heap_sort'):v=[v,v is a[0]]
+   if api in ('intro_sort','heap_sort') and len(a)==1:v=[v,v is a[0]]
    if api in ('is_sorted','pigeonhole_sort','flash_sort'):v=[v,a[0]]
    out.append(v)
   except Exception as ex:out.append(str(ex) if api=='perfect' else ['!'+type(ex).__name__,a[0]] if api=='cyclic_sort' else '!'+type(ex).__name__)
