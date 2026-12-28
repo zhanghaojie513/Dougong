@@ -1,0 +1,266 @@
+[
+  {
+    "id": "issue-1",
+    "cold": {
+      "originalDispatch": "c7d135e682114cfe9c93ca1d2954cbed",
+      "firstDepths": [
+        2
+      ],
+      "patch": "91D35A31CE437F2EF6E4414E3C05173A46DFFBDEA119E407A02544C97489BA07",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "7cacade71d0a4257986a16f67ad38847",
+      "firstDepths": [
+        2
+      ],
+      "patch": "E2109BAD255D3E0770F699DB583FDA670BEEDAFBBCC190A1A8B0D194707F8122",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "cold": {
+      "originalDispatch": "de45e7754c9d48868ff2c399dc083f54",
+      "firstDepths": [
+        2
+      ],
+      "patch": "B77BAE5AE52FB593DF5DF69AE8A5FA9729FF9588217C210AF9D4991ADED45A54",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "c7ef9f7e0e49460396f7ad7e5185fdd2",
+      "firstDepths": [
+        2
+      ],
+      "patch": "5F54916AD588955D6EA09718B10CF0A28CC7DD9C9A9DB2D1AF09E56E38DF93B3",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "cold": {
+      "originalDispatch": "93024de810514bb89a9fff0e3c886246",
+      "firstDepths": [
+        3
+      ],
+      "patch": "34A34B4C7A79CD33A7FAB8920DA264185B1C9930FDE86510BB8CC8FC2DB056E8",
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "ecd8012537a74accbc3f9525069232ac",
+      "firstDepths": [
+        2
+      ],
+      "patch": "7D1F5226E98763057C32DC163CFBBDB07804C432AAF22E99E5B04D192CA46DCA",
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "cold": {
+      "originalDispatch": "28a805a37bbb4406b59f479a1f69976d",
+      "firstDepths": [
+        1
+      ],
+      "patch": "5AA3005C53FED4185DFB5D5126BE299F9DBFDA39A132CAC36009046A751E0E8A",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "31b903458d534b7fa294d3a22d9b0f62",
+      "firstDepths": [
+        1
+      ],
+      "patch": "84CC3E457C805EAE2B1FCC3B511FF59F5F9300067B32DF517D472E795CB8F025",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "cold": {
+      "originalDispatch": "d6dbebf798c843f2b8e8f312a16069ad",
+      "firstDepths": [
+        1
+      ],
+      "patch": "8D69E3454FE158D4F2D7D85053DD4AE83E3B36DEA28FC0F7B74580E8E1E28ED2",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "c06143bf2baa4eddbc69ffc59e58f335",
+      "excluded": "no complete submission"
+    }
+  },
+  {
+    "id": "issue-6",
+    "cold": {
+      "originalDispatch": "32870d61810b42bf981d423b2e4406a2",
+      "firstDepths": [
+        1
+      ],
+      "patch": "6475CD36925BACA4E9B93890EFB179513E3159DE6C8D2006A9494CBE04F8EE36",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "59a8b569b1ef4f94938920f152ab006d",
+      "firstDepths": [
+        1
+      ],
+      "patch": "D1162B3DCE496278C5B40DC309C9EE88FDBC4BB51DFFCFD4DF850ADD900E6FFE",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "cold": {
+      "originalDispatch": "e92e9ce125774818ab1718c44d904075",
+      "firstDepths": [
+        3
+      ],
+      "patch": "45A48BACE199233B93DA5A45BEC664CB3E2F6B756F1E482F9658F1E2CC370704",
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "34b7ae2399b044d8ba8eb51bc2202b79",
+      "firstDepths": [
+        1
+      ],
+      "rejected": "Overlapping or non-contiguous edits."
+    }
+  },
+  {
+    "id": "issue-8",
+    "cold": {
+      "originalDispatch": "c697e117ddfa4103908753a30204b95d",
+      "firstDepths": [
+        1
+      ],
+      "patch": "362E207E3ABB365A5E4990DAE16FEEFDB5F94F76DF6E6348527A95DC4BDC5308",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "849006476d254edda1feaa0db84efe2d",
+      "firstDepths": [
+        1
+      ],
+      "rejected": "Overlapping or non-contiguous edits."
+    }
+  },
+  {
+    "id": "issue-9",
+    "cold": {
+      "originalDispatch": "377bc2808d7246dab5f72b5f595ae58b",
+      "firstDepths": [
+        1
+      ],
+      "patch": "2E9C41F9B985FA1791435277BC0492E09800CD7024F071443975227E8A664419",
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "ddff412c93494030bc0e58ba6c4b97ed",
+      "firstDepths": [
+        0
+      ],
+      "patch": "E131261F03094E1DD6CFCE2387A27A6A49E7970762D01524EE6DCEB7C9C5F2D6",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "cold": {
+      "originalDispatch": "d133e4be6ac7492baebff560549f0d30",
+      "firstDepths": [
+        1
+      ],
+      "patch": "DD321AEFB2DB4857A65095A8BA74F5D515B127FC8A558C0CBCC0C0DDF34C4E0D",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "c4959a51a1a84e6d9673066deffdb9d3",
+      "firstDepths": [
+        2,
+        1
+      ],
+      "rejected": "Overlapping or non-contiguous edits."
+    }
+  }
+]

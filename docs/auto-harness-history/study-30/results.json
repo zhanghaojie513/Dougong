@@ -1,0 +1,510 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "pydash",
+    "fix": "1e068c32707914b31dce7858435993bd6749ac1f",
+    "base": "e565bfad01aedc372a14427dde0dcdd592ca42d7",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "c7d135e682114cfe9c93ca1d2954cbed",
+      "tokens": 3863,
+      "seconds": 19.259478459,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 607,
+      "budget": {
+        "edits": 32,
+        "text": 2757,
+        "payloadBytes": 5515,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "7cacade71d0a4257986a16f67ad38847",
+      "tokens": 3572,
+      "seconds": 7.979219625,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 316,
+      "budget": {
+        "edits": 32,
+        "text": 2757,
+        "payloadBytes": 5515,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 20,
+        "similarity": 52,
+        "obligation": 16,
+        "topic": 4,
+        "subject": 23
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "w3lib",
+    "fix": "f5f55f345078bf98928b69c4e87a605298fb387c",
+    "base": "8483b427545a996c3b7e67dd7f095a9dba5c8df7",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "de45e7754c9d48868ff2c399dc083f54",
+      "tokens": 2688,
+      "seconds": 6.251963792,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 398,
+      "budget": {
+        "edits": 32,
+        "text": 2316,
+        "payloadBytes": 4633,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "c7ef9f7e0e49460396f7ad7e5185fdd2",
+      "tokens": 2611,
+      "seconds": 9.879549417,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 321,
+      "budget": {
+        "edits": 32,
+        "text": 2316,
+        "payloadBytes": 4633,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 45,
+        "topic": 3,
+        "obligation": 3,
+        "operation": 3
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "pydash",
+    "fix": "dd0a72acd7364ae77cd397d2b7beb89450539f4d",
+    "base": "79e52768631a29472a04b2b72261183e67af84fc",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "93024de810514bb89a9fff0e3c886246",
+      "tokens": 4375,
+      "seconds": 19.379621333,
+      "lessons": [],
+      "located": true,
+      "rank": 5,
+      "outputTokens": 760,
+      "budget": {
+        "edits": 32,
+        "text": 2843,
+        "payloadBytes": 5687,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "ecd8012537a74accbc3f9525069232ac",
+      "tokens": 4154,
+      "seconds": 13.801378417,
+      "lessons": [],
+      "located": true,
+      "rank": 5,
+      "outputTokens": 539,
+      "budget": {
+        "edits": 32,
+        "text": 2843,
+        "payloadBytes": 5687,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 25,
+        "similarity": 80,
+        "operation": 5,
+        "obligation": 5
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "pydash",
+    "fix": "e8bcb6222999a6ad87afbe0bdeb5b4e7e7c59fd1",
+    "base": "f1fec38dc07880069b804006a58a4b4d4d4ba67a",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "28a805a37bbb4406b59f479a1f69976d",
+      "tokens": 9733,
+      "seconds": 16.412897459,
+      "lessons": [],
+      "located": true,
+      "rank": 3,
+      "outputTokens": 548,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "31b903458d534b7fa294d3a22d9b0f62",
+      "tokens": 9843,
+      "seconds": 10.354186166,
+      "lessons": [],
+      "located": true,
+      "rank": 3,
+      "outputTokens": 658,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 5,
+        "similarity": 15,
+        "obligation": 1,
+        "operation": 1,
+        "topic": 1,
+        "subject": 92
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "w3lib",
+    "fix": "cb7e28c1e913b31a0860aa4554407fa88776705a",
+    "base": "cc624868ea9e41af55d226e8c084bcc722fd6817",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "d6dbebf798c843f2b8e8f312a16069ad",
+      "tokens": 3776,
+      "seconds": 19.046532625,
+      "lessons": [],
+      "located": true,
+      "rank": 3,
+      "outputTokens": 690,
+      "budget": {
+        "edits": 32,
+        "text": 2753,
+        "payloadBytes": 5507,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "c06143bf2baa4eddbc69ffc59e58f335",
+      "tokens": 11278,
+      "seconds": 161.38320675,
+      "lessons": [],
+      "located": true,
+      "rank": 3,
+      "outputTokens": 8192,
+      "budget": {
+        "edits": 32,
+        "text": 2753,
+        "payloadBytes": 5507,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 25,
+        "topic": 10,
+        "similarity": 75,
+        "obligation": 5
+      },
+      "rejected": "Output limit reached before a complete submission."
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "pydash",
+    "fix": "a4f73e38946ccb29e50ab288c13dcf972757c09f",
+    "base": "24a459d370e29340e35294f08930ab45b3b28125",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "32870d61810b42bf981d423b2e4406a2",
+      "tokens": 6042,
+      "seconds": 7.049492583,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 333,
+      "budget": {
+        "edits": 32,
+        "text": 3962,
+        "payloadBytes": 7925,
+        "outputTokens": 9973
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "59a8b569b1ef4f94938920f152ab006d",
+      "tokens": 5828,
+      "seconds": 4.699313916,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 119,
+      "budget": {
+        "edits": 32,
+        "text": 3962,
+        "payloadBytes": 7925,
+        "outputTokens": 9973
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 45,
+        "operation": 3,
+        "obligation": 6
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "pydash",
+    "fix": "93ef0ac9393695741f8f4175f0cb8a14f49209b9",
+    "base": "76a07a9ac42ff3d772e72420eb66b0395fcbb4f1",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "e92e9ce125774818ab1718c44d904075",
+      "tokens": 3245,
+      "seconds": 23.958382167,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 1045,
+      "budget": {
+        "edits": 32,
+        "text": 2055,
+        "payloadBytes": 4110,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "34b7ae2399b044d8ba8eb51bc2202b79",
+      "tokens": 2736,
+      "seconds": 13.027061125,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 536,
+      "budget": {
+        "edits": 32,
+        "text": 2055,
+        "payloadBytes": 4110,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 10,
+        "similarity": 32,
+        "obligation": 4,
+        "subject": 23
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "pydash",
+    "fix": "f1843bd5239f8396da75b97e227f5fae9fbe703a",
+    "base": "8aa7c2d0a2fa8ee29c719aa180806aadf2bc622a",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "c697e117ddfa4103908753a30204b95d",
+      "tokens": 8357,
+      "seconds": 58.35787125,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 4827,
+      "budget": {
+        "edits": 32,
+        "text": 2702,
+        "payloadBytes": 5405,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "849006476d254edda1feaa0db84efe2d",
+      "tokens": 7424,
+      "seconds": 83.939371791,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 3894,
+      "budget": {
+        "edits": 32,
+        "text": 2702,
+        "payloadBytes": 5405,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 48,
+        "obligation": 6,
+        "empty-body": 23
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "w3lib",
+    "fix": "9e26111140bae5d43724b489ff74a562128c0d6a",
+    "base": "67046530caec94d303fe5f805c292ccadd9322e0",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "377bc2808d7246dab5f72b5f595ae58b",
+      "tokens": 6677,
+      "seconds": 11.47147425,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 745,
+      "budget": {
+        "edits": 32,
+        "text": 4064,
+        "payloadBytes": 8128,
+        "outputTokens": 10176
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "ddff412c93494030bc0e58ba6c4b97ed",
+      "tokens": 6929,
+      "seconds": 16.356775208,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 997,
+      "budget": {
+        "edits": 32,
+        "text": 4064,
+        "payloadBytes": 8128,
+        "outputTokens": 10176
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "topic": 3,
+        "similarity": 45,
+        "obligation": 6,
+        "subject": 46
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "pydash",
+    "fix": "47f214ef2b5ca8d7489e44f1fe03b731956271ed",
+    "base": "69e30282fdd482d5254b7878690f2303e31c6383",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "d133e4be6ac7492baebff560549f0d30",
+      "tokens": 1917,
+      "seconds": 3.246805792,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 61,
+      "budget": {
+        "edits": 15,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "c4959a51a1a84e6d9673066deffdb9d3",
+      "tokens": 7689,
+      "seconds": 71.372749,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 5833,
+      "budget": {
+        "edits": 15,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "statements-v2",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 45,
+        "obligation": 9,
+        "subject": 46
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "pydash",
+    "fix": "8ad2e85593bdd44174f53296cef7b51ee0e2b37d",
+    "base": "1e068c32707914b31dce7858435993bd6749ac1f",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "w3lib",
+    "fix": "c5d8a72eecc24062b7f199ef24445711087cd1d5",
+    "base": "12b33709813ade8826dd7edb01af989c845bb226",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "pydash",
+    "fix": "f2d98afac2f5701dad6f6464428e6dce4f5f0a90",
+    "base": "6b41d2f968bcaa2810d40c60d263a159f3fa9880",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "pydash",
+    "fix": "99a99ec0aa4d0dc7fe20c51d34b6bfb7277d9b1e",
+    "base": "071add9567c73db6bd23c076a2af386a2ed64e23",
+    "inputs": 4
+  }
+]
