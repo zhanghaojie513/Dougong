@@ -72,19 +72,21 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     // requirement. Confirm the requested action and object, including polarity.
     private static bool CompatibleEffects(string issue,string summary)
     {
-        static IEnumerable<(bool Retain,HashSet<string> Objects)> Effects(string text)
+        static IEnumerable<(bool Retain,string Object)> Effects(string text)
         {
             foreach(System.Text.RegularExpressions.Match action in Regex.Matches(text.ToLowerInvariant(),
-                @"\b(?<no>(?:do not|never|must not) )?(?:(?<keep>retain|keep|preserve|include)|remove|drop|discard|exclude|omit) +(?<args>[^.,;\n]+)"))
+                @"(?:^|[.,;:]\s*|\b(?:please|must|should|and|but|while) +)(?<no>(?:do not|never|must not) )?(?:(?<keep>retain|keep|preserve|include)|remove|drop|discard|exclude|omit) +(?<args>[^.,;\n]+)"))
             {
-                var objects=Regex.Split(action.Groups["args"].Value,@"\b(?:but|and|while|instead)\b")[0];
-                yield return (action.Groups["keep"].Success!=action.Groups["no"].Success,Terms(objects));
+                var objects=Regex.Split(action.Groups["args"].Value,@"\b(?:but|and|while|instead|in|on|from|for|with|when|during|at|to|by)\b")[0];
+                // A shared modifier alone does not identify the affected object.
+                var head=Regex.Match(objects,@"[a-z]+\s*$").Value.Trim().TrimEnd('s');
+                yield return (action.Groups["keep"].Success!=action.Groups["no"].Success,head);
             }
         }
         var requested=Effects(issue).ToArray();
         foreach(var obligation in Effects(summary))
         {
-            var related=requested.Where(r=>r.Objects.Overlaps(obligation.Objects)).ToArray();
+            var related=requested.Where(r=>r.Object.Length>0 && r.Object==obligation.Object).ToArray();
             if(related.Length==0 || related.Any(r=>r.Retain!=obligation.Retain))return false;
         }
         return true;

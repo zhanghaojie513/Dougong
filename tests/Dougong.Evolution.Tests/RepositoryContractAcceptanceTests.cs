@@ -85,6 +85,8 @@ public sealed class RepositoryContractAcceptanceTests
     [InlineData("Never keep expired tickets in the queue.",false)]
     [InlineData("Remove expired tickets.",false)]
     [InlineData("Keep active entries.",false)]
+    [InlineData("Keep expired subscriptions.",false)]
+    [InlineData("Invoices include expired tickets. Keep valid entries.",false)]
     public void FuzzySimilarityCannotEstablishAnEffect(string issue,bool accept)
     {
         var lesson=new RepositoryLesson(new string('e',40),"Retain expired tickets.",
