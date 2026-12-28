@@ -1,0 +1,309 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "more-itertools",
+    "fix": "d64a7d6971bfd31c5719d02f0001e58de85683d1",
+    "base": "5d946b3590bfe92f1465c1b9b9830dd434745c84",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "64251f9f6b8a4d54ba3beb0f30211651",
+      "tokens": 826,
+      "seconds": 4.829177083,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "9d45704ba0e443f9b4a34dff940fd6c8",
+      "tokens": 938,
+      "seconds": 4.8479465,
+      "lessons": [
+        "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+      ],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "underscore",
+    "fix": "a06437eb0dbcd029e8e68658db57cc7d2eba6416",
+    "base": "5f37c372ddf593dc20e0edd538296a3efd16b8dc",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "69fabb1d86f24a6089b34edc2a8a37cd",
+      "tokens": 5467,
+      "seconds": 40.36722925,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    },
+    "memory": {
+      "dispatch": "149c21b6d0984219ade00fa866e8e325",
+      "tokens": 9610,
+      "seconds": 89.351437416,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "ramda",
+    "fix": "f64d990d06110b1a33e37bc57ea475fd7a095977",
+    "base": "5c8f6e6baab263685df807a94ce9ffbce9df1404",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "73557a3a1bf2435da85755255eec7f6e",
+      "tokens": 9119,
+      "seconds": 183.314275625,
+      "lessons": [],
+      "located": false,
+      "rejected": "Output limit reached before a complete submission."
+    },
+    "memory": {
+      "dispatch": "9be2d7e6bfa8493c9a4bfe6f6e180efa",
+      "tokens": 4460,
+      "seconds": 46.210946417,
+      "lessons": [
+        "678c9c1f803998b6986b3e4ff4a9118443e6420c"
+      ],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "more-itertools",
+    "fix": "43decdd76072519fbf1392fb3d066ad26601c147",
+    "base": "c5538f9ff7f3fa92ac0fe378b5c70486494c040b",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "a727e82a8a7847dd92d248762718ae68",
+      "tokens": 3190,
+      "seconds": 25.260136042,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    },
+    "memory": {
+      "dispatch": "5107d200640644639e26c652a7a6032e",
+      "tokens": 3986,
+      "seconds": 49.523371583,
+      "lessons": [
+        "678c9c1f803998b6986b3e4ff4a9118443e6420c"
+      ],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "underscore",
+    "fix": "8c3f4294915dd9255241fc5caae7b460a7f5a757",
+    "base": "9239e2999aa32d7c70efcb930e27fb4c0d977246",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "09bf68a00af04f0786d5f60cb3d1ef2f",
+      "tokens": 2627,
+      "seconds": 5.992718084,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "a4f939d7348a4d3689b8ace7b910a9cc",
+      "tokens": 2647,
+      "seconds": 4.611211459,
+      "lessons": [
+        "7f37e8a4243de2b6c39d0490ef282873e405f9ad"
+      ],
+      "located": true,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "ramda",
+    "fix": "ab928b3a9a3229b76bde2cd2f20f413cd50c3f78",
+    "base": "049893d27c16b1632e8a3af76b813ebf1a2a407f",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "3b4b3c274b7e43fda05f5d24cd145495",
+      "tokens": 2387,
+      "seconds": 25.700073834,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "a3f378176ee84195b6fb8fc327ce9956",
+      "tokens": 2131,
+      "seconds": 12.343172541,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "more-itertools",
+    "fix": "355f590648646d8e992200cfb5f6570d4a97e52d",
+    "base": "abc07390f17452b83c9f5e988f2cb362959bf059",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "1688b7e0278c4583ad9cce2aa0d51c9a",
+      "tokens": 4702,
+      "seconds": 65.028680167,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    },
+    "memory": {
+      "dispatch": "ba5df1ae427a426b9c0ddac873c386f9",
+      "tokens": 2441,
+      "seconds": 12.794793291,
+      "lessons": [
+        "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+      ],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "underscore",
+    "fix": "7c13246175f3032a111ba6bb9080e8af7a3a4e6e",
+    "base": "e70d5bd070f1d883b40e786a955a61e4f4b3c2c6",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "d6a2f54a4d424e88b6401268577f166e",
+      "tokens": 2611,
+      "seconds": 24.46088875,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    },
+    "memory": {
+      "dispatch": "d8196827d8634c939071511f4cf4e53a",
+      "tokens": 3381,
+      "seconds": 24.660054167,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "more-itertools",
+    "fix": "9de32b33949cb81a86597e773fd8a73b55b1e3fa",
+    "base": "67cebe0f952a21c953226feafdcc6ad282b65cd8",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "b66dea1e164d460ebcc7ea1cc95f6c27",
+      "tokens": 1138,
+      "seconds": 14.155269541,
+      "lessons": [],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    },
+    "memory": {
+      "dispatch": "da62fd16ad01476091cbf6f4ae2df3ae",
+      "tokens": 970,
+      "seconds": 5.629377666,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "ramda",
+    "fix": "db109735aa70fb76f8eae7153466d416d1b8663d",
+    "base": "5b0ea82c88f0b50ffd5a013f7d64a4d6822dcf8d",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "93d4b4f711ac4dcebe098969f444bd98",
+      "tokens": 5221,
+      "seconds": 85.272382083,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "3c7a31ffe26241a6a07c5611360b716f",
+      "tokens": 4650,
+      "seconds": 46.342251459,
+      "lessons": [
+        "7f37e8a4243de2b6c39d0490ef282873e405f9ad"
+      ],
+      "located": false,
+      "rejected": "Unknown, stale or repeated source target."
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "more-itertools",
+    "fix": "670b715b307adfe5d2fca08a87ca562cb8bfea2c",
+    "base": "d634820be7a23b6a85441ee67051530fb0a8a960",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "underscore",
+    "fix": "6dcec46751b25e4010579f4addee72f95a05138f",
+    "base": "20a39e75c755d3d17142f7bea0b931edec0816d4",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "ramda",
+    "fix": "2e6dfaf00dff3255e3324b36841c0ea4411e3466",
+    "base": "5649ffd813205d88ea00654f71c2ce6a2e88dea6",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "more-itertools",
+    "fix": "1f0053e0d9663cb5a30061e4cbe9d4bade5b40e2",
+    "base": "c3bad73b8338ef3a16fc80f87499c81e5a67973f",
+    "inputs": 4
+  }
+]
