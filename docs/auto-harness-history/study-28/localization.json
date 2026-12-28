@@ -1,0 +1,517 @@
+[
+  {
+    "id": "issue-1",
+    "path": "Python/other/doomsday.py",
+    "symbol": "get_week_day",
+    "previousRank": 1,
+    "currentRank": 1,
+    "previousSites": [
+      {
+        "path": "Python/other/doomsday.py",
+        "line": 17,
+        "name": "get_week_day"
+      },
+      {
+        "path": "Python/dynamic_programming/largest_divisible_subset.py",
+        "line": 4,
+        "name": "largest_divisible_subset"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/other/doomsday.py",
+        "line": 17,
+        "name": "get_week_day"
+      },
+      {
+        "path": "Python/dynamic_programming/largest_divisible_subset.py",
+        "line": 4,
+        "name": "largest_divisible_subset"
+      },
+      {
+        "path": "Python/other/bankers_algorithm.py",
+        "line": 40,
+        "name": "BankersAlgorithm"
+      }
+    ]
+  },
+  {
+    "id": "issue-2",
+    "path": "Python/sorts/merge_sort.py",
+    "symbol": "merge_sort",
+    "previousRank": 1,
+    "currentRank": 1,
+    "previousSites": [
+      {
+        "path": "Python/sorts/merge_sort.py",
+        "line": 13,
+        "name": "merge_sort"
+      },
+      {
+        "path": "Python/data_structures/linked_list/merge_two_lists.py",
+        "line": 20,
+        "name": "SortedLinkedList"
+      },
+      {
+        "path": "Python/sorts/merge_insertion_sort.py",
+        "line": 64,
+        "name": "merge_insertion_sort"
+      },
+      {
+        "path": "Python/data_structures/linked_list/merge_two_lists.py",
+        "line": 15,
+        "name": "Node"
+      },
+      {
+        "path": "Python/sorts/merge_insertion_sort.py",
+        "line": 52,
+        "name": "sortlist_2d"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/sorts/merge_sort.py",
+        "line": 13,
+        "name": "merge_sort"
+      },
+      {
+        "path": "Python/sorts/merge_insertion_sort.py",
+        "line": 64,
+        "name": "merge_insertion_sort"
+      },
+      {
+        "path": "Python/sorts/unknown_sort.py",
+        "line": 9,
+        "name": "merge_sort"
+      },
+      {
+        "path": "Python/sorts/merge_insertion_sort.py",
+        "line": 52,
+        "name": "sortlist_2d"
+      },
+      {
+        "path": "Python/sorts/merge_insertion_sort.py",
+        "line": 38,
+        "name": "merge"
+      }
+    ]
+  },
+  {
+    "id": "issue-3",
+    "path": "Python/data_structures/binary_tree/segment_tree.py",
+    "symbol": "SegmentTree",
+    "previousRank": null,
+    "currentRank": 3,
+    "previousSites": [
+      {
+        "path": "Python/data_structures/binary_tree/non_recursive_segment_tree.py",
+        "line": 46,
+        "name": "SegmentTree"
+      },
+      {
+        "path": "Python/dynamic_programming/max_subarray_sum.py",
+        "line": 15,
+        "name": "max_subarray_sum"
+      },
+      {
+        "path": "Python/divide_and_conquer/max_subarray.py",
+        "line": 18,
+        "name": "max_subarray"
+      },
+      {
+        "path": "Python/divide_and_conquer/max_subarray.py",
+        "line": 63,
+        "name": "max_cross_sum"
+      },
+      {
+        "path": "Python/divide_and_conquer/max_subarray.py",
+        "line": 86,
+        "name": "time_max_subarray"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/data_structures/binary_tree/non_recursive_segment_tree.py",
+        "line": 46,
+        "name": "SegmentTree"
+      },
+      {
+        "path": "Python/data_structures/binary_tree/lazy_segment_tree.py",
+        "line": 6,
+        "name": "SegmentTree"
+      },
+      {
+        "path": "Python/data_structures/binary_tree/segment_tree.py",
+        "line": 4,
+        "name": "SegmentTree"
+      }
+    ]
+  },
+  {
+    "id": "issue-4",
+    "path": "Python/strings/split.py",
+    "symbol": "split",
+    "previousRank": 1,
+    "currentRank": 1,
+    "previousSites": [
+      {
+        "path": "Python/strings/split.py",
+        "line": 1,
+        "name": "split"
+      },
+      {
+        "path": "Python/backtracking/word_break.py",
+        "line": 48,
+        "name": "word_break"
+      },
+      {
+        "path": "Python/strings/reverse_words.py",
+        "line": 1,
+        "name": "reverse_words"
+      },
+      {
+        "path": "Python/backtracking/word_break.py",
+        "line": 10,
+        "name": "backtrack"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/strings/split.py",
+        "line": 1,
+        "name": "split"
+      },
+      {
+        "path": "Python/strings/manacher.py",
+        "line": 1,
+        "name": "palindromic_string"
+      },
+      {
+        "path": "Python/strings/word_patterns.py",
+        "line": 1,
+        "name": "get_word_pattern"
+      }
+    ]
+  },
+  {
+    "id": "issue-5",
+    "path": "Python/data_structures/stacks/stock_span_problem.py",
+    "symbol": "calculation_span",
+    "previousRank": 2,
+    "currentRank": 2,
+    "previousSites": [
+      {
+        "path": "Python/web_programming/current_stock_price.py",
+        "line": 23,
+        "name": "stock_price"
+      },
+      {
+        "path": "Python/data_structures/stacks/stock_span_problem.py",
+        "line": 11,
+        "name": "calculation_span"
+      },
+      {
+        "path": "Python/other/graham_scan.py",
+        "line": 93,
+        "name": "graham_scan"
+      },
+      {
+        "path": "Python/other/graham_scan.py",
+        "line": 28,
+        "name": "angle_comparer"
+      },
+      {
+        "path": "Python/other/graham_scan.py",
+        "line": 51,
+        "name": "check_direction"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/web_programming/current_stock_price.py",
+        "line": 23,
+        "name": "stock_price"
+      },
+      {
+        "path": "Python/data_structures/stacks/stock_span_problem.py",
+        "line": 11,
+        "name": "calculation_span"
+      }
+    ]
+  },
+  {
+    "id": "issue-6",
+    "path": "Python/graphs/kahns_algorithm_topo.py",
+    "symbol": "topological_sort",
+    "previousRank": 1,
+    "currentRank": 2,
+    "previousSites": [
+      {
+        "path": "Python/graphs/kahns_algorithm_topo.py",
+        "line": 1,
+        "name": "topological_sort"
+      },
+      {
+        "path": "Python/sorts/intro_sort.py",
+        "line": 137,
+        "name": "sort"
+      },
+      {
+        "path": "Python/searches/binary_tree_traversal.py",
+        "line": 64,
+        "name": "in_order"
+      },
+      {
+        "path": "Python/sorts/intro_sort.py",
+        "line": 166,
+        "name": "intro_sort"
+      },
+      {
+        "path": "Python/sorts/intro_sort.py",
+        "line": 10,
+        "name": "insertion_sort"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/sorts/topological_sort.py",
+        "line": 18,
+        "name": "topological_sort"
+      },
+      {
+        "path": "Python/graphs/kahns_algorithm_topo.py",
+        "line": 1,
+        "name": "topological_sort"
+      },
+      {
+        "path": "Python/sorts/cycle_sort.py",
+        "line": 7,
+        "name": "cycle_sort"
+      }
+    ]
+  },
+  {
+    "id": "issue-7",
+    "path": "Python/data_structures/arrays/prefix_sum.py",
+    "symbol": "PrefixSum",
+    "previousRank": 1,
+    "currentRank": 1,
+    "previousSites": [
+      {
+        "path": "Python/data_structures/arrays/prefix_sum.py",
+        "line": 10,
+        "name": "PrefixSum"
+      },
+      {
+        "path": "Python/strings/prefix_function.py",
+        "line": 14,
+        "name": "prefix_function"
+      },
+      {
+        "path": "Python/other/alternative_list_arrange.py",
+        "line": 1,
+        "name": "alternative_list_arrange"
+      },
+      {
+        "path": "Python/strings/prefix_function.py",
+        "line": 44,
+        "name": "longest_prefix"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/data_structures/arrays/prefix_sum.py",
+        "line": 10,
+        "name": "PrefixSum"
+      },
+      {
+        "path": "Python/dynamic_programming/range_sum_query.py",
+        "line": 64,
+        "name": "prefix_sum"
+      },
+      {
+        "path": "Python/strings/prefix_function.py",
+        "line": 14,
+        "name": "prefix_function"
+      },
+      {
+        "path": "Python/strings/prefix_function.py",
+        "line": 44,
+        "name": "longest_prefix"
+      }
+    ]
+  },
+  {
+    "id": "issue-8",
+    "path": "Python/sorts/bubble_sort_recursive.py",
+    "symbol": "bubble_sort_recursive",
+    "previousRank": null,
+    "currentRank": 2,
+    "previousSites": [
+      {
+        "path": "Python/sorts/bubble_sort.py",
+        "line": 85,
+        "name": "bubble_sort_recursive"
+      },
+      {
+        "path": "Python/data_structures/linked_list/merge_sort_linked_list.py",
+        "line": 117,
+        "name": "merge_sort_linked_list"
+      },
+      {
+        "path": "Python/data_structures/linked_list/sorted_linked_list.py",
+        "line": 24,
+        "name": "SortedLinkedList"
+      },
+      {
+        "path": "Python/data_structures/linked_list/merge_sort_linked_list.py",
+        "line": 42,
+        "name": "get_middle"
+      },
+      {
+        "path": "Python/data_structures/linked_list/merge_sort_linked_list.py",
+        "line": 77,
+        "name": "merge"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/sorts/bubble_sort.py",
+        "line": 85,
+        "name": "bubble_sort_recursive"
+      },
+      {
+        "path": "Python/sorts/bubble_sort_recursive.py",
+        "line": 1,
+        "name": "bubble_sort_recursive"
+      },
+      {
+        "path": "Python/sorts/bubble_sort.py",
+        "line": 11,
+        "name": "bubble_sort_iterative"
+      }
+    ]
+  },
+  {
+    "id": "issue-9",
+    "path": "Python/backtracking/n_queens.py",
+    "symbol": "is_safe",
+    "previousRank": null,
+    "currentRank": 1,
+    "previousSites": [
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 74,
+        "name": "get_opponent"
+      },
+      {
+        "path": "Python/other/h_index.py",
+        "line": 28,
+        "name": "h_index"
+      },
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 63,
+        "name": "get_position"
+      },
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 41,
+        "name": "encrypt"
+      },
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 31,
+        "name": "generate_table"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "Python/backtracking/n_queens.py",
+        "line": 16,
+        "name": "is_safe"
+      },
+      {
+        "path": "Python/backtracking/n_queens_math.py",
+        "line": 141,
+        "name": "n_queens_solution"
+      },
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 74,
+        "name": "get_opponent"
+      },
+      {
+        "path": "Python/backtracking/n_queens_math.py",
+        "line": 82,
+        "name": "depth_first_search"
+      },
+      {
+        "path": "Python/ciphers/porta_cipher.py",
+        "line": 63,
+        "name": "get_position"
+      }
+    ]
+  },
+  {
+    "id": "issue-10",
+    "path": "stdnum/stdnum/iso6346.py",
+    "symbol": "compact",
+    "previousRank": null,
+    "currentRank": 4,
+    "previousSites": [
+      {
+        "path": "stdnum/getiban.py",
+        "line": 42,
+        "name": "get_country_codes"
+      },
+      {
+        "path": "stdnum/stdnum/eu/at_02.py",
+        "line": 52,
+        "name": "_to_base10"
+      },
+      {
+        "path": "stdnum/stdnum/iban.py",
+        "line": 69,
+        "name": "_to_base10"
+      },
+      {
+        "path": "stdnum/getiban.py",
+        "line": 51,
+        "name": "parse"
+      },
+      {
+        "path": "stdnum/stdnum/eu/at_02.py",
+        "line": 59,
+        "name": "validate"
+      }
+    ],
+    "currentSites": [
+      {
+        "path": "stdnum/stdnum/iso6346.py",
+        "line": 69,
+        "name": "validate"
+      },
+      {
+        "path": "stdnum/stdnum/iso6346.py",
+        "line": 81,
+        "name": "is_valid"
+      },
+      {
+        "path": "stdnum/getiban.py",
+        "line": 42,
+        "name": "get_country_codes"
+      },
+      {
+        "path": "stdnum/stdnum/iso6346.py",
+        "line": 53,
+        "name": "compact"
+      },
+      {
+        "path": "stdnum/stdnum/iso6346.py",
+        "line": 59,
+        "name": "calc_check_digit"
+      }
+    ]
+  }
+]

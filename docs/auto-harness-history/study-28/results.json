@@ -1,0 +1,473 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "Python",
+    "fix": "533767ff46bbcf5c594ff8196894ae2e8130bc3e",
+    "base": "0040ad47f928f299dadbb97c5cea00bc1daf8c75",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "3e7414366d7e49ccb21a14f7cc9c031a",
+      "tokens": 4357,
+      "seconds": 7.016301583,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 200,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8243,
+        "outputTokens": 10291
+      }
+    },
+    "memory": {
+      "dispatch": "4a8d44fa8f5943bd9c438dea74a56d2f",
+      "tokens": 4281,
+      "seconds": 7.462418666,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 124,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8243,
+        "outputTokens": 10291
+      }
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "Python",
+    "fix": "9e845982ebcd0e9b0c80177ba155be2bbbd6cc7d",
+    "base": "0372abc42b31fa66934d13cbfd58699b5eb57aac",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "6fb118bdb9a34797b3fbe422ecee5d2c",
+      "tokens": 3139,
+      "seconds": 6.47790125,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 146,
+      "budget": {
+        "edits": 32,
+        "text": 2992,
+        "payloadBytes": 5984,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "db8f9ef1796f44c3a3b9a61c6b5da39e",
+      "tokens": 3405,
+      "seconds": 8.454374208,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 412,
+      "budget": {
+        "edits": 32,
+        "text": 2992,
+        "payloadBytes": 5984,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "Python",
+    "fix": "0b0214c42f563e7af885058c0e3a32d292f7f1da",
+    "base": "629eb86ce0d30dd6031fa482f4a477ac3df345ab",
+    "inputs": 3,
+    "cold": {
+      "dispatch": "177b9e1036da4219b1d80fd9d195b57b",
+      "tokens": 5055,
+      "seconds": 7.29434025,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax",
+      "outputTokens": 314,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 9023,
+        "outputTokens": 11071
+      }
+    },
+    "memory": {
+      "dispatch": "97817e991adb4c44b14a3df274e5ef82",
+      "tokens": 5018,
+      "seconds": 8.692963375,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 277,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 9023,
+        "outputTokens": 11071
+      }
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "Python",
+    "fix": "2d68bb50e5f12532b5a0d616305c4f805d2b8ff9",
+    "base": "2b58ab040295fbbf2e463ba8cd77ad935d942968",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "276b920107754216b65748b89300b4d6",
+      "tokens": 2245,
+      "seconds": 17.976001542,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 68,
+      "budget": {
+        "edits": 32,
+        "text": 2388,
+        "payloadBytes": 4777,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "8b46de0a385b4879b91adecd8b5341bb",
+      "tokens": 2444,
+      "seconds": 13.954934459,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 267,
+      "budget": {
+        "edits": 32,
+        "text": 2388,
+        "payloadBytes": 4777,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "Python",
+    "fix": "5c5057247683d5851f4d34982ea69de0d648b665",
+    "base": "4394fd93d384cea5cc46ef61d31995ee28872cc9",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "cab66c0a4829444e848d2856839cfdef",
+      "tokens": 1528,
+      "seconds": 6.038497167,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 139,
+      "budget": {
+        "edits": 19,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "bdc7b131c7624918a69260050adbe015",
+      "tokens": 1537,
+      "seconds": 6.795645417,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax",
+      "outputTokens": 148,
+      "budget": {
+        "edits": 19,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "Python",
+    "fix": "12ad81be42ccd0ce6c13d0109caaf4123abca7ae",
+    "base": "35b7074d2d3f110a90266372f6934ab51ffff801",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "2698574e02e74226a3afcb4deb1f8156",
+      "tokens": 2451,
+      "seconds": 8.701200417,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax",
+      "outputTokens": 196,
+      "budget": {
+        "edits": 32,
+        "text": 2526,
+        "payloadBytes": 5053,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "179f769aca36439bb087eb4bf9b2c998",
+      "tokens": 2512,
+      "seconds": 7.632565541,
+      "lessons": [
+        "f512a47a4aaba62b37362b6a2d335449b77fdcf4"
+      ],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 234,
+      "budget": {
+        "edits": 32,
+        "text": 2526,
+        "payloadBytes": 5053,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "Python",
+    "fix": "580273eeca28c30a8a5da114800d21b89fdfb930",
+    "base": "edf7c372a9a6a3e01a33ef92021d958029e99319",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "c4d6a24c29604c7fab947003a78aec78",
+      "tokens": 2186,
+      "seconds": 6.526328417,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax",
+      "outputTokens": 180,
+      "budget": {
+        "edits": 32,
+        "text": 2310,
+        "payloadBytes": 4620,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "b224cd25e48f4a63abe0c67ea5accc69",
+      "tokens": 2176,
+      "seconds": 6.825376333,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 170,
+      "budget": {
+        "edits": 32,
+        "text": 2310,
+        "payloadBytes": 4620,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "Python",
+    "fix": "2014a0d7d9a959441d01ceab6e4bf56c42afddbb",
+    "base": "5e4d68854a85f2196cc4855efa7599364ae6b60e",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "a8df3ca233bb40bea45966ec8758ab51",
+      "tokens": 1853,
+      "seconds": 7.510855833,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 210,
+      "budget": {
+        "edits": 31,
+        "text": 2078,
+        "payloadBytes": 4156,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "06c8edaf9a054476822832aa9202a08a",
+      "tokens": 1851,
+      "seconds": 10.403119042,
+      "lessons": [
+        "92fa11bd39af2e0948c2d7f2020bc12db90814cf"
+      ],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 172,
+      "budget": {
+        "edits": 31,
+        "text": 2078,
+        "payloadBytes": 4156,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "Python",
+    "fix": "183fa06f40e80c6e86ceda6e7c7d23eaf91507ac",
+    "base": "a5aed92b4c20fd3e99c6e7a9202afcc9cf502883",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "d91ae398e60c4d92b9f014b2ad4275f7",
+      "tokens": 2546,
+      "seconds": 6.0322505,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: syntax",
+      "outputTokens": 174,
+      "budget": {
+        "edits": 32,
+        "text": 2514,
+        "payloadBytes": 5028,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "7d37ec3cec84447b911ca853dad912ed",
+      "tokens": 2838,
+      "seconds": 9.678899792,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: smoke",
+      "outputTokens": 466,
+      "budget": {
+        "edits": 32,
+        "text": 2514,
+        "payloadBytes": 5028,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "stdnum",
+    "fix": "3e344d1e51b7abd8a68d3688973e7d0215ba55b5",
+    "base": "aa1c298cf706eda127b07a2c2d6705fff423b569",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "f5001b57fa28403a8742e701d8c1f699",
+      "tokens": 1748,
+      "seconds": 4.104750208,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 48,
+      "budget": {
+        "edits": 26,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      }
+    },
+    "memory": {
+      "dispatch": "d19dbd858e494c3bbb82ace19b17f441",
+      "tokens": 1793,
+      "seconds": 5.883115833,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outputTokens": 93,
+      "budget": {
+        "edits": 26,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      }
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "Python",
+    "fix": "4d05248be33d31eb9665e8e89d0a91316cc53553",
+    "base": "c2e8346e23353b46d6bf3e7d2107a8e3d798b29f",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "Python",
+    "fix": "366a0f18397427b61979ea27f7497718962834d8",
+    "base": "700398ec063687b661e9be865f5c32d3c822fca1",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "more-itertools",
+    "fix": "739a8fabfe634cd0a8b325da25a7ff9eeb8014fc",
+    "base": "ac26d863f8d67ff8edde8c2944c68583a3c0d54b",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "Python",
+    "fix": "dbf22d3c48a460375d7c92e996974271c8bc833b",
+    "base": "611418cfb2f6cdc49637324489ace42db605d969",
+    "inputs": 4
+  }
+]
