@@ -77,10 +77,68 @@ public sealed class HttpClientChatClient : IChatClient
         return new ChatResponse(message) { Usage = usage, FinishReason = finish, ModelId = _model, AdditionalProperties = metadata };
     }
 
+    /// <summary>Maximum interval without a complete SSE payload. Caller deadlines remain authoritative.</summary>
+    public TimeSpan StreamIdleTimeout {get;init;}=TimeSpan.FromMinutes(5);
+
+    private sealed class Progress
+    {
+        internal readonly System.Diagnostics.Stopwatch Clock=System.Diagnostics.Stopwatch.StartNew();
+        internal string Stage="headers";
+        internal long? Headers,First,Last;
+        internal int Payloads,Thinking;
+        internal bool Terminal;
+    }
+
     public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
         IEnumerable<ChatMessage> messages,
         ChatOptions? options = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        if(StreamIdleTimeout<=TimeSpan.Zero || StreamIdleTimeout>TimeSpan.FromDays(1))
+            throw new ArgumentOutOfRangeException(nameof(StreamIdleTimeout));
+        var progress=new Progress();
+        using var idle=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await using var events=StreamCore(messages,options,progress,idle,idle.Token).GetAsyncEnumerator();
+        while(true)
+        {
+            bool next;
+            try
+            {
+                if(progress.Headers!=null)idle.CancelAfter(StreamIdleTimeout);
+                next=await events.MoveNextAsync().ConfigureAwait(false);
+                idle.CancelAfter(Timeout.InfiniteTimeSpan);
+            }
+            catch(Exception ex)
+            {
+                var now=progress.Clock.ElapsedMilliseconds;
+                var data=ex.Data;
+                data["dougong.sse.stage"]=progress.Stage;
+                data["dougong.sse.elapsedMs"]=now;
+                data["dougong.sse.headersMs"]=progress.Headers;
+                data["dougong.sse.firstPayloadMs"]=progress.First;
+                data["dougong.sse.quietMs"]=now-(progress.Last??progress.Headers??0);
+                data["dougong.sse.payloadCount"]??=progress.Payloads;
+                data["dougong.sse.thinking"]??=progress.Thinking;
+                data["dougong.sse.terminal"]??=progress.Terminal;
+                data["dougong.sse.reason"]??=cancellationToken.IsCancellationRequested?"cancelled":
+                    idle.IsCancellationRequested?"idle_timeout":ex switch
+                    {
+                        OperationCanceledException=>"http_timeout",
+                        HttpIOException io=>"transport_"+io.HttpRequestError,
+                        HttpRequestException request=>"http_"+request.HttpRequestError,
+                        IOException=>"transport_error",
+                        _=>"protocol_error"
+                    };
+                throw;
+            }
+            if(!next)yield break;
+            yield return events.Current;
+        }
+    }
+
+    private async IAsyncEnumerable<ChatResponseUpdate> StreamCore(IEnumerable<ChatMessage> messages,
+        ChatOptions? options,Progress progress,CancellationTokenSource idle,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(messages);
 
@@ -90,6 +148,9 @@ public sealed class HttpClientChatClient : IChatClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
 
+        progress.Headers=progress.Clock.ElapsedMilliseconds;
+        progress.Stage=response.IsSuccessStatusCode?"first_payload":"http_status";
+        idle.CancelAfter(StreamIdleTimeout);
         if (!response.IsSuccessStatusCode)
         {
             var error = await response.Content.ReadAsStringAsync(cancellationToken)
@@ -155,11 +216,17 @@ public sealed class HttpClientChatClient : IChatClient
 
         await foreach (var payload in ReadPayloads(reader, cancellationToken).ConfigureAwait(false))
         {
-            if (payload.Trim() == "[DONE]") { sawTerminalSignal = true; break; }
+            idle.CancelAfter(StreamIdleTimeout);
+            progress.Last=progress.Clock.ElapsedMilliseconds;
+            progress.First??=progress.Last;
+            progress.Stage="stream";
+            if (payload.Trim() == "[DONE]") { progress.Terminal=sawTerminalSignal=true; break; }
 
-            payloadCount++;
+            progress.Payloads=++payloadCount;
             updates.Clear();
             decoder.Decode(payload, updates);
+            progress.Thinking=decoder.ThinkingDeltaCount;
+            progress.Terminal=decoder.IsTerminal;
             foreach (var update in updates) yield return update;
             decodedContentCount += updates.Count;
             if (decoder.IsTerminal) { sawTerminalSignal = true; break; }

@@ -12,7 +12,11 @@ public static class RepositorySymptoms
         .Select(x=>Regex.Replace(Regex.Replace(Regex.Replace(x,@"([bdgmnprt])\1(?=ing$)","$1"),@"(?<=...)(?:ies|ied)$","y"),@"(?<=...)(?:ing|ed|s|ive|ion|ly)$","")).ToHashSet();
 
     public static RepositoryUpstream.Site[] Locate(string index,string issue)
+        => Locate(index,issue,out _);
+
+    internal static RepositoryUpstream.Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges)
     {
+        var graph=new RepositoryCallGraph();
         var terms=Words(issue);
         // Expand common operation vocabulary separately from the original
         // query so aliases cannot displace its subject or change IDF weights.
@@ -49,6 +53,7 @@ public static class RepositorySymptoms
         {
             if(Regex.IsMatch(file.Key,@"(?i)(^|/)(__tests__|tests?|docs?|examples?|vendor|dist|build)(/|_)|\.(test|spec)\."))continue;
             var lines=file.ToDictionary(m=>int.Parse(m.Groups[2].Value),m=>m.Groups[3].Value);
+            graph.AddFile(file.Key,lines.Values);
             foreach(var (n,line) in lines)
             {
                 var m=Regex.Match(line,@"^(?:export )?(?:default )?(?:async )?(?:function|def|class|(?:const|let|var)(?=.*(?:function|=>|=\s*\w+\())) (\w+)");
@@ -72,6 +77,7 @@ public static class RepositorySymptoms
                 }
                 var body=Enumerable.Range(start,26).TakeWhile(lines.ContainsKey).Select(i=>lines[i])
                     .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])).ToArray();
+                graph.Add(new(file.Key,n,name),Enumerable.Range(start,64).TakeWhile(lines.ContainsKey).Select(i=>lines[i]).TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])));
                 var docs=Enumerable.Range(1,48).Select(offset=>n-offset).TakeWhile(lines.ContainsKey)
                     .Select(i=>lines[i].Trim()).TakeWhile(l=>l.StartsWith('*') || l.StartsWith("/",StringComparison.Ordinal))
                     .Where(l=>!l.Contains('@')).Reverse();
@@ -257,6 +263,8 @@ public static class RepositorySymptoms
         var selected=primary.Take(1).Concat(alternatives).Concat(primary)
             .Concat(ranked.Where(r=>callers.ContainsKey(r.Site)).OrderByDescending(r=>callers[r.Site]))
             .DistinctBy(r=>r.Site).Take(3).Select(r=>r.Site).ToArray();
+        edges=graph.Expand(selected);
+        selected=selected.Concat(edges.SelectMany(e=>new[]{e.Caller,e.Callee})).Distinct().ToArray();
         foreach(var site in selected)SdkPatchRules.Path(site.Path);
         return selected;
     }

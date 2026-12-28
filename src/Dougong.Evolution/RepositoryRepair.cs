@@ -26,7 +26,10 @@ public sealed record RepositoryRepairTask(string Id,string Problem,Dictionary<st
     /// <summary>Optional public extension parameter. Its object provides state, limit and send(value).</summary>
     public string? ExtensionKeyword { get; init; }
 }
-public sealed record RepositoryRepairBatch(RepositoryRepairTask[] Tasks,RepositoryLesson[] Experience);
+public sealed record RepositoryRepairBatch(RepositoryRepairTask[] Tasks,RepositoryLesson[] Experience)
+{
+    public RepositorySemanticIndex? Semantics {get;init;}
+}
 public sealed record RepositoryRange(string Path,int Start,int End,string Text);
 public sealed record RepositoryRepairRun(string Id,bool Reuse,string[] Lessons,long[] Bills,decimal Seconds,
     SdkPatchValidationResult Validation);
@@ -46,6 +49,7 @@ public sealed class RepositoryRepair
             UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow})??throw new InvalidDataException();
         if(batch.Tasks is not {Length:>=1 and <=128} || batch.Experience is not {Length:>=1 and <=64})
             throw new InvalidDataException("Invalid cohort.");
+        batch.Semantics?.Validate(batch.Tasks.Select(t=>t.Problem).Concat(batch.Experience.Select(h=>h.Summary)));
         var keys=new HashSet<string>();
         foreach(var row in batch.Experience)
         {
@@ -188,12 +192,13 @@ public sealed class RepositoryRepair
         await using var claim=File.Open(Path.Combine(dir,"started"),FileMode.CreateNew);
         var validator=new SdkPatchValidator(dir);
         RepositoryUpstream.Site[]? sites=null;
+        RepositoryCallGraph.Edge[] edges=[];
         if(t.Upstream)
         {
             if(!coordinated)throw new InvalidDataException("Upstream requires a single independent submission.");
             var index=await SdkPatchValidator.ProductionIndex(t.Plan.Repository,t.Plan.BaseCommit,token);
             sites=t.SymptomOnly
-                ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(t.Plan.Repository,t.Plan.BaseCommit,token),t.Problem)
+                ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(t.Plan.Repository,t.Plan.BaseCommit,token),t.Problem,out edges)
                 : RepositoryUpstream.Locate(index,t.Problem);
             if(sites.Any(s=>s.Path.EndsWith(".js",StringComparison.Ordinal)))
             {
@@ -217,7 +222,8 @@ public sealed class RepositoryRepair
             : await validator.CaptureSourceAsync(t.Plan.Repository,t.Plan.BaseCommit,t.Plan.AllowedFiles,token);
         var shown=new Dictionary<string,HashSet<int>>();
         var history=reuse?batch.Experience:[];
-        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly);
+        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges);
+        if(t.SymptomOnly)await HarnessFiles.Publish(Path.Combine(dir,"retrieval.json"),new {edges,model=reuse?batch.Semantics?.Model:null,matches=upstream!.Matches},token);
         if(upstream!=null)shown=upstream.Shown;
         else foreach (var (path,code) in source.Files)
             shown.Add(path,discovery!=null?discovery.Sites.Where(s=>s.Path==path).Select(s=>s.Line).ToHashSet():scoped?Focus(code.Split('\n'),t.Locations[path]):Locate(code.Split('\n'),t.Locations[path]));
@@ -347,6 +353,9 @@ public sealed class RepositoryRepair
             catch(Exception ex)
             {
                 await HarnessFiles.Publish(Path.Combine(dir,"interruption.json"),new {id,reuse,dispatch,seconds=clock.Elapsed.TotalSeconds,error=ex.GetType().Name,
+                    stage=ex.Data["dougong.sse.stage"],elapsedMs=ex.Data["dougong.sse.elapsedMs"],
+                    headersMs=ex.Data["dougong.sse.headersMs"],firstPayloadMs=ex.Data["dougong.sse.firstPayloadMs"],
+                    quietMs=ex.Data["dougong.sse.quietMs"],deadlineExpired=deadline.IsCancellationRequested && !ct.IsCancellationRequested,
                     ssePayloadCount=ex.Data["dougong.sse.payloadCount"] as int?,
                     terminal=ex.Data["dougong.sse.terminal"] as bool?,thinkingDeltas=ex.Data["dougong.sse.thinking"] as int?,
                     reason=ex.Data["dougong.sse.reason"] as string,tokens=ex.Data["dougong.sse.tokens"] as long?},CancellationToken.None);

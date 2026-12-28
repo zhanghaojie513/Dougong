@@ -21,10 +21,10 @@ def group(repo,rev,api,args):
    for name in [path]+(["more_itertools/recipes.py","more_itertools/more.py","more_itertools/__init__.py"] if repo=="more-itertools" else [])+(["maths/abs.py"] if path=="maths/abs_min.py" else [])+(["geodesy/haversine_distance.py"] if "lamberts" in path else [])+(["audio_filters/iir_filter.py"] if "butterworth" in path else [])+(['maths/greatest_common_divisor.py'] if 'least_common_multiple' in path else []):
     file=folder/repo/name;file.parent.mkdir(exist_ok=True,parents=True)
     file.write_bytes(subprocess.check_output(['git','-C',r,'show',commit+':'+name]))
-   if repo in ('dates','ramda','underscore','toolz','humanize'):
+   if repo in ('dates','ramda','underscore','toolz','humanize','stdnum','string-utils'):
     from io import BytesIO
     import tarfile
-    tree=subprocess.check_output(['git','-C',r,'archive',commit,{'dates':'src','ramda':'source','underscore':'modules','toolz':'toolz','humanize':'src/humanize'}[repo]])
+    tree=subprocess.check_output(['git','-C',r,'archive',commit,{'dates':'src','ramda':'source','underscore':'modules','toolz':'toolz','humanize':'src/humanize','stdnum':'stdnum','string-utils':'string_utils'}[repo]])
     with tarfile.open(fileobj=BytesIO(tree)) as archive:archive.extractall(folder/repo,filter='data')
    if label=='after' and api=='kmp':
     g[label]=score(folder,dict(g,api='knuth_morris_pratt',args=[a[::-1] for a in args]))

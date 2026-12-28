@@ -1,0 +1,32 @@
+"""Build a sealed upstream manifest with local vectors and independent preflight checks."""
+import hashlib,json,subprocess,sys
+from pathlib import Path
+import freeze
+from verify import here
+import cases25
+
+def enrich(d,smoke):
+    manifest=d/'batch.json'
+    batch=json.loads(manifest.read_bytes())
+    texts=list(dict.fromkeys([t['Problem'] for t in batch['Tasks']]+[h['Summary'] for h in batch['Experience']]))
+    embedded=json.loads(subprocess.check_output(['swift',here/'embed.swift'],input=json.dumps(texts).encode()))
+    embedded['Vectors']={hashlib.sha256(t.encode()).hexdigest().upper():v for t,v in zip(texts,embedded['Vectors'],strict=True)}
+    batch['Semantics']=embedded
+    refs=json.loads((d/'reference.json').read_bytes())
+    for task,args in zip(batch['Tasks'],smoke,strict=True):
+        g,=refs[task['Id']]['groups']
+        if args in g['args']:raise ValueError('Overlapping smoke input')
+        test=freeze.group(g['repo'],g['fix'],g['api'],[args])
+        if test['bits']!=[True] or str(test['before'][0]).startswith('!'):raise ValueError(task['Id'])
+        public=dict(repo=g['repo'],path=g['path'],api=g['api'],args=[args],expected=test['before'])
+        def command(name,*extra):
+            return dict(Name=name,Executable=str(Path(sys.executable).resolve()),TimeoutSeconds=15,
+                Arguments=['-IB',str(here/'preflight.py'),name,*extra])
+        task['Plan']['PreflightChecks']=[command('syntax'),command('smoke',json.dumps(public))]
+    manifest.write_text(json.dumps(batch,indent=2))
+
+if __name__=='__main__':
+    folder=freeze.root/'study-25'
+    freeze.cases=cases25.cases
+    freeze.freeze(folder)
+    enrich(folder,cases25.smoke)

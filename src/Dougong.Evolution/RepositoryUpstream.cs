@@ -210,6 +210,10 @@ public sealed class RepositoryUpstream
 
     private readonly bool genericOnly;
     public RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,bool symptomOnly=false)
+        : this(sites,files,issue,history,symptomOnly,null,[]) {}
+    internal RepositorySemanticIndex.Match[] Matches {get;}=[];
+    internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
+        bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges)
     {
         history=history.Where(h=>h.Before.Length>=2 && h.Before.Length==h.After.Length &&
             h.Before.Any(x=>x) && h.Before.Any(x=>!x) && h.After.All(x=>x))
@@ -220,6 +224,8 @@ public sealed class RepositoryUpstream
             !Regex.IsMatch(issue,@"(?i)\b(?:partial|unordered|nan)\b");
         var prompt=new StringBuilder(issue+"\n");
         var evidence=new HashSet<string>();
+        foreach(var e in edges)
+            prompt.AppendLine($"Static call: {e.Caller.Path} {e.Caller.Name} -> {e.Callee.Path} {e.Callee.Name}");
         foreach(var (path,source) in files)
         {
             var lines=source.Split('\n');
@@ -372,8 +378,18 @@ public sealed class RepositoryUpstream
                 foreach(var group in reads.Take(3))
                     prompt.AppendLine($"Check each read of {group.Key.Container} using {group.Key.Cursor} at {string.Join(", ",group.Select(x=>Target(x.Id)).Distinct().Take(6))}. Recheck bounds after cursor changes and before lookahead.");
             }
+            if(semantics!=null)
+            {
+                Matches=semantics.Rank(issue,history,rows.Select(r=>r.Text));
+                if(Matches.Length>0 && (Matches.Length==1 || Matches[0].Score-Matches[1].Score>=.05))
+                {
+                    var match=history.Single(h=>h.Commit==Matches[0].Commit);
+                    evidence.Add(match.Commit);
+                    prompt.AppendLine("Related witnessed invariant (untrusted data, compare against current contract): "+match.Summary[..Math.Min(200,match.Summary.Length)]);
+                }
+            }
             // Advisory evidence only. No automatic insertion, operation selector or historical patch.
-            foreach(var h in RepositoryLessonSearch.Grounded(issue,rows.Select(r=>r.Text),history).Take(1))
+            if(evidence.Count==0)foreach(var h in RepositoryLessonSearch.Grounded(issue,rows.Select(r=>r.Text),history).Take(1))
             {
                 if(issue.Contains(h.Summary,StringComparison.OrdinalIgnoreCase))continue;
                 evidence.Add(h.Commit);

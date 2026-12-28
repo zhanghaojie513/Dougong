@@ -33,6 +33,23 @@ public sealed class SdkPatchValidatorTests : IDisposable
         new("regression", "dotnet", ["run", "--project", "Fixture.csproj", "--no-build"], BaselineExpectedExitCode: 1),
     ]);
     private SdkPatchValidationPlan FastPlan(string commit) => new(Source, commit, ["Value.cs"], [new("head", "git", ["rev-parse", "--verify", "HEAD"])]) { RequireObservedImprovement = false };
+    [Theory]
+    [InlineData("2",SdkPatchValidationOutcome.ReviewReady)]
+    [InlineData("9",SdkPatchValidationOutcome.Rejected)]
+    public async Task PreflightIsSeparateFromScoring(string expected,SdkPatchValidationOutcome outcome)
+    {
+        var git=(await Run(Directory.GetCurrentDirectory(),"--exec-path")).Text.Trim();
+        var exe=Path.Combine(git,OperatingSystem.IsWindows()?"git.exe":"git");
+        var plan=FastPlan(await Setup()) with { PreflightChecks=[
+            new("syntax",exe,["diff","--cached","--check"]),
+            new("smoke",exe,["grep","-F","Answer = "+expected,"--","Value.cs"])] };
+        var result=await new SdkPatchValidator(Path.Combine(_root,"preview")).ValidateAsync(plan,Patch);
+        Assert.Equal(outcome,result.Outcome);
+        Assert.Equal(expected=="2"?2:1,result.Checks.Count);
+        Assert.True(File.Exists(Path.Combine(result.Directory,"preflight-smoke.json")));
+        Assert.Equal(Old,await File.ReadAllTextAsync(Path.Combine(Source,"Value.cs")));
+    }
+
     [Fact]
     public async Task Case_alias_on_a_target_is_rejected_before_either_check()
     {

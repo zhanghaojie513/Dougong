@@ -10,6 +10,8 @@ public sealed record SdkRepositoryCheck(string Name, string Executable, IReadOnl
 public sealed record SdkPatchValidationPlan(string Repository, string BaseCommit, IReadOnlyList<string> AllowedFiles,
     IReadOnlyList<SdkRepositoryCheck> Checks)
 {
+    /// <summary>Ordered, host-owned syntax and smoke checks. All must pass before candidate grading.</summary>
+    public IReadOnlyList<SdkRepositoryCheck> PreflightChecks {get;init;}=[];
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(10);
     public bool RequireObservedImprovement { get; init; } = true;
 }
@@ -180,6 +182,24 @@ public sealed class SdkPatchValidator
                 return await Finish(SdkPatchValidationOutcome.Rejected, "Patch introduces whitespace errors or conflict markers.");
             var expectedDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (expectedDiff.Truncated || string.IsNullOrWhiteSpace(expectedDiff.Output)) return await Finish(SdkPatchValidationOutcome.Rejected, "No reviewable source diff.");
+            if(plan.PreflightChecks.Count>0)
+            {
+                // A preview must never seed the grading clone with generated files or cached results.
+                var preview=Path.Combine(directory,"preflight");
+                if(!await Clone("preflight") ||
+                    (await Command(preview,"git",["apply","--index","--whitespace=nowarn","--",patchFile],30,ct)).ExitCode!=0)
+                    return await Finish(SdkPatchValidationOutcome.Incomplete,"Could not stage preflight.");
+                var staged=await Command(preview,"git",["diff","--cached","--binary","HEAD","--"],30,ct);
+                if(staged.Truncated || staged.ExitCode!=0 || staged.Output!=expectedDiff.Output)
+                    return await Finish(SdkPatchValidationOutcome.Incomplete,"Preflight source drift.");
+                foreach(var check in plan.PreflightChecks)
+                {
+                    var run=await Command(preview,check.Executable,check.Arguments,check.TimeoutSeconds,ct);
+                    await HarnessFiles.Publish(Path.Combine(directory,"preflight-"+check.Name+".json"),run,CancellationToken.None);
+                    if(run.TimedOut || run.Truncated || run.ExitCode!=0)
+                        return await Finish(SdkPatchValidationOutcome.Rejected,"Preflight failed: "+check.Name);
+                }
+            }
             if (!await RunChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Candidate check failed/timed out; no patch approved.");
             var actualDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (actualDiff.Truncated || actualDiff.Output != expectedDiff.Output
@@ -230,11 +250,14 @@ public sealed class SdkPatchValidator
         ArgumentNullException.ThrowIfNull(plan.AllowedFiles); ArgumentNullException.ThrowIfNull(plan.Checks);
         if (plan.AllowedFiles.Count is < 1 or > 16 || plan.Checks.Count is < 1 or > 16 || plan.Timeout <= TimeSpan.Zero || plan.Timeout > TimeSpan.FromMinutes(30)) throw new ArgumentException("Invalid SDK validation plan.");
         foreach (var path in plan.AllowedFiles) SdkPatchRules.Path(path);
-        var checks = plan.Checks.Select(c => c with { Arguments = Array.AsReadOnly(c.Arguments.ToArray()) }).ToArray();
+        if(plan.PreflightChecks is not {Count:<=16} || plan.PreflightChecks.Any(c=>c==null ||
+            !Path.IsPathFullyQualified(c.Executable) || c.BaselineExpectedExitCode!=0))
+            throw new ArgumentException("Require bounded, absolute host preflight commands.");
+        var checks = plan.Checks.Concat(plan.PreflightChecks).Select(c => c with { Arguments = Array.AsReadOnly(c.Arguments.ToArray()) }).ToArray();
         if (checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != checks.Length || checks.Any(c => c is null || !Regex.IsMatch(c.Name, "\\A[a-z0-9-]{1,64}\\z")
             || string.IsNullOrWhiteSpace(c.Executable) || c.Executable.Length > 1024 || c.Arguments.Count > 64 || c.Arguments.Any(a => a is null || a.Length > 4096)
             || c.TimeoutSeconds is < 1 or > 120 || c.BaselineExpectedExitCode is < 0 or > 255 || c.CandidateExpectedExitCode != 0)) throw new ArgumentException("Checks must be bounded host-owned commands; candidate checks must pass.");
-        return plan with { Repository = Path.GetFullPath(plan.Repository), BaseCommit = plan.BaseCommit.ToLowerInvariant(), AllowedFiles = Array.AsReadOnly(plan.AllowedFiles.ToArray()), Checks = Array.AsReadOnly(checks) };
+        return plan with { Repository = Path.GetFullPath(plan.Repository), BaseCommit = plan.BaseCommit.ToLowerInvariant(), AllowedFiles = Array.AsReadOnly(plan.AllowedFiles.ToArray()), Checks = Array.AsReadOnly(checks[..plan.Checks.Count]), PreflightChecks = Array.AsReadOnly(checks[plan.Checks.Count..]) };
     }
     private static void ValidatePatchText(string patch)
     {

@@ -22,7 +22,10 @@ if file.startswith('toolz/'):
 class MeasuredList(list):
  def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
- if file.startswith('humanize/'):
+ if file.startswith(('stdnum/','string-utils/')):
+  import importlib
+  fn=getattr(importlib.import_module('.'.join(Path(file).with_suffix('').parts[1:])),api)
+ elif file.startswith('humanize/'):
   # A source checkout has no generated _version module. Load the
   # original submodules directly, without running package metadata code.
   import importlib,types

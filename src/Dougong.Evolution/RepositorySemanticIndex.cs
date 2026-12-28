@@ -1,0 +1,75 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Dougong.Evolution;
+
+/// <summary>Host-computed sentence embeddings, bound to the exact problem and lesson texts in the approved batch.</summary>
+public sealed record RepositorySemanticIndex(string Model, Dictionary<string,float[]> Vectors)
+{
+    public static string Key(string text)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+    internal void Validate(IEnumerable<string> inputs)
+    {
+        var keys=inputs.Select(Key).ToHashSet(StringComparer.Ordinal);
+        if(string.IsNullOrWhiteSpace(Model) || Model.Length>128 || Vectors==null || !keys.SetEquals(Vectors.Keys))
+            throw new InvalidDataException("Semantic index does not match batch texts.");
+        var dimension=Vectors.Values.FirstOrDefault()?.Length??0;
+        if(dimension is <2 or >4096 || Vectors.Values.Any(v=>v==null || v.Length!=dimension ||
+            v.Any(x=>!float.IsFinite(x)) || !v.Any(x=>x!=0)))
+            throw new InvalidDataException("Invalid sentence vectors.");
+    }
+
+    internal sealed record Match(string Commit,double Similarity,double SourceOverlap,double Score);
+    private static double Cosine(float[] a,float[] b)
+    {
+        double dot=0,x=0,y=0;
+        for(int i=0;i<a.Length;i++){double u=a[i],v=b[i];dot+=u*v;x+=u*u;y+=v*v;}
+        return dot/Math.Sqrt(x*y);
+    }
+
+    // Preserve operators and call names but erase local variable names. Require
+    // evidence on the removed side, never infer a match from added code alone.
+    private static HashSet<string> Features(string line)
+    {
+        var result=new HashSet<string>(StringComparer.Ordinal);
+        var tokens=Regex.Matches(line,@"[a-zA-Z_]\w*|\d+|==|!=|<=|>=|&&|\|\||[^\s]").Select(m=>m.Value).ToArray();
+        for(int i=0;i<tokens.Length;i++)
+        {
+            var t=tokens[i];
+            if(!char.IsLetter(t[0]) && t[0]!='_')continue;
+            if(i+1<tokens.Length && tokens[i+1]=="(") result.Add("call:"+t);
+            else if(t is not ("if" or "return" or "yield" or "None" or "null" or "true" or "false" or "not" or "in" or "is"))
+                tokens[i]="_";
+        }
+        for(int i=0;i+3<=tokens.Length;i++)
+            if(tokens[i..(i+3)].Any(t=>t is not ("_" or "," or "(" or ")" or "." or ":")))
+                result.Add(string.Join(" ",tokens[i..(i+3)]));
+        return result;
+    }
+
+    internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines)
+    {
+        var query=Vectors[Key(issue)];
+        var source=lines.Select(Features).Where(f=>f.Count>0).ToArray();
+        var ranked=new List<Match>();
+        foreach(var h in history)
+        {
+            if(!h.Before.Any(x=>x) || !h.Before.Any(x=>!x) || h.Before.Length!=h.After.Length || !h.After.All(x=>x))continue;
+            var similarity=Cosine(query,Vectors[Key(h.Summary)]);
+            if(similarity<.35)continue;
+            var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))
+                .Select(l=>Features(l[1..])).Where(f=>f.Count>0).ToArray();
+            double overlap=0;
+            foreach(var old in removed)
+            foreach(var current in source)
+            {
+                var shared=old.Count(current.Contains);
+                if(shared<2 && !old.Any(t=>t.StartsWith("call:",StringComparison.Ordinal) && current.Contains(t)))continue;
+                overlap=Math.Max(overlap,2d*shared/(old.Count+current.Count));
+            }
+            if(overlap>=.35)ranked.Add(new(h.Commit,similarity,overlap,.65*similarity+.35*overlap));
+        }
+        return ranked.OrderByDescending(x=>x.Score).ThenBy(x=>x.Commit,StringComparer.Ordinal).ToArray();
+    }
+}
