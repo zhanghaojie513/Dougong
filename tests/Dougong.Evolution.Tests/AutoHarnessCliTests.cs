@@ -208,16 +208,35 @@ public sealed class AutoHarnessCliTests : IDisposable
             createdAtUtc = DateTimeOffset.UtcNow
         }, Json));
 
+        var unverifiedTasksPath = Path.Combine(_root, "eval-tasks-unverified.json");
+        await File.WriteAllTextAsync(unverifiedTasksPath, """
+            {
+              "development": [
+                { "id": "d1", "prompt": "Open task 1" },
+                { "id": "d2", "prompt": "Open task 2" }
+              ],
+              "validation": [
+                { "id": "v1", "prompt": "Open holdout 1" },
+                { "id": "v2", "prompt": "Open holdout 2" }
+              ]
+            }
+            """);
+
+        // 2b. Fail closed when tasks omit independent host business verifiers.
+        var missingHostChecks = await RunCliAsync(cliDll, "harness", "evaluate-app",
+            "--root", harnessRoot, "--proposal", "eval-p1", "--tasks", unverifiedTasksPath);
+        Assert.Equal(2, missingHostChecks.ExitCode);
+
         var tasksPath = Path.Combine(_root, "eval-tasks.json");
         await File.WriteAllTextAsync(tasksPath, """
             {
               "development": [
                 { "id": "d1", "prompt": "Task dev 1", "expectedSubstring": "EVAL_OK" },
-                { "id": "d2", "prompt": "Task dev 2", "expectedSubstring": "EVAL_OK" }
+                { "id": "d2", "prompt": "Task dev 2", "expectedRegex": "^EVAL_OK$" }
               ],
               "validation": [
-                { "id": "v1", "prompt": "Task holdout 1", "expectedSubstring": "EVAL_OK" },
-                { "id": "v2", "prompt": "Task holdout 2", "expectedSubstring": "EVAL_OK" }
+                { "id": "v1", "prompt": "Task holdout 1", "expectedExact": "EVAL_OK" },
+                { "id": "v2", "prompt": "Task holdout 2", "checkCommand": "python3 -c \"import os,sys; sys.exit(0 if open(os.environ['DOUGONG_EVAL_OUTPUT_FILE']).read().strip()=='EVAL_OK' else 1)\"" }
               ]
             }
             """);
@@ -238,6 +257,69 @@ public sealed class AutoHarnessCliTests : IDisposable
             using var doc = JsonDocument.Parse(evaluated.Stdout);
             Assert.Equal("ValidatedCandidate", doc.RootElement.GetProperty("evaluationOutcome").GetString());
             Assert.True(doc.RootElement.GetProperty("activatable").GetBoolean());
+
+            // 3b. A different proposal reusing the exact same holdout prompts (even with renamed IDs & custom --set-id)
+            // MUST be blocked by one-time holdout evidence claiming!
+            await File.WriteAllTextAsync(Path.Combine(propDir, "eval-p2-reuse.json"), JsonSerializer.Serialize(new
+            {
+                proposalId = "eval-p2-reuse",
+                campaignId = "camp-eval-2",
+                bundleName = "app-demo",
+                candidate = candVersion,
+                evaluation = incomplete,
+                delivery = (HarnessDeliveryReceipt?)null,
+                createdAtUtc = DateTimeOffset.UtcNow
+            }, Json));
+            var renamedHoldoutTasks = Path.Combine(_root, "eval-tasks-renamed.json");
+            await File.WriteAllTextAsync(renamedHoldoutTasks, """
+                {
+                  "development": [
+                    { "id": "d1", "prompt": "Task dev 1", "expectedSubstring": "EVAL_OK" },
+                    { "id": "d2", "prompt": "Task dev 2", "expectedSubstring": "EVAL_OK" }
+                  ],
+                  "validation": [
+                    { "id": "renamed-v1", "prompt": "Task holdout 1", "expectedSubstring": "EVAL_OK" },
+                    { "id": "renamed-v2", "prompt": "Task holdout 2", "expectedSubstring": "EVAL_OK" }
+                  ]
+                }
+                """);
+            var reused = await RunCliWithEnvAsync(cliDll, env, "harness", "evaluate-app",
+                "--root", harnessRoot, "--proposal", "eval-p2-reuse", "--tasks", renamedHoldoutTasks,
+                "--set-id", "attempt-bypass-set", "--json");
+            Assert.Equal(1, reused.ExitCode);
+            using (var reusedDoc = JsonDocument.Parse(reused.Stdout))
+            {
+                Assert.Equal((int)HarnessEvolutionOutcome.EvaluationSetAlreadyUsed, reusedDoc.RootElement.GetProperty("outcome").GetInt32());
+                Assert.Contains("already consumed", reusedDoc.RootElement.GetProperty("reason").GetString(), StringComparison.OrdinalIgnoreCase);
+            }
+
+            // 3c. A plugin claiming plugin_probe=true MUST still fail when host business assertion fails.
+            await File.WriteAllTextAsync(Path.Combine(propDir, "eval-p3-wrong-output.json"), JsonSerializer.Serialize(new
+            {
+                proposalId = "eval-p3-wrong-output",
+                campaignId = "camp-eval-3",
+                bundleName = "app-demo",
+                candidate = candVersion,
+                evaluation = incomplete,
+                delivery = (HarnessDeliveryReceipt?)null,
+                createdAtUtc = DateTimeOffset.UtcNow
+            }, Json));
+            var wrongExpectedTasks = Path.Combine(_root, "eval-tasks-wrong.json");
+            await File.WriteAllTextAsync(wrongExpectedTasks, """
+                {
+                  "development": [
+                    { "id": "d1", "prompt": "Task dev wrong 1", "expectedExact": "MUST_NOT_MATCH" },
+                    { "id": "d2", "prompt": "Task dev wrong 2", "expectedExact": "MUST_NOT_MATCH" }
+                  ],
+                  "validation": [
+                    { "id": "v-fresh-1", "prompt": "Fresh holdout wrong 1", "expectedExact": "MUST_NOT_MATCH" },
+                    { "id": "v-fresh-2", "prompt": "Fresh holdout wrong 2", "expectedExact": "MUST_NOT_MATCH" }
+                  ]
+                }
+                """);
+            var rejectedByHostCheck = await RunCliWithEnvAsync(cliDll, env, "harness", "evaluate-app",
+                "--root", harnessRoot, "--proposal", "eval-p3-wrong-output", "--tasks", wrongExpectedTasks, "--json");
+            Assert.Equal(1, rejectedByHostCheck.ExitCode);
         }
 
         // 4. Now approve succeeds cleanly through HarnessHostActivationGate!
@@ -247,6 +329,30 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.NotNull(nowActive);
         Assert.Equal(candVersion, nowActive!.Version);
         Assert.Equal(2, nowActive.Revision);
+
+        // 4b. Stale-baseline consistency check: a proposal evaluated against v1 MUST be rejected now that v2 is active!
+        var altBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
+            "Alternate prompt change on v1", [],
+            [new(HarnessAssetKind.SystemPrompt, "main", "Alternate prompt evaluated against stale v1.")]));
+        var altVersion = await store.ImportAsync(altBundle);
+        var staleEval = new HarnessEvolutionResult("run-stale-v1", HarnessEvolutionOutcome.ValidatedCandidate, baseActive.Version, altVersion, 4, 1, 100, 0m, "validated against v1");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "eval-stale.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "eval-stale",
+            campaignId = "camp-stale",
+            bundleName = "app-demo",
+            candidate = altVersion,
+            evaluation = staleEval,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var staleApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "eval-stale", "--reason", "Try activating stale v1 candidate", "--json");
+        Assert.NotEqual(0, staleApprove.ExitCode);
+        Assert.Contains("Active baseline changed", staleApprove.Stdout + staleApprove.Stderr, StringComparison.OrdinalIgnoreCase);
+        Assert.False(File.Exists(Path.Combine(propDir, "eval-stale.decision.json")));
+        var stillV2AfterStale = await store.GetActiveAsync("app-demo");
+        Assert.Equal(candVersion, stillV2AfterStale!.Version);
+        Assert.Equal(2, stillV2AfterStale.Revision);
 
         // 5. recover archives unfinished cluster claims but refuses completed clusters.
         var stuckDir = Path.Combine(harnessRoot, "clusters", "cl-stuck");

@@ -115,4 +115,21 @@ public sealed class DailyFeedbackTests : IHarnessLiveObservationSink
         Assert.Equal("mismatch",(await Judge(input,"ok",write,saved,read,Done("private\n"))).Verdict);
         Assert.Equal("unknown",(await Judge(input,"ok",write,read,saved,Done("private"))).Verdict);
     }
+
+    [Fact]
+    public async Task ParallelDailyFeedbackEvaluationsNeverDropToNull()
+    {
+        var tasks = Enumerable.Range(0, 48).Select(async i =>
+        {
+            var local = new DailyFeedbackTests();
+            var lookup = new AgentEvent.ToolCallRequested("l", "glob", JsonSerializer.SerializeToElement(new { pattern = "abc" }));
+            var found = new AgentEvent.ToolCallCompleted(new("l", "glob", ToolCallOutcome.Succeeded));
+            var call = new AgentEvent.ToolCallRequested("i", "read_file", JsonSerializer.SerializeToElement(new { path = "abc" }));
+            var done = new AgentEvent.ToolCallCompleted(new("i", "read_file", ToolCallOutcome.Succeeded,
+                new(JsonSerializer.SerializeToElement(new { path = "abc", content = $"line-{i}" }))));
+            var grade = await local.Judge("查看 abc，只回复第1行", $"line-{i}", lookup, found, call, done);
+            Assert.Equal("verified", grade.Verdict);
+        });
+        await Task.WhenAll(tasks);
+    }
 }

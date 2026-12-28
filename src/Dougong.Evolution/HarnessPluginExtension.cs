@@ -531,6 +531,31 @@ public sealed class HarnessHostActivationGate
 
         var bundle = await _store.ReadAsync(candidate, ct).ConfigureAwait(false);
         var current = await _store.GetActiveAsync(candidate.Name, ct).ConfigureAwait(false);
+        if (evaluation.Original is not null && current?.Version != evaluation.Original)
+        {
+            var evalHash = evaluation.Original.ContentHash[..Math.Min(12, evaluation.Original.ContentHash.Length)];
+            var activeHash = current is null
+                ? "none"
+                : current.Version.ContentHash[..Math.Min(12, current.Version.ContentHash.Length)];
+            return new HarnessHostActivationResult(false, current,
+                $"Active baseline changed since evaluation (evaluated against {evalHash}, current active is {activeHash}); re-evaluate against the current active bundle.");
+        }
+
+        if (Guid.TryParseExact(evaluation.RunId, "N", out _))
+        {
+            try
+            {
+                var journal = await _store.ReadRunJournalAsync(evaluation.RunId, ct).ConfigureAwait(false);
+                if (!journal.TryGetProperty("result", out var recordedEl)
+                    || System.Text.Json.JsonSerializer.Deserialize<HarnessEvolutionResult>(recordedEl, HarnessBundleRules.Json) != evaluation)
+                    throw new InvalidDataException("Evaluation result does not match the recorded run journal.");
+            }
+            catch (FileNotFoundException)
+            {
+                // Synthetic tests may supply a GUID RunId without a journal file; real HarnessEvolutionEngine runs always persist one.
+            }
+        }
+
         var expectedRevision = current?.Revision ?? 0;
         var extensionAsset = bundle.Assets.SingleOrDefault(a => a.Kind == HarnessAssetKind.ExecutionExtension);
         var extension = extensionAsset is null

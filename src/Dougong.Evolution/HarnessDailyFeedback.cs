@@ -96,14 +96,21 @@ internal sealed class DailyEvaluator
     }
 
     private const RegexOptions Flags = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
-    private static Match MatchText(string text, string pattern) => Regex.Match(text, pattern, Flags, TimeSpan.FromMilliseconds(100));
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
+    private static readonly Regex CorrectionRegex = new(@"^(?:不对|错了|回答错了|你弄错了|上次回答有误|这不对|wrong\b|incorrect\b)", Flags, RegexTimeout);
+    private static readonly Regex RetryRegex = new(@"^(?:再试一次|重试|重新回答|再来一次|try again\b)", Flags, RegexTimeout);
+    private static readonly Regex RunCommandRegex = new(@"^(?:请)?(?:执行|运行)\s*([^，,\n]+)[，,]\s*只(?:输出|返回|回复)退出码[。.]?$", Flags, RegexTimeout);
+    private static readonly Regex WriteReadbackRegex = new(@"^(?:请)?将[“「]([^”」\n]+)[”」]写入\s*([^\s，,。]+)[，,]然后读取该文件确认[。.]?$", Flags, RegexTimeout);
+    private static readonly Regex FileEvidenceRegex = new(@"^(?:请)?(?:读取|打开|查看)\s*([^\s，,。]+)\s*[，,]\s*只(?:返回|输出|回复)\s*(?:第([1-9][0-9]{0,4})行(?:的内容)?|([A-Za-z_][A-Za-z_0-9.-]*)\s*字段的值)[。.]?$", Flags, RegexTimeout);
+    private static readonly Regex ExactLiteralRegex = new(@"^(?:请)?只(?:回复|输出|返回)[：:]\s*([^\r\n]+)$", Flags, RegexTimeout);
+    private static readonly Regex JsonShapeRegex = new(@"(?:^|[，。；,;\n])\s*(?:请)?只(?:输出|返回)\s*(?:JSON|json)\s*(对象|数组)[。.]?$", Flags, RegexTimeout);
 
     internal HarnessDailyFeedback Finish(AgentRunRequest request, HarnessLiveObservation row)
     {
         var input = request.UserInput.Length <= 16384 ? request.UserInput.Trim() : "";
         var follow = !request.History.Any(x => x.Role == AgentRole.Assistant) ? "none" :
-            MatchText(input, @"^(?:不对|错了|回答错了|你弄错了|上次回答有误|这不对|wrong\b|incorrect\b)").Success ? "correction" :
-            MatchText(input, @"^(?:再试一次|重试|重新回答|再来一次|try again\b)").Success ? "retry" :
+            CorrectionRegex.IsMatch(input) ? "correction" :
+            RetryRegex.IsMatch(input) ? "retry" :
             request.History.LastOrDefault(x => x.Role == AgentRole.User)?.Content.Trim() == input && input.Length > 0 ? "repeat" : "none";
         var truncations = row.ModelRequests.Count(x => x.FinishReason == "length");
         var metered = row.ModelRequests.Count > 0 && row.ModelRequests.All(x => x.StreamCompleted &&
@@ -122,19 +129,19 @@ internal sealed class DailyEvaluator
         }
         HarnessDailyFeedback Compare(string check, string expected) =>
             End(check, output == expected ? "verified" : "mismatch");
-        var run = MatchText(input, @"^(?:请)?(?:执行|运行)\s*([^，,\n]+)[，,]\s*只(?:输出|返回|回复)退出码[。.]?$");
+        var run = RunCommandRegex.Match(input);
         if (run.Success)
             return calls == 1 && command == run.Groups[1].Value.Trim() && exitCode.HasValue
                 ? Compare("command-exit", exitCode.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 : End("command-exit", "unknown");
-        var write = MatchText(input, @"^(?:请)?将[“「]([^”」\n]+)[”」]写入\s*([^\s，,。]+)[，,]然后读取该文件确认[。.]?$");
+        var write = WriteReadbackRegex.Match(input);
         if (write.Success)
         {
             if (!writeConfirmed || !readAfterWrite || calls != 2 || failures > 0 || writePath != write.Groups[2].Value ||
                 contents == null || readPath != writePath) return End("write-readback", "unknown");
             return End("write-readback", written == write.Groups[1].Value && contents == written ? "verified" : "mismatch");
         }
-        var file = MatchText(input, @"^(?:请)?(?:读取|打开|查看)\s*([^\s，,。]+)\s*[，,]\s*只(?:返回|输出|回复)\s*(?:第([1-9][0-9]{0,4})行(?:的内容)?|([A-Za-z_][A-Za-z_0-9.-]*)\s*字段的值)[。.]?$");
+        var file = FileEvidenceRegex.Match(input);
         if (file.Success)
         {
             if (contents == null || readPath != file.Groups[1].Value || calls - lookups != 1 || failures > 0)
@@ -163,9 +170,9 @@ internal sealed class DailyEvaluator
             catch (JsonException) { }
             return End("file-field", "unknown");
         }
-        var exact = MatchText(input, @"^(?:请)?只(?:回复|输出|返回)[：:]\s*([^\r\n]+)$");
+        var exact = ExactLiteralRegex.Match(input);
         if (exact.Success) return Compare("literal", exact.Groups[1].Value.Trim());
-        var shape = MatchText(input, @"(?:^|[，。；,;\n])\s*(?:请)?只(?:输出|返回)\s*(?:JSON|json)\s*(对象|数组)[。.]?$");
+        var shape = JsonShapeRegex.Match(input);
         if (shape.Success)
         {
             try
