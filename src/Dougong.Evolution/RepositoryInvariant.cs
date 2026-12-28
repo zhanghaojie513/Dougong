@@ -41,9 +41,12 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 return "Use strict less-than on the elements. For stable ordering, select the left item unless the right is strictly smaller.";
             return null;
         }
-        problem=NormalizeCondition(problem);
+        // Mask the opposite domain locally. Its preservation clause must not veto
+        // a separately stated, affirmative requirement for this input domain.
+        problem=Regex.Replace(NormalizeCondition(problem),@"\b(?:not|never|non)[ -]+(?:negative|empty)\b",
+            "opposite-domain",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
         var predicate=Kind=="empty"?@"\bempty\b":@"\bnegative\b";
-        if(!Wants(predicate) || Wants(@"\b(?:not|never|non)[ -]+"+predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
+        if(!Wants(predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
            Wants(@"\b(?:never|not|avoid) (?:throw|raise|return)\b"))return null;
         var effect=Effect.Split(' ')[1];
         if(Effect.StartsWith("raise"))
