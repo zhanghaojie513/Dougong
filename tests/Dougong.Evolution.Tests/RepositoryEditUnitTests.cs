@@ -87,4 +87,21 @@ public sealed class RepositoryEditUnitTests
             Assert.Equal(expected,Assert.Single(view.Matches).Site!.Name);
         }
     }
+
+    [Fact]
+    public void SharedNameEvidenceOutweighsAnIsolatedHelperToken()
+    {
+        const string issue="Calculating freight charges for a parcel must raise ValueError for negative weight.";
+        var lesson=new RepositoryLesson(new string('c',40),"Reject negative counts.",
+            "+    if n < 0:\n+        raise ValueError()",[true,false],[true,true]);
+        var index=new RepositorySemanticIndex("control",new(){
+            [RepositorySemanticIndex.Key(issue)]=[1,0],
+            [RepositorySemanticIndex.Key(lesson.Summary)]=[1,0]});
+        var source=new Dictionary<string,string>{{"freight.py",
+            "def parcel_volume(n):\n    return n * 2\ndef calculate_freight_charges(n):\n    return n * 3\ndef list_freight_charges(n):\n    return n * 4"}};
+        var view=new RepositoryUpstream([new("freight.py",1,"parcel_volume"),new("freight.py",3,"calculate_freight_charges"),
+            new("freight.py",5,"list_freight_charges")],source,issue,[lesson],true,index,[]);
+        Assert.Equal(3,view.Decisions.Count(d=>d.Stage=="eligible"));
+        Assert.Equal("calculate_freight_charges",Assert.Single(view.Matches).Site!.Name);
+    }
 }

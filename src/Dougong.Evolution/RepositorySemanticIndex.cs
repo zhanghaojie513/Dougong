@@ -129,10 +129,14 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             var names=group.Select(m=>m.Site!).Distinct()
                 .ToDictionary(s=>s,s=>RepositoryDeclarationIndex.Words(s.Name));
             if(group.Key.Advice==null || names.Count<2){resolved.AddRange(group);continue;}
-            var unique=names.Values.SelectMany(v=>v).GroupBy(t=>t)
-                .Where(g=>g.Count()==1 && query.Contains(g.Key)).Select(g=>g.Key).ToHashSet();
-            var anchors=names.Where(pair=>pair.Value.Overlaps(unique)).Select(pair=>pair.Key).ToArray();
-            if(anchors.Length!=1){resolved.AddRange(group);continue;}
+            // Score the full subject. A lone unique token in a helper name
+            // must not outweigh several shared tokens in a more specific name.
+            static string Stem(string word)=>word.Length>=5?word.TrimEnd('e'):word;
+            var terms=query.Select(Stem).ToHashSet();
+            var scores=names.ToDictionary(p=>p.Key,p=>p.Value.Select(Stem).Intersect(terms).Count());
+            var best=scores.Values.Max();
+            var anchors=scores.Where(pair=>pair.Value==best).Select(pair=>pair.Key).ToArray();
+            if(anchors.Length!=1 || best==0){resolved.AddRange(group);continue;}
             resolved.AddRange(group.Where(m=>m.Site==anchors[0]));
         }
         return resolved.OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
