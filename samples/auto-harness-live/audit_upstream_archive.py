@@ -14,6 +14,7 @@ def audit(z):
     for name,digest in hashes.items():check(sha(z.read(name))==digest,name)
     root,=[p[:-9] for p in hashes if p.endswith('/seal.json')]
     for p,h in read(root+'seal.json').items():check(hashes[p.removeprefix('../')]==h,p)
+    journal=any(Path(x).name=='run_paired.py' for x in read(root+'seal.json'))
     manifest=read(root+'batch.json')
     pin=hashes[root+'batch.json'].upper()
     tasks=manifest['Tasks']
@@ -79,6 +80,35 @@ def audit(z):
                 continue
             folder,=folders
             requests=[n for n in hashes if n.startswith(folder+'request-')]
+            prep,failed=folder+'preparation-failure.json',folder+'failure.json'
+            intent=folder+'intent-1.json'
+            interrupted=folder+'interruption.json' in hashes
+            if journal and (requests or failed in hashes or interrupted):
+                call=read(intent)
+                check(call==dict(id=key,reuse=rec['reuse'],digest=pin,attempt=1,dispatch=call['dispatch'])
+                      and call['dispatch'] and call['dispatch'] not in seen,clock)
+                check(not any(n.startswith(folder+'intent-') and n!=intent for n in hashes),clock)
+                if requests:check(read(requests[0])['dispatch']==call['dispatch'],clock)
+                if interrupted:check(read(folder+'interruption.json')['dispatch']==call['dispatch'] and not requests,clock)
+            if journal and (prep in hashes or failed in hashes):
+                sent=failed in hashes
+                failure=read(failed if sent else prep)
+                check(failure['id']==key and failure['reuse']==rec['reuse'] and failure['digest']==pin
+                      and failure['stage'] and failure['error'] and 0<=failure['seconds']<=rec['seconds']
+                      and failure['dispatched'] is sent and failure['attempt']==int(sent)
+                      and failure.get('dispatch')==(call['dispatch'] if sent else None)
+                      and folder+'run.json' not in hashes and root+'policy-store/active/repository-repair.json' not in hashes,clock)
+                if not sent:
+                    check(not requests and not interrupted and intent not in hashes,clock)
+                else:
+                    check(prep not in hashes,clock)
+                values['failures']=values.get('failures',0)+1
+                print('Failure',key,arm,failure['stage'],failure['error'])
+                if not requests and not interrupted:
+                    if sent:
+                        seen.add(call['dispatch'])
+                        values['missingUsage']=values.get('missingUsage',0)+1
+                    continue
             if not requests:
                 # IPC completion alone does not imply a model response.
                 interrupted=folder+'interruption.json' in hashes
@@ -129,6 +159,7 @@ def audit(z):
                 values['rejected']=values.get('rejected',0)+1
                 print('Rejected',key,arm,reason)
                 continue
+            if journal and failed in hashes:continue
             run=read(folder+'run.json')
             check(run['bills']==[r['usage']['tokens']] and 0<r['modelSeconds']<=run['seconds']<=rec['seconds']<=420,key)
             v=run['validation']

@@ -51,6 +51,23 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         return result;
     }
 
+    // A common call or a control-flow keyword alone says little about the
+    // failure. Require the operation and its operands to agree in one line.
+    private static bool Corroborates(HashSet<string> old,HashSet<string> current)
+    {
+        var shared=old.Intersect(current).ToArray();
+        if(shared.Length<2)return false;
+        var calls=old.Where(x=>x.StartsWith("call:",StringComparison.Ordinal)).ToArray();
+        if(calls.Length>0 && !calls.Any(current.Contains))return false;
+        return shared.Any(x=>x.StartsWith("call:",StringComparison.Ordinal) ||
+            Regex.IsMatch(x,@"[\[\]+*/%<>=!&|\d-]|\b(?:in|is|not|None|null|true|false)\b"));
+    }
+
+    private static HashSet<string> Terms(string text)=>Regex.Matches(text.ToLowerInvariant(),@"[a-z]{4,}")
+        .Select(m=>m.Value.TrimEnd('s')).Where(t=>t is not ("should" or "with" or "when" or "that" or "from" or
+            "return" or "preserve" or "input" or "output" or "value" or "must" or "keep" or "before" or "after"))
+        .ToHashSet(StringComparer.Ordinal);
+
     internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines)
     {
         var query=Vectors[Key(issue)];
@@ -68,6 +85,8 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         foreach(var (h,similarity) in candidates)
         {
             if(similarity<threshold || (candidates.Length>=4 && deviation<1e-6))continue;
+            var topical=Terms(issue).Overlaps(Terms(h.Summary));
+            if(!topical && similarity<.8)continue;
             var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))
                 .Select(l=>Features(l[1..])).Where(f=>f.Count>0).ToArray();
             double overlap=0;
@@ -75,10 +94,12 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             foreach(var current in source)
             {
                 var shared=old.Count(current.Contains);
-                if(shared<2 && !old.Any(t=>t.StartsWith("call:",StringComparison.Ordinal) && current.Contains(t)))continue;
+                if(shared<2 || !Corroborates(old,current))continue;
                 overlap=Math.Max(overlap,2d*shared/(old.Count+current.Count));
             }
-            if(overlap>=.35)ranked.Add(new(h.Commit,similarity,overlap,.65*similarity+.35*overlap));
+            // Partial code matches need independent domain vocabulary.
+            // A pure paraphrase is eligible only with strong vector and code agreement.
+            if(overlap>=.6 && (topical || (similarity>=.8 && overlap>=.85)))ranked.Add(new(h.Commit,similarity,overlap,.65*similarity+.35*overlap));
         }
         return ranked.OrderByDescending(x=>x.Score).ThenBy(x=>x.Commit,StringComparer.Ordinal).ToArray();
     }

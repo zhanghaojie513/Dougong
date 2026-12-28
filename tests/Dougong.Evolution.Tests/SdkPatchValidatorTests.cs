@@ -57,6 +57,35 @@ public sealed class SdkPatchValidatorTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false,"localization")]
+    [InlineData(true,"usage")]
+    public async Task ExceptionsLeaveBoundReceiptsWithoutReleasingClaim(bool dispatched,string stage)
+    {
+        await Setup();
+        await File.WriteAllTextAsync(Path.Combine(Source,"amount.py"),"def invoice(amount):\n    return amount * 2\n");
+        Assert.Equal(0,(await Run(Source,"add","amount.py")).Code);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","receipt")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var exe=Path.Combine((await Run(Source,"--exec-path")).Text.Trim(),OperatingSystem.IsWindows()?"git.exe":"git");
+        var plan=new SdkPatchValidationPlan(Source,commit,[],[new("behavior",exe,["status"],1)]);
+        var batch=new RepositoryRepairBatch([new("task",dispatched?"Invoice amount wrong.":"Unrelated zephyrs",new(),plan){Upstream=true,SymptomOnly=true}],
+            [new(new string('e',40),"Prior calculation","-return subtotal",[true,false],[true,true])]);
+        var bytes=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(batch);
+        var repair=new RepositoryRepair(bytes,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)));
+        using var client=new FixedRate();
+        Task Attempt()=>repair.RunAsync("task",false,_root,client,_=>throw new InvalidDataException("sensitive"),firstOnly:true,coordinated:true);
+        await Assert.ThrowsAsync<InvalidDataException>(Attempt);
+        var folder=Path.Combine(_root,repair.Digest,"task","baseline");
+        var receipt=await File.ReadAllTextAsync(Path.Combine(folder,dispatched?"failure.json":"preparation-failure.json"));
+        Assert.DoesNotContain("sensitive",receipt);
+        var obj=System.Text.Json.JsonDocument.Parse(receipt).RootElement;
+        Assert.Equal(stage,obj.GetProperty("stage").GetString());
+        Assert.Equal(dispatched,obj.GetProperty("dispatched").GetBoolean());
+        Assert.Equal(dispatched,File.Exists(Path.Combine(folder,"intent-1.json")));
+        await Assert.ThrowsAsync<IOException>(Attempt);
+    }
+
+    [Theory]
     [InlineData("2",SdkPatchValidationOutcome.ReviewReady)]
     [InlineData("9",SdkPatchValidationOutcome.Rejected)]
     public async Task PreflightIsSeparateFromScoring(string expected,SdkPatchValidationOutcome outcome)

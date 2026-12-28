@@ -48,6 +48,9 @@ with contextlib.redirect_stdout(io.StringIO()):
  out=[]
  for a in args:
   try:
+   if api=='merge_with' and file.startswith('toolz/'):
+    from collections import UserDict
+    a=[sum,*([UserDict(a[0])] if a[1] else a[0])]
    if api=='accumulate':a.insert(0,lambda x,y:x+y)
    if api=='partition_all' and len(a)==3:
     a[1]=MeasuredList(a[1])

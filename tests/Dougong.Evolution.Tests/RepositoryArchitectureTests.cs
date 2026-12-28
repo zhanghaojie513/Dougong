@@ -6,6 +6,35 @@ namespace Dougong.Evolution.Tests;
 public sealed class RepositoryArchitectureTests
 {
     [Fact]
+    public void WeakSemanticsCannotFallThroughToLegacyMatching()
+    {
+        const string issue="Null object lookup fails.";
+        var lesson=new RepositoryLesson(new string('b',40),"Handle missing values.",
+            "+++ b/other.js\n+  obj = obj || {};",[false,true],[true,true]);
+        var index=new RepositorySemanticIndex("fixture",new(){
+            [RepositorySemanticIndex.Key(issue)]=[1,0],
+            [RepositorySemanticIndex.Key(lesson.Summary)]=[0,1]});
+        var sites=new[]{new RepositoryUpstream.Site("test.js",1,"read")};
+        var files=new Dictionary<string,string>{{"test.js","function read(data,i) {\n  return data[i];\n}"}};
+        Assert.Single(new RepositoryUpstream(sites,files,issue,[lesson],true).Evidence);
+        Assert.Empty(new RepositoryUpstream(sites,files,issue,[lesson],true,index,[]).Evidence);
+    }
+
+    [Fact]
+    public void SharedSyntaxWithoutDomainOrOperationIsInsufficient()
+    {
+        const string issue="Discount totals change for wholesale customers.";
+        var lesson=new RepositoryLesson(new string('c',40),"Decode a message from a queue.",
+            "-    return decode(data[0])\n+    return decode(data[1])",[true,false],[true,true]);
+        var index=new RepositorySemanticIndex("fixture",new(){
+            [RepositorySemanticIndex.Key(issue)]=[1,0],
+            [RepositorySemanticIndex.Key(lesson.Summary)]=[.6f,.8f]});
+        Assert.Empty(index.Rank(issue,[lesson],["    return decode(items[0])"]));
+        index.Vectors[RepositorySemanticIndex.Key(lesson.Summary)]=[1,0];
+        Assert.Empty(index.Rank(issue,[lesson],["    return charge(items[0])"]));
+    }
+
+    [Fact]
     public void ParaphraseNeedsCompatibleRemovedCodeAndVerifiedHistory()
     {
         const string problem="A vacant basket crashes at checkout.";

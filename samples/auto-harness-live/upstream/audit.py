@@ -32,7 +32,10 @@ def measure(t,mode):
  f,=d.glob('.dougong-desktop/auto-harness/service/*/repository-'+mode+'/'+pin+'/'+k+('/candidate' if mode=='memory' else '/baseline')+'/run.json')
  req,=f.parent.glob('request-*.json')
  assert req.name=='request-1.json' and not list(f.parent.glob('invalid-*.json'))
+ assert not list(f.parent.glob('*failure.json')) and not (f.parent/'interruption.json').exists()
  r=read(req)
+ if any(Path(x).name=='run_paired.py' for x in read(d/'seal.json')):
+  assert read(f.parent/'intent-1.json')==dict(id=k,reuse=mode=='memory',digest=pin,attempt=1,dispatch=r['dispatch'])
  assert r['id']==k and r['firstOnly'] and r['coordinated'] and not r['flow'] and not r['boundary'] and r['reuse']==(mode=='memory') and r['dispatch'] not in seen
  seen.add(r['dispatch'])
  assert len(r['edits'])==1 and r['modelSeconds']>0
@@ -64,7 +67,7 @@ def measure(t,mode):
  receipt=d/'wall'/(k+'-'+mode)
  timing=read(receipt.with_suffix('.json'))
  assert timing['start']==int(receipt.with_suffix('.start').read_text()) and timing['id']==k and timing['digest']==pin
- assert timing['status']==0 and timing['reuse']==(mode=='memory')
+ assert timing.get('state')=='completed' and not timing.get('hostError') and timing['status']==0 and timing['reuse']==(mode=='memory')
  elapsed=timing['seconds']
  assert elapsed==(timing['end']-timing['start'])/1e9 and run['seconds']<=elapsed<=420
  return [int(all(bits)),sum(bits),sum(run['bills']),elapsed,bits]

@@ -3,7 +3,7 @@ import hashlib,json,subprocess,sys
 from pathlib import Path
 import freeze
 from verify import here
-import cases25
+import cases25,cases26
 
 def enrich(d,smoke):
     manifest=d/'batch.json'
@@ -26,7 +26,9 @@ def enrich(d,smoke):
     manifest.write_text(json.dumps(batch,indent=2))
 
 if __name__=='__main__':
-    folder=freeze.root/'study-25'
-    freeze.cases=cases25.cases
+    number=sys.argv[1] if len(sys.argv)>1 else '25'
+    module={'25':cases25,'26':cases26}[number]
+    folder=freeze.root/('study-'+number)
+    freeze.cases=module.cases
     freeze.freeze(folder)
-    enrich(folder,cases25.smoke)
+    enrich(folder,module.smoke)

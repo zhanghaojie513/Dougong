@@ -226,24 +226,33 @@ public sealed class RepositoryRepair
         var token=deadline.Token;
         var dir=Directory.CreateDirectory(Path.Combine(root,Digest,id,reuse?"candidate":"baseline")).FullName;
         await using var claim=File.Open(Path.Combine(dir,"started"),FileMode.CreateNew);
+        var stage="localization";
+        string? currentDispatch=null;
+        int currentAttempt=0;
+        try { return await Execute(); }
+        catch(Exception ex)
+        {
+            // Preserve the original failure on cancellation; never persist exception text or prompts.
+            var file=currentDispatch==null?"preparation-failure.json":"failure.json";
+            await HarnessFiles.Publish(Path.Combine(dir,file),new {id,reuse,digest=Digest,stage,
+                attempt=currentAttempt,dispatch=currentDispatch,dispatched=currentDispatch!=null,
+                seconds=clock.Elapsed.TotalSeconds,error=ex.GetType().Name,
+                cancelled=ct.IsCancellationRequested,deadlineExpired=deadline.IsCancellationRequested && !ct.IsCancellationRequested},
+                CancellationToken.None);
+            throw;
+        }
+
+        async Task<RepositoryRepairRun> Execute()
+        {
         var validator=new SdkPatchValidator(dir);
         RepositoryUpstream.Site[]? sites=null;
         RepositoryCallGraph.Edge[] edges=[];
         if(t.Upstream)
         {
             if(!coordinated)throw new InvalidDataException("Upstream requires a single independent submission.");
-            try
-            {
-                (sites,edges)=await ResolveSites(t,validator,token);
-                t=t with {Plan=t.Plan with {AllowedFiles=sites.Select(x=>x.Path).Distinct().ToArray()}};
-                await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),sites,token);
-            }
-            catch(Exception ex)
-            {
-                await HarnessFiles.Publish(Path.Combine(dir,"preparation-failure.json"),
-                    new {id,reuse,stage="localization",error=ex.GetType().Name,dispatched=false},CancellationToken.None);
-                throw;
-            }
+            (sites,edges)=await ResolveSites(t,validator,token);
+            t=t with {Plan=t.Plan with {AllowedFiles=sites.Select(x=>x.Path).Distinct().ToArray()}};
+            await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),sites,token);
         }
         RepositoryDiscovery? discovery=null;
         if(t.Discover)
@@ -254,10 +263,12 @@ public sealed class RepositoryRepair
             await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),discovery.Sites,token);
             await HarnessFiles.Publish(Path.Combine(dir,"constraint.json"),new {discovery.BoundLimit},token);
         }
+        stage="capture";
         var source=t.SymptomOnly && sites!=null
             ? await validator.CaptureSitesAsync(t.Plan.Repository,t.Plan.BaseCommit,sites,token)
             : await validator.CaptureSourceAsync(t.Plan.Repository,t.Plan.BaseCommit,t.Plan.AllowedFiles,token);
         var shown=new Dictionary<string,HashSet<int>>();
+        stage="projection";
         var history=reuse?batch.Experience:[];
         var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges);
         if(t.SymptomOnly)await HarnessFiles.Publish(Path.Combine(dir,"retrieval.json"),new {edges,model=reuse?batch.Semantics?.Model:null,matches=upstream!.Matches},token);
@@ -277,6 +288,7 @@ public sealed class RepositoryRepair
             await HarnessFiles.Publish(Path.Combine(dir,"run.json"),local,CancellationToken.None);
             return local;
         }
+        stage="prompt";
         var excerpt=new StringBuilder();
         int? arity=null;
         foreach(var (path,code) in source.Files)
@@ -383,7 +395,14 @@ public sealed class RepositoryRepair
         var json=new JsonSerializerOptions{PropertyNameCaseInsensitive=true};
         for(int attempt=1;attempt<=(firstOnly?1:3);attempt++)
         {
+            token.ThrowIfCancellationRequested();
             var dispatch=Guid.NewGuid().ToString("N");
+            stage="intent";
+            await HarnessFiles.Publish(Path.Combine(dir,$"intent-{attempt}.json"),
+                new {id,reuse,digest=Digest,attempt,dispatch},token);
+            currentAttempt=attempt;
+            currentDispatch=dispatch;
+            stage="model";
             var began=clock.Elapsed;
             ChatResponse response;
             try { response=await model.GetResponseAsync(messages,options,token); }
@@ -398,15 +417,18 @@ public sealed class RepositoryRepair
                     reason=ex.Data["dougong.sse.reason"] as string,tokens=ex.Data["dougong.sse.tokens"] as long?},CancellationToken.None);
                 throw;
             }
+            stage="usage";
             var modelSeconds=(clock.Elapsed-began).TotalSeconds;
             var usage=meter(response.Usage??throw new InvalidDataException("Usage missing."));
             if(usage.Tokens is not >0)throw new InvalidDataException("Incomplete usage.");
             bills.Add(usage.Tokens.Value);
             var calls=response.Messages.SelectMany(m=>m.Contents).OfType<FunctionCallContent>().ToArray();
+            stage="response";
             await HarnessFiles.Publish(Path.Combine(dir,$"request-{attempt}.json"),new {id,reuse,lessons,usage,dispatch,modelSeconds,declared,firstOnly,boundary,flow,coordinated,boundGroup=plan?.BoundGroup,
                 argumentStatus=calls.Select(c=>c.Exception!=null?"malformed":c.Arguments==null?"missing":"decoded"),
                 edits=calls.Select(c=>c.Arguments),finish=response.FinishReason?.Value},CancellationToken.None);
             if(bills.Sum()>3000000)throw new InvalidDataException("Campaign budget exceeded.");
+            stage="submission";
             string patch;
             try
             {
@@ -454,11 +476,14 @@ public sealed class RepositoryRepair
                 messages.Add(new(ChatRole.User,"Invalid submission: "+ex.Message+" Retry against the original lines."));
                 continue;
             }
+            stage="validation";
             var validation=await validator.ValidateAsync(t.Plan,patch,token);
+            stage="result";
             var result=new RepositoryRepairRun(id,reuse,lessons,bills.ToArray(),(decimal)clock.Elapsed.TotalSeconds,validation);
             await HarnessFiles.Publish(Path.Combine(dir,"run.json"),result,CancellationToken.None);
             return result;
         }
         throw new InvalidDataException("No valid repository submission.");
+    }
     }
 }
