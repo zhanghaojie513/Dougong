@@ -575,7 +575,7 @@ public sealed class RepositoryUpstream
     // Keep the two arms on the same budget. Only visible source contributes.
     internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
 
-    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget);
+    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget,documentedHeaders);
 
     internal RepositoryBlockCompiler Blocks => new(rows,targets,Budget);
 

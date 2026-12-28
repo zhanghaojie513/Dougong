@@ -14,10 +14,12 @@ internal sealed class RepositoryStatementCompiler
     private readonly RepositoryOutputBudget budget;
     private readonly Dictionary<string,string> units;
     private readonly HashSet<string> headers;
+    private sealed record Entry(string Signature,string BodyId,string[] Context);
+    private readonly Dictionary<string,Entry> entries=new(StringComparer.Ordinal);
     internal JsonElement Schema {get;}
 
     internal RepositoryStatementCompiler(IReadOnlyList<(string Path,int Line,string Text)> rows,
-        Dictionary<string,int> targets,RepositoryOutputBudget limits)
+        Dictionary<string,int> targets,RepositoryOutputBudget limits,IReadOnlySet<int> documentedHeaders)
     {
         blocks=new(rows,targets,limits);
         budget=limits;
@@ -39,6 +41,30 @@ internal sealed class RepositoryStatementCompiler
         });
         headers=targets.Where(t=>Opens(rows[t.Value-1].Text)).Select(t=>t.Key).ToHashSet();
         units=targets.ToDictionary(k=>k.Key,k=>widths[rows[k.Value-1].Path]);
+        // Entry positions refer to the first executable row. Only a proven
+        // docstring or direct adjacency may separate it from its signature.
+        var ids=targets.ToDictionary(p=>p.Value,p=>p.Key);
+        for(int i=0;i+1<rows.Count;i++)
+        {
+            var row=rows[i];
+            var body=rows[i+1];
+            if(!row.Path.EndsWith(".py",StringComparison.Ordinal) || body.Path!=row.Path ||
+               !Regex.IsMatch(row.Text,@"^\s*(?:async +)?def +\w+\(.*\).*:\s*$") ||
+               body.Line!=row.Line+1 && !documentedHeaders.Contains(i+1))continue;
+            var margin=row.Text[..(row.Text.Length-row.Text.TrimStart().Length)];
+            var prefix=margin+units[ids[i+1]];
+            if(!body.Text.StartsWith(prefix,StringComparison.Ordinal) || Opens(body.Text) &&
+                Regex.IsMatch(body.Text,@"^\s*(?:(?:async +)?def|class)\b"))continue;
+            var context=new List<string>();
+            for(int j=i+1;j<rows.Count && context.Count<128;j++)
+            {
+                var next=rows[j];
+                if(next.Path!=row.Path || next.Line!=body.Line+context.Count ||
+                   !next.Text.StartsWith(prefix,StringComparison.Ordinal))break;
+                context.Add(next.Text[margin.Length..]);
+            }
+            entries.Add(ids[i+1],new(row.Text.TrimStart(),ids[i+2],context.ToArray()));
+        }
         Schema=JsonSerializer.SerializeToElement(new {
             type="object",properties=new {
                 edits=new {type="array",minItems=1,maxItems=limits.Edits,items=new {
@@ -118,6 +144,27 @@ internal sealed class RepositoryStatementCompiler
                 depth=next;
                 opens=Opens(code);
                 lines.Add(string.Concat(Enumerable.Repeat(units[target],depth))+code);
+            }
+            if(op=="replace" && lines.Count>1 && entries.TryGetValue(target,out var entry))
+            {
+                // A signature is never rewritten implicitly. Only a complete
+                // early-exit guard prefix plus verbatim original context has
+                // a unique interpretation as an insertion at function entry.
+                var unit=units[target];
+                if(lines[0]!=entry.Signature || opens)
+                    throw new InvalidDataException("Ambiguous entry signature.");
+                int end=1;
+                while(end+1<lines.Count && lines[end].StartsWith(unit+"if ",StringComparison.Ordinal) &&
+                      Opens(lines[end]) && lines[end+1].StartsWith(unit+unit,StringComparison.Ordinal) &&
+                      Regex.IsMatch(lines[end+1][(unit.Length*2)..],@"^(?:raise|return)\b"))
+                    end+=2;
+                var suffix=lines.Skip(end).ToArray();
+                if(end==1 || !suffix.SequenceEqual(entry.Context.Take(suffix.Length)) ||
+                    lines.Skip(1).Take(end-1).SequenceEqual(entry.Context.Take(end-1)))
+                    throw new InvalidDataException("Ambiguous entry context.");
+                target=entry.BodyId;
+                lines=lines.Skip(1).Take(end-1).Select(line=>line[unit.Length..]).ToList();
+                op="insert";
             }
             if(opens && (op!="replace" || depth!=0 || !headers.Contains(target) || slice.First!=slice.Last))
                 throw new InvalidDataException("Statement header has no body.");

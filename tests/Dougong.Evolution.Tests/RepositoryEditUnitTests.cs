@@ -104,4 +104,31 @@ public sealed class RepositoryEditUnitTests
         Assert.Equal(3,view.Decisions.Count(d=>d.Stage=="eligible"));
         Assert.Equal("calculate_freight_charges",Assert.Single(view.Matches).Site!.Name);
     }
+
+    [Theory]
+    [InlineData(true,true)]
+    [InlineData(true,false)]
+    [InlineData(false,true)]
+    [InlineData(false,false)]
+    public void EntryPositionPreservesDocumentationAndVerbatimContext(bool doc,bool echo)
+    {
+        var signature="def dispatch(batch):";
+        var source=signature+"\n"+(doc?"    \"\"\"Route the batch.\"\"\"\n":"")+"    route(batch)\n    return batch";
+        var view=new RepositoryUpstream([new("queue.py",1,"dispatch")],
+            new Dictionary<string,string>{{"queue.py",source}},"Dispatch.",[],true);
+        var target=Keys(view)[0];
+        var lines=new List<object>{new {depth=0,code=signature},new {depth=1,code="if not batch:"},
+            new {depth=2,code="return None"}};
+        if(echo)lines.Add(new {depth=1,code="route(batch)"});
+        JsonElement Request()=>Args(new {op="replace",target,lines});
+        var range=Assert.Single(view.Statements.Compile(Request()));
+        Assert.Equal(doc?3:2,range.Start);
+        Assert.Equal(range.Start,range.End);
+        Assert.Equal("    if not batch:\n        return None\n    route(batch)",range.Text);
+        lines.Add(new {depth=1,code="consume(batch)"});
+        Assert.Throws<InvalidDataException>(()=>view.Statements.Compile(Request()));
+        lines[0]=new {depth=0,code="def dispatch(batch,extra):"};
+        lines.RemoveAt(lines.Count-1);
+        Assert.Throws<InvalidDataException>(()=>view.Statements.Compile(Request()));
+    }
 }
