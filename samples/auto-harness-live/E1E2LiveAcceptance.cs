@@ -391,7 +391,11 @@ internal static class E1E2LiveAcceptance
         Environment.SetEnvironmentVariable("DOUGONG_LIVE_SECRET_PROBE", "sk-live-secret-must-be-stripped");
         try
         {
-            var eval = new HarnessEvolutionResult("live-e2-run", HarnessEvolutionOutcome.ValidatedCandidate, baseVer, candVer, 2, 1, patchResult.Usage.Tokens ?? 1, 0m, "verified in isolated worker");
+            var runId = Guid.NewGuid().ToString("N");
+            var eval = new HarnessEvolutionResult(runId, HarnessEvolutionOutcome.ValidatedCandidate, baseVer, candVer, 2, 1, patchResult.Usage.Tokens ?? 1, 0m, "verified in isolated worker");
+            var runDir = Path.Combine(root, "store", "runs", runId);
+            Directory.CreateDirectory(runDir);
+            await File.WriteAllTextAsync(Path.Combine(runDir, "journal.json"), JsonSerializer.Serialize(new { result = eval }, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
             var gate = new HarnessHostActivationGate(store, (_, _) => Task.FromResult(new HarnessActivationDecision(true, "live e2 verified")));
             var act = await gate.RequestActivationAsync("live-e2", candVer, eval);
             if (!act.Activated) throw new InvalidOperationException($"Activation gate failed: {act.Reason}");

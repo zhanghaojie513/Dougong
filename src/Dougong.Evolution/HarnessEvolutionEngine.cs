@@ -298,9 +298,13 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             || plan.AllowedToolIds is not null && (plan.AllowedToolIds.Count > 128 || plan.AllowedToolIds.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 256))
             || plan.Gates.MinimumResourceReduction is <= 0 or > 1 || plan.Gates.MinimumDevelopmentQualityGain is <= 0 or > 1 || plan.Gates.MaximumCostRatio < 0 || plan.Gates.MaximumDurationRatio < 0 || plan.Gates.MaximumTokenRatio < 0)
             throw new ArgumentException("Invalid harness plan/budgets.");
+        static string NormalizePrompt(string prompt) => prompt.ReplaceLineEndings("\n").Trim();
         var dev = plan.DevelopmentTasks.ToArray(); var val = plan.ValidationTasks.ToArray();
         if (dev.Length is < 2 or > 16 || val.Length is < 2 or > 16 || dev.Concat(val).Any(t => t is null || string.IsNullOrWhiteSpace(t.Id) || t.Id.Length > 256 || string.IsNullOrWhiteSpace(t.Prompt) || t.Prompt.Length > 16384)
             || dev.Concat(val).Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != dev.Length + val.Length
+            || dev.Select(t => NormalizePrompt(t.Prompt)).Distinct(StringComparer.Ordinal).Count() != dev.Length
+            || val.Select(t => NormalizePrompt(t.Prompt)).Distinct(StringComparer.Ordinal).Count() != val.Length
+            || dev.Select(t => NormalizePrompt(t.Prompt)).Intersect(val.Select(t => NormalizePrompt(t.Prompt)), StringComparer.Ordinal).Any()
             || plan.Repeats * ((transfer ? 0 : 1 + plan.MaximumRounds) * dev.Length + 2 * val.Length) > plan.MaximumTaskExecutions) throw new ArgumentException("Invalid disjoint task splits or task execution budget.");
         var evidence = plan.ValidationEvidenceIds?.ToArray();
         if (evidence is not null && (evidence.Length != val.Length || evidence.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 256)

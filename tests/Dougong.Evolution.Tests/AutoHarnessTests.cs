@@ -159,7 +159,7 @@ public sealed class AutoHarnessTests : IDisposable
         using var client=new Client(JsonSerializer.Serialize(new{diagnosis="format",hypothesis="clarify",evidenceIds=new[]{"d1"},systemInstruction="Return JSON"}));
         var result=await new AutoHarness(store,client,new OpenEval(codeImproves,swap),u=>new(u.TotalTokenCount,0,"USD"),root)
             .OptimizeAsync(new("application","holdout","test",[new("d1","one"),new("d2","two")],
-                [new("v1","private-validation"),new("v2","private-validation")]){Repeats=1,MaximumRounds=1});
+                [new("v1","private-validation-1"),new("v2","private-validation-2")]){Repeats=1,MaximumRounds=1});
         Assert.Equal(expected,result.Evaluation.Outcome);
         Assert.Equal(codeImproves && !swap ? 8 : 4,result.Evaluation.TaskExecutions);
     }
@@ -185,7 +185,7 @@ public sealed class AutoHarnessTests : IDisposable
         using var client=new Client(JsonSerializer.Serialize(new{diagnosis="format",hypothesis="clarify",evidenceIds=new[]{citation},systemInstruction="Return JSON"}));
         var result=await new AutoHarness(store,client,new Eval(reject),u=>new(u.TotalTokenCount,0,"USD"),root)
             .OptimizeAsync(new("application","holdout","test",[new("d1","one"),new("d2","two")],
-              [new("v1","private-validation"),new("v2","private-validation")]){Repeats=1,MaximumRounds=1});
+              [new("v1","private-validation-1"),new("v2","private-validation-2")]){Repeats=1,MaximumRounds=1});
         Assert.Equal(outcome,result.Evaluation.Outcome);
         Assert.Equal(15+20*result.Evaluation.TaskExecutions,result.Evaluation.KnownTokens);
         var success=outcome==HarnessEvolutionOutcome.ValidatedCandidate;

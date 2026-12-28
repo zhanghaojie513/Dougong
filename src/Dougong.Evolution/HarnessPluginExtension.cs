@@ -529,9 +529,28 @@ public sealed class HarnessHostActivationGate
             || evaluation.Candidate != candidate)
             throw new InvalidDataException("Only an accepted candidate matching the evaluation result can request activation.");
 
+        if (!Guid.TryParseExact(evaluation.RunId, "N", out _))
+            throw new InvalidDataException("Activation requires a canonical 32-hex run ID backed by a recorded run journal.");
+        if (evaluation.Original is null)
+            throw new InvalidDataException("Evaluation result must record the evaluated baseline version.");
+
+        System.Text.Json.JsonElement journal;
+        try
+        {
+            journal = await _store.ReadRunJournalAsync(evaluation.RunId, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new InvalidDataException("Recorded run journal not found for the evaluation run ID.", ex);
+        }
+
+        if (!journal.TryGetProperty("result", out var recordedEl)
+            || System.Text.Json.JsonSerializer.Deserialize<HarnessEvolutionResult>(recordedEl, HarnessBundleRules.Json) != evaluation)
+            throw new InvalidDataException("Evaluation result does not match the recorded run journal.");
+
         var bundle = await _store.ReadAsync(candidate, ct).ConfigureAwait(false);
         var current = await _store.GetActiveAsync(candidate.Name, ct).ConfigureAwait(false);
-        if (evaluation.Original is not null && current?.Version != evaluation.Original)
+        if (current?.Version != evaluation.Original)
         {
             var evalHash = evaluation.Original.ContentHash[..Math.Min(12, evaluation.Original.ContentHash.Length)];
             var activeHash = current is null
@@ -539,21 +558,6 @@ public sealed class HarnessHostActivationGate
                 : current.Version.ContentHash[..Math.Min(12, current.Version.ContentHash.Length)];
             return new HarnessHostActivationResult(false, current,
                 $"Active baseline changed since evaluation (evaluated against {evalHash}, current active is {activeHash}); re-evaluate against the current active bundle.");
-        }
-
-        if (Guid.TryParseExact(evaluation.RunId, "N", out _))
-        {
-            try
-            {
-                var journal = await _store.ReadRunJournalAsync(evaluation.RunId, ct).ConfigureAwait(false);
-                if (!journal.TryGetProperty("result", out var recordedEl)
-                    || System.Text.Json.JsonSerializer.Deserialize<HarnessEvolutionResult>(recordedEl, HarnessBundleRules.Json) != evaluation)
-                    throw new InvalidDataException("Evaluation result does not match the recorded run journal.");
-            }
-            catch (FileNotFoundException)
-            {
-                // Synthetic tests may supply a GUID RunId without a journal file; real HarnessEvolutionEngine runs always persist one.
-            }
         }
 
         var expectedRevision = current?.Revision ?? 0;

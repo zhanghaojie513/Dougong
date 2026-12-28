@@ -447,4 +447,48 @@ public sealed class EvolutionE1Tests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             GitHubDraftDelivery.EnsureAncestralLineageAsync(checkoutRepo, remoteBare, "main", d1, c2, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task EvolutionEngine_RejectsOverlappingPromptsBetweenDevelopmentAndValidationSplits()
+    {
+        var store = new HarnessBundleStore(Path.Combine(_root, "overlap-store"));
+        var baseBundle = new HarnessBundle("overlap-demo", [
+            new(HarnessAssetKind.SystemPrompt, "main", "v1"),
+            new(HarnessAssetKind.ContextPolicy, "context", JsonSerializer.Serialize(new HarnessContextPolicy(64_000, 4096))),
+            new(HarnessAssetKind.ToolPolicy, "tools", JsonSerializer.Serialize(new HarnessToolPolicy([]))),
+            new(HarnessAssetKind.CompletionCheck, "checks", JsonSerializer.Serialize(new HarnessCompletionPolicy(["c1"])))
+        ]);
+        var v1 = await store.ImportAsync(baseBundle);
+        await store.ActivateAsync(v1, 0, "seed");
+
+        var engine = new HarnessEvolutionEngine(store, new StubOptimizer(), new StubEvaluator());
+        var overlappingPlan = new HarnessEvolutionPlan(
+            "overlap-demo",
+            "overlap-set",
+            "stub-eval",
+            [new("d1", "Same prompt A"), new("d2", "Same prompt B")],
+            [new("v1-renamed", "  Same prompt A\r\n"), new("v2-renamed", "Distinct prompt C")])
+        {
+            MaximumRounds = 1,
+            Repeats = 1,
+            MaximumTaskExecutions = 20,
+            MaximumCampaignTokens = 10_000,
+            MaximumCampaignCost = null,
+            Currency = "USD"
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => engine.RunAsync(overlappingPlan));
+    }
+
+    private sealed class StubOptimizer : IHarnessBundleOptimizer
+    {
+        public Task<HarnessOptimizationProposal> ProposeAsync(HarnessOptimizationRequest request, CancellationToken cancellationToken) =>
+            throw new NotImplementedException();
+    }
+
+    private sealed class StubEvaluator : IHarnessBundleEvaluator
+    {
+        public Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest request, CancellationToken cancellationToken) =>
+            throw new NotImplementedException();
+    }
 }

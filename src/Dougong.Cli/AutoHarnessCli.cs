@@ -719,16 +719,12 @@ internal static class AutoHarnessCli
         if (devItems.Count < 2 || valItems.Count < 2)
             return UsageError("evaluate-app 需要至少 2 条开发任务与 2 条独立留出任务（可通过 --tasks <JSON> 提供）。");
 
-        var allowPluginOnly = args.Contains("--allow-plugin-only-checks");
-        if (!allowPluginOnly)
-        {
-            var unverified = devItems.Concat(valItems)
-                .Where(t => !HasIndependentHostVerifier(t))
-                .Select(t => t.Id)
-                .ToArray();
-            if (unverified.Length > 0)
-                return UsageError($"evaluate-app 要求每条评测任务具备至少一项宿主侧独立业务验收条件（expectedSubstring / expectedExact / expectedRegex / expectedJson / checkCommand 或可自动识别的标准 JSON 任务），缺失任务：{string.Join(", ", unverified)}。");
-        }
+        var unverified = devItems.Concat(valItems)
+            .Where(t => !HasIndependentHostVerifier(t))
+            .Select(t => t.Id)
+            .ToArray();
+        if (unverified.Length > 0)
+            return UsageError($"evaluate-app 要求每条评测任务具备至少一项宿主侧独立业务验收条件（expectedSubstring / expectedExact / expectedRegex / expectedJson / checkCommand 或可自动识别的标准 JSON 任务），缺失任务：{string.Join(", ", unverified)}。");
 
         var err = ChatClientFactory.TryResolve(null, out var catalog, out _);
         if (err is not null || catalog is null)
@@ -753,10 +749,16 @@ internal static class AutoHarnessCli
             .ToDictionary(t => t.Id, t => t, StringComparer.Ordinal);
         var devTasks = devItems.Select(t => new HarnessEvaluationTask(t.Id, t.Prompt)).ToArray();
         var valTasks = valItems.Select(t => new HarnessEvaluationTask(t.Id, t.Prompt)).ToArray();
-        // Proposal-independent holdout identity: content-addressed by bundle + prompt so different proposals
+        static string NormalizeEvalPrompt(string p) => p.ReplaceLineEndings("\n").Trim();
+        var devPromptSet = devTasks.Select(t => NormalizeEvalPrompt(t.Prompt)).ToHashSet(StringComparer.Ordinal);
+        if (devPromptSet.Count != devTasks.Length)
+            return UsageError("开发集包含重复提示词，请提供互不重叠的独立开发任务。");
+        if (valTasks.Any(t => devPromptSet.Contains(NormalizeEvalPrompt(t.Prompt))))
+            return UsageError("开发集与留出集存在重复提示词（禁止仅改 taskId 复用开发题作为留出题）。");
+        // Proposal-independent holdout identity: content-addressed by bundle + normalized prompt so different proposals
         // or renamed task IDs cannot reuse the same one-time holdout tasks.
         var holdoutEvidenceIds = valTasks
-            .Select(t => "holdout-task:" + HarnessFilesHash(proposal.BundleName + "\n" + t.Prompt.Trim()))
+            .Select(t => "holdout-task:" + HarnessFilesHash(proposal.BundleName + "\n" + NormalizeEvalPrompt(t.Prompt)))
             .ToArray();
         if (holdoutEvidenceIds.Distinct(StringComparer.Ordinal).Count() != holdoutEvidenceIds.Length)
             return UsageError("留出集包含重复提示词，请提供互不重叠的独立留出任务。");

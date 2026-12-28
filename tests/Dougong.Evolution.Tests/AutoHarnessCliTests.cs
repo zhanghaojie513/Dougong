@@ -75,7 +75,16 @@ public sealed class AutoHarnessCliTests : IDisposable
         var v2 = await store.ImportAsync(b2);
         await store.ActivateAsync(v1, 0, "seed v1");
 
-        var eval = new HarnessEvolutionResult("run-1", HarnessEvolutionOutcome.ValidatedCandidate, v1, v2, 2, 1, 100, 0m, "validated");
+        static async Task SeedRunJournalAsync(string harnessRootDir, HarnessEvolutionResult ev)
+        {
+            var dir = Path.Combine(harnessRootDir, "store", "runs", ev.RunId);
+            Directory.CreateDirectory(dir);
+            await File.WriteAllTextAsync(Path.Combine(dir, "journal.json"), JsonSerializer.Serialize(new { result = ev }, Json));
+        }
+
+        var validRunId = Guid.NewGuid().ToString("N");
+        var eval = new HarnessEvolutionResult(validRunId, HarnessEvolutionOutcome.ValidatedCandidate, v1, v2, 2, 1, 100, 0m, "validated");
+        await SeedRunJournalAsync(harnessRoot, eval);
         var propDir = Path.Combine(harnessRoot, "proposals");
         Directory.CreateDirectory(propDir);
         await File.WriteAllTextAsync(Path.Combine(propDir, "prop-1.json"), JsonSerializer.Serialize(new
@@ -88,6 +97,56 @@ public sealed class AutoHarnessCliTests : IDisposable
             delivery = (HarnessDeliveryReceipt?)null,
             createdAtUtc = DateTimeOffset.UtcNow
         }, Json));
+
+        // Non-canonical (hyphenated) GUID RunId, missing journal, and tampered journal MUST all fail closed!
+        var hyphenRunId = Guid.NewGuid().ToString("D");
+        var hyphenEval = new HarnessEvolutionResult(hyphenRunId, HarnessEvolutionOutcome.ValidatedCandidate, v1, v2, 2, 1, 100, 0m, "validated");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "prop-hyphen.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "prop-hyphen",
+            campaignId = "camp-hyphen",
+            bundleName = "demo",
+            candidate = v2,
+            evaluation = hyphenEval,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var hyphenApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "prop-hyphen", "--reason", "Try hyphenated RunId bypass");
+        Assert.NotEqual(0, hyphenApprove.ExitCode);
+        Assert.False(File.Exists(Path.Combine(propDir, "prop-hyphen.decision.json")));
+
+        var missingJournalEval = new HarnessEvolutionResult(Guid.NewGuid().ToString("N"), HarnessEvolutionOutcome.ValidatedCandidate, v1, v2, 2, 1, 100, 0m, "validated");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "prop-no-journal.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "prop-no-journal",
+            campaignId = "camp-no-journal",
+            bundleName = "demo",
+            candidate = v2,
+            evaluation = missingJournalEval,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var missingJournalApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "prop-no-journal", "--reason", "Try missing journal bypass");
+        Assert.NotEqual(0, missingJournalApprove.ExitCode);
+        Assert.False(File.Exists(Path.Combine(propDir, "prop-no-journal.decision.json")));
+
+        var tamperedRunId = Guid.NewGuid().ToString("N");
+        var recordedRejected = new HarnessEvolutionResult(tamperedRunId, HarnessEvolutionOutcome.ValidationRejected, v1, v2, 2, 1, 100, 0m, "rejected");
+        await SeedRunJournalAsync(harnessRoot, recordedRejected);
+        var forgedValidated = recordedRejected with { Outcome = HarnessEvolutionOutcome.ValidatedCandidate, Reason = "forged" };
+        await File.WriteAllTextAsync(Path.Combine(propDir, "prop-tampered.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "prop-tampered",
+            campaignId = "camp-tampered",
+            bundleName = "demo",
+            candidate = v2,
+            evaluation = forgedValidated,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+        var tamperedApprove = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "prop-tampered", "--reason", "Try tampered journal bypass");
+        Assert.NotEqual(0, tamperedApprove.ExitCode);
+        Assert.False(File.Exists(Path.Combine(propDir, "prop-tampered.decision.json")));
 
         // Approve without reason fails closed (exit 2).
         var missingReason = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "prop-1");
@@ -227,6 +286,24 @@ public sealed class AutoHarnessCliTests : IDisposable
             "--root", harnessRoot, "--proposal", "eval-p1", "--tasks", unverifiedTasksPath);
         Assert.Equal(2, missingHostChecks.ExitCode);
 
+        // 2c. Fail closed when development and validation splits overlap by prompt text (even with distinct taskIds).
+        var overlappingTasksPath = Path.Combine(_root, "eval-tasks-overlap.json");
+        await File.WriteAllTextAsync(overlappingTasksPath, """
+            {
+              "development": [
+                { "id": "d1", "prompt": "Shared prompt 1", "expectedSubstring": "EVAL_OK" },
+                { "id": "d2", "prompt": "Shared prompt 2", "expectedSubstring": "EVAL_OK" }
+              ],
+              "validation": [
+                { "id": "v-renamed-1", "prompt": "Shared prompt 1", "expectedSubstring": "EVAL_OK" },
+                { "id": "v-renamed-2", "prompt": "Fresh holdout", "expectedSubstring": "EVAL_OK" }
+              ]
+            }
+            """);
+        var overlapRejected = await RunCliAsync(cliDll, "harness", "evaluate-app",
+            "--root", harnessRoot, "--proposal", "eval-p1", "--tasks", overlappingTasksPath);
+        Assert.Equal(2, overlapRejected.ExitCode);
+
         var tasksPath = Path.Combine(_root, "eval-tasks.json");
         await File.WriteAllTextAsync(tasksPath, """
             {
@@ -330,12 +407,16 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(candVersion, nowActive!.Version);
         Assert.Equal(2, nowActive.Revision);
 
-        // 4b. Stale-baseline consistency check: a proposal evaluated against v1 MUST be rejected now that v2 is active!
+        // 4b. Stale-baseline consistency check: a proposal evaluated against v1 (with valid journal) MUST be rejected now that v2 is active!
         var altBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
             "Alternate prompt change on v1", [],
             [new(HarnessAssetKind.SystemPrompt, "main", "Alternate prompt evaluated against stale v1.")]));
         var altVersion = await store.ImportAsync(altBundle);
-        var staleEval = new HarnessEvolutionResult("run-stale-v1", HarnessEvolutionOutcome.ValidatedCandidate, baseActive.Version, altVersion, 4, 1, 100, 0m, "validated against v1");
+        var staleRunId = Guid.NewGuid().ToString("N");
+        var staleEval = new HarnessEvolutionResult(staleRunId, HarnessEvolutionOutcome.ValidatedCandidate, baseActive.Version, altVersion, 4, 1, 100, 0m, "validated against v1");
+        var staleRunDir = Path.Combine(harnessRoot, "store", "runs", staleRunId);
+        Directory.CreateDirectory(staleRunDir);
+        await File.WriteAllTextAsync(Path.Combine(staleRunDir, "journal.json"), JsonSerializer.Serialize(new { result = staleEval }, Json));
         await File.WriteAllTextAsync(Path.Combine(propDir, "eval-stale.json"), JsonSerializer.Serialize(new
         {
             proposalId = "eval-stale",

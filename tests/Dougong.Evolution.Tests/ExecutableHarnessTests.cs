@@ -31,7 +31,7 @@ public sealed class ExecutableHarnessTests : IDisposable
         return new(id, new(source, commit, ["Policy.cs"], [
             new("build", "dotnet", ["build", "Worker.csproj", "-v", "quiet", "--nologo"]),
             new("regression", "dotnet", ["run", "--no-build", "--project", "Worker.csproj", "--", "check"], BaselineExpectedExitCode: 1)
-        ]), new("worker", "reserved-" + id, "executable-fixture-v1", [new("dev-failure", "truncated"), new("dev-protection", "submitted")], [new("held-failure", "truncated"), new("held-protection", "submitted")])
+        ]), new("worker", "reserved-" + id, "executable-fixture-v1", [new("dev-failure", "truncated-dev"), new("dev-protection", "submitted-dev")], [new("held-failure", "truncated-held"), new("held-protection", "submitted-held")])
         { Repeats = 1, MaximumRounds = 1, MaximumCampaignTokens = 10000, MaximumCampaignCost = null, Currency = "TEST", Promotion = HarnessPromotionMode.CandidateOnly,
             Gates = new() { MinimumDevelopmentQualityGain = .05m, MaximumDurationRatio = 1.5m, MaximumTokenRatio = 1.25m, RequireCostMetrics = false } },
             "bin/Debug/net11.0", "Worker.dll", ["Worker.dll", "Worker.deps.json", "Worker.runtimeconfig.json"]);
@@ -58,7 +58,7 @@ public sealed class ExecutableHarnessTests : IDisposable
         public async Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest r, CancellationToken ct)
         {
             Calls++;
-            var submitted = r.Task.Prompt == "submitted"; bool pass = submitted;
+            var submitted = r.Task.Prompt.StartsWith("submitted", StringComparison.Ordinal); bool pass = submitted;
             var asset = r.Bundle.Assets.SingleOrDefault(a => a.Kind == HarnessAssetKind.ExecutionExtension);
             if (asset is not null)
             {
