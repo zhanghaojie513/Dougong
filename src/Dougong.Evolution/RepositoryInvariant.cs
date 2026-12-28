@@ -72,7 +72,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 if(Regex.IsMatch(line,@"^ *(?:if|elif|assert) .*"+name))guarded.Add(arg);
                 if(guarded.Contains(arg))continue;
                 var risk=Kind=="empty"?name+@"\s*\[\s*-?\d+\s*\]":
-                    @"(?:\b(?:range|bytes|bytearray)\(\s*"+name+@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>))";
+                    @"(?:\b(?:range|bytes|bytearray)\(\s*(?:-?\d+\s*,\s*)?"+name+@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>))";
                 if(Regex.IsMatch(line,risk))
                     return $"Check the {Kind} input before the dependent operation. The witnessed outcome was {Effect}. Preserve valid inputs.";
             }

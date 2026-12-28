@@ -20,6 +20,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             throw new InvalidDataException("Invalid sentence vectors.");
     }
 
+    internal sealed record Decision(string Commit,RepositoryUpstream.Site Site,string Stage,double? Similarity=null,double? Threshold=null);
     internal sealed record Match(string Commit,double Similarity,double SourceOverlap,double Score,string? Invariant=null,string? Advice=null,RepositoryUpstream.Site? Site=null);
     private static double Cosine(float[] a,float[] b)
     {
@@ -95,23 +96,29 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     // Similarity nominates candidates. The actual transfer requires one subject,
     // operation and condition together, inside one selected declaration.
     internal Match[] RankSites(string issue,RepositoryLesson[] history,RepositoryUpstream.Site[] sites,
-        IReadOnlyList<(string Path,int Line,string Text)> rows)
+        IReadOnlyList<(string Path,int Line,string Text)> rows,List<Decision>? trace=null)
     {
         var result=new List<Match>();
         var query=RepositoryDeclarationIndex.Words(issue);
         foreach(var site in sites)
         {
+            void Record(string commit,string stage,double? cosine=null,double? threshold=null)
+                =>trace?.Add(new(commit,site,stage,cosine,threshold));
+            void Skip(string reason)
+            {
+                foreach(var h in history)Record(h.Commit,reason);
+            }
             var start=Enumerable.Range(0,rows.Count).FirstOrDefault(i=>rows[i].Path==site.Path &&
                 rows[i].Line==site.Line,-1);
-            if(start<0)continue;
+            if(start<0){Skip("hidden");continue;}
             var body=rows.Skip(start+1).TakeWhile(r=>r.Path==site.Path &&
                 !Regex.IsMatch(r.Text,@"^\s*(?:(?:async|export|default) +)*(?:def|class|function)\b|^(?:const|let|var) +\w+"))
                 .Select(r=>r.Text).ToArray();
-            if(body.Length==0)continue;
+            if(body.Length==0){Skip("empty-body");continue;}
             var subject=RepositoryDeclarationIndex.Words(site.Name+" "+Path.GetFileNameWithoutExtension(site.Path));
             if(!subject.Overlaps(query) && RepositoryDeclarationIndex.Words(rows[start].Text+" "+string.Join(" ",body))
-                .Intersect(query).Take(2).Count()<2)continue;
-            result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text)).Select(m=>m with {Site=site}));
+                .Intersect(query).Take(2).Count()<2){Skip("subject");continue;}
+            result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record).Select(m=>m with {Site=site}));
         }
         return result.OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
             .ThenBy(m=>m.Site!.Path,StringComparer.Ordinal).ThenBy(m=>m.Site!.Line).ToArray();
@@ -131,7 +138,8 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         return true;
     }
 
-    internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines)
+    internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines,
+        Action<string,string,double?,double?>? record=null)
     {
         var query=Vectors[Key(issue)];
         var statements=lines.ToArray();
@@ -140,6 +148,8 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         var candidates=history.Where(h=>h.Before.Any(x=>x) && h.Before.Any(x=>!x) &&
                 h.Before.Length==h.After.Length && h.After.All(x=>x))
             .Select(h=>(Lesson:h,Similarity:Cosine(query,Vectors[Key(h.Summary)]))).ToArray();
+        if(record!=null)
+            foreach(var h in history.Except(candidates.Select(c=>c.Lesson)))record(h.Commit,"unverified",null,null);
         if(candidates.Length==0)return [];
         // Require separation from the query's background similarity to the
         // corpus, especially for encoders whose vectors share a common bias.
@@ -148,17 +158,22 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         var threshold=candidates.Length>=4?Math.Max(.35,mean+deviation):.35;
         foreach(var (h,similarity) in candidates)
         {
-            if(similarity<threshold || (candidates.Length>=4 && deviation<1e-6))continue;
+            void Mark(string reason)=>record?.Invoke(h.Commit,reason,similarity,threshold);
+            var separated=similarity>=threshold && (candidates.Length<4 || deviation>=1e-6);
             if(RepositoryInvariant.Extract(h.Change) is {} invariant)
             {
-                if(invariant.Bind(issue,statements) is {} advice)
+                // Evaluate the contract even below the vector cut, so misses remain observable.
+                var advice=invariant.Bind(issue,statements);
+                Mark(advice==null?"contract-mismatch":separated?"eligible":"contract-below-threshold");
+                if(advice!=null && separated)
                     ranked.Add(new(h.Commit,similarity,1,.65*similarity+.35,invariant.Kind,advice));
                 continue;
             }
-            if(!CompatibleEffects(issue,h.Summary) || !CompatibleTrigger(issue,h.Summary))continue;
-            if(!Regex.IsMatch(h.Change,@"(?m)^\+[^+\r\n]*\S"))continue;
+            if(!separated){Mark("similarity");continue;}
+            if(!CompatibleEffects(issue,h.Summary) || !CompatibleTrigger(issue,h.Summary)){Mark("obligation");continue;}
+            if(!Regex.IsMatch(h.Change,@"(?m)^\+[^+\r\n]*\S")){Mark("no-addition");continue;}
             var topical=Terms(issue).Overlaps(Terms(h.Summary));
-            if(!topical && similarity<.8)continue;
+            if(!topical && similarity<.8){Mark("topic");continue;}
             var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))
                 .Select(l=>Features(l[1..])).Where(f=>f.Count>0).ToArray();
             double overlap=0;
@@ -171,7 +186,12 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             }
             // Partial code matches need independent domain vocabulary.
             // A pure paraphrase is eligible only with strong vector and code agreement.
-            if(overlap>=.85 && (topical && Terms(issue).Intersect(Terms(h.Summary)).Count()>=2 || similarity>=.8))ranked.Add(new(h.Commit,similarity,overlap,.65*similarity+.35*overlap));
+            if(overlap>=.85 && (topical && Terms(issue).Intersect(Terms(h.Summary)).Count()>=2 || similarity>=.8))
+            {
+                Mark("eligible");
+                ranked.Add(new(h.Commit,similarity,overlap,.65*similarity+.35*overlap));
+            }
+            else Mark("operation");
         }
         return ranked.OrderByDescending(x=>x.Score).ThenBy(x=>x.Commit,StringComparer.Ordinal).ToArray();
     }

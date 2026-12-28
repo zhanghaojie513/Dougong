@@ -211,6 +211,7 @@ public sealed class RepositoryUpstream
     private readonly bool genericOnly;
     public RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,bool symptomOnly=false)
         : this(sites,files,issue,history,symptomOnly,null,[]) {}
+    internal List<RepositorySemanticIndex.Decision> Decisions {get;}=[];
     internal RepositorySemanticIndex.Match[] Matches {get;}=[];
     internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
         bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges)
@@ -380,8 +381,12 @@ public sealed class RepositoryUpstream
             }
             if(semantics!=null)
             {
-                Matches=semantics.RankSites(issue,history,sites,rows);
-                if(Matches.Length>0 && (Matches.Length==1 || Matches[0].Score-Matches[1].Score>=.05))
+                Matches=semantics.RankSites(issue,history,sites,rows,Decisions);
+                // Independent witnesses for the exact same bound advice are not
+                // alternatives. Keep all receipts, expose only the strongest witness.
+                var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||
+                    m.Site!=Matches[0].Site || m.Invariant!=Matches[0].Invariant || m.Advice!=Matches[0].Advice);
+                if(Matches.Length>0 && (rival==null || Matches[0].Score-rival.Score>=.05))
                 {
                     var match=history.Single(h=>h.Commit==Matches[0].Commit);
                     evidence.Add(match.Commit);
@@ -569,6 +574,8 @@ public sealed class RepositoryUpstream
 
     // Keep the two arms on the same budget. Only visible source contributes.
     internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
+
+    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget);
 
     internal RepositoryBlockCompiler Blocks => new(rows,targets,Budget);
 

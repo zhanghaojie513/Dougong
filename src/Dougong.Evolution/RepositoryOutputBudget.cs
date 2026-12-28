@@ -17,12 +17,18 @@ internal sealed record RepositoryOutputBudget(int Edits,int Text,int PayloadByte
         return new(edits,Math.Min(payload/2,4096),payload,Math.Max(8192,payload+2048));
     }
 
+    internal void ValidateWire(JsonElement submission)
+    {
+        if(JsonSerializer.SerializeToUtf8Bytes(submission,Wire).Length>PayloadBytes)
+            throw new InvalidDataException("Submission exceeds the source edit budget.");
+    }
+
     internal void Validate(JsonElement submission)
     {
+        ValidateWire(submission);
         var edits=submission.GetProperty("edits");
         if(edits.GetArrayLength()<1 || edits.GetArrayLength()>Edits ||
-           edits.EnumerateArray().Any(e=>e.GetProperty("text").GetString()?.Length>Text) ||
-           JsonSerializer.SerializeToUtf8Bytes(submission,Wire).Length>PayloadBytes)
+           edits.EnumerateArray().Any(e=>e.GetProperty("text").GetString()?.Length>Text))
             throw new InvalidDataException("Submission exceeds the source edit budget.");
     }
 }

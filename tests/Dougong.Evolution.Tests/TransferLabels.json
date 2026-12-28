@@ -1,0 +1,180 @@
+[
+  {
+    "Name": "index_of",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 539,
+    "Assertion": "(range(0), 0, 0, -1)",
+    "Outcome": "-1",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": true,
+    "Issue": "Index lookup must return -1 for an empty range.",
+    "Body": "return 0 if data[0] == key else -1",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "last_index_of",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 749,
+    "Assertion": "assert _.last_index_of(range(0), 0) == -1",
+    "Outcome": "-1",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": true,
+    "Issue": "Last index search on an empty sequence should return -1.",
+    "Body": "return len(data)-1 if data[-1] == key else -1",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "find_last_index",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 412,
+    "Assertion": "assert _.find_last_index(range(0), match) == -1",
+    "Outcome": "-1",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": true,
+    "Issue": "Find the last matching index. Return -1 for empty input.",
+    "Body": "return len(data)-1 if key(data[-1]) else -1",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "sorted_last_index_of",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 1182,
+    "Assertion": "([], 1, -1)",
+    "Outcome": "-1",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": true,
+    "Issue": "Sorted index search must return -1 on empty arrays.",
+    "Body": "return -1 if data[0] > key else 0",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "head",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 507,
+    "Assertion": "([], None)",
+    "Outcome": "None",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": false,
+    "Issue": "Head must return None for an empty sequence.",
+    "Body": "return data[0]",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "last",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 685,
+    "Assertion": "([], None)",
+    "Outcome": "None",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": false,
+    "Issue": "Last element selection should return None when empty.",
+    "Body": "return data[-1]",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "nth",
+    "Repository": "pydash",
+    "Revision": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+    "File": "tests/test_arrays.py",
+    "Line": 762,
+    "Assertion": "([11, 22, 33], -1, 33)",
+    "Outcome": "33",
+    "Lesson": "13f71409f675eec1c59aef6ff2bac9d3b2a74617",
+    "Applicable": false,
+    "Issue": "Nth lookup supports negative positions and returns the element.",
+    "Body": "return data[key]",
+    "EquivalentWitnesses": []
+  },
+  {
+    "Name": "fib_iterative_yield",
+    "Repository": "Python",
+    "Revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "File": "maths/fibonacci.py",
+    "Line": 63,
+    "Assertion": "ValueError: n is negative",
+    "Outcome": "ValueError",
+    "Lesson": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "Applicable": true,
+    "Issue": "Fibonacci iterative yield must raise ValueError for negative counts.",
+    "Body": "for i in range(data): yield i",
+    "EquivalentWitnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ]
+  },
+  {
+    "Name": "fib_iterative",
+    "Repository": "Python",
+    "Revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "File": "maths/fibonacci.py",
+    "Line": 88,
+    "Assertion": "ValueError: n is negative",
+    "Outcome": "ValueError",
+    "Lesson": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "Applicable": true,
+    "Issue": "Raise ValueError for negative Fibonacci iterative length.",
+    "Body": "return list(range(data + 1))",
+    "EquivalentWitnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ]
+  },
+  {
+    "Name": "factorial",
+    "Repository": "Python",
+    "Revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "File": "maths/factorial.py",
+    "Line": 26,
+    "Assertion": "ValueError: factorial() not defined for negative values",
+    "Outcome": "ValueError",
+    "Lesson": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "Applicable": true,
+    "Issue": "Factorial should raise ValueError for a negative argument.",
+    "Body": "return prod(range(1, data + 1))",
+    "EquivalentWitnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ]
+  },
+  {
+    "Name": "sum_of_digits",
+    "Repository": "Python",
+    "Revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "File": "maths/sum_of_digits.py",
+    "Line": 8,
+    "Assertion": "sum_of_digits(-123)",
+    "Outcome": "6",
+    "Lesson": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "Applicable": false,
+    "Issue": "Sum of digits must accept negative integers.",
+    "Body": "return data % 10",
+    "EquivalentWitnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ]
+  },
+  {
+    "Name": "abs_val",
+    "Repository": "Python",
+    "Revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "File": "maths/abs.py",
+    "Line": 8,
+    "Assertion": "abs_val(-5.1)",
+    "Outcome": "5.1",
+    "Lesson": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "Applicable": false,
+    "Issue": "Absolute value accepts negative numbers.",
+    "Body": "return data * -1",
+    "EquivalentWitnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ]
+  }
+]
