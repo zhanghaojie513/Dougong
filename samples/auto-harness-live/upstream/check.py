@@ -22,7 +22,14 @@ if file.startswith('toolz/'):
 class MeasuredList(list):
  def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
- if file.startswith(('stdnum/','string-utils/')):
+ if file.startswith('pydash/'):
+  import hashlib,importlib
+  deps=Path(__file__).resolve().parents[3]/'artifacts/upstream/deps29'
+  if hashlib.sha256((deps/'typing_extensions.py').read_bytes()).hexdigest()!='433d11d170d3a24d2eb065ebc1bfe848cea7e3d7ce68567ab52bea2d4c2f7ed8':
+   raise ValueError('Unexpected typing_extensions version')
+  sys.path[:0]=[str(deps),'pydash/src']
+  fn=getattr(importlib.import_module('pydash.'+Path(file).stem),api)
+ elif file.startswith(('stdnum/','string-utils/','w3lib/')):
   import importlib
   fn=getattr(importlib.import_module('.'.join(Path(file).with_suffix('').parts[1:])),api)
  elif file.startswith('humanize/'):
@@ -59,7 +66,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     a[1].offset=a.pop()
    if api=='reduceby':a=[a[0],lambda total,x:total+x['cost'],a[1],0]
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
-   if api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
+   if file.startswith('pydash/'):v=fn(*a)
+   elif api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
    elif api=='natural_list' and len(a)==2:
     v=fn(iter(a[0]) if a[1] else a[0])
    elif api=='IndexedSet':

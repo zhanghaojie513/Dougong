@@ -21,10 +21,10 @@ def group(repo,rev,api,args,after_api=None):
    for name in [path]+(["more_itertools/recipes.py","more_itertools/more.py","more_itertools/__init__.py"] if repo=="more-itertools" else [])+(["maths/abs.py"] if path=="maths/abs_min.py" else [])+(["geodesy/haversine_distance.py"] if "lamberts" in path else [])+(["audio_filters/iir_filter.py"] if "butterworth" in path else [])+(['maths/greatest_common_divisor.py'] if 'least_common_multiple' in path else []):
     file=folder/repo/name;file.parent.mkdir(exist_ok=True,parents=True)
     file.write_bytes(subprocess.check_output(['git','-C',r,'show',commit+':'+name]))
-   if repo in ('dates','ramda','underscore','toolz','humanize','stdnum','string-utils'):
+   if repo in ('dates','ramda','underscore','toolz','humanize','stdnum','string-utils','pydash','w3lib'):
     from io import BytesIO
     import tarfile
-    tree=subprocess.check_output(['git','-C',r,'archive',commit,{'dates':'src','ramda':'source','underscore':'modules','toolz':'toolz','humanize':'src/humanize','stdnum':'stdnum','string-utils':'string_utils'}[repo]])
+    tree=subprocess.check_output(['git','-C',r,'archive',commit,{'dates':'src','ramda':'source','underscore':'modules','toolz':'toolz','humanize':'src/humanize','stdnum':'stdnum','string-utils':'string_utils','pydash':'src/pydash','w3lib':'w3lib'}[repo]])
     with tarfile.open(fileobj=BytesIO(tree)) as archive:archive.extractall(folder/repo,filter='data')
    if label=='after' and after_api:
     g['after_api']=after_api

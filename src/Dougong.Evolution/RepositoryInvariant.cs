@@ -9,8 +9,8 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
     internal static RepositoryInvariant? Extract(string diff)
     {
         var lines=diff.ReplaceLineEndings("\n").Split('\n');
-        var added=string.Join("\n",lines.Where(l=>l.StartsWith('+') && !l.StartsWith("+++"))
-            .Select(l=>l[1..].TrimEnd()));
+        var added=string.Join("\n",lines.Select(l=>l.StartsWith('+') && !l.StartsWith("+++")
+            ?l[1..].TrimEnd():""));
         // Recognize guards even when the patch only inserts statements.
         var guard=Regex.Match(added,@"(?m)^ *(?:if|elif) (?<test>not [a-zA-Z_]\w*|[a-zA-Z_]\w* < 0):\n +(?<effect>raise \w+Error\b|return (?:\[\]|None|-?\d+)$)");
         if(guard.Success)
@@ -35,7 +35,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
             return null;
         }
         var predicate=Kind=="empty"?@"\bempty\b":@"\bnegative\b";
-        if(!Wants(predicate) || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
+        if(!Wants(predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
            Wants(@"\b(?:never|not|avoid) (?:throw|raise|return)\b"))return null;
         var effect=Effect.Split(' ')[1];
         if(Effect.StartsWith("raise"))
@@ -44,11 +44,19 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         }
         else if(!Wants(@"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)"))return null;
 
+        // A condition and its required outcome must belong to the same clause.
+        var action=Effect.StartsWith("raise")?@"\b(?:raise|throw|reject)\w*\b[^.;]*\b"+effect+@"\b":
+            @"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)";
+        if(!Regex.Split(problem,@"[.;!?\n]|\b(?:but|whereas|instead)\b",RegexOptions.IgnoreCase)
+            .Any(c=>Regex.IsMatch(c,predicate,RegexOptions.IgnoreCase) &&
+                Regex.IsMatch(c,action,RegexOptions.IgnoreCase)))return null;
+
         // Track arguments and existing checks within each declaration, never across helpers.
         var args=new HashSet<string>();
         var guarded=new HashSet<string>();
-        foreach(var line in source)
+        foreach(var raw in source)
         {
+            var line=Regex.Replace(raw, """'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|#.*""", " ");
             var header=Regex.Match(line,@"^ *(?:async )?def \w+\(([^)]*)\)");
             if(Regex.IsMatch(line,@"^ *(?:async )?(?:def|class)\b"))args.Clear();
             if(header.Success)

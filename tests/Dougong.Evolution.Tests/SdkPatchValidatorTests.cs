@@ -242,7 +242,7 @@ public sealed class SdkPatchValidatorTests : IDisposable
             var match=System.Text.RegularExpressions.Regex.Match(prompt,@"(?m)^([0-9A-F]{8})\|    return amount \* 2\r?$");
             Assert.True(match.Success);
             Assert.Equal(8192,options?.MaxOutputTokens);
-            var args=new Dictionary<string,object?> {["edits"]=new[]{new{target=match.Groups[1].Value,find="* 2",text="* 3"}}};
+            var args=new Dictionary<string,object?> {["edits"]=new[]{new{target=match.Groups[1].Value,op="replace",text="return amount * 3"}}};
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call","submit_fix",args)])){Usage=new UsageDetails{TotalTokenCount=12}});
         }

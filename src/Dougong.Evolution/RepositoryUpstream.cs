@@ -328,7 +328,7 @@ public sealed class RepositoryUpstream
                 }
                 if(!doc && text.Length==0)blanks.Add((path,n));
                 if(doc || Regex.IsMatch(text,@"^\s*(#|//|$)"))continue;
-                if(rows.Count>0 && rows[^1].Path==path && rows[^1].Line+1!=n && !OnlyBlank(path,rows[^1].Line+1,n))
+                if(rows.Count>0 && rows[^1].Path==path && rows[^1].Line+1!=n && (symptomOnly || !OnlyBlank(path,rows[^1].Line+1,n)))
                     prompt.AppendLine("... hidden lines, do not span this gap ...");
                 if(symptomOnly && py && rows.Count>0 && rows[^1].Path==path &&
                    rows[^1].Line+1<n && Regex.IsMatch(rows[^1].Text,@"^\s*(?:async )?def\s+\w+\(.*\).*:\s*$"))
@@ -380,12 +380,12 @@ public sealed class RepositoryUpstream
             }
             if(semantics!=null)
             {
-                Matches=semantics.Rank(issue,history,rows.Select(r=>r.Text));
+                Matches=semantics.RankSites(issue,history,sites,rows);
                 if(Matches.Length>0 && (Matches.Length==1 || Matches[0].Score-Matches[1].Score>=.05))
                 {
                     var match=history.Single(h=>h.Commit==Matches[0].Commit);
                     evidence.Add(match.Commit);
-                    prompt.AppendLine("Related witnessed invariant (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)]));
+                    prompt.AppendLine($"Related witnessed invariant for {Matches[0].Site!.Name} (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)]));
                 }
             }
             // Semantic abstention is final. Legacy retrieval is reserved for
@@ -570,6 +570,9 @@ public sealed class RepositoryUpstream
     // Keep the two arms on the same budget. Only visible source contributes.
     internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
 
+    internal RepositoryBlockCompiler Blocks => new(rows,targets,Budget);
+
+    // Compatibility for archived line submissions. Live requests use Blocks.
     internal JsonElement LineSchema => JsonSerializer.SerializeToElement(new {
         type="object", properties=new {
             edits=new { type="array",minItems=1,maxItems=Budget.Edits,items=new {
