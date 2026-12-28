@@ -105,7 +105,7 @@ def main(number, action):
              hostroot/'src/DougongDesktop.Framework/ChatEvolution.cs', *host.parent.glob('*.dll'),
              *here.parent.joinpath('upstream').glob('*.*')]
     if (here.parent/'upstream'/f'coverage{number}.json').exists():
-        files.extend(here.parent/name for name in ('check_paired.py','verify_coverage.py','verify_upstream_sources.py'))
+        files.extend(here.parent/name for name in ('check_paired.py','verify_coverage.py','verify_upstream_sources.py','audit_cohort_history.py'))
     if action == 'seal':
         hashes = {str(p):sha(p) for p in files}
         with seal.open('x') as f:

@@ -153,11 +153,12 @@ internal static class RepositoryTargetPolicy
             if (scoreTie)
                 return new(null, "ambiguous-tie", scored);
 
-            var competingSubject =
-                (second.SubjectHits >= first.SubjectHits && second.PathHits > first.PathHits) ||
-                (first.NameFullCoverage && second.NameFullCoverage &&
-                 second.SubjectHits >= first.SubjectHits &&
-                 first.FirstMentionIndex == second.FirstMentionIndex);
+            var competingSubject = rankedMatched.Skip(1).Any(other =>
+                (first.NameHits == 0 || other.NameHits > 0) &&
+                ((other.SubjectHits >= first.SubjectHits && other.PathHits > first.PathHits) ||
+                 (first.NameFullCoverage && other.NameFullCoverage &&
+                  other.SubjectHits >= first.SubjectHits &&
+                  first.FirstMentionIndex == other.FirstMentionIndex)));
             if (competingSubject)
                 return new(null, "ambiguous-tie", scored);
         }
@@ -251,7 +252,7 @@ internal static class RepositoryTargetPolicy
     private static bool ContainsPathToken(string normalizedIssue, string pathOrFile)
         => Regex.IsMatch(
             normalizedIssue,
-            $@"(?<![A-Za-z0-9_./-]){Regex.Escape(pathOrFile)}(?![A-Za-z0-9_./-])",
+            $@"(?<![A-Za-z0-9_./-]){Regex.Escape(pathOrFile)}(?![A-Za-z0-9_/-]|\.[A-Za-z0-9_])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static string[] ExtractOrderedTerms(string issue)
@@ -272,7 +273,7 @@ internal static class RepositoryTargetPolicy
 
         for (int i = 0; i < orderedTerms.Length; i++)
         {
-            if (targets.Contains(orderedTerms[i]))
+            if (targets.Contains(orderedTerms[i]) || Terms(orderedTerms[i]).Overlaps(targets))
                 return i;
         }
 

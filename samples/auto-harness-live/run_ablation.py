@@ -24,7 +24,7 @@ def files():
         root/'host/src/DougongDesktop.Framework/ChatEvolution.cs',
         root/'sdk/src/Dougong.Evolution/RepositoryRepair.cs', *binary.glob('*.dll'),
         *here.joinpath('upstream').glob('*.*'), Path(__file__).resolve(),
-        *(here/n for n in ('run_paired.py','check_paired.py','verify_coverage.py','verify_upstream_sources.py'))]
+        *(here/n for n in ('run_paired.py','check_paired.py','verify_coverage.py','verify_upstream_sources.py','audit_cohort_history.py'))]
 
 def freeze():
     with seal.open('x') as f:

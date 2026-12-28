@@ -1,6 +1,6 @@
 """Verify local frozen inputs against upstream git objects without executing any source."""
 from pathlib import Path
-import hashlib,json,subprocess,sys
+import hashlib,json,re,subprocess,sys
 
 def read(p):return json.loads(p.read_bytes())
 def require(condition,label):
@@ -36,11 +36,15 @@ def verify(d):
             require(path in git(r,'diff','--name-only',g['base'],g['fix']).splitlines(),path)
             require(g['bits']==[x==y and type(x)==type(y) for x,y in zip(g['before'],g['after'])] and not all(g['bits']),key)
             require(g['fix'] not in trained and seen.setdefault(g['fix'],key)==key,key)
+    current_match=re.match(r'^study-(\d+)\b',d.name)
+    current_num=int(current_match.group(1)) if current_match else None
+    seen_low={k.lower() for k in seen}
     for old in d.parent.glob('study-*/reference.json'):
-        if int(old.parent.name.split('-')[-1])>=int(d.name.split('-')[-1]):continue
+        old_match=re.fullmatch(r'study-(\d+)',old.parent.name)
+        if not old_match or (current_num is not None and int(old_match.group(1))>=current_num):continue
         for key,ref in read(old).items():
             if all(t.get('SymptomOnly') for t in tasks['Tasks']) or list(old.parent.glob('wall/'+key+'-*.start')):
-                require(not any(g['fix'] in seen for g in ref['groups']),'repeated upstream fix')
+                require(not any(g['fix'].lower() in seen_low for g in ref['groups']),'repeated upstream fix')
     here=str(Path(__file__).resolve().parent)
     if here not in sys.path:sys.path.insert(0,here)
     from audit_cohort_history import audit as audit_history

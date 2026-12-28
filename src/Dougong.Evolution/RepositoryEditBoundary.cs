@@ -65,7 +65,8 @@ internal static class RepositoryEditBoundary
             }
 
             var indent = LeadingSpaces(line);
-            if (indent <= baseIndent && trimmed.StartsWith(')') && trimmed.EndsWith(':'))
+            var codeTrimmed = RepositoryInvariant.StripCodeNoise(line).Trim();
+            if (indent <= baseIndent && codeTrimmed.StartsWith(')') && codeTrimmed.EndsWith(':'))
             {
                 lastContent = i + 1;
                 continue;
@@ -175,6 +176,8 @@ internal static class RepositoryEditBoundary
 
         if (sites.Length == 0)
             throw new InvalidDataException("No candidate declaration sites.");
+
+        sites = sites.DistinctBy(s => (s.Path, s.Line, s.Name)).ToArray();
 
         var explicitTargets = FindExplicitMultiTargets(issue, sites);
         if (explicitTargets.Length >= 2)

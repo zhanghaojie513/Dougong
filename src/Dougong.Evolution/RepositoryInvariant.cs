@@ -33,8 +33,27 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
     internal static string StripCodeNoise(string raw)
     {
         var noComment=Regex.Replace(raw,@"'(?:\\.|[^'\\])*'|""(?:\\.|[^""\\])*""|#.*",m=>
-            m.Value is "\"\"" or "''" ? "\"\"" : " ");
+            m.Value.StartsWith('#') ? " " : m.Value is "\"\"" or "''" ? "\"\"" : "_");
         return noComment;
+    }
+
+    /// <summary>Strip # comments outside quotes while preserving string literals (e.g. PEP 484 forward refs).</summary>
+    private static string StripCommentOnly(string raw)
+    {
+        char quote='\0';
+        for(int i=0;i<raw.Length;i++)
+        {
+            var ch=raw[i];
+            if(quote!='\0')
+            {
+                if(ch=='\\'){i++;continue;}
+                if(ch==quote)quote='\0';
+                continue;
+            }
+            if(ch is '\'' or '"'){quote=ch;continue;}
+            if(ch=='#')return raw[..i];
+        }
+        return raw;
     }
 
     internal static bool TryExtractSignature(IReadOnlyList<string> lines,int start,out int end,out string name,out int indent,out string parameters)
@@ -43,22 +62,61 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         name="";
         indent=0;
         parameters="";
-        var first=StripCodeNoise(lines[start]);
-        var open=Regex.Match(first,@"^(?<indent> *)(?:async +)?def +(?<name>[A-Za-z_]\w*)(?:\[[^\]]*\])?\s*\(");
+        var first=StripCommentOnly(lines[start]);
+        var open=Regex.Match(first,@"^(?<indent> *)(?:async +)?def +(?<name>[A-Za-z_]\w*)");
         if(!open.Success)return false;
         name=open.Groups["name"].Value;
         indent=open.Groups["indent"].Length;
+        var pos=open.Index+open.Length;
+        while(pos<first.Length && char.IsWhiteSpace(first[pos]))pos++;
+        // Advance past optional balanced PEP 695 generic type parameter list, including nested brackets.
+        if(pos<first.Length && first[pos]=='[')
+        {
+            var bDepth=0;
+            char q='\0';
+            while(pos<first.Length)
+            {
+                var ch=first[pos++];
+                if(q!='\0'){if(ch=='\\'){pos++;continue;}if(ch==q)q='\0';continue;}
+                if(ch is '\'' or '"'){q=ch;continue;}
+                if(ch=='[')bDepth++;
+                else if(ch==']'){bDepth--;if(bDepth==0)break;}
+            }
+            if(bDepth!=0)return false;
+            while(pos<first.Length && char.IsWhiteSpace(first[pos]))pos++;
+        }
+        if(pos>=first.Length || first[pos]!='(')return false;
+
         var depth=0;
         var started=false;
         var buffer=new System.Text.StringBuilder();
         var limit=Math.Min(lines.Count,start+24);
         for(int i=start;i<limit;i++)
         {
-            var clean=StripCodeNoise(lines[i]);
-            var colStart=i==start?open.Index+open.Length-1:0;
+            var clean=StripCommentOnly(lines[i]);
+            var colStart=i==start?pos:0;
+            char quote='\0';
             for(int c=colStart;c<clean.Length;c++)
             {
                 var ch=clean[c];
+                if(quote!='\0')
+                {
+                    if(started && depth>0)buffer.Append(ch);
+                    if(ch=='\\' && c+1<clean.Length)
+                    {
+                        c++;
+                        if(started && depth>0)buffer.Append(clean[c]);
+                        continue;
+                    }
+                    if(ch==quote)quote='\0';
+                    continue;
+                }
+                if(ch is '\'' or '"')
+                {
+                    quote=ch;
+                    if(started && depth>0)buffer.Append(ch);
+                    continue;
+                }
                 if(ch=='(')
                 {
                     if(started)buffer.Append(ch);
@@ -79,7 +137,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                         }
                         for(int k=i+1;k<limit;k++)
                         {
-                            if(StripCodeNoise(lines[k]).Contains(':',StringComparison.Ordinal))
+                            if(StripCommentOnly(lines[k]).Contains(':',StringComparison.Ordinal))
                             {
                                 end=k;
                                 parameters=buffer.ToString();
@@ -105,8 +163,18 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         var result=new List<string>();
         var current=new System.Text.StringBuilder();
         int bracket=0,paren=0,brace=0;
-        foreach(var ch in parameters)
+        char quote='\0';
+        for(int i=0;i<parameters.Length;i++)
         {
+            var ch=parameters[i];
+            if(quote!='\0')
+            {
+                current.Append(ch);
+                if(ch=='\\' && i+1<parameters.Length){current.Append(parameters[++i]);continue;}
+                if(ch==quote)quote='\0';
+                continue;
+            }
+            if(ch is '\'' or '"'){quote=ch;current.Append(ch);continue;}
             if(ch=='[')bracket++;
             else if(ch==']' && bracket>0)bracket--;
             else if(ch=='(')paren++;
@@ -125,6 +193,51 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         var last=current.ToString().Trim();
         if(last.Length>0)result.Add(last);
         return [..result];
+    }
+
+    /// <summary>Advance multiline triple-quoted docstring state across a raw Python line; returns true if the line is non-executable docstring content.</summary>
+    internal static bool ConsumeTripleQuoteDocstring(string raw,ref string? tripleQuote)
+    {
+        var trimmed=raw.Trim();
+        if(tripleQuote!=null)
+        {
+            var closeIdx=raw.IndexOf(tripleQuote,StringComparison.Ordinal);
+            if(closeIdx>=0)
+            {
+                var rest=raw[(closeIdx+3)..];
+                tripleQuote=null;
+                // Handle rare second opening delimiter on the same closing line.
+                var nextTriple=rest.IndexOf("\"\"\"",StringComparison.Ordinal) is var d && d>=0 ? ("\"\"\"",d)
+                    : rest.IndexOf("'''",StringComparison.Ordinal) is var s && s>=0 ? ("'''",s) : (null,-1);
+                if(nextTriple.Item1!=null && Regex.Matches(rest,Regex.Escape(nextTriple.Item1)).Count%2==1)
+                    tripleQuote=nextTriple.Item1;
+            }
+            return true;
+        }
+        foreach(var quote in new[]{"\"\"\"","'''"})
+        {
+            if(trimmed.StartsWith(quote,StringComparison.Ordinal) ||
+               (trimmed.Length>=4 && (trimmed[0] is 'r' or 'R' or 'u' or 'U' or 'f' or 'F') && trimmed[1..].StartsWith(quote,StringComparison.Ordinal)))
+            {
+                if(Regex.Matches(trimmed,Regex.Escape(quote)).Count%2==1)
+                    tripleQuote=quote;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private sealed class DeclScope(int defIndent,HashSet<string> args)
+    {
+        public int DefIndent {get;}=defIndent;
+        public HashSet<string> Args {get;}=args;
+        public HashSet<string> Guarded {get;}=[];
+        public HashSet<string> Iterated {get;}=[];
+        public int? BodyIndent {get;set;}
+        public bool TopFallthroughMatches {get;set;}
+        public bool InAssert {get;set;}
+        public int AssertDepth {get;set;}
+        public bool Matched()=>Iterated.Count>0 && !TopFallthroughMatches;
     }
 
     internal string? Bind(string problem,IReadOnlyList<string> source)
@@ -159,92 +272,107 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
             .Any(c=>Regex.IsMatch(c,predicate,RegexOptions.IgnoreCase) &&
                 Regex.IsMatch(c,action,RegexOptions.IgnoreCase)))return null;
 
-        // Track arguments and existing checks within each declaration, never across helpers.
-        var args=new HashSet<string>();
-        var guarded=new HashSet<string>();
-        var iterated=new HashSet<string>();
-        int? bodyIndent=null;
-        var topFallthroughMatches=false;
-        var inAssert=false;
-        var assertDepth=0;
+        // Track declaration scopes by indentation so nested helpers neither wipe
+        // outer parameters nor leak inner parameters into the enclosing function.
+        var scopes=new Stack<DeclScope>();
+        string? tripleQuote=null;
 
-        bool DeclarationMatched()=>iterated.Count>0 && !topFallthroughMatches;
         string Advice()=>$"Check the {Kind} input before the dependent operation. The witnessed outcome was {Effect}. Preserve valid inputs.";
+
+        bool PopClosedScopes(int currentIndent)
+        {
+            while(scopes.Count>0 && currentIndent<=scopes.Peek().DefIndent)
+            {
+                if(scopes.Pop().Matched())return true;
+            }
+            return false;
+        }
 
         for(int idx=0;idx<source.Count;idx++)
         {
-            var line=StripCodeNoise(source[idx]);
+            var raw=source[idx];
+            if(ConsumeTripleQuoteDocstring(raw,ref tripleQuote))continue;
+            var line=StripCodeNoise(raw);
+            var trimmed=line.Trim();
+            if(trimmed.Length==0)continue;
+            var lineIndent=line.Length-line.TrimStart().Length;
+
             if(Regex.IsMatch(line,@"^ *(?:async +)?(?:def|class)\b"))
             {
-                if(DeclarationMatched())return Advice();
-                args.Clear();
-                guarded.Clear();
-                iterated.Clear();
-                bodyIndent=null;
-                topFallthroughMatches=false;
-                inAssert=false;
-                assertDepth=0;
-                if(TryExtractSignature(source,idx,out var sigEnd,out _,out _,out var rawParams))
+                if(PopClosedScopes(lineIndent))return Advice();
+                if(TryExtractSignature(source,idx,out var sigEnd,out _,out var defIndent,out var rawParams))
                 {
+                    var declArgs=new HashSet<string>();
                     foreach(var part in SplitTopLevelParameters(rawParams))
                     {
                         if(part is "" or "/" or "*" || part.StartsWith('*'))continue;
                         var id=Regex.Match(part,@"^([A-Za-z_]\w*)").Groups[1].Value;
-                        if(id.Length>0 && id is not ("self" or "cls"))args.Add(id);
+                        if(id.Length>0 && id is not ("self" or "cls"))declArgs.Add(id);
                     }
+                    scopes.Push(new(defIndent,declArgs));
                     idx=sigEnd;
+                }
+                else
+                {
+                    scopes.Push(new(lineIndent,[]));
                 }
                 continue;
             }
-            if(args.Count==0)continue;
-            var trimmed=line.Trim();
-            if(trimmed.Length==0)continue;
-            var lineIndent=line.Length-line.TrimStart().Length;
-            bodyIndent??=lineIndent;
-            if(lineIndent==bodyIndent && trimmed==Effect)
-                topFallthroughMatches=true;
+
+            if(PopClosedScopes(lineIndent))return Advice();
+            if(scopes.Count==0)continue;
+            var scope=scopes.Peek();
+            if(scope.Args.Count==0)continue;
+
+            scope.BodyIndent??=lineIndent;
+            var matchesEffect=Effect.StartsWith("raise ",StringComparison.Ordinal)
+                ? Regex.IsMatch(trimmed,$@"^{Regex.Escape(Effect)}(?:\s*\(.*\))?$")
+                : trimmed==Effect;
+            if(lineIndent==scope.BodyIndent && matchesEffect)
+                scope.TopFallthroughMatches=true;
 
             var startsAssert=Regex.IsMatch(line,@"^ *assert\b");
             if(startsAssert)
             {
-                inAssert=true;
-                assertDepth=0;
+                scope.InAssert=true;
+                scope.AssertDepth=0;
             }
-            var checkingAssert=inAssert;
-            if(inAssert)
+            var checkingAssert=scope.InAssert;
+            if(scope.InAssert)
             {
                 foreach(var ch in line)
                 {
-                    if(ch=='(')assertDepth++;
-                    else if(ch==')' && assertDepth>0)assertDepth--;
+                    if(ch is '(' or '[' or '{')scope.AssertDepth++;
+                    else if(ch is ')' or ']' or '}' && scope.AssertDepth>0)scope.AssertDepth--;
                 }
-                if(assertDepth==0 && !trimmed.EndsWith('\\'))inAssert=false;
+                if(scope.AssertDepth==0 && !trimmed.EndsWith('\\'))scope.InAssert=false;
             }
 
-            foreach(var arg in args)
+            foreach(var arg in scope.Args)
             {
                 var name=@"(?<!\.)\b"+Regex.Escape(arg)+@"\b";
                 // Only explicit contract guards mark an argument guarded.
-                // assert raises AssertionError and unsafe indexing inside an if condition is not a guard.
+                // assert raises AssertionError; unsafe indexing, None checks, or-clauses,
+                // decimal thresholds and compound arithmetic expressions are not guards.
                 var isGuarded=Kind=="empty"
                     ? Regex.IsMatch(line,
-                        $@"^ *(?:if|elif)\b[^:\n]*(?:\bnot +{name}|len\(\s*{name}\s*\)\s*(?:==\s*0|<=\s*0|<\s*1|!=\s*0|>\s*0)|{name}\s*(?:==|!=)\s*(?:\[\]|\(\)|""""|None\b))|^ *(?:if|elif) +{name}\s*(?:and\b|or\b|:)")
+                        $@"^ *(?:if|elif)\b[^:\n]*(?:\bnot +{name}(?!\s*[\[\(.])|len\(\s*{name}\s*\)\s*(?:==\s*0(?![.\d])\b|<=\s*0(?![.\d])\b|<\s*1(?![.\d])\b|!=\s*0(?![.\d])\b|>\s*0(?![.\d])\b)|{name}\s*(?:==|!=)\s*(?:\[\]|\(\)|""""))|^ *(?:if|elif) +{name}\s*(?:and\b|:)")
                     : Regex.IsMatch(line,
-                        $@"^ *(?:if|elif)\b[^:\n]*(?:{name}\s*(?:<|<=|>|>=)\s*0\b|0\s*(?:>|>=|<|<=)\s*{name})");
-                if(isGuarded)guarded.Add(arg);
-                if(guarded.Contains(arg))continue;
+                        $@"^ *(?:if|elif)\b[^:\n]*(?:(?:(?<=^ *(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*)){name}\s*(?:<|<=|>|>=)\s*0(?![.\d])\b|(?:(?<=^ *(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*))0(?![.\d])\s*(?:>|>=|<|<=)\s*{name}(?!\s*[+\-*/%&|^]))");
+                if(isGuarded)scope.Guarded.Add(arg);
+                if(scope.Guarded.Contains(arg))continue;
 
                 if(Kind=="empty")
                 {
                     var directRisk=
                         name+@"\s*\[[^:\]\n]+\]"
-                        +@"|\b(?:min|max|next)\s*\(\s*(?:iter\s*\(\s*)?"+name+@"\s*(?:\)|,)"
-                        +@"|"+name+@"\s*\.\s*pop\s*\(";
+                        +@"|\b(?:min|max|next)\s*\(\s*(?:iter\s*\(\s*"+name+@"\s*\)|"+name+@")\s*\)"
+                        +@"|"+name+@"\s*\.\s*pop\s*\(\s*[^,)\n]*\)";
                     if(Regex.IsMatch(line,directRisk))return Advice();
                     var iterRisk=
                         @"\bfor\b[^:\n]+\bin\s+(?:(?:enumerate|reversed|iter)\s*\(\s*)?"+name+@"\b"
                         +@"|\benumerate\s*\(\s*"+name+@"\b";
-                    if(Regex.IsMatch(line,iterRisk))iterated.Add(arg);
+                    if(Regex.IsMatch(line,iterRisk))scope.Iterated.Add(arg);
                 }
                 else
                 {
@@ -253,11 +381,15 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                         +@"|\brange\(\s*\w+\s*,\s*"+name+@"\s*[,\)])";
                     if(Regex.IsMatch(line,risk))return Advice();
                     if(checkingAssert && Effect.StartsWith("raise ",StringComparison.Ordinal) &&
-                       Regex.IsMatch(line,$@"(?:{name}\s*(?:>|>=)\s*0\b|0\s*(?:<|<=)\s*{name})"))
+                       Regex.IsMatch(line,$@"(?:{name}\s*(?:>|>=)\s*0(?![.\d])\b|0(?![.\d])\s*(?:<|<=)\s*{name}|\bnot\s*\(?\s*{name}\s*<\s*0(?![.\d])\b)"))
                         return Advice();
                 }
             }
         }
-        return DeclarationMatched()?Advice():null;
+        while(scopes.Count>0)
+        {
+            if(scopes.Pop().Matched())return Advice();
+        }
+        return null;
     }
 }

@@ -29,13 +29,25 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             .Any(part=>Stem(part.ToLowerInvariant())==target);
     }
 
+    private static bool? ClassifyScalarNumericAnnotation(string? annotation)
+    {
+        if(string.IsNullOrWhiteSpace(annotation))return null;
+        var normalized=annotation.Trim().Trim('"','\'');
+        var opt=Regex.Match(normalized,@"^(?:(?:t|typing)\.)?Optional\s*\[(.+)\]$");
+        if(opt.Success)normalized=opt.Groups[1].Value.Trim().Trim('"','\'');
+        var unionParts=normalized.Split('|',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
+            .Select(p=>p.Trim('"','\'')).Where(p=>p!="None").ToArray();
+        if(unionParts.Length==0)return null;
+        const string scalarNumeric=@"^(?:(?:numbers|decimal|typing|t)\.)?(?:int|float|Number|Real|Decimal|SupportsInt|SupportsFloat)$";
+        return unionParts.All(p=>Regex.IsMatch(p,scalarNumeric));
+    }
+
     private static bool LooksNumeric(string name,string? annotation,string[] executable)
     {
-        if(annotation!=null && Regex.IsMatch(annotation,@"\b(?:int|float|Number|Real|Decimal|SupportsInt|SupportsFloat)\b"))
-            return true;
+        if(ClassifyScalarNumericAnnotation(annotation) is {} classified)return classified;
         var id=@"(?<!\.)\b"+Regex.Escape(name)+@"\b";
         return executable.Any(line=>Regex.IsMatch(line,
-            $@"(?:{id}\s*(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)|(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)\s*{id}|\b(?:range|bytes|bytearray)\s*\([^)]*{id}|^ *assert\b[^#\n]*{id})"));
+            $@"(?:{id}\s*(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)|(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)\s*{id}|\b(?:range|bytes|bytearray)\s*\([^)]*{id}|^ *assert\b[^#\n]*(?:{id}\s*(?:<|<=|>|>=)|(?:<|<=|>|>=)\s*{id}))"));
     }
 
     // Extract() can classify a broader advisory change. Concrete lines require
@@ -70,17 +82,22 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         var fileRows=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
         if(!RepositoryInvariant.TryExtractSignature(fileRows,0,out var sigEnd,out var defName,out var indent,out var rawParams) ||
            defName!=site.Name)return null;
-        var body=rows.Skip(start+sigEnd+1).TakeWhile(r=>r.Path==site.Path && r.Line>rows[start+sigEnd].Line &&
+        var rawBody=rows.Skip(start+sigEnd+1).TakeWhile(r=>r.Path==site.Path && r.Line>rows[start+sigEnd].Line &&
             r.Text.Length>indent && r.Text[indent]==' ' && !Boundary.IsMatch(r.Text))
             .Where(r=>!string.IsNullOrWhiteSpace(r.Text) && !r.Text.TrimStart().StartsWith('#')).ToArray();
+        string? docQuote=null;
+        var body=rawBody.Where(r=>!RepositoryInvariant.ConsumeTripleQuoteDocstring(r.Text,ref docQuote)).ToArray();
         if(body.Length==0)return null;
         var executable=body.Select(r=>RepositoryInvariant.StripCodeNoise(r.Text)).ToArray();
         if(executable.Any(l=>Regex.IsMatch(l,@"\byield\b")) ||
            Regex.IsMatch(executable[0],@"^ *(?:else|elif|except|finally|case)\b"))return null;
 
         // Reuse the retrieval layer's condition, outcome, argument and operation
-        // tests. Isolating one formal at a time makes ambiguous consumers visible.
+        // tests. Mask opposite-domain phrases (non-negative / non-empty) so they
+        // never bind the wrong parameter or shadow a later role mismatch.
         issue=RepositoryInvariant.NormalizeCondition(issue);
+        var maskedIssue=Regex.Replace(issue,@"\b(?:not|never|non)[ -]+(?:negative|empty)\b",
+            "opposite-domain",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
         var args=new List<string>();
         var annotations=new Dictionary<string,string?>(StringComparer.Ordinal);
         foreach(var part in RepositoryInvariant.SplitTopLevelParameters(rawParams))
@@ -91,29 +108,29 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             var collector=Regex.Match(part,@"^\*{1,2}([A-Za-z_]\w*)$");
             if(collector.Success)
             {
-                if(Regex.IsMatch(issue,$@"\b{contract.Kind} +{collector.Groups[1].Value}\b",RegexOptions.IgnoreCase))
+                if(Regex.IsMatch(maskedIssue,$@"\b{contract.Kind} +{collector.Groups[1].Value}\b",RegexOptions.IgnoreCase))
                     return null;
                 continue;
             }
-            var param=Regex.Match(part,@"^(?<id>[A-Za-z_][A-Za-z_0-9]*)(?:\s*:\s*(?<type>[^=]+))?(?:\s*=.*)?$");
+            var param=Regex.Match(part,@"^(?<id>[A-Za-z_][A-Za-z_0-9]*)(?:\s*:\s*(?<type>[^=]*))?(?:\s*=.*)?$");
             if(!param.Success)return null;
             var name=param.Groups["id"].Value;
             if(name is "self" or "cls")continue;
             args.Add(name);
-            annotations[name]=param.Groups["type"].Success?param.Groups["type"].Value.Trim():null;
+            var typeText=param.Groups["type"].Success?param.Groups["type"].Value.Trim():null;
+            annotations[name]=string.IsNullOrWhiteSpace(typeText)?null:typeText;
         }
-        var named=args.Where(a=>Regex.IsMatch(issue,$@"\b{contract.Kind} +{Regex.Escape(a)}\b",RegexOptions.IgnoreCase)).ToArray();
+        var named=args.Where(a=>Regex.IsMatch(maskedIssue,$@"\b{contract.Kind} +{Regex.Escape(a)}\b",RegexOptions.IgnoreCase)).ToArray();
         if(named.Length>1)return null;
         if(args.Count>=2 && named.Length==0)
         {
             // When multiple parameters exist and none is explicitly named, abstain if
-            // the issue specifies an unmatched semantic role (e.g. "negative divisor")
+            // any clause specifies an unmatched semantic role (e.g. "negative divisor")
             // or if multiple parameters are plausibly numeric for a negative guard.
-            var roleMatch=Regex.Match(issue,$@"\b{contract.Kind} +([A-Za-z_]\w*)\b",RegexOptions.IgnoreCase);
-            if(roleMatch.Success)
+            var generic=contract.Kind=="negative"?GenericNegativeNouns:GenericEmptyNouns;
+            foreach(Match roleMatch in Regex.Matches(maskedIssue,$@"\b{contract.Kind} +([A-Za-z_]\w*)\b",RegexOptions.IgnoreCase))
             {
                 var role=roleMatch.Groups[1].Value;
-                var generic=contract.Kind=="negative"?GenericNegativeNouns:GenericEmptyNouns;
                 if(!generic.Contains(role) && !args.Any(a=>MatchesRole(a,role)))
                     return null;
             }
@@ -124,6 +141,7 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         foreach(var arg in args)
         {
             if(named.Length==1 && named[0]!=arg)continue;
+            if(contract.Kind=="negative" && ClassifyScalarNumericAnnotation(annotations[arg])==false)continue;
             var source=executable.Prepend($"def subject({arg}):").ToArray();
             if(contract.Bind(issue,source)==null)continue;
             if(selected!=null || executable.Any(line=>Regex.IsMatch(line,
@@ -132,12 +150,12 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             selected=arg;
         }
         if(selected==null)return null;
-        // Do not insert a numeric ordering comparison ahead of a leading type check on the same parameter.
+        // Do not insert a numeric ordering comparison ahead of a type check on the same parameter.
         if(contract.Kind=="negative" &&
-           Regex.IsMatch(executable[0],$@"\bisinstance\s*\(\s*{Regex.Escape(selected)}\b"))
+           executable.Any(line=>Regex.IsMatch(line,$@"\b(?:isinstance|type)\s*\(\s*{Regex.Escape(selected)}\b")))
             return null;
         // A named parameter in the request must agree with the risky operand.
-        if(args.Any(a=>a!=selected && Regex.IsMatch(issue,$@"\b{contract.Kind} +{a}\b",RegexOptions.IgnoreCase)))
+        if(args.Any(a=>a!=selected && Regex.IsMatch(maskedIssue,$@"\b{contract.Kind} +{Regex.Escape(a)}\b",RegexOptions.IgnoreCase)))
             return null;
         var negative=contract.Kind=="negative";
         var test=negative?$"{selected} < 0":$"not {selected}";
