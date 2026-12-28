@@ -10,6 +10,7 @@ def verify_coverage(tasks, refs, history, labels, selected):
     lessons = {h['Commit']: h['Change'] for h in history}
     contracts = {
         'negative-raises': (r'(?m)^\+ +if \w+ < 0:\n\+ +raise ValueError\b', '!ValueError'),
+        'empty-list': (r'(?m)^\+ +if not \w+:\n\+ +return \[\]$', []),
         'empty-search': (r'(?m)^\+ +if not \w+:\n\+ +return -1$', -1),
     }
     for task, label in zip(tasks, labels, strict=True):

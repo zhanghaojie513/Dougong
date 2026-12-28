@@ -22,6 +22,14 @@ if os.environ.get('DOUGONG_STUDY')=='33':
         ('reserve_cells','capacity','[False] * capacity','negative',[-2,0,2],[[],[False,False]],[-61,None]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='34':
+    cases = [
+        ('terminal_cost','prices','prices[-1] * 2','empty',[[],[7],[3,9]],[14,18],[None,-57]),
+        ('first_offset','ticks','ticks[0] + 1','empty',[[],[3],[8,4]],[4,9],[-32,None]),
+        ('pack_rows','rows','[1] * rows','negative',[-3,0,3],[[],[1,1,1]],[None,-68]),
+        ('double_quota','quota','quota * 2','negative',[-4,0,5],[0,10],[-74,None]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()

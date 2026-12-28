@@ -1,0 +1,739 @@
+{
+  "issue-1": {
+    "Python/data_structures/linked_list/skip_list.py@52:SkipList": [
+      {
+        "insert": [
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      {
+        "insert": [
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            7
+          ]
+        ]
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@249:test_insert": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@269:test_insert_overrides_existing_value": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@297:test_searching_empty_list_returns_none": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@302:test_search": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@318:test_deleting_item_from_empty_list_do_nothing": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@325:test_deleted_items_are_not_founded_by_find_method": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@340:test_delete_removes_only_given_key": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@373:test_delete_doesnt_leave_dead_nodes": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@391:test_iter_always_yields_sorted_values": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/data_structures/linked_list/skip_list.py@408:pytests": [
+      {
+        "seed": 27
+      },
+      {
+        "seed": 39
+      }
+    ],
+    "Python/maths/collatz_sequence.py@20:collatz_sequence": [
+      [
+        1
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "issue-2": {},
+  "issue-3": {
+    "pydash/src/pydash/arrays.py@1057:last_index_of": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@1703:sorted_last_index": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@1746:sorted_last_index_by": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@1777:sorted_last_index_of": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ]
+  },
+  "issue-4": {
+    "Python/project_euler/problem_064/sol1.py@19:continuous_fraction_period": [
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "Python/project_euler/problem_064/sol1.py@47:solution": [
+      [
+        5
+      ],
+      [
+        7
+      ]
+    ]
+  },
+  "issue-5": {
+    "Python/maths/modular_division.py@39:invert_modulo": [
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "Python/maths/modular_division.py@59:modular_division2": [
+      [
+        2,
+        1,
+        7
+      ],
+      [
+        3,
+        2,
+        7
+      ]
+    ],
+    "Python/maths/modular_division.py@78:extended_gcd": [
+      [
+        8,
+        6
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "Python/maths/modular_division.py@125:greatest_common_divisor": [
+      [
+        8,
+        6
+      ],
+      [
+        5,
+        3
+      ]
+    ]
+  },
+  "issue-6": {
+    "pydash/src/pydash/numerical.py@331:ceil": [
+      [
+        1.2
+      ],
+      [
+        3.4
+      ]
+    ],
+    "pydash/src/pydash/numerical.py@1426:rounder": [
+      {
+        "callable": "ceil",
+        "args": [
+          3.25,
+          1
+        ]
+      },
+      {
+        "callable": "floor",
+        "args": [
+          4.26,
+          1
+        ]
+      }
+    ],
+    "pydash/src/pydash/objects.py@2194:to_number": [
+      [
+        "3"
+      ],
+      [
+        "5"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@529:chop_right": [
+      [
+        "aaaa",
+        2
+      ],
+      [
+        "abcdef",
+        3
+      ]
+    ]
+  },
+  "issue-7": {
+    "Python/searches/double_linear_search.py@4:double_linear_search": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ],
+    "Python/searches/sentinel_linear_search.py@14:sentinel_linear_search": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ]
+  },
+  "issue-8": {
+    "keon/algorithms/bit/count_ones.py@25:count_ones_iter": [
+      [
+        1
+      ],
+      [
+        3
+      ]
+    ],
+    "keon/algorithms/maths/decimal_to_binary_ip.py@9:decimal_to_binary_util": [
+      [
+        1
+      ],
+      [
+        3
+      ]
+    ],
+    "keon/algorithms/maths/decimal_to_binary_ip.py@22:decimal_to_binary_ip": [
+      [
+        "1.2.3.4"
+      ],
+      [
+        "0.0.1.1"
+      ]
+    ],
+    "keon/algorithms/matrix/count_paths.py@13:count_paths": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "keon/algorithms/matrix/count_paths.py@33:main": [
+      {
+        "stdin": "2 3\n"
+      },
+      {
+        "stdin": "3 4\n"
+      }
+    ]
+  },
+  "issue-9": {
+    "more-itertools/more_itertools/more.py@1027:windowed": [
+      [
+        [
+          1,
+          2
+        ],
+        2
+      ],
+      [
+        [
+          3,
+          4
+        ],
+        1
+      ],
+      [
+        [],
+        2
+      ]
+    ],
+    "more-itertools/more_itertools/more.py@3446:replace": [
+      {
+        "position": 1,
+        "callable": "truth",
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      {
+        "position": 1,
+        "callable": "truth",
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    ],
+    "more-itertools/more_itertools/recipes.py@340:pairwise": [
+      [
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "more-itertools/more_itertools/recipes.py@787:_sliding_window_islice": [
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          3,
+          4
+        ],
+        2
+      ]
+    ],
+    "more-itertools/more_itertools/recipes.py@795:_sliding_window_deque": [
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          3,
+          4
+        ],
+        2
+      ]
+    ]
+  },
+  "issue-10": {
+    "Python/dynamic_programming/max_sub_array.py@41:max_sub_array": [
+      [
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "Python/maths/find_max.py@4:find_max": [
+      [
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "Python/maths/find_max.py@20:main": [
+      {
+        "seed": 12
+      },
+      {
+        "seed": 13
+      }
+    ],
+    "Python/maths/find_max_recursion.py@2:find_max": [
+      [
+        [
+          2,
+          1,
+          3
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          4,
+          7,
+          5
+        ],
+        0,
+        2
+      ]
+    ]
+  },
+  "issue-11": {},
+  "issue-12": {
+    "pydash/src/pydash/strings.py@97:JSRegExp": [
+      {
+        "args": [
+          "/a/g"
+        ],
+        "find": "aa"
+      },
+      {
+        "args": [
+          "/b/i"
+        ],
+        "find": "B"
+      }
+    ],
+    "pydash/src/pydash/strings.py@1271:prune": [
+      [
+        "ab",
+        3
+      ],
+      [
+        "bo",
+        4
+      ]
+    ],
+    "pydash/src/pydash/strings.py@1432:reg_exp_replace": [
+      [
+        "ax",
+        "x",
+        "z"
+      ],
+      [
+        "bx",
+        "b",
+        "a"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@1497:replace": [
+      [
+        "ax",
+        "x",
+        "z"
+      ],
+      [
+        "bx",
+        "b",
+        "a"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@2271:truncate": [
+      [
+        "ab",
+        3
+      ],
+      [
+        "bc",
+        4
+      ]
+    ],
+    "pydash/src/pydash/strings.py@2513:words": [
+      [
+        "blue sky"
+      ],
+      [
+        "tea time"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@2577:has_unicode_word": [
+      [
+        "blue sky"
+      ],
+      [
+        "tea time"
+      ]
+    ]
+  },
+  "issue-13": {
+    "Python/searches/ternary_search.py@18:lin_search": [
+      [
+        0,
+        2,
+        [
+          1,
+          3,
+          4
+        ],
+        1
+      ],
+      [
+        0,
+        2,
+        [
+          2,
+          4,
+          5
+        ],
+        4
+      ]
+    ],
+    "Python/searches/ternary_search.py@25:ite_ternary_search": [
+      [
+        [
+          1,
+          3,
+          3
+        ],
+        3
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        1
+      ]
+    ],
+    "Python/searches/ternary_search.py@55:rec_ternary_search": [
+      [
+        0,
+        2,
+        [
+          1,
+          3,
+          4
+        ],
+        1
+      ],
+      [
+        0,
+        2,
+        [
+          2,
+          4,
+          5
+        ],
+        4
+      ]
+    ]
+  },
+  "issue-14": {
+    "pydash/src/pydash/arrays.py@1360:pull_at": [
+      [
+        [
+          1,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          4
+        ],
+        1
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@1470:reverse": [
+      [
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@1886:splice": [
+      [
+        [
+          3,
+          4
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          1,
+          5
+        ],
+        1,
+        1
+      ]
+    ],
+    "pydash/src/pydash/arrays.py@2357:unshift": [
+      [
+        [
+          2,
+          4
+        ],
+        5
+      ],
+      [
+        [
+          1,
+          4
+        ],
+        8
+      ]
+    ]
+  }
+}

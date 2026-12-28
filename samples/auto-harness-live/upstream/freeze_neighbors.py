@@ -7,7 +7,9 @@ def attach(folder, neighbors):
     manifest=folder/'batch.json'
     batch=json.loads(manifest.read_bytes())
     refs=json.loads((folder/'reference.json').read_bytes())
-    for task,(path,api,args) in zip(batch['Tasks'],neighbors,strict=True):
+    for task,entry in zip(batch['Tasks'],neighbors,strict=True):
+        if entry is None:continue
+        path,api,args=entry
         target,=refs[task['Id']]['groups']
         case=dict(repo=target['repo'],path=target['repo']+'/'+path if path else target['path'],api=api,args=args)
         plan=task['Plan']

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "5386e4900b83a7f26a46507f20a46b6c9bf25f77",
+    "contract": "empty-list",
+    "reason": "Stalin sort must return [] for an empty sequence",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "ab5de86b01fd7a8b166aadac92db056f8a048928",
+    "contract": "control",
+    "reason": "Interpolation search must find negative keys in sorted arrays",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "938a9a1af8e0e7cd4c262de15f8dae98a38dee13",
+    "contract": "empty-search",
+    "reason": "The sorted last index of a value must return -1 for an empty sequence",
+    "witnesses": [
+      "13f71409f675eec1c59aef6ff2bac9d3b2a74617"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "e887c14f1252cd7de3d99ef0553c448c8c9711df",
+    "contract": "control",
+    "reason": "Continued fraction expansion should use floor division for negative fractions",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "f5c3e7c80821512ee2d47a891b9636d436e76705",
+    "contract": "negative-raises",
+    "reason": "Modular division must raise ValueError for a negative divisor",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "6ef53178e62583564697fa65ced050bdaa973fbd",
+    "contract": "control",
+    "reason": "Decimal number formatting must drop a minus sign when rounding produces zero",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "799fde4c07dd039807ffb5020824fc065728b17a",
+    "contract": "empty-search",
+    "reason": "Linear search must return -1 for an empty sequence",
+    "witnesses": [
+      "13f71409f675eec1c59aef6ff2bac9d3b2a74617"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "2c04f10b6322754e3071b9bd0106f0785b3c64ce",
+    "contract": "control",
+    "reason": "Counting decimal digits should ignore the sign of a negative integer",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "af341af7fd98bd77246930eed7260ee64f83201e",
+    "contract": "empty-list",
+    "reason": "Sliding window replacement should return [] for an empty iterable even with a window wider than one element",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "77b243e62b09cdf6201916af6762b03c54d8f77a",
+    "contract": "control",
+    "reason": "Finding the maximum element of an empty sequence should raise ValueError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "2fa009aa530ee1c243090c31b69bbf7effc754e2",
+    "contract": "empty-list",
+    "reason": "Bucket sort should return [] for an empty sequence",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "462d2c1d962a12f5ac8be0aecfd17bbeae11ecb3",
+    "contract": "control",
+    "reason": "Word-aware string truncation should clamp a negative length to zero, leaving only the omission marker",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "c6dd9753893533934c7804bb714bbce2de8dd1a7",
+    "contract": "empty-search",
+    "reason": "The linear scan helper for ternary search should return -1 for an empty search interval",
+    "witnesses": [
+      "13f71409f675eec1c59aef6ff2bac9d3b2a74617"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "24ae1aad60dec4d9d5a0e88b8d8d692ee85f232e",
+    "contract": "control",
+    "reason": "Array splicing should remove nothing for a negative removal count",
+    "witnesses": []
+  }
+]

@@ -87,6 +87,25 @@ def collect(folder, batch, key, arm, witnesses, seen, evidence):
     baseline=ref.get('before',[False,True,True])
     task,=[t for t in read(batch)['Tasks'] if t['Id']==key]
     require(v['baseCommit']==task['Plan']['BaseCommit'],f)
+    if 'NonTargetChecks' in task['Plan']:
+        controls=task['Plan']['NonTargetChecks']
+        required=read(f/'protection.json')['required']
+        def site(s):return (s['Path'],s['Line'],s['Name'])
+        require(sorted(site(c['Protects']) for c in controls)==
+                sorted((x['path'],x['line'],x['name']) for x in required),f)
+        row['protectedSites']=len(required)
+        expected=[(phase+'-nontarget',c['Name']) for phase in ('baseline','candidate') for c in controls]
+        observed=[]
+        for receipt in v['protection']:
+            phase,name=receipt['phase'],receipt['name']
+            observed.append((phase,name))
+            require(observed==expected[:len(observed)],f)
+            log=read(f/v['id']/(phase+'-'+name+'.json'))
+            require(log['exitCode']==receipt['exitCode'] and log['timedOut']==receipt['timedOut'],f)
+            if len(v['checks'])==2:
+                require(not log['truncated'] and not log['timedOut'] and log['exitCode']==0,f)
+        if len(v['checks'])==2:require(observed==expected,f)
+        row['protectionReceipts']=len(observed)
     if len(v['checks'])==2:
         require(sha(f/v['id']/'candidate.diff').upper()==v['patchHash'],f)
         for control in task['Plan'].get('PreflightChecks',[]):

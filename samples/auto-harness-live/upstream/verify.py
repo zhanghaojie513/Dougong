@@ -7,6 +7,7 @@ def score(root,g):
  exe=Path(g['node'] if js else sys.executable).resolve()
  module=g['repo'] in ('dates','ramda','underscore')
  script=here/('module.cjs' if module else 'check.cjs' if js else 'check.py')
+ if g.get('preserve') is True:script=here/'preserve.py'
  allow=[str(exe.parent.parent),str(root),str(script)]
  if any('"' in s or '\\' in s for s in allow):raise ValueError('path')
  profile='(version 1)(allow default)(deny network*)(deny file-write*)(deny process-fork)(deny file-read-data (subpath "/Users"))(allow file-read-data '+''.join('(subpath "'+s+'")' for s in allow)+')'

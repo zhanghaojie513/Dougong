@@ -41,8 +41,12 @@ def check(home, seal):
             path = Path(directory)/case['path']
             if not path.resolve().is_relative_to(Path(directory).resolve()):
                 raise ValueError('Unexpected smoke path')
-            for neighbor in neighbors:
+            for neighbor in [*neighbors,*plan.get('NonTargetChecks',[])]:
                 control=json.loads(neighbor['Arguments'][-1])
+                if 'Protects' in neighbor:
+                    site=neighbor['Protects']
+                    if (site['Path'],site['Name'])!=(control['path'],control['api']):
+                        raise ValueError(f'{key} mismatched protected check')
                 sibling=Path(directory)/control['path']
                 if not sibling.resolve().is_relative_to(Path(directory).resolve()) or execute(neighbor,directory).returncode:
                     raise ValueError(f'{key} invalid neighbor baseline')
