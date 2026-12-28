@@ -314,7 +314,7 @@ public sealed class RepositoryRepair
                 Select target from the enum, e.g. for 7ABCDEF0|return x use "7ABCDEF0". Put only the replacement source in text, preserving indentation.
                 To insert, include the original statement with new lines in the same text. To delete, use empty text.
                 For a block, edit each affected line separately. Use each target once. Never copy IDs into text.
-                A signature and its body require separate edits. Hidden lines, comments and docstrings stay in place.
+                Never append code to a signature. Insert guards at the first executable body statement. Keep every try paired with its except or finally. Hidden lines, comments and docstrings stay in place.
                 Select the declaration whose documented operation and data flow match the issue. Keep public names and signatures unless the contract requires a change.
                 Prefer the smallest failing expression. Simulate the resulting block with untouched neighbors: no duplicated reads, missing branches or indentation drift.
                 Trace a failing boundary and an ordinary case through the final return, including the exact shape and type of each yielded item.

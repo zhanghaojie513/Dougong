@@ -558,16 +558,34 @@ public sealed class RepositoryUpstream
     internal RepositoryRange[] ExpandLines(JsonElement submission)
     {
         if(!genericOnly)throw new InvalidDataException("Expected symptom-only source.");
-        var seen=new HashSet<int>();
-        var edits=submission.GetProperty("edits").EnumerateArray().Select(edit=>
+        var replacements=new Dictionary<int,string>();
+        foreach(var edit in submission.GetProperty("edits").EnumerateArray())
         {
             var target=edit.GetProperty("target").GetString();
             if(target==null || !targets.TryGetValue(target,out var id))
                 throw new InvalidDataException("Unknown or stale source target.");
-            if(!seen.Add(id))throw new InvalidDataException("Repeated source target.");
-            var row=rows[id-1];
-            return new {line=id,end=id,anchor=row.Text,text=edit.GetProperty("text").GetString()};
-        }).ToArray();
+            var text=edit.GetProperty("text").GetString() ?? throw new InvalidDataException("Missing replacement.");
+            if(!replacements.TryAdd(id,text.ReplaceLineEndings("\n")))
+                throw new InvalidDataException("Repeated source target.");
+        }
+        // An unchanged header followed by an inserted guard must not
+        // displace the docstring. Merge only explicitly targeted neighbors.
+        foreach(var id in documentedHeaders)
+        {
+            if(!replacements.TryGetValue(id,out var text) || !text.Contains('\n'))continue;
+            var header=rows[id-1].Text;
+            var indent=header.Length-header.TrimStart().Length;
+            var prefix=text[(text.IndexOf('\n')+1)..];
+            if(!text.StartsWith(header+"\n",StringComparison.Ordinal) ||
+               !replacements.TryGetValue(id+1,out var body) || string.IsNullOrWhiteSpace(body) ||
+               string.IsNullOrWhiteSpace(prefix) || rows[id].Text.TakeWhile(char.IsWhiteSpace).Count()<=indent ||
+               (prefix+"\n"+body).Split('\n').Any(l=>l.Trim().Length>0 && l.Length-l.TrimStart().Length<=indent))
+                throw new InvalidDataException("Insert guards at the first visible body statement after documentation.");
+            replacements.Remove(id);
+            replacements[id+1]=prefix+"\n"+body;
+        }
+        var edits=replacements.Select(pair=>new {line=pair.Key,end=pair.Key,
+            anchor=rows[pair.Key-1].Text,text=pair.Value}).ToArray();
         return Expand(JsonSerializer.SerializeToElement(new {edits}));
     }
 

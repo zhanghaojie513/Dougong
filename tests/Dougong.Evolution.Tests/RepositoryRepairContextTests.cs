@@ -3,6 +3,26 @@ namespace Dougong.Evolution.Tests;
 public class RepositoryRepairContextTests
 {
     [Fact]
+    public void FindsCallerBeyondMultilineParametersAndKeepsDistinctSourceLines()
+    {
+        const string index="""
+            abc:lib/settings.py:1:def currency_separator():
+            abc-lib/settings.py-2-    return "."
+            abc:lib/format.py:1:def render(
+            abc-lib/format.py-2-    amount,
+            abc-lib/format.py-3-    precision: int | None = None,
+            abc-lib/format.py-4-) -> str:
+            abc-lib/format.py-5-    # Currency formatting with optional precision
+            abc-lib/format.py-6-    sep = currency_separator()
+            abc-lib/format.py-7-    if precision:
+            abc-lib/format.py-8-        return round(amount, precision)
+            """;
+        var sites=RepositorySymptoms.Locate(index,"Currency separator formatting ignores zero precision.");
+        Assert.Contains(sites,s=>s.Name=="render" && s.Line==1);
+        Assert.Equal(sites.Length,sites.Distinct().Count());
+    }
+
+    [Fact]
     public void ResolvesCompoundClassAndAbbreviatedOperation()
     {
         const string index="""

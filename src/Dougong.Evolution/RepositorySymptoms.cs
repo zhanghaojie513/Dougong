@@ -41,6 +41,8 @@ public static class RepositorySymptoms
         var optional=Regex.IsMatch(issue,@"(?i)\b(?:optional|omitted|absent|missing)\b");
         var hashRisk=Regex.IsMatch(issue,@"(?i)\bunhashable\b");
         var recursive=Regex.IsMatch(issue,@"(?i)\brecurs(?:ion|ive|ively)\b");
+        var acronyms=Regex.Matches(issue,@"\b[A-Z]{2,6}\b").Select(m=>m.Value).Distinct().ToArray();
+        var contextScores=new Dictionary<RepositoryUpstream.Site,double>();
         var candidates=new List<(RepositoryUpstream.Site Site,HashSet<string> Signature,HashSet<string> Context,HashSet<string> Description,bool Literal,bool Protocol,HashSet<string> Parameters,HashSet<string>[] Operations,int Structure,bool HashOperation)>();
         foreach(var file in index.Split('\n').Select(line=>Regex.Match(line,@"^[a-fA-F0-9]+[:\-]([a-zA-Z0-9_./-]+\.(?:py|js))[:\-](\d+)[:\-](.*)$"))
             .Where(m=>m.Success).GroupBy(m=>m.Groups[1].Value))
@@ -53,13 +55,28 @@ public static class RepositorySymptoms
                 if(!m.Success)continue;
                 var name=m.Groups[1].Value;
                 var python=file.Key.EndsWith(".py",StringComparison.Ordinal);
-                var body=Enumerable.Range(n+1,26).Where(lines.ContainsKey).Select(i=>lines[i])
+                var start=n+1;
+                var declaration=line;
+                // A closing parenthesis at column zero belongs to the
+                // signature. It must not hide the entire body from the index.
+                if(python && line.TrimEnd().EndsWith('('))
+                {
+                    while(start<=n+24 && lines.TryGetValue(start,out var arg) &&
+                          (arg.Length==0 || char.IsWhiteSpace(arg[0])))start++;
+                    if(lines.TryGetValue(start,out var close) && close.StartsWith(')'))
+                    {
+                        declaration=string.Join(" ",Enumerable.Range(n,start-n+1).Select(i=>lines[i].Trim()));
+                        start++;
+                    }
+                    else start=n+1;
+                }
+                var body=Enumerable.Range(start,26).TakeWhile(lines.ContainsKey).Select(i=>lines[i])
                     .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])).ToArray();
                 var docs=Enumerable.Range(1,48).Select(offset=>n-offset).TakeWhile(lines.ContainsKey)
                     .Select(i=>lines[i].Trim()).TakeWhile(l=>l.StartsWith('*') || l.StartsWith("/",StringComparison.Ordinal))
                     .Where(l=>!l.Contains('@')).Reverse();
                 var summary=python?string.Join(" ",body.Take(5)):string.Join(" ",docs);
-                var text=line+"\n"+string.Join("\n",body)+(python?"":"\n"+summary);
+                var text=declaration+"\n"+string.Join("\n",body)+(python?"":"\n"+summary);
                 var signature=Words(name+" "+Path.GetFileNameWithoutExtension(file.Key));
                 // A verb derived from a noun (e.g. tokenize) often names the
                 // operation while its documentation uses the noun.
@@ -94,7 +111,7 @@ public static class RepositorySymptoms
                 // and a conditional, or a self-call with a matching type check.
                 if(optional && python)
                 {
-                    var parameters=Regex.Matches(line,@"\b(\w+)\s*=\s*None\b");
+                    var parameters=Regex.Matches(declaration,@"\b(\w+)\s*=\s*None\b");
                     structure+=parameters.Count(m=>body.Any(l=>Regex.IsMatch(l,
                         @"^\s*(?:if|elif)\s+.*\b"+m.Groups[1].Value+@"\b")))*10;
                 }
@@ -116,8 +133,24 @@ public static class RepositorySymptoms
                 var description=Words(summary);
                 if(structure==0 && !terms.Overlaps(signature) && !terms.Overlaps(context) && !concepts.Overlaps(signature) &&
                    !terms.Any(t=>t.Length>=4 && signature.Contains(t+"e")))continue;
-                candidates.Add((new(file.Key,n,name),signature,context,description,literals.Any(v=>text.Contains(v,StringComparison.Ordinal)),
-                    protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(line),operations,structure,hashOperation));
+                var site=new RepositoryUpstream.Site(file.Key,n,name);
+                if(python)
+                {
+                    var nearby=string.Join(" ",Enumerable.Range(start,64).TakeWhile(lines.ContainsKey)
+                        .Select(i=>lines[i]).TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])));
+                    var vocabulary=Words(nearby+" "+declaration);
+                    var exact=terms.Count(vocabulary.Contains);
+                    var relevant=concepts.Count(vocabulary.Contains);
+                    var abbreviation=acronyms.Count(a=>Regex.IsMatch(nearby,@"\b"+a+@"\b"));
+                    var compound=terms.Count(w=>w.Length>=4 && name.Contains(w,StringComparison.OrdinalIgnoreCase));
+                    var factory=terms.Contains("callable") && Regex.IsMatch(nearby,@"\breturn +(?:lambda |[\w.]*getter\()") &&
+                        Words(declaration).Overlaps(concepts);
+                    if(factory || exact>=2 || abbreviation>0 || (relevant>=2 && exact>0))
+                        contextScores[site]=exact*2+relevant+abbreviation*12+compound*5+(factory?20:0)+
+                            terms.Count(description.Contains)*2;
+                }
+                candidates.Add((site,signature,context,description,literals.Any(v=>text.Contains(v,StringComparison.Ordinal)),
+                    protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(declaration),operations,structure,hashOperation));
             }
         }
         // A source module exporting its own name outranks generated bundles.
@@ -201,6 +234,8 @@ public static class RepositorySymptoms
             if(name.Any(w=>focus.Any(t=>w==t+"ize" || w==t+"ise")))semantic+=18;
             if(aliases>0 && name.IsSubsetOf(concepts))semantic+=5;
             if(module && Regex.IsMatch(c.Site.Name,@"[a-z]Or$") && concepts.Contains("fallback"))semantic+=8;
+            if(name.Any(w=>focus.Any(t=>t.Length>=5 && w.Length>t.Length && w.EndsWith(t,StringComparison.Ordinal))))
+                semantic+=18;
             return (c.Site,c.HashOperation,Semantic:semantic,Score:hint+(c.Literal?repeatedDiagnostic?10:100:0)+emphasis*score+phrase+
                 (subjectMatch?subject.Sum(w=>weights[w])*3:0));
         })
@@ -209,7 +244,18 @@ public static class RepositorySymptoms
         var primary=ranked.TakeWhile(r=>r.HashOperation==ranked[0].HashOperation && r.Score>=ranked[0].Score*.80);
         var alternatives=ranked.Where(r=>r.Semantic>=12 && r.HashOperation==ranked[0].HashOperation)
             .OrderByDescending(r=>r.Semantic);
+        // Use remaining slots for independent context matches and callers.
+        // Keep the same three-declaration scope, including for weak matches.
+        var leader=ranked[0].Site;
+        var leaderWords=Words(leader.Name);
+        var callers=candidates.Where(c=>contextScores.ContainsKey(c.Site) &&
+            c.HashOperation==ranked[0].HashOperation && c.Site!=leader)
+            .Select(c=>(c.Site,Weight:contextScores[c.Site]+
+                (c.Operations.Any(call=>leaderWords.Count>0 && call.SetEquals(leaderWords))?10:0)))
+            .Where(c=>c.Weight>=12).OrderByDescending(c=>c.Weight).ThenBy(c=>c.Site.Path,StringComparer.Ordinal)
+            .ThenBy(c=>c.Site.Line).Take(2).ToDictionary(c=>c.Site,c=>c.Weight);
         var selected=primary.Take(1).Concat(alternatives).Concat(primary)
+            .Concat(ranked.Where(r=>callers.ContainsKey(r.Site)).OrderByDescending(r=>callers[r.Site]))
             .DistinctBy(r=>r.Site).Take(3).Select(r=>r.Site).ToArray();
         foreach(var site in selected)SdkPatchRules.Path(site.Path);
         return selected;

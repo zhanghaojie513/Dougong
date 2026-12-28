@@ -84,6 +84,15 @@ foreach(var t in batch.Tasks.Take(10)){
             File.WriteAllText(t.Id+".ranges",JsonSerializer.Serialize(ranges));
         }
     }
+    if(args.Length>1 && args[1]=="--check-edits" && Path.GetFileName(d)=="study-24" && t.Id=="issue-1")
+    {
+        var request=Directory.EnumerateFiles(Path.Combine(d,".dougong-desktop","auto-harness"),"request-1.json",SearchOption.AllDirectories)
+            .Single(f=>f.Replace(Path.DirectorySeparatorChar,'/').EndsWith("/issue-1/candidate/request-1.json",StringComparison.Ordinal));
+        using var receipt=JsonDocument.Parse(File.ReadAllBytes(request));
+        var submission=receipt.RootElement.GetProperty("edits")[0];
+        var ranges=typeof(RepositoryUpstream).GetMethod("ExpandLines",flags)!.Invoke(plan,[submission]);
+        File.WriteAllText(t.Id+".ranges",JsonSerializer.Serialize(ranges));
+    }
     File.WriteAllText(t.Id+".json",JsonSerializer.Serialize(new {sites,plan.Prompt,plan.Evidence}));
 }
 '''.replace('var refs=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(d,"reference.json"))).RootElement;', ''))
@@ -104,12 +113,13 @@ foreach(var t in batch.Tasks.Take(10)){
             print(key, g['api'], hit(recorded[0]), '->', hit(sites), [s['name'] for s in sites], 'offline evidence', current['Evidence'])
 
     if '--check-edits' in sys.argv:
-        if study.name!='study-23':
-            raise ValueError('Edit fixtures require study-23')
+        if study.name not in ('study-23','study-24'):
+            raise ValueError('Edit fixtures require study-23 or study-24')
         sys.path.insert(0,str(Path(__file__).resolve().parent/'upstream'))
         from verify import score, bitmap
         commits={t["Id"]:t["Plan"]["BaseCommit"] for t in json.loads((study/"batch.json").read_bytes())["Tasks"]}
-        for key in ('issue-1','issue-3','issue-5'):
+        keys=('issue-1','issue-3','issue-5') if study.name=='study-23' else ('issue-1',)
+        for key in keys:
             group,=refs[key]['groups']
             edits=json.loads((folder/(key+'.ranges')).read_bytes())
             repo=study/key

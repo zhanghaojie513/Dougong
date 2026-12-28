@@ -10,6 +10,22 @@ public sealed class RepositoryLineSubmissionTests
             "Convert a sequence.",[],true);
 
     [Fact]
+    public void GuardStaysAfterDocstringOnlyWhenBothTargetsAreExplicit()
+    {
+        var plan=Plan("def convert(items):\n    \"\"\"Convert items.\"\"\"\n    if len(items)==1:\n        return items[0]");
+        var ids=Regex.Matches(plan.LinePrompt,@"(?m)^([A-F0-9]{8})\|").Select(m=>m.Groups[1].Value).ToArray();
+        var guard=new {target=ids[0],text="def convert(items):\n    if not items:\n        return None"};
+        var branch=new {target=ids[1],text="    elif len(items)==1:"};
+        var range=Assert.Single(plan.ExpandLines(JsonSerializer.SerializeToElement(new {edits=new[]{branch,guard}})));
+        Assert.Equal(3,range.Start);
+        Assert.Equal(3,range.End);
+        Assert.Equal("    if not items:\n        return None\n    elif len(items)==1:",range.Text);
+        Assert.Throws<InvalidDataException>(()=>plan.ExpandLines(JsonSerializer.SerializeToElement(new {edits=new[]{guard}})));
+        var escape=new {target=ids[0],text=guard.text+"\npass"};
+        Assert.Throws<InvalidDataException>(()=>plan.ExpandLines(JsonSerializer.SerializeToElement(new {edits=new[]{escape,branch}})));
+    }
+
+    [Fact]
     public void SeparatesDocumentedSignatureFromBodyAndRejectsStaleOrRepeatedTargets()
     {
         var source="def convert(items):\n    \"\"\"Documentation.\"\"\"\n    return list(items)";
