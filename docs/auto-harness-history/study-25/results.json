@@ -1,0 +1,153 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "string-utils",
+    "fix": "ebae878a5cbed4539aadcbaab6d339e3a0fbe5cb",
+    "base": "bb8cef696c89fdd5c5b479e71f003197b7ee065f",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "936a9bcbce464de5b78dbb080d96380f",
+      "tokens": 4872,
+      "seconds": 35.629368166,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "32d2c45f90554b2abdc5cf01e8dbb696",
+      "tokens": 2404,
+      "seconds": 19.553455542,
+      "lessons": [
+        "a25c53e8b0cc73ff718ec406ac04cca0c2ddbb02"
+      ],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "humanize",
+    "fix": "2f179b6b5c1e2eb88240e3ec42ff9edeb946ea65",
+    "base": "aaca29f35306c48c9965047ac5d39807a33652a7",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "6aa5988e48ea41fe9ba8daa685ca1014",
+      "tokens": 1647,
+      "seconds": 9.004174166,
+      "lessons": [],
+      "located": true,
+      "unscored": "Preflight failed: smoke"
+    },
+    "memory": {
+      "dispatch": "4af34b494256464a9700cf1ed7e9ede0",
+      "tokens": 1331,
+      "seconds": 3.985712709,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "stdnum",
+    "fix": "a11067663b43d957d5fdb5f60c9d554c046a748d",
+    "base": "9258587b11678b24c69a9e489497597087691b45",
+    "inputs": 4,
+    "cold": {
+      "unscored": "Stopped before sites.json, no dispatch receipt",
+      "seconds": 0.705793875
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "string-utils",
+    "fix": "e860da84a2509ed5f31ecb4deef83fb1dbf9751e",
+    "base": "947ceb17e72459e6f770c398665899861d9912b5",
+    "inputs": 4
+  },
+  {
+    "id": "issue-5",
+    "repo": "humanize",
+    "fix": "33005e5abf19a5a1f0dd33441d73ff43fa906ca5",
+    "base": "e0a0ef00767fa2c0dffb34ff782cf21f0f2862dd",
+    "inputs": 4
+  },
+  {
+    "id": "issue-6",
+    "repo": "stdnum",
+    "fix": "1da003f4523369d982ad923e6ad5c3093dac298b",
+    "base": "91959bdb463d2a518c928fe07f7e7502daa82725",
+    "inputs": 4
+  },
+  {
+    "id": "issue-7",
+    "repo": "humanize",
+    "fix": "6d89dfa96779eeca96654c48a3d6106942cf1a6c",
+    "base": "38c99686b9c9e211a3e27c5e1ad99bfdc8e82f04",
+    "inputs": 5
+  },
+  {
+    "id": "issue-8",
+    "repo": "stdnum",
+    "fix": "c611b271b51cefb6df91e865ddd947785ae67254",
+    "base": "5fd1ae0437da91b4642f3bdb00c175a511fa8a05",
+    "inputs": 4
+  },
+  {
+    "id": "issue-9",
+    "repo": "humanize",
+    "fix": "520aac16c448f3cfd72f7c5812b04a3238e77bb4",
+    "base": "5dc4b8270d4af43450029b6290209f4715f61957",
+    "inputs": 4
+  },
+  {
+    "id": "issue-10",
+    "repo": "stdnum",
+    "fix": "52f8b9a1ac68ea821567e4b1f22036e454b68f44",
+    "base": "a3e8ae86e730a5c859b43a17ef19da7d9e8b4254",
+    "inputs": 4
+  },
+  {
+    "id": "issue-11",
+    "repo": "stdnum",
+    "fix": "30aaa3879ea336ec7c9f424d0f4369dfc0d3a702",
+    "base": "23be163d33c1444d499b95559a6aceac2064bff4",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "humanize",
+    "fix": "11e62eeedb8990298c3612af82376dc2344d24f8",
+    "base": "a0602c70bb6e11322107b51114333bab7adab021",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "stdnum",
+    "fix": "111b4fd7c91b5d3c7bce921a1436bc7d21d7cdfa",
+    "base": "9f9d13cc1c1a25157494980cfc7c952411c1ea8c",
+    "inputs": 3
+  },
+  {
+    "id": "issue-14",
+    "repo": "humanize",
+    "fix": "e46732ed235019682b7bfc6c44443e247b332e95",
+    "base": "984526c02448110a8392dde3f5e26096dfd7c729",
+    "inputs": 5
+  }
+]

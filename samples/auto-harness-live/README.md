@@ -62,3 +62,17 @@ continuous-accept 提供可重复审计的本机阶段，按 prepare、evolve、
 adopt 从先前已验证的版本及其完整评测日志建立独立服务检查点，由 TrackValidatedActivationAsync 明确接管监控。healthy 用真实模型完成两个数据导出并独立评分。fault 明确注入两次数据源错误，宿主评分失败。下一独立进程执行 rollback，活动修订由 2 回到原版，修订号为 3。再次启动进入 Monitoring，已有会话仍绑定修订 2。这是本机独立实例的验收，生产环境接入仍需要宿主提供真实服务目录和评分。故障注入只用于回滚验收。
 
 已有本机证据可执行 audit_continuous.py 核对补丁检查、真实服务输出、用量、故障、版本和会话绑定。目录为 artifacts/auto-harness-sdk/continuous-v1。命令执行的每个生成和服务请求都使用原来的 8192 输出、12 请求和 420 秒边界。
+
+## 仓库修复任务的离线准备检查
+
+宿主可在冻结的 RepositoryRepairBatch 中提供 Semantics。Model 记录编码器和版本，Vectors 的键由 RepositorySemanticIndex.Key 对完整问题或经验摘要生成。同一批次必须使用同一编码器，覆盖所有输入。未提供向量时沿用既有检索。示例 upstream/embed.swift 在 macOS 本机生成英语句向量，SDK 直接读取清单，无需 Swift。retrieval.json 记录候选得分和静态调用边，实际投影以 projection.json 为准。调用图最多扩展两层、两个额外声明，支持局部直接调用及部分静态导入，不覆盖动态分派。
+
+SdkPatchValidationPlan.PreflightChecks 接受由宿主声明的有界命令，按顺序在独立副本执行，全部成功后才为候选评分。示例分别检查变更文件的 Python 语法和独立正常输入。Git 副本不提供操作系统沙箱，运行不可信代码时需要宿主提供隔离。正式评分和预检不能共享可写状态。
+
+在发送模型请求前可运行以下命令。最后一个参数限制读取的任务数，按清单顺序处理，不调用模型、执行检查命令或创建尝试记录。该命令验证两个版本的提示与工具参数能生成，无法判断定位是否正确。
+
+```sh
+dotnet run --project samples/auto-harness-live -c Release -- repository-ready "$BATCH" "$APPROVED_SHA256" "$COUNT"
+```
+
+HttpClientChatClient.StreamIdleTimeout 控制接收响应头后等待完整 SSE 负载的时间，默认五分钟。调用方总时限仍生效。interruption.json 可区分 HTTP、传输、空闲超时和取消，记录耗时和已收到的负载数，不保存正文。未发送请求的定位异常另记为 preparation-failure.json。
