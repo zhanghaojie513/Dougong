@@ -100,3 +100,39 @@ class LockTests(TestCase):
                 self.assertEqual(execute.call_count,20)
                 self.assertTrue((base/'study-1.scheduler.lock').exists())
                 self.assertFalse((study/'scheduler.lock').exists())
+
+
+class CoverageTests(TestCase):
+    def setUp(self):
+        self.tasks = [dict(Id=str(i)) for i in range(14)]
+        self.refs = {t['Id']:dict(groups=[dict(fix=t['Id'],bits=[False,True],
+                                              after=['!ValueError',1])]) for t in self.tasks}
+        self.history = [dict(Commit='prior',Change='+    if amount < 0:\n+        raise ValueError()')]
+        self.labels = [dict(id=str(i), fix=str(i), reason='fixture',
+                            contract='negative-raises' if i%2==0 else 'control',
+                            witnesses=['prior'] if i%2==0 else []) for i in range(14)]
+        self.selected = {t['Id']:[] for t in self.tasks}
+        self.selected['0'] = ['prior']
+
+    def verify(self):
+        from verify_coverage import verify_coverage
+        verify_coverage(self.tasks,self.refs,self.history,self.labels,self.selected)
+
+    def test_strata_are_independent_of_retrieval(self):
+        self.verify()
+        self.selected['1'] = ['prior']
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.selected['1'] = []
+        self.labels[12].update(contract='control',witnesses=[])
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_wrong_witness_or_changed_target_is_rejected(self):
+        self.refs['0']['groups'][0]['after'][0] = '!TypeError'
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.refs['0']['groups'][0]['after'][0] = '!ValueError'
+        self.history[0]['Change'] = '+    return 0'
+        with self.assertRaises(ValueError):
+            self.verify()

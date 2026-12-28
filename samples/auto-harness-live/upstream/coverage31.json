@@ -1,0 +1,120 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "121dddc7f21178bf669ab362681817f2690a3815",
+    "contract": "negative-raises",
+    "reason": "Negative side length must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "4fb905879ad6ffbeeb244368ab26cc42c5504c35",
+    "contract": "control",
+    "reason": "Anchored suffix replacement must stop after one match.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "40a7b47c6e8235a1b2a4600d0ceec4f7ea0f9bb0",
+    "contract": "control",
+    "reason": "Boolean conversion must preserve the specified bit width.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-4",
+    "fix": "21581eae3bd61e032ae0a293317421408806b210",
+    "contract": "empty-search",
+    "reason": "Empty sorted search must return -1.",
+    "witnesses": [
+      "13f71409f675eec1c59aef6ff2bac9d3b2a74617"
+    ]
+  },
+  {
+    "id": "issue-5",
+    "fix": "a98465230f21e6ece76332eeca1558613788c387",
+    "contract": "control",
+    "reason": "Generated terms must stay numeric.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-6",
+    "fix": "fecbf59436702b34b987773aa872d79f5df466df",
+    "contract": "negative-raises",
+    "reason": "Negative row count must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-7",
+    "fix": "53c2a24587aaf864ec40d2445d071a8274926c37",
+    "contract": "negative-raises",
+    "reason": "Negative game-tree depth must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "6044c1975a52f58c2aef1199cf3a4b9155537bff",
+    "contract": "control",
+    "reason": "Unspecified byte order must default to big endian.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "7807902599b947c941f748a7e3ad624e6bcafc7b",
+    "contract": "negative-raises",
+    "reason": "Negative repetition count must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "8ee6cb7652b4a0c0d85d0ff9340b63be53cbbd01",
+    "contract": "control",
+    "reason": "Individual regex rules need independent flag scope.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "7a0df9e8b2a6012e07bfd64bfd0375a6f2661ee4",
+    "contract": "control",
+    "reason": "A false closing tag must not terminate ignored content.",
+    "witnesses": []
+  },
+  {
+    "id": "issue-12",
+    "fix": "814750e637ff3a28442808dc10b2c23170abc85b",
+    "contract": "negative-raises",
+    "reason": "Negative recursive product argument must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-13",
+    "fix": "06edc0eea0220f29491f75351cde1af9716aca8d",
+    "contract": "negative-raises",
+    "reason": "Negative exponent must raise ValueError.",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "40fffc5ba0a84315c79813daa47db35157d64556",
+    "contract": "control",
+    "reason": "A floating index must raise TypeError even when numerically equal to the final position.",
+    "witnesses": []
+  }
+]

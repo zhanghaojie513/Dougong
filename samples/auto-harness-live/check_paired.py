@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from run_paired import sha, verify
+from verify_coverage import audit_projection
 
 
 def execute(command, directory):
@@ -48,8 +49,10 @@ def check(home, seal):
             git('add', '--', case['path'])
             if execute(syntax, directory).returncode or not execute(smoke, directory).returncode:
                 raise ValueError(f'{key} broken behavior passed')
-    subprocess.run(['dotnet','run','--project','samples/auto-harness-live','-c','Release','--no-restore',
-                    '--','repository-ready',manifest,sha(manifest),str(len(tasks))],check=True)
+    output = subprocess.run(['dotnet','run','--project','samples/auto-harness-live','-c','Release','--no-restore',
+                    '--','repository-ready',manifest,sha(manifest),str(len(tasks))],check=True,text=True,stdout=subprocess.PIPE).stdout
+    print(output,end="")
+    audit_projection(home,output)
 
 
 if __name__ == '__main__':

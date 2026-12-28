@@ -26,7 +26,8 @@ if(args is ["repository-ready",var readinessManifest,var approvedDigest,var coun
     {
         foreach(var taskToCheck in tasksForReadiness.Take(countToCheck))
         {
-            await readiness.CheckReadinessAsync(taskToCheck.Id,scratchForReadiness.FullName);
+            var selected=await readiness.InspectReadinessAsync(taskToCheck.Id,scratchForReadiness.FullName);
+            Console.WriteLine($"retrieval {taskToCheck.Id} {JsonSerializer.Serialize(selected)}");
             Console.WriteLine($"{taskToCheck.Id} ready");
         }
     }

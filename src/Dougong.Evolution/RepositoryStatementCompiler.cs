@@ -9,6 +9,8 @@ namespace Dougong.Evolution;
 internal sealed class RepositoryStatementCompiler
 {
     private readonly RepositoryBlockCompiler blocks;
+    private readonly RepositoryEditUnits partition;
+    internal string Render(string prompt)=>partition.Render(prompt);
     private readonly RepositoryOutputBudget budget;
     private readonly Dictionary<string,string> units;
     private readonly HashSet<string> headers;
@@ -19,7 +21,8 @@ internal sealed class RepositoryStatementCompiler
     {
         blocks=new(rows,targets,limits);
         budget=limits;
-        var keys=targets.Keys.ToArray();
+        partition=new(rows,targets);
+        var keys=partition.Slices.Keys.ToArray();
         var widths=rows.GroupBy(r=>r.Path).ToDictionary(g=>g.Key,g=>
         {
             var widths=new List<string>();
@@ -41,8 +44,7 @@ internal sealed class RepositoryStatementCompiler
                 edits=new {type="array",minItems=1,maxItems=limits.Edits,items=new {
                     type="object",properties=new {
                         op=new {type="string",@enum=new[]{"replace","insert","delete"}},
-                        target=new {type="string",@enum=keys,description="Original line ID. Insert goes before it."},
-                        through=new {type="string",@enum=keys,description="Optional inclusive end within the same visible segment."},
+                        target=new {type="string",@enum=keys,description="One displayed statement ID. Insert goes before it."},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
                                 depth=new {type="integer",minimum=0,maximum=12,description="First line sets the base. Use 0 for siblings, 1 for children, 2 for grandchildren."},
@@ -62,10 +64,12 @@ internal sealed class RepositoryStatementCompiler
     {
         if(ToolSchemaValidator.Validate(Schema,submission) is {} error)throw new InvalidDataException(error);
         budget.ValidateWire(submission);
-        var edits=new List<Dictionary<string,string>>();
+        var edits=new Dictionary<string,Dictionary<string,string>>(StringComparer.Ordinal);
+        var inserts=new Dictionary<string,string>(StringComparer.Ordinal);
         foreach(var edit in submission.GetProperty("edits").EnumerateArray())
         {
-            var target=edit.GetProperty("target").GetString()!;
+            var slice=partition.Slices[edit.GetProperty("target").GetString()!];
+            var target=slice.First;
             var op=edit.GetProperty("op").GetString()!;
             var lines=new List<string>();
             // Only depth differences carry information. A constant translation
@@ -89,13 +93,31 @@ internal sealed class RepositoryStatementCompiler
                 opens=Opens(code);
                 lines.Add(string.Concat(Enumerable.Repeat(units[target],depth))+code);
             }
-            if(opens && (op!="replace" || depth!=0 || !headers.Contains(target) ||
-                edit.TryGetProperty("through",out var end) && end.GetString()!=target))
+            if(opens && (op!="replace" || depth!=0 || !headers.Contains(target) || slice.First!=slice.Last))
                 throw new InvalidDataException("Statement header has no body.");
-            var result=new Dictionary<string,string>{{"op",op},{"target",target},{"text",string.Join("\n",lines)}};
-            if(edit.TryGetProperty("through",out var last))result.Add("through",last.GetString()!);
-            edits.Add(result);
+            if((op=="delete")!=(lines.Count==0))throw new InvalidDataException("Invalid statement count.");
+            var text=string.Join("\n",lines);
+            if(op=="insert")
+            {
+                if(!inserts.TryAdd(target,text))throw new InvalidDataException("Duplicate insertion.");
+                continue;
+            }
+            var result=new Dictionary<string,string>{{"op",op},{"target",target},{"text",text}};
+            if(slice.Last!=target)result.Add("through",slice.Last);
+            if(!edits.TryAdd(target,result))throw new InvalidDataException("Conflicting statement edits.");
         }
-        return blocks.Compile(JsonSerializer.SerializeToElement(new {edits}));
+        // A before-insertion and a replacement occupy distinct positions even
+        // when they share an anchor. Compose deterministically before lowering.
+        foreach(var (target,text) in inserts)
+        {
+            if(edits.TryGetValue(target,out var existing))
+            {
+                if(existing["op"]!="replace" || headers.Contains(target))
+                    throw new InvalidDataException("Incompatible insertion.");
+                existing["text"]=text+"\n"+existing["text"];
+            }
+            else edits.Add(target,new(){{"op","insert"},{"target",target},{"text",text}});
+        }
+        return blocks.Compile(JsonSerializer.SerializeToElement(new {edits=edits.Values}));
     }
 }

@@ -70,6 +70,9 @@ with contextlib.redirect_stdout(io.StringIO()):
    elif api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
    elif api=='natural_list' and len(a)==2:
     v=fn(iter(a[0]) if a[1] else a[0])
+   elif api=='random_product':v=fn(a[0],repeat=a[1])
+   elif api=='Bits':v=fn(*a).as_list()
+   elif api=='html_to_unicode':v=fn(None,a[0].encode('ascii'))[0]
    elif api=='IndexedSet':
     obj=fn(a[0])
     v=obj.pop(a[1]) if a[2] else obj[a[1]]

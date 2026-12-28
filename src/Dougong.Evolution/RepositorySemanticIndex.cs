@@ -120,7 +120,22 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
                 .Intersect(query).Take(2).Count()<2){Skip("subject");continue;}
             result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record).Select(m=>m with {Site=site}));
         }
-        return result.OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
+        // Cosine scores are constant across sites for the same witness. Resolve
+        // only identical advice, using discriminating declaration-name tokens.
+        // A tie, or a competing recommendation, still goes through the margin gate.
+        var resolved=new List<Match>();
+        foreach(var group in result.GroupBy(m=>(m.Invariant,m.Advice)))
+        {
+            var names=group.Select(m=>m.Site!).Distinct()
+                .ToDictionary(s=>s,s=>RepositoryDeclarationIndex.Words(s.Name));
+            if(group.Key.Advice==null || names.Count<2){resolved.AddRange(group);continue;}
+            var unique=names.Values.SelectMany(v=>v).GroupBy(t=>t)
+                .Where(g=>g.Count()==1 && query.Contains(g.Key)).Select(g=>g.Key).ToHashSet();
+            var anchors=names.Where(pair=>pair.Value.Overlaps(unique)).Select(pair=>pair.Key).ToArray();
+            if(anchors.Length!=1){resolved.AddRange(group);continue;}
+            resolved.AddRange(group.Where(m=>m.Site==anchors[0]));
+        }
+        return resolved.OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
             .ThenBy(m=>m.Site!.Path,StringComparer.Ordinal).ThenBy(m=>m.Site!.Line).ToArray();
     }
 
