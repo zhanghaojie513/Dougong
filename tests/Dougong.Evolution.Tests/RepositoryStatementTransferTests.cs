@@ -83,6 +83,19 @@ public sealed class RepositoryStatementTransferTests
         Assert.Equal("  if n:\n    if n > 1:\n      return n\n    return 1\n  value = 0",edit.Text);
     }
 
+    [Fact]
+    public void EveryRepresentableTranslationOfATreeCompilesIdentically()
+    {
+        for(int origin=0;origin<=10;origin++)
+        {
+            var edit=Render((origin,"if n:"),(origin+1,"if n > 1:"),(origin+2,"return n"),
+                (origin+1,"return 1"),(origin,"value = 0"));
+            Assert.Equal("  if n:\n    if n > 1:\n      return n\n    return 1\n  value = 0",edit.Text);
+            Assert.Equal("  value = 1",Render((origin,"value = 1")).Text);
+            Assert.Throws<InvalidDataException>(()=>Render((origin,"value = 1"),(origin+1,"return 1")));
+        }
+    }
+
     [Theory]
     [InlineData(1,"value = n",0)]
     [InlineData(0,"value = n",1)]

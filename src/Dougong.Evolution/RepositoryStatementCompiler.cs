@@ -45,7 +45,7 @@ internal sealed class RepositoryStatementCompiler
                         through=new {type="string",@enum=keys,description="Optional inclusive end within the same visible segment."},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
-                                depth=new {type="integer",minimum=0,maximum=12},
+                                depth=new {type="integer",minimum=0,maximum=12,description="First line sets the base. Use 0 for siblings, 1 for children, 2 for grandchildren."},
                                 code=new {type="string",minLength=1,maxLength=limits.Text,description="One complete line without indentation or newline."}
                             },required=new[]{"depth","code"},additionalProperties=false
                         }}
@@ -68,13 +68,19 @@ internal sealed class RepositoryStatementCompiler
             var target=edit.GetProperty("target").GetString()!;
             var op=edit.GetProperty("op").GetString()!;
             var lines=new List<string>();
+            // Only depth differences carry information. A constant translation
+            // of a whole tree must never change its compiled source.
+            int? origin=null;
             int depth=0;
             bool opens=false;
             foreach(var line in edit.GetProperty("lines").EnumerateArray())
             {
                 var code=line.GetProperty("code").GetString()!;
-                if(!line.GetProperty("depth").TryGetInt32(out int next) || next<0 || next>12 ||
-                   (opens ? next!=depth+1 : next>depth))
+                if(!line.GetProperty("depth").TryGetInt32(out int level) || level<0 || level>12)
+                    throw new InvalidDataException("Invalid statement depth.");
+                origin??=level;
+                var next=level-origin.Value;
+                if(next<0 || (opens ? next!=depth+1 : next>depth))
                     throw new InvalidDataException("Invalid statement nesting.");
                 if(code.ReplaceLineEndings("\n").Contains('\n') || string.IsNullOrWhiteSpace(code))
                     throw new InvalidDataException("Expected one nonempty source line.");
