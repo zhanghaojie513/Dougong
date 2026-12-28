@@ -593,6 +593,7 @@ public sealed class RepositoryUpstream
                 throw new InvalidDataException("Unknown or stale source target.");
             var text=edit.GetProperty("text").GetString() ?? throw new InvalidDataException("Missing replacement.");
             var row=rows[id-1];
+            var indent=row.Text[..(row.Text.Length-row.Text.TrimStart().Length)];
             var before=edit.TryGetProperty("before",out var insert) && insert.GetBoolean();
             if(edit.TryGetProperty("find",out var part))
             {
@@ -603,17 +604,28 @@ public sealed class RepositoryUpstream
                 var offset=row.Text.IndexOf(find,StringComparison.Ordinal);
                 if(offset<0 || row.Text.IndexOf(find,offset+1,StringComparison.Ordinal)>=0)
                     throw new InvalidDataException("Expected one exact inline fragment.");
+                // A fragment covering the entire statement can carry the original
+                // indentation. Consume it once. Never trim inside an expression.
+                if(find==row.Text.Trim() && text.Length>0 && char.IsWhiteSpace(text[0]))
+                {
+                    if(text.Length-text.TrimStart().Length!=indent.Length || !text.StartsWith(indent,StringComparison.Ordinal))
+                        throw new InvalidDataException("Ambiguous statement indentation.");
+                    text=text[indent.Length..];
+                }
                 text=row.Text.Replace(find,text,StringComparison.Ordinal);
             }
             else if(before)
             {
                 var block=text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
-                if(string.IsNullOrWhiteSpace(block[0]) || char.IsWhiteSpace(block[0][0]) ||
-                   block.Any(l=>l.Contains('\t') || l.Trim()==row.Text.Trim()) ||
+                // Accept either relative indentation or an exact copy of the anchor
+                // prefix on every nonblank line. Never guess a partial dedent.
+                var prefix=block[0][..(block[0].Length-block[0].TrimStart().Length)];
+                if(string.IsNullOrWhiteSpace(block[0]) || (prefix.Length>0 && prefix!=indent) ||
+                   block.Any(l=>!string.IsNullOrWhiteSpace(l) && (!l.StartsWith(prefix,StringComparison.Ordinal) ||
+                       l[prefix.Length..].Contains('\t') || l.Trim()==row.Text.Trim())) ||
                    Regex.IsMatch(row.Text,@"^\s*(?:@|(?:async +)?(?:def|class|elif|else|except|finally|case)\b)"))
                     throw new InvalidDataException("Expected a relative insertion at an executable statement.");
-                var indent=row.Text[..(row.Text.Length-row.Text.TrimStart().Length)];
-                text=string.Join("\n",block.Select(l=>indent+l))+"\n"+row.Text;
+                text=string.Join("\n",block.Select(l=>string.IsNullOrWhiteSpace(l)?"":indent+l[prefix.Length..]))+"\n"+row.Text;
             }
             if(!replacements.TryAdd(id,text.ReplaceLineEndings("\n")))
                 throw new InvalidDataException("Repeated source target.");

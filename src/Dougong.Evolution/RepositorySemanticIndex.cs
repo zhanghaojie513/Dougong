@@ -68,6 +68,28 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             "return" or "preserve" or "input" or "output" or "value" or "must" or "keep" or "before" or "after"))
         .ToHashSet(StringComparer.Ordinal);
 
+    // Related code is insufficient to transfer a preservation or removal
+    // requirement. Confirm the requested action and object, including polarity.
+    private static bool CompatibleEffects(string issue,string summary)
+    {
+        static IEnumerable<(bool Retain,HashSet<string> Objects)> Effects(string text)
+        {
+            foreach(System.Text.RegularExpressions.Match action in Regex.Matches(text.ToLowerInvariant(),
+                @"\b(?<no>(?:do not|never|must not) )?(?:(?<keep>retain|keep|preserve|include)|remove|drop|discard|exclude|omit) +(?<args>[^.,;\n]+)"))
+            {
+                var objects=Regex.Split(action.Groups["args"].Value,@"\b(?:but|and|while|instead)\b")[0];
+                yield return (action.Groups["keep"].Success!=action.Groups["no"].Success,Terms(objects));
+            }
+        }
+        var requested=Effects(issue).ToArray();
+        foreach(var obligation in Effects(summary))
+        {
+            var related=requested.Where(r=>r.Objects.Overlaps(obligation.Objects)).ToArray();
+            if(related.Length==0 || related.Any(r=>r.Retain!=obligation.Retain))return false;
+        }
+        return true;
+    }
+
     internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines)
     {
         var query=Vectors[Key(issue)];
@@ -92,6 +114,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
                     ranked.Add(new(h.Commit,similarity,1,.65*similarity+.35,invariant.Kind,advice));
                 continue;
             }
+            if(!CompatibleEffects(issue,h.Summary))continue;
             var topical=Terms(issue).Overlaps(Terms(h.Summary));
             if(!topical && similarity<.8)continue;
             var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))

@@ -79,4 +79,40 @@ public sealed class RepositoryContractAcceptanceTests
         small.Validate(Request('a'));
         Assert.Throws<InvalidDataException>(()=>small.Validate(Request('码')));
     }
+
+    [Theory]
+    [InlineData("Keep expired tickets in the queue.",true)]
+    [InlineData("Never keep expired tickets in the queue.",false)]
+    [InlineData("Remove expired tickets.",false)]
+    [InlineData("Keep active entries.",false)]
+    public void FuzzySimilarityCannotEstablishAnEffect(string issue,bool accept)
+    {
+        var lesson=new RepositoryLesson(new string('e',40),"Retain expired tickets.",
+            "-    return pending[0]\n+    return pending[-1]",[false,true],[true,true]);
+        var index=new RepositorySemanticIndex("synthetic",new(){
+            [RepositorySemanticIndex.Key(issue)]=[1,0],
+            [RepositorySemanticIndex.Key(lesson.Summary)]=[1,0]});
+        Assert.Equal(accept,index.Rank(issue,[lesson],["    return records[0]"]).Length==1);
+    }
+
+    [Theory]
+    [InlineData("if paused:\n    return False",true)]
+    [InlineData("    if paused:\n        return False",true)]
+    [InlineData("  if paused:\n      return False",false)]
+    [InlineData("    if paused:\nreturn False",false)]
+    public void InsertionAllowsOnlyExactOrRelativeIndentation(string text,bool safe)
+    {
+        var view=Plan();
+        var args=JsonSerializer.SerializeToElement(new {edits=new[]{new {target=Id(view,1),before=true,text}}});
+        if(!safe)Assert.Throws<InvalidDataException>(()=>view.ExpandLines(args));
+        else Assert.Equal("    if paused:\n        return False\n    if queue:",Assert.Single(view.ExpandLines(args)).Text);
+    }
+
+    [Fact]
+    public void ExactStatementReplacementOwnsOnlyOneIndent()
+    {
+        var view=Plan();
+        var args=JsonSerializer.SerializeToElement(new {edits=new[]{new {target=Id(view,1),find="if queue:",text="    if enabled:"}}});
+        Assert.Equal("    if enabled:",Assert.Single(view.ExpandLines(args)).Text);
+    }
 }
