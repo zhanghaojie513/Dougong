@@ -5,6 +5,20 @@ namespace Dougong.Evolution.Tests;
 public class RepositorySymptomsTests
 {
     [Fact]
+    public void DistinguishesHashBasedCodeFromAnIndexWithSimilarDocumentation()
+    {
+        var sites=RepositorySymptoms.Locate("""
+            abc:lib/arrange.py:1:def permutation_index(element, items):
+            abc-lib/arrange.py-2-    # Generating permutations by element index
+            abc-lib/arrange.py-3-    return items.index(element)
+            abc:lib/arrange.py:4:def arrangements(items):
+            abc-lib/arrange.py-5-    # Yield permutations of elements
+            abc-lib/arrange.py-6-    pool = list(set(items))
+            ""","Generating permutations of unhashable elements fails.");
+        Assert.Equal("arrangements",sites[0].Name);
+    }
+
+    [Fact]
     public void MatchesOperationNounOverCallerDescription()
     {
         var sites=RepositorySymptoms.Locate("""

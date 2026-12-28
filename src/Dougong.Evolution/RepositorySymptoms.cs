@@ -17,8 +17,9 @@ public static class RepositorySymptoms
         var protocols=Regex.Matches(issue,@"__\w+__").Select(m=>m.Value).Distinct().ToArray();
         var literals=Regex.Matches(issue,"\"([^\"\n]{6,120})\"").Select(m=>m.Groups[1].Value).ToArray();
         var optional=Regex.IsMatch(issue,@"(?i)\b(?:optional|omitted|absent|missing)\b");
+        var hashRisk=Regex.IsMatch(issue,@"(?i)\bunhashable\b");
         var recursive=Regex.IsMatch(issue,@"(?i)\brecurs(?:ion|ive|ively)\b");
-        var candidates=new List<(RepositoryUpstream.Site Site,HashSet<string> Signature,HashSet<string> Context,HashSet<string> Description,bool Literal,bool Protocol,HashSet<string> Parameters,HashSet<string>[] Operations,int Structure)>();
+        var candidates=new List<(RepositoryUpstream.Site Site,HashSet<string> Signature,HashSet<string> Context,HashSet<string> Description,bool Literal,bool Protocol,HashSet<string> Parameters,HashSet<string>[] Operations,int Structure,bool HashOperation)>();
         foreach(var file in index.Split('\n').Select(line=>Regex.Match(line,@"^[a-fA-F0-9]+[:\-]([a-zA-Z0-9_./-]+\.(?:py|js))[:\-](\d+)[:\-](.*)$"))
             .Where(m=>m.Success).GroupBy(m=>m.Groups[1].Value))
         {
@@ -41,12 +42,18 @@ public static class RepositorySymptoms
                 signature.UnionWith(roots);
                 var context=Words(text);
                 var structure=0;
+                // A hashability failure requires a hash-based operation. Look
+                // beyond long Python docstrings but stop at the next declaration.
+                var hashOperation=hashRisk && python && context.Intersect(terms).Count()>=2 &&
+                   Enumerable.Range(n+1,64).TakeWhile(lines.ContainsKey).Select(i=>lines[i])
+                       .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0]))
+                       .Any(l=>Regex.IsMatch(l,@"^\s*(?:return\s+|\w+\s*=\s*)(?:\w+\()?(?:set|frozenset|hash|dict\.fromkeys)\(\w+\)"));
                 // Require the same optional parameter in both the signature
                 // and a conditional, or a self-call with a matching type check.
                 if(optional && python)
                 {
                     var parameters=Regex.Matches(line,@"\b(\w+)\s*=\s*None\b");
-                    structure=parameters.Count(m=>body.Any(l=>Regex.IsMatch(l,
+                    structure+=parameters.Count(m=>body.Any(l=>Regex.IsMatch(l,
                         @"^\s*(?:if|elif)\s+.*\b"+m.Groups[1].Value+@"\b")))*10;
                 }
                 if(recursive && body.Any(l=>Regex.IsMatch(l,@"\b"+name+@"\s*\(")))
@@ -69,7 +76,7 @@ public static class RepositorySymptoms
                 if(!terms.Overlaps(signature) && !terms.Overlaps(context) &&
                    !terms.Any(t=>t.Length>=4 && signature.Contains(t+"e")))continue;
                 candidates.Add((new(file.Key,n,name),signature,context,description,literals.Any(v=>text.Contains(v,StringComparison.Ordinal)),
-                    protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(line),operations,structure));
+                    protocols.Any(v=>text.Contains(v,StringComparison.Ordinal)),Words(line),operations,structure,hashOperation));
             }
         }
         var weights=terms.ToDictionary(t=>t,t=>Math.Log(1+(double)candidates.Count/(1+candidates.Count(c=>c.Context.Contains(t)))));
@@ -136,12 +143,12 @@ public static class RepositorySymptoms
                 if(distinctive.Length>0 && focus.Count(c.Description.Contains)>=2)
                     hint+=distinctive.Sum(t=>weights[t])*10;
             }
-            return (c.Site,Score:hint+(c.Literal?repeatedDiagnostic?10:100:0)+emphasis*score+phrase+
+            return (c.Site,c.HashOperation,Score:hint+(c.Literal?repeatedDiagnostic?10:100:0)+emphasis*score+phrase+
                 (subjectMatch?subject.Sum(w=>weights[w])*3:0));
         })
-            .OrderByDescending(c=>c.Score).ThenBy(c=>c.Site.Path,StringComparer.Ordinal).ThenBy(c=>c.Site.Line).ToArray();
+            .OrderByDescending(c=>c.HashOperation).ThenByDescending(c=>c.Score).ThenBy(c=>c.Site.Path,StringComparer.Ordinal).ThenBy(c=>c.Site.Line).ToArray();
         if(ranked.Length==0 || ranked[0].Score<=0)throw new InvalidDataException("No production evidence for these symptoms.");
-        var selected=ranked.TakeWhile(r=>r.Score>=ranked[0].Score*.80).Take(3).Select(r=>r.Site).ToArray();
+        var selected=ranked.TakeWhile(r=>r.HashOperation==ranked[0].HashOperation && r.Score>=ranked[0].Score*.80).Take(3).Select(r=>r.Site).ToArray();
         foreach(var site in selected)SdkPatchRules.Path(site.Path);
         return selected;
     }

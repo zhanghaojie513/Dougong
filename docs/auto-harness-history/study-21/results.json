@@ -1,0 +1,363 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "keon",
+    "fix": "f6103ff8732ecc95fd424a831e0ce71708cbdcfe",
+    "base": "18dbed16ae2585603340cdee580e86742078e021",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "3c4fe9cfcdcf4b20af4041f7b9567d86",
+      "tokens": 1139,
+      "seconds": 6.44479425,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "404caf1b84f847e9b00350c585079bee",
+      "tokens": 1139,
+      "seconds": 9.215719875,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "boltons",
+    "fix": "4bae3f55894e78ec6326d6dba8ac7e3eb39440aa",
+    "base": "230b856dc31cc0702d77ef978daec9cff45944eb",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "8a2c4b3eba194bd8af4cc9cd367c52be",
+      "tokens": 871,
+      "seconds": 5.166426834,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "617494228b46413887b72f3384fd7b2a",
+      "tokens": 864,
+      "seconds": 5.264006583,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "more-itertools",
+    "fix": "449dee231ef258f8c1793793410da7524d4bd757",
+    "base": "741609d36b45b940ec680bfbf5503e0863008293",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "f50137f2b4964aaebf673c428b7b3692",
+      "tokens": 1118,
+      "seconds": 6.893600667,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ded2a1a5a26149b8ab34dc8de6c7c4e8",
+      "tokens": 2503,
+      "seconds": 23.687168584,
+      "lessons": [],
+      "located": false,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "boltons",
+    "fix": "a65634772df64e61f7b21f2c6b8aff53bf38fa3d",
+    "base": "000a875da5a76b252581121a10c8caeb65526323",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "0758c275825746fcbd7f9e6f3713202e",
+      "tokens": 1872,
+      "seconds": 5.769515625,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "25c38635d0e9415bafc1b1484bb8758d",
+      "tokens": 1879,
+      "seconds": 4.321629,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "keon",
+    "fix": "d985aa3a1ba8d4440b8f0d38369bd8498df1ac9b",
+    "base": "f80ca51e6fb7dc361fc7938877d5bfc171899174",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "b9c7c8327dcd4ca28f7d40a78bbdcbdb",
+      "tokens": 1527,
+      "seconds": 21.070287875,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "5cf169cc51b84c1aba70e1ca04343a77",
+      "tokens": 1065,
+      "seconds": 6.218016,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "boltons",
+    "fix": "fe377387cdf8ccf4c64ed2ce6ffd4b7245e9c292",
+    "base": "3534ba46b43fef074f9c96adec8707bcd38d9e48",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "6da202ff3d024d23869d0b547b128c4b",
+      "tokens": 1180,
+      "seconds": 6.80477225,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    "memory": {
+      "dispatch": "1e94272e7ca34d8ba477e2b7b725d1c1",
+      "tokens": 1119,
+      "seconds": 6.346060166,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "more-itertools",
+    "fix": "db67158d793afac4c1165cf8001b357317cf13c4",
+    "base": "258791eb405a36b3b3ed2c180e88f4b08f865e2d",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "407acc4d38d24105814b16cd04736580",
+      "tokens": 1710,
+      "seconds": 6.823898334,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "34b2b691795748baaae26733a3cd70d5",
+      "tokens": 1959,
+      "seconds": 8.476635333,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "boltons",
+    "fix": "af6ab9fb9d5da8094f09e789ce81d65854274410",
+    "base": "fca22f91574066e8e84cce80cce34dbc19d78ec1",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "e1943d1e7bd7464ca2a5d21a41ba209b",
+      "tokens": 2149,
+      "seconds": 6.727001292,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "0479fca9d67d4a729fde97829c052ace",
+      "tokens": 2466,
+      "seconds": 10.750614209,
+      "lessons": [],
+      "located": true,
+      "rejected": "Expected one complete submit_fix call."
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "more-itertools",
+    "fix": "4c69053777891563922a715f635788055ba839ce",
+    "base": "ee43ca90b981fa570dc0d855f82ac22fa5756703",
+    "inputs": 4,
+    "cold": {
+      "dispatch": "ffd5c8370b5747f8a98efc2657974190",
+      "tokens": 1422,
+      "seconds": 7.451576834,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "2a360ff5e98f42e7ae80478a92c3abae",
+      "tokens": 1385,
+      "seconds": 7.634575708,
+      "lessons": [],
+      "located": true,
+      "rejected": "Edit crosses a hidden gap or declaration."
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "inflection",
+    "fix": "e32443bb7dc1ba91a15336b5baab908d25f4b93a",
+    "base": "1969b3a06a9ff06d023863e388cf8af01978d297",
+    "inputs": 5,
+    "cold": {
+      "dispatch": "503640e1737a438194039ea3f8414ee2",
+      "tokens": 1914,
+      "seconds": 11.286531875,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ee3bd796854e42c9b016b25b0b22c69e",
+      "tokens": 1907,
+      "seconds": 7.608969542,
+      "lessons": [],
+      "located": true,
+      "bits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "inflection",
+    "fix": "13cd7fff4fe92dc195b12f67d0b7e70a48f47773",
+    "base": "6ffdc798ff6d70eb3863061d9a50ba511fbed37d",
+    "inputs": 4
+  },
+  {
+    "id": "issue-12",
+    "repo": "inflection",
+    "fix": "03b137cfab11b7c0fdd2ea2fa33584344812c2d8",
+    "base": "619d29fa4c1b163441f7928fb5b06628f37fa9f1",
+    "inputs": 4
+  },
+  {
+    "id": "issue-13",
+    "repo": "inflection",
+    "fix": "1969b3a06a9ff06d023863e388cf8af01978d297",
+    "base": "2d2d37951f6c8871d27a1c74a2c0c1fe6a9354fb",
+    "inputs": 4
+  },
+  {
+    "id": "issue-14",
+    "repo": "boltons",
+    "fix": "d056712a4a2abcdb977a6e9a3f80bef0fcaadedd",
+    "base": "9c99fd6e4a345803a43003284cd2aed8a772eb01",
+    "inputs": 4
+  }
+]

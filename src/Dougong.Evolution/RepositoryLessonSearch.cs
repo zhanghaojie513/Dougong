@@ -118,13 +118,18 @@ internal static class RepositoryLessonSearch
             var lines=h.Change.Split('\n');
             if(lines.Count(l=>l.StartsWith("+++ "))!=1)continue;
             bool Change(string pattern)=>Regex.IsMatch(h.Change,pattern,RegexOptions.Multiline);
-            // Transfer the guard, never the historical return type. Require a
-            // direct read of the same string parameter, not an unrelated index.
-            if(Report(@"\bempty strings?\b") && Report(@"\b(?:return|yield)s? (?:an? )?empty strings?\b") &&
-               !Report(@"\b(?:reject|throw|raise|never|nonempty|non-empty)\b") &&
-               Has(@"(?m)^def \w+\([^\n)]*\b(\w+)\s*:\s*str\b[^\n]*\n[\s\S]*?\b\1\[0\]") &&
-               Change(@"^\+ +if not \w+:\n\+ +return \[\]$"))
-                matches.Add((h,"Guard the first index against empty input. Use the current string contract for the empty result and preserve nonempty behavior."));
+            // Reuse the precondition, not the old return type. A bare index
+            // into an unrelated local variable is not evidence for this rule.
+            if(Report(@"\bempty (?:strings?|sequences?|collections?|tuples?)\b") &&
+               !Report(@"\b(?:reject|throw|raise|never|nonempty|non-empty)\b|\[\]") &&
+               Change(@"^\+ +if not (\w+):\n\+ +return \[\]$") &&
+               Regex.Matches(code,@"(?m)^def \w+\((\w+)\b") is [var parameter])
+            {
+                var arg=Regex.Escape(parameter.Groups[1].Value);
+                if(Has(@"\b"+arg+@"\[\s*(?:0|-1)\s*\]") &&
+                   !Has(@"\bif\s+(?:not\s+)?"+arg+@"\s*:|\bif\s+len\("+arg+@"\)\s*==\s*0\s*:"))
+                    matches.Add((h,"Guard the first or last index against empty input. Derive the empty result from the current contract. Check singleton and nonempty cases independently."));
+            }
             if(Report(@"\bempty\b") && Report(@"\[\]|empty (?:list|array|collection|sequence) (?:result|output)|return (?:an )?empty (?:list|array)") &&
                !Report(@"\b(?:raise|reject|throw|nonempty|non-empty)\b") &&
                Has(@"\w+\[0\]|\b(?:max|min|next)\(") &&

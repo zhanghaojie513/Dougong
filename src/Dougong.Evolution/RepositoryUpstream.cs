@@ -365,7 +365,9 @@ public sealed class RepositoryUpstream
                 prompt.AppendLine(matchExample.Delta);
             }
             if(evidence.Count==0 && history.Length>0 && sites.Length==1 &&
-               RepositoryLessonSearch.Principle(issue,rows.Select(r=>r.Text).ToArray(),history) is {} principle)
+               RepositoryLessonSearch.Principle(issue,rows.Where(r=>r.Path==sites[0].Path && r.Line>=sites[0].Line)
+                   .Select(r=>r.Text).TakeWhile((text,index)=>index==0 || !sites[0].Path.EndsWith(".py",StringComparison.Ordinal)
+                       || text.Length==0 || char.IsWhiteSpace(text[0])).ToArray(),history) is {} principle)
             {
                 evidence.Add(principle.Lesson.Commit);
                 prompt.AppendLine("Related boundary check (advisory only): "+principle.Advice);

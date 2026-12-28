@@ -38,7 +38,7 @@ public sealed class SdkPatchValidator
     internal static async Task<string> SymptomIndex(string repository,string commit,CancellationToken ct)
     {
         SdkPatchRules.Commit(commit);
-        var result=await Command(repository,"git",["grep","-n","-I","-B","48","-A","26","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--","*.py","*.js"],30,ct,33554432);
+        var result=await Command(repository,"git",["grep","-n","-I","-B","48","-A","64","-E","^(export )?(default )?(async )?(def|function|const|var|let|class) ",commit,"--","*.py","*.js"],30,ct,33554432);
         if(result.ExitCode!=0 || result.Truncated)throw new InvalidDataException("Incomplete symptom index.");
         return result.Output;
     }

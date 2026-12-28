@@ -254,7 +254,8 @@ public class RepositoryTransferTests
     }
 
     [Theory]
-    [InlineData("Return an empty string for empty strings","def rate(k: str):\n    return k[0].lower()", "+    if not items:\n+        return []","Guard the first index")]
+    [InlineData("Return an empty string for empty strings","def rate(k: str):\n    return k[0].lower()", "+    if not items:\n+        return []","Guard the first or last index")]
+    [InlineData("Empty sequences fail at the last position","def rate(k):\n    return k[-1]", "+    if not items:\n+        return []","Guard the first or last index")]
     [InlineData("Optional zero argument treated as missing","def rate(k=None):\n    if k:\n        return k", "-    x = old or default\n+    x = default if old is None else old","Distinguish omission")]
     [InlineData("Check integer type before negative comparisons","def rate(k):\n    if k < 0:\n        return 2", "-    if old < 0:\n+    if not isinstance(old, int) or old < 0:","Check type before")]
     [InlineData("Throw TypeError on invalid arguments","function rate(k) {\n  return typeof k;\n}", "-  return new TypeError('old')\n+  throw new TypeError('old')","Returning an error")]

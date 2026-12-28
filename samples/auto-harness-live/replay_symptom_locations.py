@@ -63,4 +63,4 @@ foreach(var t in batch.Tasks.Take(10)){
             def hit(rows):
                 return any(s['path'] == g['path'] and s['name'] == g['api'] for s in rows)
             sites = [{k.lower(): v for k, v in s.items()} for s in current['sites']]
-            print(key, g['api'], hit(recorded[0]), '->', hit(sites), [s['name'] for s in sites])
+            print(key, g['api'], hit(recorded[0]), '->', hit(sites), [s['name'] for s in sites], 'offline evidence', current['Evidence'])
