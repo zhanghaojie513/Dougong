@@ -165,6 +165,21 @@ public sealed class RepositoryEditBoundaryTests : IDisposable
         Assert.Equal("sole-site", sole.Mode);
         Assert.Single(sole.Allowed);
         Assert.Equal("cube_volume", sole.Allowed[0].Name);
+
+        // Exact identifier locks policy-single-target.
+        var exact = RepositoryEditBoundary.Resolve("Fix cube_volume for negative input.", sites, files);
+        Assert.Equal("policy-single-target", exact.Mode);
+        Assert.Single(exact.Allowed);
+        Assert.Equal("cube_volume", exact.Allowed[0].Name);
+
+        // Heuristic ranked-by-evidence must NOT hard-lock sibling candidates; it resolves to single-choice
+        // so the model may still select any one candidate while all candidates remain protected.
+        var heuristic = RepositoryEditBoundary.Resolve("Fix cube volume for negative input.", sites, files);
+        Assert.Equal("single-choice", heuristic.Mode);
+        Assert.Equal("cube_volume", heuristic.SelectedName);
+        Assert.Equal(3, heuristic.Allowed.Length);
+        var required = RepositoryProtection.Required(sites, [], heuristic);
+        Assert.Equal(3, required.Length);
     }
 
     [Fact]

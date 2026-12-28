@@ -41,5 +41,10 @@ def verify(d):
         for key,ref in read(old).items():
             if all(t.get('SymptomOnly') for t in tasks['Tasks']) or list(old.parent.glob('wall/'+key+'-*.start')):
                 require(not any(g['fix'] in seen for g in ref['groups']),'repeated upstream fix')
+    here=str(Path(__file__).resolve().parent)
+    if here not in sys.path:sys.path.insert(0,here)
+    from audit_cohort_history import audit as audit_history
+    overlaps=audit_history(d)
+    require(not overlaps,f'repeated upstream fix in historical cases: {overlaps}')
     print('Verified source trees, training patches and disjoint targets:',len(seen))
 if __name__=='__main__':verify(Path(sys.argv[1]).resolve())

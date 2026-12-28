@@ -75,3 +75,53 @@ class DisjointAuditTests(TestCase):
         supplement['rows'][0]['cold']['dispatch']=original['rows'][2]['cold']['dispatch']
         with self.assertRaises(ValueError):
             screened(original,supplement,{'issue-1':[1],'issue-2':[13]})
+
+    def test_verify_upstream_sources_blocks_historical_case_overlap(self):
+        import hashlib, json, subprocess
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import verify_upstream_sources
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            repo=root/'Python'
+            repo.mkdir()
+            for cmd in (['init','-q'],['config','user.email','t@e.invalid'],['config','user.name','T']):
+                subprocess.check_call(['git','-C',str(repo),*cmd])
+            (repo/'a.py').write_text('x=1\n')
+            subprocess.check_call(['git','-C',str(repo),'add','.'])
+            subprocess.check_call(['git','-C',str(repo),'-c','commit.gpgsign=false','commit','-qm','base'])
+            base=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
+            (repo/'a.py').write_text('x=2\n')
+            subprocess.check_call(['git','-C',str(repo),'add','.'])
+            subprocess.check_call(['git','-C',str(repo),'-c','commit.gpgsign=false','commit','-qm','fix'])
+            fix=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
+            # Wrapper repo containing Python/ tree at BaseCommit
+            wrap=root/'wrap'
+            wrap.mkdir()
+            for cmd in (['init','-q'],['config','user.email','t@e.invalid'],['config','user.name','T']):
+                subprocess.check_call(['git','-C',str(wrap),*cmd])
+            (wrap/'Python').mkdir()
+            (wrap/'Python/a.py').write_text('x=1\n')
+            subprocess.check_call(['git','-C',str(wrap),'add','.'])
+            subprocess.check_call(['git','-C',str(wrap),'-c','commit.gpgsign=false','commit','-qm','wrap'])
+            wrap_base=subprocess.check_output(['git','-C',str(wrap),'rev-parse','HEAD'],text=True).strip()
+            study=root/'study-35'
+            study.mkdir()
+            batch={'Experience':[],'Tasks':[{'Id':'issue-1','Locations':{},'Upstream':True,'SymptomOnly':True,
+                'Plan':{'Repository':str(wrap),'BaseCommit':wrap_base,'AllowedFiles':[]}}]}
+            ref={'issue-1':{'groups':[{'repo':'Python','base':base,'fix':fix,'path':'Python/a.py',
+                'before':[False],'after':[True],'bits':[False]}]}}
+            (study/'batch.json').write_text(json.dumps(batch))
+            (study/'training.json').write_text('[]')
+            (study/'reference.json').write_text(json.dumps(ref))
+            seal={str(study/n):hashlib.sha256((study/n).read_bytes()).hexdigest()
+                  for n in ('batch.json','training.json','reference.json')}
+            (study/'seal.json').write_text(json.dumps(seal))
+            # Patch audit_cohort_history.audit to simulate a historical overlap
+            from unittest.mock import patch
+            with patch('audit_cohort_history.audit',return_value={'issue-1':[1]}):
+                with self.assertRaises(ValueError) as ctx:
+                    verify_upstream_sources.verify(study)
+                self.assertIn('historical cases',str(ctx.exception))
+            with patch('audit_cohort_history.audit',return_value={}):
+                verify_upstream_sources.verify(study)

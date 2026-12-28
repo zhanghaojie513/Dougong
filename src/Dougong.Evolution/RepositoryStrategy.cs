@@ -9,11 +9,34 @@ namespace Dougong.Evolution;
 /// </summary>
 internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,string[] Lines,string Verification)
 {
-    private static readonly Regex Signature=new(
-        @"^(?<indent> *)(?:async +)?def +(?<name>[A-Za-z_]\w*)\((?<parameters>[^()]*)\) *(?:->[^:]+)?: *$");
     private static readonly Regex Boundary=new(@"^ *(?:(?:async +)?def\b|class\b|@)");
     private static readonly Regex Text=new("""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|#.*""");
     private static readonly Regex Effect=new(@"^(?:raise (?:ValueError|TypeError)|return (?:None|\[\]|-?(?:0|[1-9][0-9]{0,17})))$");
+    private static readonly HashSet<string> GenericNegativeNouns=new(
+        "input inputs value values number numbers integer integers int ints float floats argument arguments arg args param params parameter parameters operand operands element elements item items".Split(),
+        StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> GenericEmptyNouns=new(
+        "input inputs value values sequence sequences list lists array arrays iterable iterables collection collections string strings str text container containers argument arguments arg args param params parameter parameters interval intervals range ranges slice slices".Split(),
+        StringComparer.OrdinalIgnoreCase);
+
+    private static bool MatchesRole(string parameter,string role)
+    {
+        static string Stem(string s)=>s.Length>3 && s.EndsWith('s') && !s.EndsWith("ss",StringComparison.Ordinal)?s[..^1]:s;
+        var target=Stem(role.ToLowerInvariant());
+        var normalized=Stem(parameter.ToLowerInvariant());
+        if(normalized==target)return true;
+        return parameter.Split('_',StringSplitOptions.RemoveEmptyEntries)
+            .Any(part=>Stem(part.ToLowerInvariant())==target);
+    }
+
+    private static bool LooksNumeric(string name,string? annotation,string[] executable)
+    {
+        if(annotation!=null && Regex.IsMatch(annotation,@"\b(?:int|float|Number|Real|Decimal|SupportsInt|SupportsFloat)\b"))
+            return true;
+        var id=@"(?<!\.)\b"+Regex.Escape(name)+@"\b";
+        return executable.Any(line=>Regex.IsMatch(line,
+            $@"(?:{id}\s*(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)|(?:[+\-*/%&|^]|<<|>>|<|<=|>|>=)\s*{id}|\b(?:range|bytes|bytearray)\s*\([^)]*{id}|^ *assert\b[^#\n]*{id})"));
+    }
 
     // Extract() can classify a broader advisory change. Concrete lines require
     // an independent guard (not elif), a real suite and an unambiguous action.
@@ -44,14 +67,14 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
 
         var start=Enumerable.Range(0,rows.Count).FirstOrDefault(i=>rows[i].Path==site.Path && rows[i].Line==site.Line,-1);
         if(start<0)return null;
-        var header=Signature.Match(rows[start].Text);
-        if(!header.Success || header.Groups["name"].Value!=site.Name)return null;
-        var indent=header.Groups["indent"].Length;
-        var body=rows.Skip(start+1).TakeWhile(r=>r.Path==site.Path && r.Line>site.Line &&
+        var fileRows=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
+        if(!RepositoryInvariant.TryExtractSignature(fileRows,0,out var sigEnd,out var defName,out var indent,out var rawParams) ||
+           defName!=site.Name)return null;
+        var body=rows.Skip(start+sigEnd+1).TakeWhile(r=>r.Path==site.Path && r.Line>rows[start+sigEnd].Line &&
             r.Text.Length>indent && r.Text[indent]==' ' && !Boundary.IsMatch(r.Text))
             .Where(r=>!string.IsNullOrWhiteSpace(r.Text) && !r.Text.TrimStart().StartsWith('#')).ToArray();
         if(body.Length==0)return null;
-        var executable=body.Select(r=>Text.Replace(r.Text," ")).ToArray();
+        var executable=body.Select(r=>RepositoryInvariant.StripCodeNoise(r.Text)).ToArray();
         if(executable.Any(l=>Regex.IsMatch(l,@"\byield\b")) ||
            Regex.IsMatch(executable[0],@"^ *(?:else|elif|except|finally|case)\b"))return null;
 
@@ -59,7 +82,8 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         // tests. Isolating one formal at a time makes ambiguous consumers visible.
         issue=RepositoryInvariant.NormalizeCondition(issue);
         var args=new List<string>();
-        foreach(var part in header.Groups["parameters"].Value.Split(',',StringSplitOptions.TrimEntries))
+        var annotations=new Dictionary<string,string?>(StringComparer.Ordinal);
+        foreach(var part in RepositoryInvariant.SplitTopLevelParameters(rawParams))
         {
             if(part is "" or "/" or "*")continue;
             // Variadic containers are never scalar guard operands. Keep parsing
@@ -71,14 +95,31 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
                     return null;
                 continue;
             }
-            var param=Regex.Match(part,@"^(?<id>[A-Za-z_][A-Za-z_0-9]*) *(?:: *[\w.\[\] |]+)?(?:= *[^,]+)?$");
+            var param=Regex.Match(part,@"^(?<id>[A-Za-z_][A-Za-z_0-9]*)(?:\s*:\s*(?<type>[^=]+))?(?:\s*=.*)?$");
             if(!param.Success)return null;
             var name=param.Groups["id"].Value;
             if(name is "self" or "cls")continue;
             args.Add(name);
+            annotations[name]=param.Groups["type"].Success?param.Groups["type"].Value.Trim():null;
         }
-        var named=args.Where(a=>Regex.IsMatch(issue,$@"\b{contract.Kind} +{a}\b",RegexOptions.IgnoreCase)).ToArray();
+        var named=args.Where(a=>Regex.IsMatch(issue,$@"\b{contract.Kind} +{Regex.Escape(a)}\b",RegexOptions.IgnoreCase)).ToArray();
         if(named.Length>1)return null;
+        if(args.Count>=2 && named.Length==0)
+        {
+            // When multiple parameters exist and none is explicitly named, abstain if
+            // the issue specifies an unmatched semantic role (e.g. "negative divisor")
+            // or if multiple parameters are plausibly numeric for a negative guard.
+            var roleMatch=Regex.Match(issue,$@"\b{contract.Kind} +([A-Za-z_]\w*)\b",RegexOptions.IgnoreCase);
+            if(roleMatch.Success)
+            {
+                var role=roleMatch.Groups[1].Value;
+                var generic=contract.Kind=="negative"?GenericNegativeNouns:GenericEmptyNouns;
+                if(!generic.Contains(role) && !args.Any(a=>MatchesRole(a,role)))
+                    return null;
+            }
+            if(contract.Kind=="negative" && args.Count(a=>LooksNumeric(a,annotations[a],executable))>=2)
+                return null;
+        }
         string? selected=null;
         foreach(var arg in args)
         {
@@ -91,6 +132,10 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             selected=arg;
         }
         if(selected==null)return null;
+        // Do not insert a numeric ordering comparison ahead of a leading type check on the same parameter.
+        if(contract.Kind=="negative" &&
+           Regex.IsMatch(executable[0],$@"\bisinstance\s*\(\s*{Regex.Escape(selected)}\b"))
+            return null;
         // A named parameter in the request must agree with the risky operand.
         if(args.Any(a=>a!=selected && Regex.IsMatch(issue,$@"\b{contract.Kind} +{a}\b",RegexOptions.IgnoreCase)))
             return null;

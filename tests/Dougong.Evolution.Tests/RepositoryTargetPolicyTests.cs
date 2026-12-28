@@ -158,4 +158,49 @@ public sealed class RepositoryTargetPolicyTests
         Assert.Null(decision.Site);
         Assert.Equal("no-target-evidence", decision.Reason);
     }
+
+    [Fact]
+    public void TrySelect_PrivateHelperDoesNotOutrankPublicCandidateOnWeakWordHits()
+    {
+        var pub = new Site("pkg/maths/prime_check.py", 9, "is_prime");
+        var priv = new Site("pkg/matrix/matrix_operation.py", 165, "_check_not_integer");
+        var other = new Site("pkg/maths/germain_primes.py", 14, "is_germain_prime");
+
+        var decision = RepositoryTargetPolicy.TrySelect(
+            [priv, pub, other],
+            "The prime check must raise ValueError for negative integers.");
+
+        Assert.Equal(pub, decision.Site);
+        Assert.Equal("ranked-by-evidence", decision.Reason);
+        Assert.False(RepositoryTargetPolicy.IsExplicitTargetReason(decision.Reason));
+    }
+
+    [Fact]
+    public void TrySelect_ExplicitPrivateIdentifierStillSelectsExactName()
+    {
+        var pub = new Site("pkg/maths/prime_check.py", 9, "is_prime");
+        var priv = new Site("pkg/matrix/matrix_operation.py", 165, "_check_not_integer");
+
+        var decision = RepositoryTargetPolicy.TrySelect(
+            [pub, priv],
+            "Fix _check_not_integer for negative values.");
+
+        Assert.Equal(priv, decision.Site);
+        Assert.Equal("exact-name", decision.Reason);
+        Assert.True(RepositoryTargetPolicy.IsExplicitTargetReason(decision.Reason));
+    }
+
+    [Fact]
+    public void TrySelect_CompetingPublicSubjectEvidenceRefusesAsAmbiguousTie()
+    {
+        var nameOnly = new Site("pkg/other/helpers.py", 10, "check_integer");
+        var pathAndName = new Site("pkg/maths/prime_check.py", 9, "is_prime");
+
+        var decision = RepositoryTargetPolicy.TrySelect(
+            [nameOnly, pathAndName],
+            "The prime check must reject negative integers.");
+
+        Assert.Null(decision.Site);
+        Assert.Equal("ambiguous-tie", decision.Reason);
+    }
 }

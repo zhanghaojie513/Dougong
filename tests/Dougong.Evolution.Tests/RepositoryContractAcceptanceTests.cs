@@ -35,6 +35,32 @@ public sealed class RepositoryContractAcceptanceTests
         else Assert.Empty(ranked);
     }
 
+    [Theory]
+    // Positive empty-collection consumers: variable index, min/max/next/pop, enumeration, unsafe index inside if.
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty array.","def find(array, target):\n    lo, hi = 0, len(array) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if array[mid] == target:\n            return mid\n    return None",true)]
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def scan(sequence, target):\n    for idx, item in enumerate(sequence):\n        if item == target:\n            return idx\n    return None",true)]
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def locate(\n    items: list[int],\n    target: int,\n) -> int:\n    idx = len(items) - 1\n    if idx < len(items) and items[idx] == target:\n        return idx\n    return -1",true)]
+    [InlineData("+    if not arr:\n+        return []","Return [] for an empty list.","def normalize[T](values: list[T]) -> list[T]:\n    lo, hi = min(values), max(values)\n    return [lo, hi]",true)]
+    [InlineData("+    if not arr:\n+        return None","Return None for an empty stack.","def take(stack):\n    return stack.pop()",true)]
+    [InlineData("+    if not arr:\n+        return None","Return None for an empty iterable.","def peek(stream):\n    return next(iter(stream))",true)]
+    // Negative empty-collection controls: len-only, empty-safe slice, attribute access, explicit guard, matching fall-through.
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def size_only(sequence):\n    return len(sequence)",false)]
+    [InlineData("+    if not arr:\n+        return []","Return [] for an empty list.","def clone(values):\n    return values[:]",false)]
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def guarded(sequence):\n    if len(sequence) == 0:\n        return -1\n    return sequence[0]",false)]
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def attr_only(sequence, box):\n    return box.sequence[0]",false)]
+    [InlineData("+    if not arr:\n+        return -1","Return -1 for an empty sequence.","def already_returns_minus_one(sequence, target):\n    for idx, item in enumerate(sequence):\n        if item == target:\n            return idx\n    return -1",false)]
+    // assert raises AssertionError and must not suppress raise ValueError contracts; explicit if < 0 guard still suppresses.
+    [InlineData("+    if n < 0:\n+        raise ValueError()","Raise ValueError for negative divisor.","def compute(a: int, b: int, n: int) -> int:\n    assert n > 1\n    assert a > 0\n    return (b * 3) % n",true)]
+    [InlineData("+    if n < 0:\n+        raise ValueError()","Raise ValueError for negative integer.","def check(number: int) -> bool:\n    assert isinstance(number, int) and (\n        number >= 0\n    )\n    return number > 1",true)]
+    [InlineData("+    if n < 0:\n+        raise ValueError()","Raise ValueError for negative integer.","def already_checked(number: int) -> int:\n    if number < 0:\n        raise ValueError('bad')\n    return number * 2",false)]
+    public void EmptyAndAssertContractsMatchOnlyGenuineUnguardedConsumers(string diff,string issue,string code,bool accept)
+    {
+        var invariant=RepositoryInvariant.Extract(diff);
+        Assert.NotNull(invariant);
+        var advice=invariant!.Bind(issue,code.Split('\n'));
+        Assert.Equal(accept,advice!=null);
+    }
+
     private static RepositoryUpstream Plan()=>new([new("queue.py",1,"dispatch")],
         new Dictionary<string,string>{{"queue.py","def dispatch(queue):\n    if queue:\n        return queue.pop(0)\n    return None"}},
         "Handle the next request.",[],true);

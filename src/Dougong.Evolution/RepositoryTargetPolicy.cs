@@ -21,7 +21,17 @@ internal static class RepositoryTargetPolicy
         int NameTokenCount,
         bool NameFullCoverage,
         int PathHits,
-        int FirstMentionIndex);
+        int FirstMentionIndex,
+        bool IsPrivate = false,
+        int SubjectHits = 0);
+
+    /// <summary>True only when selection came from explicit identifier/path evidence or a sole candidate.</summary>
+    internal static bool IsExplicitTargetReason(string reason) => reason is
+        "single-candidate" or
+        "exact-name" or
+        "exact-name-disambiguated-by-path" or
+        "exact-name-disambiguated-by-path-tokens" or
+        "exact-path";
 
     /// <summary>Outcome of target selection; <see cref="Site"/> is null when selection refuses to guess.</summary>
     public sealed record TargetDecision(
@@ -53,7 +63,7 @@ internal static class RepositoryTargetPolicy
         var unique = Deduplicate(candidates);
         if (unique.Length == 1)
         {
-            var only = new CandidateEvidence(unique[0], 0, false, false, 0, 0, false, 0, int.MaxValue);
+            var only = new CandidateEvidence(unique[0], 0, false, false, 0, 0, false, 0, int.MaxValue, unique[0].Name.StartsWith('_'), 0);
             return new(unique[0], "single-candidate", [only]);
         }
 
@@ -117,10 +127,16 @@ internal static class RepositoryTargetPolicy
         if (matched.Length == 0)
             return new(null, "no-target-evidence", scored);
 
-        if (matched.Length >= 2)
+        // Without exact identifier or path evidence, a private helper must not
+        // outrank matching public declarations.
+        var rankedMatched = matched.Any(e => !e.IsPrivate)
+            ? matched.Where(e => !e.IsPrivate).ToArray()
+            : matched;
+
+        if (rankedMatched.Length >= 2)
         {
-            var first = matched[0];
-            var second = matched[1];
+            var first = rankedMatched[0];
+            var second = rankedMatched[1];
 
             var sameNameTie =
                 string.Equals(first.Site.Name, second.Site.Name, StringComparison.OrdinalIgnoreCase) &&
@@ -136,9 +152,17 @@ internal static class RepositoryTargetPolicy
                 Math.Abs(NameRatio(first) - NameRatio(second)) < 1e-9;
             if (scoreTie)
                 return new(null, "ambiguous-tie", scored);
+
+            var competingSubject =
+                (second.SubjectHits >= first.SubjectHits && second.PathHits > first.PathHits) ||
+                (first.NameFullCoverage && second.NameFullCoverage &&
+                 second.SubjectHits >= first.SubjectHits &&
+                 first.FirstMentionIndex == second.FirstMentionIndex);
+            if (competingSubject)
+                return new(null, "ambiguous-tie", scored);
         }
 
-        return new(matched[0].Site, "ranked-by-evidence", scored);
+        return new(rankedMatched[0].Site, "ranked-by-evidence", scored);
     }
 
     internal static HashSet<string> Phrases(string text)
@@ -202,9 +226,10 @@ internal static class RepositoryTargetPolicy
 
         var matchedNameTokens = nameTokens.Where(n=>issueWords.Contains(n) ||
             n.Length>=3 && nameTokens.Count(issueWords.Contains)>=2 && issueWords.Any(w=>w.Length>=n.Length+2 && w.StartsWith(n,StringComparison.Ordinal))).ToArray();
+        var matchedPathTokens = pathTokens.Where(issueWords.Contains).ToArray();
+        var subjectHits = matchedNameTokens.Union(matchedPathTokens, StringComparer.Ordinal).Count();
         if(phrase && matchedNameTokens.Length==nameTokens.Count)
             matchedNameTokens=[..matchedNameTokens,site.Name];
-        var matchedPathTokens = pathTokens.Where(issueWords.Contains).ToArray();
         var nameFullCoverage = nameTokens.Count > 0 && matchedNameTokens.Length >= nameTokens.Count;
 
         var firstMention = FirstMentionIndex(orderedTerms, matchedNameTokens, matchedPathTokens);
@@ -218,7 +243,9 @@ internal static class RepositoryTargetPolicy
             nameTokens.Count+(phrase?1:0),
             nameFullCoverage,
             matchedPathTokens.Length,
-            firstMention);
+            firstMention,
+            site.Name.StartsWith('_'),
+            subjectHits);
     }
 
     private static bool ContainsPathToken(string normalizedIssue, string pathOrFile)

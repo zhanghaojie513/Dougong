@@ -187,17 +187,17 @@ internal static class RepositoryEditBoundary
 
         if (sites.Length == 1)
             return new([ComputeSpan(sites[0], files[sites[0].Path])], "sole-site", sites[0].Name);
-        var selected = RepositoryTargetPolicy.TrySelect(sites, issue).Site;
-        if (selected is not null)
+        var decision = RepositoryTargetPolicy.TrySelect(sites, issue);
+        if (decision.Site is not null && RepositoryTargetPolicy.IsExplicitTargetReason(decision.Reason))
         {
-            if (!files.TryGetValue(selected.Path, out var source))
-                throw new InvalidDataException($"Selected site file is not captured: {selected.Path}.");
-            return new([ComputeSpan(selected, source)], "policy-single-target", selected.Name);
+            if (!files.TryGetValue(decision.Site.Path, out var source))
+                throw new InvalidDataException($"Selected site file is not captured: {decision.Site.Path}.");
+            return new([ComputeSpan(decision.Site, source)], "policy-single-target", decision.Site.Name);
         }
 
-        // No experience may be bound on ambiguity. The first submission can
-        // identify ONE of the host's ranked declarations, never a set of them.
-        return new(sites.Select(s=>ComputeSpan(s,files[s.Path])).ToArray(),"single-choice",null);
+        // Heuristic lexical ranking or ambiguity must not hard-lock out sibling candidates.
+        // The first submission can identify ONE of the host's ranked declarations, never a set of them.
+        return new(sites.Select(s=>ComputeSpan(s,files[s.Path])).ToArray(),"single-choice",decision.Site?.Name);
     }
 
     private static RepositoryUpstream.Site[] FindExplicitMultiTargets(string issue, RepositoryUpstream.Site[] sites)

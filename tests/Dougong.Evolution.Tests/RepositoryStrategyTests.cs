@@ -65,6 +65,86 @@ public sealed class RepositoryStrategyTests
         Assert.Null(RepositoryStrategy.Bind(Lesson(Empty),Missing,site with {Name="view"},rows));
         Assert.Null(RepositoryStrategy.Bind(Lesson(Empty),Missing,site with {Path="b.py"},rows));
     }
+
+    [Fact]
+    public void MultiParameterNegativeRoleMismatchAndTypeGuardsAbstain()
+    {
+        var modRows=new (string Path,int Line,string Text)[]{
+            ("math.py",4,"def mod_div(a: int, b: int, n: int) -> int:"),
+            ("math.py",5,"    assert n > 1"),
+            ("math.py",6,"    assert a > 0"),
+            ("math.py",7,"    return (b * 3) % n")
+        };
+        Assert.Null(RepositoryStrategy.Bind(Lesson(Negative),
+            "Modular division must raise ValueError for a negative divisor.",
+            new("math.py",4,"mod_div"),modRows));
+
+        // Explicit parameter name matching the role still binds cleanly.
+        var namedRows=new (string Path,int Line,string Text)[]{
+            ("math.py",4,"def mod_div(dividend: int, divisor: int, modulus: int) -> int:"),
+            ("math.py",5,"    assert modulus > 1"),
+            ("math.py",6,"    assert divisor > 0"),
+            ("math.py",7,"    return (dividend * 3) % modulus")
+        };
+        var boundNamed=Assert.IsType<RepositoryStrategy>(RepositoryStrategy.Bind(Lesson(Negative),
+            "Modular division must raise ValueError for a negative divisor.",
+            new("math.py",4,"mod_div"),namedRows));
+        Assert.Equal(["if divisor < 0:","    raise ValueError()"],boundNamed.Lines);
+
+        // Multiple numeric parameters with generic noun must abstain even when one has assert.
+        var genericRows=new (string Path,int Line,string Text)[]{
+            ("math.py",1,"def combine(left: int, right: int) -> int:"),
+            ("math.py",2,"    assert left > 0"),
+            ("math.py",3,"    return right * 2")
+        };
+        Assert.Null(RepositoryStrategy.Bind(Lesson(Negative),
+            "Raise ValueError for negative input.",
+            new("math.py",1,"combine"),genericRows));
+
+        // Leading isinstance type check prevents inserting '< 0' ahead of type validation.
+        var typedRows=new (string Path,int Line,string Text)[]{
+            ("prime.py",9,"def check_prime(number: int) -> bool:"),
+            ("prime.py",10,"    assert isinstance(number, int) and (number >= 0)"),
+            ("prime.py",11,"    return number % 2 != 0")
+        };
+        Assert.Null(RepositoryStrategy.Bind(Lesson(Negative),
+            "Raise ValueError for negative integers.",
+            new("prime.py",9,"check_prime"),typedRows));
+
+        // Single numeric parameter with assert (no isinstance) binds cleanly.
+        var singleRows=new (string Path,int Line,string Text)[]{
+            ("fact.py",1,"def fact(n: int) -> int:"),
+            ("fact.py",2,"    assert n > 0"),
+            ("fact.py",3,"    return n * 2")
+        };
+        var boundSingle=Assert.IsType<RepositoryStrategy>(RepositoryStrategy.Bind(Lesson(Negative),
+            "Raise ValueError for negative integer.",
+            new("fact.py",1,"fact"),singleRows));
+        Assert.Equal(["if n < 0:","    raise ValueError()"],boundSingle.Lines);
+    }
+
+    [Fact]
+    public void MultilineSignatureEmptySearchBindsCollectionParameterAtFirstBodyLine()
+    {
+        const string emptySearch="+    if not arr:\n+        return -1";
+        var rows=new (string Path,int Line,string Text)[]{
+            ("search.py",10,"def find_index("),
+            ("search.py",11,"    sequence: list[int],"),
+            ("search.py",12,"    target: int,"),
+            ("search.py",13,") -> int:"),
+            ("search.py",14,"    for idx, item in enumerate(sequence):"),
+            ("search.py",15,"        if item == target:"),
+            ("search.py",16,"            return idx"),
+            ("search.py",17,"    return None")
+        };
+        var result=Assert.IsType<RepositoryStrategy>(RepositoryStrategy.Bind(
+            Lesson(emptySearch),
+            "Search must return -1 for an empty sequence.",
+            new("search.py",10,"find_index"),
+            rows));
+        Assert.Equal(14,result.Anchor);
+        Assert.Equal(["if not sequence:","    return -1"],result.Lines);
+    }
 }
 
 public sealed class RepositoryConventionTests
