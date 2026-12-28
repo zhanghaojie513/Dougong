@@ -1,0 +1,299 @@
+[
+  {
+    "id": "issue-1",
+    "cold": {
+      "originalDispatch": "f639d667dc8c408ab31401d237ce2da7",
+      "firstDepths": [
+        0
+      ],
+      "patch": "A925835C63AC040F2598ED739A160031519C2342159A2512038C4CB08FC5A49A",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "41295fb5450445dbb9ba4b322b94cf53",
+      "firstDepths": [
+        1
+      ],
+      "patch": "A925835C63AC040F2598ED739A160031519C2342159A2512038C4CB08FC5A49A",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "matchedSite": {
+        "path": "Python/maths/area.py",
+        "line": 7,
+        "name": "surface_area_cube"
+      }
+    }
+  },
+  {
+    "id": "issue-2",
+    "cold": {
+      "originalDispatch": "b5c6ba177802429aae320bf4f13ac299",
+      "firstDepths": [
+        0
+      ],
+      "patch": "70D27F61D33C57C6C17CBC86FDA0CA9C1C92FC925F7CA48D68991D97909DF98B",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "1f3888860de04485ac42e283fd1db701",
+      "firstDepths": [
+        1,
+        1
+      ],
+      "patch": "00D23B6E097DA4638CE25E2328BB23DA408025F3D81E94A7D6F849FFB960F406",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "cold": {
+      "originalDispatch": "f6bfdce8e2a6480280666f230a66e0a2",
+      "firstDepths": [
+        0
+      ],
+      "patch": "D510C962371D46BE1E82D27C83A436D43C400FCE5D33F761EED38DF88DE3CED3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "6c559f9a8ffe463c8c92082f7bb7f9dc",
+      "firstDepths": [
+        0
+      ],
+      "patch": "A66702CBAF3C5FACD63BA7A390C9D2DD842F8F0580FFAC6B165F9699224F4CA0",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "cold": {
+      "originalDispatch": "9d3122b22f83478c810f0f5f7b96374e",
+      "firstDepths": [
+        1
+      ],
+      "patch": "2A5768B473534FE6E473DEC736E67314C37A60167939EC50F8E78337423331A8",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "e0c4d535366d4e06849b2dbfaa7bc537",
+      "firstDepths": [
+        1
+      ],
+      "patch": "2A5768B473534FE6E473DEC736E67314C37A60167939EC50F8E78337423331A8",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "cold": {
+      "originalDispatch": "260b80bb2907456f8a219ad4b64d45b7",
+      "firstDepths": [
+        1
+      ],
+      "patch": "0030304A648EA670E417116616B0B561D35A8EDB654F22B77DA30CE0412D00DF",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "6c1d4e0e63d74ef6a281a1f51417a553",
+      "firstDepths": [
+        1
+      ],
+      "patch": "0030304A648EA670E417116616B0B561D35A8EDB654F22B77DA30CE0412D00DF",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "cold": {
+      "originalDispatch": "c8c53716050f4a9eba4fa20dd1fe0f72",
+      "firstDepths": [
+        0
+      ],
+      "patch": "94C6D59313DFEE6830FD49CA7F0663E71A3692A52DBB6FDDA73C0A0B419E6834",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "a0a481210015450383902dec1e68e913",
+      "firstDepths": [
+        0
+      ],
+      "patch": "94C6D59313DFEE6830FD49CA7F0663E71A3692A52DBB6FDDA73C0A0B419E6834",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "matchedSite": {
+        "path": "Python/other/pascal_triangle.py",
+        "line": 38,
+        "name": "generate_pascal_triangle"
+      }
+    }
+  },
+  {
+    "id": "issue-7",
+    "cold": {
+      "originalDispatch": "f3fb51acafaa477d81fd6b568466d778",
+      "firstDepths": [
+        0
+      ],
+      "patch": "FD59946E2658CF86888D51CA0E830A049476469E73AC4501F565838396CF54C9",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "2c77d2b336bc4c3ebea469ced23402d2",
+      "excluded": "no complete submission"
+    }
+  },
+  {
+    "id": "issue-8",
+    "cold": {
+      "originalDispatch": "a1e1f39b27394a359e51b797ff056c51",
+      "firstDepths": [
+        2
+      ],
+      "patch": "27938EBE9D2667C107B86C138EFD5A399F47EC13BE056D5358A748E4952B24C3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "ade878685b6f460f81313115e5f41561",
+      "firstDepths": [
+        0
+      ],
+      "patch": "E668027D8126F57FFBC2E38C77050778287BB5807A44E327E56D62EDF520FC3F",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-9",
+    "cold": {
+      "originalDispatch": "f9952f37a34d4db796de15b0b19b89ba",
+      "firstDepths": [
+        0
+      ],
+      "patch": "5D6268C779C0088A8041217EB550B9CBE5F30ED6717245FE9FF875E0EBABD2F0",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "f1543f803add4e1db9d6159b61809a32",
+      "firstDepths": [
+        0
+      ],
+      "patch": "5D6268C779C0088A8041217EB550B9CBE5F30ED6717245FE9FF875E0EBABD2F0",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "matchedSite": {
+        "path": "more-itertools/more_itertools/recipes.py",
+        "line": 588,
+        "name": "random_product"
+      }
+    }
+  },
+  {
+    "id": "issue-10",
+    "cold": {
+      "originalDispatch": "ec37e20e2bd54dc59011aa414004e303",
+      "firstDepths": [
+        1
+      ],
+      "patch": "C9A6548C0BCB7025EF70FF255E5A7E76E783F794BD069D9B416C533ACDBC4E35",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "originalDispatch": "7e42de0b9c4b4aa894e64fc9f15c18f8",
+      "firstDepths": [
+        0
+      ],
+      "patch": "126BF54DAF4B0F3FDB8AE9396FC438F25EFAA7231CA2AC688DC5667BCB5F3CF4",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  }
+]

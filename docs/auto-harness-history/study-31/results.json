@@ -1,0 +1,657 @@
+[
+  {
+    "id": "issue-1",
+    "repo": "Python",
+    "fix": "121dddc7f21178bf669ab362681817f2690a3815",
+    "base": "1b637ba8ed0199e244979e9216e0a32fc439ecf7",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": [
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ],
+    "cold": {
+      "dispatch": "f639d667dc8c408ab31401d237ce2da7",
+      "tokens": 1895,
+      "seconds": 7.269255291,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 117,
+      "budget": {
+        "edits": 27,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "rejected": "Invalid statement nesting."
+    },
+    "memory": {
+      "dispatch": "41295fb5450445dbb9ba4b322b94cf53",
+      "tokens": 1890,
+      "seconds": 7.883651917,
+      "lessons": [
+        "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+      ],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 75,
+      "budget": {
+        "edits": 27,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "matchedSite": {
+        "path": "Python/maths/area.py",
+        "line": 7,
+        "name": "surface_area_cube"
+      },
+      "onReference": true,
+      "retrievalStages": {
+        "contract-mismatch": 11,
+        "similarity": 48,
+        "operation": 6,
+        "contract-below-threshold": 2,
+        "eligible": 2
+      },
+      "rejected": "Invalid statement nesting."
+    }
+  },
+  {
+    "id": "issue-2",
+    "repo": "pydash",
+    "fix": "4fb905879ad6ffbeeb244368ab26cc42c5504c35",
+    "base": "92bf2be961175edd4a0b98ca8a9b5d9f87d7c9b9",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "b5c6ba177802429aae320bf4f13ac299",
+      "tokens": 6847,
+      "seconds": 28.533134916,
+      "lessons": [],
+      "located": true,
+      "rank": 5,
+      "outputTokens": 1330,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8339,
+        "outputTokens": 10387
+      },
+      "protocol": "units-v3",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "1f3888860de04485ac42e283fd1db701",
+      "tokens": 13754,
+      "seconds": 97.86584175,
+      "lessons": [],
+      "located": true,
+      "rank": 5,
+      "outputTokens": 8237,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 8339,
+        "outputTokens": 10387
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 5,
+        "similarity": 15,
+        "topic": 1,
+        "obligation": 1,
+        "operation": 1,
+        "subject": 69,
+        "empty-body": 23
+      },
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-3",
+    "repo": "boltons",
+    "fix": "40a7b47c6e8235a1b2a4600d0ceec4f7ea0f9bb0",
+    "base": "895f7c49e2737aad250e51c2d999639536054b64",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "f6bfdce8e2a6480280666f230a66e0a2",
+      "tokens": 6225,
+      "seconds": 6.572648875,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 95,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "6c559f9a8ffe463c8c92082f7bb7f9dc",
+      "tokens": 6199,
+      "seconds": 4.738632709,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 69,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 25,
+        "similarity": 75,
+        "operation": 5,
+        "obligation": 10
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-4",
+    "repo": "Python",
+    "fix": "21581eae3bd61e032ae0a293317421408806b210",
+    "base": "ef53bbdf5a6648f6035f48c9bcbf0cf7499fba22",
+    "inputs": 4,
+    "contract": "empty-search",
+    "covered": true,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "9d3122b22f83478c810f0f5f7b96374e",
+      "tokens": 3408,
+      "seconds": 6.901665125,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 49,
+      "budget": {
+        "edits": 32,
+        "text": 3038,
+        "payloadBytes": 6077,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "e0c4d535366d4e06849b2dbfaa7bc537",
+      "tokens": 3408,
+      "seconds": 5.252944459,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 49,
+      "budget": {
+        "edits": 32,
+        "text": 3038,
+        "payloadBytes": 6077,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 10,
+        "similarity": 32,
+        "obligation": 4,
+        "hidden": 69
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-5",
+    "repo": "Python",
+    "fix": "a98465230f21e6ece76332eeca1558613788c387",
+    "base": "db5aa1d18890439e4108fa416679dbab5859f30c",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "260b80bb2907456f8a219ad4b64d45b7",
+      "tokens": 1888,
+      "seconds": 5.942819625,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 57,
+      "budget": {
+        "edits": 32,
+        "text": 2223,
+        "payloadBytes": 4446,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "6c1d4e0e63d74ef6a281a1f51417a553",
+      "tokens": 1937,
+      "seconds": 5.782392709,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 106,
+      "budget": {
+        "edits": 32,
+        "text": 2223,
+        "payloadBytes": 4446,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 45,
+        "obligation": 6,
+        "topic": 3
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-6",
+    "repo": "Python",
+    "fix": "fecbf59436702b34b987773aa872d79f5df466df",
+    "base": "a31edd4477af958adb840dadd568c38eecc9567b",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+    ],
+    "cold": {
+      "dispatch": "c8c53716050f4a9eba4fa20dd1fe0f72",
+      "tokens": 2792,
+      "seconds": 6.296077292,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 98,
+      "budget": {
+        "edits": 32,
+        "text": 2848,
+        "payloadBytes": 5696,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "rejected": "Invalid statement boundary."
+    },
+    "memory": {
+      "dispatch": "a0a481210015450383902dec1e68e913",
+      "tokens": 2811,
+      "seconds": 7.183262583,
+      "lessons": [
+        "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c"
+      ],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 80,
+      "budget": {
+        "edits": 32,
+        "text": 2848,
+        "payloadBytes": 5696,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "matchedSite": {
+        "path": "Python/other/pascal_triangle.py",
+        "line": 59,
+        "name": "populate_current_row"
+      },
+      "onReference": false,
+      "retrievalStages": {
+        "contract-mismatch": 17,
+        "similarity": 70,
+        "operation": 10,
+        "obligation": 10,
+        "eligible": 4,
+        "contract-below-threshold": 4
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-7",
+    "repo": "Python",
+    "fix": "53c2a24587aaf864ec40d2445d071a8274926c37",
+    "base": "daa1b4d70f40d823dd86366c6eba15c930a52bf8",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "f3fb51acafaa477d81fd6b568466d778",
+      "tokens": 7525,
+      "seconds": 33.700301584,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 2324,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 9166,
+        "outputTokens": 11214
+      },
+      "protocol": "units-v3",
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "2c77d2b336bc4c3ebea469ced23402d2",
+      "tokens": 16415,
+      "seconds": 217.470134667,
+      "lessons": [],
+      "located": false,
+      "rank": null,
+      "outputTokens": 11214,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 9166,
+        "outputTokens": 11214
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 45,
+        "obligation": 6,
+        "operation": 3,
+        "empty-body": 23,
+        "subject": 23
+      },
+      "rejected": "Output limit reached before a complete submission."
+    }
+  },
+  {
+    "id": "issue-8",
+    "repo": "w3lib",
+    "fix": "6044c1975a52f58c2aef1199cf3a4b9155537bff",
+    "base": "dc5ed388eb39dcc6d27dcf2880c98a1a7b673be5",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "a1e1f39b27394a359e51b797ff056c51",
+      "tokens": 6259,
+      "seconds": 6.427125333,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 150,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "ade878685b6f460f81313115e5f41561",
+      "tokens": 6490,
+      "seconds": 8.691437625,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 381,
+      "budget": {
+        "edits": 32,
+        "text": 4096,
+        "payloadBytes": 10240,
+        "outputTokens": 12288
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 25,
+        "similarity": 65,
+        "obligation": 15,
+        "topic": 10
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-9",
+    "repo": "more-itertools",
+    "fix": "7807902599b947c941f748a7e3ad624e6bcafc7b",
+    "base": "e3f79f4fde5f7c107f70a20730b17240a05ba99b",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": [
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ],
+    "cold": {
+      "dispatch": "f9952f37a34d4db796de15b0b19b89ba",
+      "tokens": 1535,
+      "seconds": 8.485673583,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 69,
+      "budget": {
+        "edits": 18,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "f1543f803add4e1db9d6159b61809a32",
+      "tokens": 1650,
+      "seconds": 4.930187208,
+      "lessons": [
+        "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+      ],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 148,
+      "budget": {
+        "edits": 18,
+        "text": 2048,
+        "payloadBytes": 4096,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "matchedSite": {
+        "path": "more-itertools/more_itertools/recipes.py",
+        "line": 588,
+        "name": "random_product"
+      },
+      "onReference": true,
+      "retrievalStages": {
+        "contract-mismatch": 11,
+        "similarity": 45,
+        "operation": 3,
+        "obligation": 6,
+        "eligible": 4
+      },
+      "rejected": "Invalid statement boundary."
+    }
+  },
+  {
+    "id": "issue-10",
+    "repo": "pydash",
+    "fix": "8ee6cb7652b4a0c0d85d0ff9340b63be53cbbd01",
+    "base": "47f214ef2b5ca8d7489e44f1fe03b731956271ed",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": [],
+    "cold": {
+      "dispatch": "ec37e20e2bd54dc59011aa414004e303",
+      "tokens": 4069,
+      "seconds": 10.792757917,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 709,
+      "budget": {
+        "edits": 32,
+        "text": 2864,
+        "payloadBytes": 5728,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "memory": {
+      "dispatch": "7e42de0b9c4b4aa894e64fc9f15c18f8",
+      "tokens": 4414,
+      "seconds": 16.781027375,
+      "lessons": [],
+      "located": true,
+      "rank": 1,
+      "outputTokens": 1054,
+      "budget": {
+        "edits": 32,
+        "text": 2864,
+        "payloadBytes": 5728,
+        "outputTokens": 8192
+      },
+      "protocol": "units-v3",
+      "retrievalStages": {
+        "contract-mismatch": 15,
+        "similarity": 42,
+        "obligation": 9,
+        "topic": 3,
+        "subject": 46
+      },
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "issue-11",
+    "repo": "w3lib",
+    "fix": "7a0df9e8b2a6012e07bfd64bfd0375a6f2661ee4",
+    "base": "068401bde9121d66c346d235289023e33e4b8aa9",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": []
+  },
+  {
+    "id": "issue-12",
+    "repo": "Python",
+    "fix": "814750e637ff3a28442808dc10b2c23170abc85b",
+    "base": "80e1c8748a947cd2818aa3d8cdf2d224fd13bda1",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": []
+  },
+  {
+    "id": "issue-13",
+    "repo": "Python",
+    "fix": "06edc0eea0220f29491f75351cde1af9716aca8d",
+    "base": "47c19d9b2da6a56f47b520e6c5ca6b654a5eff47",
+    "inputs": 4,
+    "contract": "negative-raises",
+    "covered": true,
+    "offlineSelected": []
+  },
+  {
+    "id": "issue-14",
+    "repo": "boltons",
+    "fix": "40fffc5ba0a84315c79813daa47db35157d64556",
+    "base": "3fe7b949a2307002c3e4dbecb858372f77f6bb78",
+    "inputs": 4,
+    "contract": "control",
+    "covered": false,
+    "offlineSelected": []
+  }
+]
