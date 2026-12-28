@@ -51,6 +51,8 @@ with contextlib.redirect_stdout(io.StringIO()):
    if api=='merge_with' and file.startswith('toolz/'):
     from collections import UserDict
     a=[sum,*([UserDict(a[0])] if a[1] else a[0])]
+   if api=='tree_sort' and len(a)==2:
+    a=[iter(a[0]) if a[1] else a[0]]
    if api=='accumulate':a.insert(0,lambda x,y:x+y)
    if api=='partition_all' and len(a)==3:
     a[1]=MeasuredList(a[1])
@@ -209,6 +211,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     else:items=fn(items)
     v=[x.n for x in items] if api in ('smoothsort','shell_sort') else [[x.n,x.i] for x in items]
    elif api.startswith('bubble_sort_'):
+    v=[[x.n,x.i] for x in fn([ComparableItem(n,i) for i,n in enumerate(a[0])])]
+   elif api=='adaptive_merge_sort':
     v=[[x.n,x.i] for x in fn([ComparableItem(n,i) for i,n in enumerate(a[0])])]
    elif api=='BinaryHeap':
     heap=fn()

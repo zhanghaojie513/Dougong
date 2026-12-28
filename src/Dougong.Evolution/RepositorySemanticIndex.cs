@@ -20,7 +20,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             throw new InvalidDataException("Invalid sentence vectors.");
     }
 
-    internal sealed record Match(string Commit,double Similarity,double SourceOverlap,double Score);
+    internal sealed record Match(string Commit,double Similarity,double SourceOverlap,double Score,string? Invariant=null,string? Advice=null);
     private static double Cosine(float[] a,float[] b)
     {
         double dot=0,x=0,y=0;
@@ -71,7 +71,8 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines)
     {
         var query=Vectors[Key(issue)];
-        var source=lines.Select(Features).Where(f=>f.Count>0).ToArray();
+        var statements=lines.ToArray();
+        var source=statements.Select(Features).Where(f=>f.Count>0).ToArray();
         var ranked=new List<Match>();
         var candidates=history.Where(h=>h.Before.Any(x=>x) && h.Before.Any(x=>!x) &&
                 h.Before.Length==h.After.Length && h.After.All(x=>x))
@@ -85,6 +86,12 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         foreach(var (h,similarity) in candidates)
         {
             if(similarity<threshold || (candidates.Length>=4 && deviation<1e-6))continue;
+            if(RepositoryInvariant.Extract(h.Change) is {} invariant)
+            {
+                if(invariant.Bind(issue,statements) is {} advice)
+                    ranked.Add(new(h.Commit,similarity,1,.65*similarity+.35,invariant.Kind,advice));
+                continue;
+            }
             var topical=Terms(issue).Overlaps(Terms(h.Summary));
             if(!topical && similarity<.8)continue;
             var removed=h.Change.Split('\n').Where(l=>l.StartsWith('-') && !l.StartsWith("---",StringComparison.Ordinal))

@@ -3,7 +3,7 @@ import hashlib,json,subprocess,sys
 from pathlib import Path
 import freeze
 from verify import here
-import cases25,cases26
+import cases25,cases26,cases27
 
 def enrich(d,smoke):
     manifest=d/'batch.json'
@@ -16,7 +16,7 @@ def enrich(d,smoke):
     for task,args in zip(batch['Tasks'],smoke,strict=True):
         g,=refs[task['Id']]['groups']
         if args in g['args']:raise ValueError('Overlapping smoke input')
-        test=freeze.group(g['repo'],g['fix'],g['api'],[args])
+        test=freeze.group(g['repo'],g['fix'],g['api'],[args],g.get('after_api'))
         if test['bits']!=[True] or str(test['before'][0]).startswith('!'):raise ValueError(task['Id'])
         public=dict(repo=g['repo'],path=g['path'],api=g['api'],args=[args],expected=test['before'])
         def command(name,*extra):
@@ -27,7 +27,7 @@ def enrich(d,smoke):
 
 if __name__=='__main__':
     number=sys.argv[1] if len(sys.argv)>1 else '25'
-    module={'25':cases25,'26':cases26}[number]
+    module={'25':cases25,'26':cases26,'27':cases27}[number]
     folder=freeze.root/('study-'+number)
     freeze.cases=module.cases
     freeze.freeze(folder)

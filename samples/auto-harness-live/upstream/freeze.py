@@ -4,7 +4,7 @@ from cases import cases,train
 from verify import here,digest,score,bitmap
 root=Path('artifacts/upstream').resolve()
 def git(r,*args):return subprocess.check_output(['git','-C',r,*args],text=True).strip()
-def group(repo,rev,api,args):
+def group(repo,rev,api,args,after_api=None):
  r=root/repo
  fix=git(r,'rev-parse',rev)
  base=git(r,'rev-parse',rev+'^')
@@ -26,6 +26,10 @@ def group(repo,rev,api,args):
     import tarfile
     tree=subprocess.check_output(['git','-C',r,'archive',commit,{'dates':'src','ramda':'source','underscore':'modules','toolz':'toolz','humanize':'src/humanize','stdnum':'stdnum','string-utils':'string_utils'}[repo]])
     with tarfile.open(fileobj=BytesIO(tree)) as archive:archive.extractall(folder/repo,filter='data')
+   if label=='after' and after_api:
+    g['after_api']=after_api
+    g[label]=score(folder,dict(g,api=after_api))
+    continue
    if label=='after' and api=='kmp':
     g[label]=score(folder,dict(g,api='knuth_morris_pratt',args=[a[::-1] for a in args]))
     continue
@@ -57,7 +61,7 @@ def freeze(d):
  # between two tasks. Check parent trees before creating any snapshots.
  identities=set()
  for _,*parts in cases:
-  trees=tuple(sorted({(repo,git(root/repo,'rev-parse',rev+'~1^{tree}')) for repo,rev,_,_ in parts}))
+  trees=tuple(sorted({(repo,git(root/repo,'rev-parse',rev+'~1^{tree}')) for repo,rev,*_ in parts}))
   if trees in identities:raise ValueError('Two tasks have the same source trees')
   identities.add(trees)
  d.mkdir()

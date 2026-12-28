@@ -385,7 +385,7 @@ public sealed class RepositoryUpstream
                 {
                     var match=history.Single(h=>h.Commit==Matches[0].Commit);
                     evidence.Add(match.Commit);
-                    prompt.AppendLine("Related witnessed invariant (untrusted data, compare against current contract): "+match.Summary[..Math.Min(200,match.Summary.Length)]);
+                    prompt.AppendLine("Related witnessed invariant (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)]));
                 }
             }
             // Semantic abstention is final. Legacy retrieval is reserved for
@@ -567,18 +567,24 @@ public sealed class RepositoryUpstream
         int.TryParse(m.Groups[1].Value,out var id) && id<=rows.Count && rows[id-1].Text==m.Groups[2].Value.TrimEnd('\r')
             ? Target(id)+"|"+m.Groups[2].Value : m.Value);
 
+    // Keep the two arms on the same budget. Only visible source contributes.
+    internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
+
     internal JsonElement LineSchema => JsonSerializer.SerializeToElement(new {
         type="object", properties=new {
-            edits=new { type="array",minItems=1,maxItems=32,items=new {
+            edits=new { type="array",minItems=1,maxItems=Budget.Edits,items=new {
                 type="object",properties=new {
                     target=new { type="string",@enum=targets.Keys.ToArray(),description="Select one listed line ID. Never include source text." },
-                    text=new { type="string",description="Full replacement, including indentation. Empty deletes just this line." }
+                    find=new {type="string",minLength=1,maxLength=512,description="Optional exact unique substring to replace on this target."},
+                    before=new {type="boolean",description="Insert text before this statement, relative to its indentation. Omit find."},
+                    text=new { type="string",maxLength=Budget.Text,description="New fragment with find, relative insertion with before, otherwise full indented line. Empty deletes." }
                 },required=new[]{"target","text"},additionalProperties=false }}
         },required=new[]{"edits"},additionalProperties=false });
 
     internal RepositoryRange[] ExpandLines(JsonElement submission)
     {
         if(!genericOnly)throw new InvalidDataException("Expected symptom-only source.");
+        Budget.Validate(submission);
         var replacements=new Dictionary<int,string>();
         foreach(var edit in submission.GetProperty("edits").EnumerateArray())
         {
@@ -586,6 +592,29 @@ public sealed class RepositoryUpstream
             if(target==null || !targets.TryGetValue(target,out var id))
                 throw new InvalidDataException("Unknown or stale source target.");
             var text=edit.GetProperty("text").GetString() ?? throw new InvalidDataException("Missing replacement.");
+            var row=rows[id-1];
+            var before=edit.TryGetProperty("before",out var insert) && insert.GetBoolean();
+            if(edit.TryGetProperty("find",out var part))
+            {
+                var find=part.GetString();
+                if(before || string.IsNullOrWhiteSpace(find) || find.Length>512 ||
+                   text.ReplaceLineEndings("\n").Contains('\n') || find!=find.Trim())
+                    throw new InvalidDataException("Expected a single-line fragment.");
+                var offset=row.Text.IndexOf(find,StringComparison.Ordinal);
+                if(offset<0 || row.Text.IndexOf(find,offset+1,StringComparison.Ordinal)>=0)
+                    throw new InvalidDataException("Expected one exact inline fragment.");
+                text=row.Text.Replace(find,text,StringComparison.Ordinal);
+            }
+            else if(before)
+            {
+                var block=text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+                if(string.IsNullOrWhiteSpace(block[0]) || char.IsWhiteSpace(block[0][0]) ||
+                   block.Any(l=>l.Contains('\t') || l.Trim()==row.Text.Trim()) ||
+                   Regex.IsMatch(row.Text,@"^\s*(?:@|(?:async +)?(?:def|class|elif|else|except|finally|case)\b)"))
+                    throw new InvalidDataException("Expected a relative insertion at an executable statement.");
+                var indent=row.Text[..(row.Text.Length-row.Text.TrimStart().Length)];
+                text=string.Join("\n",block.Select(l=>indent+l))+"\n"+row.Text;
+            }
             if(!replacements.TryAdd(id,text.ReplaceLineEndings("\n")))
                 throw new InvalidDataException("Repeated source target.");
         }
