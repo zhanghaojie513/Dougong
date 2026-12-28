@@ -165,6 +165,158 @@ public sealed class AutoHarnessCliTests : IDisposable
         Assert.Equal(3, afterRollback.Revision);
     }
 
+    [Fact]
+    public async Task Cli_Harness_InitBundle_EvaluateApp_PromotesReviewArtifact_AndRecoverArchivesInterrupted()
+    {
+        var cliDll = ResolveCliDll();
+        var harnessRoot = Path.Combine(_root, "eval-harness");
+
+        // 1. init-bundle requires --reason and refuses to overwrite once active.
+        var noReasonInit = await RunCliAsync(cliDll, "harness", "init-bundle", "--root", harnessRoot, "--bundle", "app-demo");
+        Assert.Equal(2, noReasonInit.ExitCode);
+
+        var okInit = await RunCliAsync(cliDll, "harness", "init-bundle", "--root", harnessRoot, "--bundle", "app-demo", "--reason", "Bootstrap clean baseline", "--json");
+        Assert.True(okInit.ExitCode == 0, okInit.Stderr + "\n" + okInit.Stdout);
+
+        var dupInit = await RunCliAsync(cliDll, "harness", "init-bundle", "--root", harnessRoot, "--bundle", "app-demo", "--reason", "Try overwrite");
+        Assert.Equal(2, dupInit.ExitCode);
+
+        // 2. Build a real agent-plugin.v1 extension whose completion check satisfies plugin_probe.
+        var store = new HarnessBundleStore(Path.Combine(harnessRoot, "store"));
+        var baseActive = await store.GetActiveAsync("app-demo");
+        Assert.NotNull(baseActive);
+        var baseBundle = await store.ReadAsync(baseActive!.Version);
+
+        var packagesDir = Path.Combine(harnessRoot, "packages");
+        var extRef = await BuildEvalPluginPackageAsync(packagesDir);
+        var candBundle = HarnessBundleCompiler.Apply(baseBundle, new HarnessChangeProposal(
+            "Add plugin_probe verifier", [],
+            [new(HarnessAssetKind.ExecutionExtension, "execution", JsonSerializer.Serialize(extRef, Json))]));
+        var candVersion = await store.ImportAsync(candBundle);
+
+        var propDir = Path.Combine(harnessRoot, "proposals");
+        Directory.CreateDirectory(propDir);
+        var incomplete = new HarnessEvolutionResult("camp-eval-1", HarnessEvolutionOutcome.IncompleteEvaluation, baseActive.Version, candVersion, 0, 1, 10, 0m, "review artifact only");
+        await File.WriteAllTextAsync(Path.Combine(propDir, "eval-p1.json"), JsonSerializer.Serialize(new
+        {
+            proposalId = "eval-p1",
+            campaignId = "camp-eval-1",
+            bundleName = "app-demo",
+            candidate = candVersion,
+            evaluation = incomplete,
+            delivery = (HarnessDeliveryReceipt?)null,
+            createdAtUtc = DateTimeOffset.UtcNow
+        }, Json));
+
+        var tasksPath = Path.Combine(_root, "eval-tasks.json");
+        await File.WriteAllTextAsync(tasksPath, """
+            {
+              "development": [
+                { "id": "d1", "prompt": "Task dev 1", "expectedSubstring": "EVAL_OK" },
+                { "id": "d2", "prompt": "Task dev 2", "expectedSubstring": "EVAL_OK" }
+              ],
+              "validation": [
+                { "id": "v1", "prompt": "Task holdout 1", "expectedSubstring": "EVAL_OK" },
+                { "id": "v2", "prompt": "Task holdout 2", "expectedSubstring": "EVAL_OK" }
+              ]
+            }
+            """);
+
+        // 3. Run evaluate-app against a local SSE endpoint (runs real out-of-process IsolatedHarnessPlugin worker!).
+        await using (var sse = SseStubServer.Start("EVAL_OK"))
+        {
+            var env = new Dictionary<string, string?>
+            {
+                ["DOUGONG_PROVIDER_BASE"] = sse.BaseUrl,
+                ["DOUGONG_PROVIDER_PROTOCOL"] = "openai",
+                ["DOUGONG_PROVIDER_MODEL"] = "stub-eval-model",
+                ["DOUGONG_PROVIDER_KEY"] = "sk-local-stub"
+            };
+            var evaluated = await RunCliWithEnvAsync(cliDll, env, "harness", "evaluate-app",
+                "--root", harnessRoot, "--proposal", "eval-p1", "--tasks", tasksPath, "--json");
+            Assert.True(evaluated.ExitCode == 0, evaluated.Stderr + "\n" + evaluated.Stdout);
+            using var doc = JsonDocument.Parse(evaluated.Stdout);
+            Assert.Equal("ValidatedCandidate", doc.RootElement.GetProperty("evaluationOutcome").GetString());
+            Assert.True(doc.RootElement.GetProperty("activatable").GetBoolean());
+        }
+
+        // 4. Now approve succeeds cleanly through HarnessHostActivationGate!
+        var approved = await RunCliAsync(cliDll, "harness", "approve", "--root", harnessRoot, "--proposal", "eval-p1", "--reason", "Holdout paired evaluation passed", "--json");
+        Assert.True(approved.ExitCode == 0, approved.Stderr + "\n" + approved.Stdout);
+        var nowActive = await store.GetActiveAsync("app-demo");
+        Assert.NotNull(nowActive);
+        Assert.Equal(candVersion, nowActive!.Version);
+        Assert.Equal(2, nowActive.Revision);
+
+        // 5. recover archives unfinished cluster claims but refuses completed clusters.
+        var stuckDir = Path.Combine(harnessRoot, "clusters", "cl-stuck");
+        Directory.CreateDirectory(stuckDir);
+        await File.WriteAllTextAsync(Path.Combine(stuckDir, "claim.json"), """{"clusterId":"cl-stuck"}""");
+
+        var doneDir = Path.Combine(harnessRoot, "clusters", "cl-done");
+        Directory.CreateDirectory(doneDir);
+        await File.WriteAllTextAsync(Path.Combine(doneDir, "claim.json"), """{"clusterId":"cl-done"}""");
+        await File.WriteAllTextAsync(Path.Combine(doneDir, "result.json"), """{"stage":"StagedForReview"}""");
+
+        var recOk = await RunCliAsync(cliDll, "harness", "recover", "--root", harnessRoot, "--cluster", "cl-stuck", "--reason", "Reset interrupted claim", "--json");
+        Assert.True(recOk.ExitCode == 0, recOk.Stderr + "\n" + recOk.Stdout);
+        Assert.False(File.Exists(Path.Combine(stuckDir, "claim.json")));
+        Assert.NotEmpty(Directory.GetFiles(stuckDir, "claim.recovered-*.json"));
+
+        var recDenied = await RunCliAsync(cliDll, "harness", "recover", "--root", harnessRoot, "--cluster", "cl-done", "--reason", "Try reset finished");
+        Assert.Equal(2, recDenied.ExitCode);
+    }
+
+    private async Task<HarnessExtensionReference> BuildEvalPluginPackageAsync(string packagesDir)
+    {
+        var srcDir = Path.Combine(_root, "eval-plugin-src");
+        Directory.CreateDirectory(srcDir);
+        var evolutionDll = typeof(IsolatedHarnessPlugin).Assembly.Location;
+        var agentDll = typeof(IAgentTool).Assembly.Location;
+        await File.WriteAllTextAsync(Path.Combine(srcDir, "EvalProbe.csproj"), $"""
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net11.0</TargetFramework>
+                <ImplicitUsings>enable</ImplicitUsings>
+                <Nullable>enable</Nullable>
+                <IsPackable>false</IsPackable>
+                <NuGetAudit>false</NuGetAudit>
+              </PropertyGroup>
+              <ItemGroup>
+                <Reference Include="Dougong.Evolution"><HintPath>{evolutionDll}</HintPath><Private>false</Private></Reference>
+                <Reference Include="Dougong.Agent"><HintPath>{agentDll}</HintPath><Private>false</Private></Reference>
+              </ItemGroup>
+            </Project>
+            """);
+        await File.WriteAllTextAsync(Path.Combine(srcDir, "EvalProbe.cs"), """
+            using Dougong.Agent;
+            using Dougong.Evolution;
+
+            namespace EvalProbeNs;
+
+            public sealed class EvalProbePlugin : IHarnessAgentPlugin
+            {
+                public string Name => "EvalProbePlugin";
+                public Task<IReadOnlyList<HarnessCheckResult>> EvaluateCompletionAsync(
+                    HarnessPluginContext context, AgentRunRequest request, AgentRunOutcome nativeOutcome, string nativeText, CancellationToken ct) =>
+                    Task.FromResult<IReadOnlyList<HarnessCheckResult>>(
+                        [new HarnessCheckResult("plugin_probe", nativeText.Contains("EVAL_OK", StringComparison.Ordinal), context.SessionId)]);
+            }
+            """);
+        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = srcDir, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in new[] { "build", "EvalProbe.csproj", "-c", "Release", "--nologo", "-v", "quiet" }) psi.ArgumentList.Add(a);
+        using var proc = Process.Start(psi)!;
+        var o = await proc.StandardOutput.ReadToEndAsync();
+        var e = await proc.StandardError.ReadToEndAsync();
+        await proc.WaitForExitAsync();
+        Assert.True(proc.ExitCode == 0, o + "\n" + e);
+        Directory.CreateDirectory(packagesDir);
+        return await HarnessExtensionPackages.CreateAsync(
+            Path.Combine(srcDir, "bin", "Release", "net11.0"),
+            "EvalProbe.dll", ["EvalProbe.dll"], packagesDir,
+            HarnessExtensionContracts.AgentPlugin);
+    }
+
     private static async Task SeedFailingSessionAsync(string sessionsDir, string id, string prompt)
     {
         var jsonl = Path.Combine(sessionsDir, id + ".jsonl");
@@ -190,7 +342,11 @@ public sealed class AutoHarnessCliTests : IDisposable
         throw new FileNotFoundException("Dougong.Cli.dll (Release) not found.");
     }
 
-    private static async Task<(int ExitCode, string Stdout, string Stderr)> RunCliAsync(string cliDll, params string[] args)
+    private static Task<(int ExitCode, string Stdout, string Stderr)> RunCliAsync(string cliDll, params string[] args) =>
+        RunCliWithEnvAsync(cliDll, null, args);
+
+    private static async Task<(int ExitCode, string Stdout, string Stderr)> RunCliWithEnvAsync(
+        string cliDll, IReadOnlyDictionary<string, string?>? env, params string[] args)
     {
         var psi = new ProcessStartInfo("dotnet")
         {
@@ -201,10 +357,92 @@ public sealed class AutoHarnessCliTests : IDisposable
         psi.ArgumentList.Add("exec");
         psi.ArgumentList.Add(cliDll);
         foreach (var a in args) psi.ArgumentList.Add(a);
+        if (env is not null)
+        {
+            foreach (var kv in env)
+                psi.Environment[kv.Key] = kv.Value;
+        }
         using var proc = Process.Start(psi)!;
         var stdout = proc.StandardOutput.ReadToEndAsync();
         var stderr = proc.StandardError.ReadToEndAsync();
         await proc.WaitForExitAsync();
         return (proc.ExitCode, await stdout, await stderr);
+    }
+
+    private sealed class SseStubServer : IAsyncDisposable
+    {
+        private readonly System.Net.Sockets.TcpListener _listener;
+        private readonly CancellationTokenSource _cts = new();
+        private readonly Task _loop;
+        public string BaseUrl { get; }
+
+        private SseStubServer(System.Net.Sockets.TcpListener listener, string replyText)
+        {
+            _listener = listener;
+            var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            BaseUrl = $"http://127.0.0.1:{port}/v1";
+            _loop = Task.Run(() => AcceptLoopAsync(replyText));
+        }
+
+        public static SseStubServer Start(string replyText)
+        {
+            var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            l.Start();
+            return new SseStubServer(l, replyText);
+        }
+
+        private async Task AcceptLoopAsync(string replyText)
+        {
+            while (!_cts.IsCancellationRequested)
+            {
+                System.Net.Sockets.TcpClient client;
+                try { client = await _listener.AcceptTcpClientAsync(_cts.Token); }
+                catch { break; }
+                _ = Task.Run(async () =>
+                {
+                    using (client)
+                    await using (var stream = client.GetStream())
+                    using (var reader = new StreamReader(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+                    {
+                        var contentLen = 0;
+                        while (await reader.ReadLineAsync() is { Length: > 0 } line)
+                        {
+                            if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+                                int.TryParse(line["Content-Length:".Length..].Trim(), out contentLen);
+                        }
+                        if (contentLen > 0)
+                        {
+                            var buf = new char[contentLen];
+                            var read = 0;
+                            while (read < contentLen)
+                            {
+                                var n = await reader.ReadAsync(buf.AsMemory(read, contentLen - read));
+                                if (n == 0) break;
+                                read += n;
+                            }
+                        }
+
+                        var sseBody =
+                            "data: {\"id\":\"chatcmpl-1\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"" + replyText + "\"},\"finish_reason\":null}]}\n\n" +
+                            "data: {\"id\":\"chatcmpl-1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":12,\"completion_tokens\":4,\"total_tokens\":16}}\n\n" +
+                            "data: [DONE]\n\n";
+                        var bodyBytes = System.Text.Encoding.UTF8.GetBytes(sseBody);
+                        var header = $"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\n\r\n";
+                        var headerBytes = System.Text.Encoding.ASCII.GetBytes(header);
+                        await stream.WriteAsync(headerBytes);
+                        await stream.WriteAsync(bodyBytes);
+                        await stream.FlushAsync();
+                    }
+                });
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            _cts.Cancel();
+            _listener.Stop();
+            try { await _loop; } catch { }
+            _cts.Dispose();
+        }
     }
 }

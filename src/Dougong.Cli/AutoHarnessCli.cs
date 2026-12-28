@@ -30,21 +30,26 @@ internal static class AutoHarnessCli
         DateTimeOffset CreatedAtUtc);
 
     internal static bool Handles(string command) => command is
-        "status" or "work-orders" or "diagnose" or "run-app" or "run-meta" or "approve" or "reject" or "rollback";
+        "status" or "work-orders" or "diagnose" or "init-bundle" or "run-app" or "evaluate-app" or "run-meta" or "approve" or "reject" or "rollback" or "recover";
 
     internal static void PrintHelp()
     {
         Output.Line("dougong harness 子命令：");
-        Output.Line("  status      [--root DIR] [--json]                         查看监控状态、活动包、聚类与反思汇总");
-        Output.Line("  work-orders [--root DIR] [--json]                         列出脱敏待审工单、认领状态与待批激活提案");
-        Output.Line("  diagnose    --sessions DIR [--root DIR] [--llm] [--json]  运行证据/语义归因诊断与跨会话聚类");
-        Output.Line("  run-app     --repo DIR --allowed F1,F2 --test-cmd CMD --artifact-dir REL --entry DLL --artifacts F1,F2 --bundle NAME --failure TEXT [--build-cmd CMD] [--root DIR] [--in-process] [--json]");
-        Output.Line("                                                            运行应用层 agent-plugin.v1 两克隆补丁校验与隔离冒烟，登记不可直接激活的评审制品（不激活基线；需独立留出集评测后方可审批）");
-        Output.Line("  run-meta    --repo DIR --check CMD --allowed F1,F2 --failure TEXT [--root DIR] [--candidates K] [--github-pr OWNER/REPO] [--json]");
-        Output.Line("                                                            运行多候选 Meta Harness 锦标赛并交付草稿/PR");
-        Output.Line("  approve     --proposal ID --reason TEXT [--root DIR]      通过 HarnessHostActivationGate 批准激活提案");
-        Output.Line("  reject      --proposal ID --reason TEXT [--root DIR]      拒绝激活提案并记录原因");
-        Output.Line("  rollback    --bundle NAME --reason TEXT [--root DIR]      对活动 bundle 执行原子回滚");
+        Output.Line("  status       [--root DIR] [--json]                         查看监控状态、活动包、聚类与反思汇总");
+        Output.Line("  work-orders  [--root DIR] [--json]                         列出脱敏待审工单、认领状态与待批激活提案");
+        Output.Line("  diagnose     --sessions DIR [--root DIR] [--llm] [--json]  运行证据/语义归因诊断与跨会话聚类");
+        Output.Line("  init-bundle  --bundle NAME --reason TEXT [--prompt TEXT] [--tools T1,T2] [--checks C1,C2] [--root DIR] [--json]");
+        Output.Line("                                                             显式审批并初始化 bundle v1 活动基线（仅在尚无活动版本时允许）");
+        Output.Line("  run-app      --repo DIR --allowed F1,F2 --test-cmd CMD --artifact-dir REL --entry DLL --artifacts F1,F2 --bundle NAME --failure TEXT [--build-cmd CMD] [--root DIR] [--in-process] [--json]");
+        Output.Line("                                                             运行应用层 agent-plugin.v1 两克隆补丁校验与隔离冒烟，登记不可直接激活的评审制品");
+        Output.Line("  evaluate-app --proposal ID [--tasks FILE] [--set-id ID] [--in-process] [--root DIR] [--json]");
+        Output.Line("                                                             对评审制品运行独立开发集 + 一次性留出集配对评测，通过门禁后晋升为 ValidatedCandidate");
+        Output.Line("  run-meta     --repo DIR --check CMD --allowed F1,F2 --failure TEXT [--root DIR] [--candidates K] [--github-pr OWNER/REPO] [--base-branch NAME] [--remote-tip SHA] [--json]");
+        Output.Line("                                                             运行多候选 Meta Harness 锦标赛并交付草稿/PR");
+        Output.Line("  approve      --proposal ID --reason TEXT [--root DIR]      通过 HarnessHostActivationGate 批准激活提案");
+        Output.Line("  reject       --proposal ID --reason TEXT [--root DIR]      拒绝激活提案并记录原因");
+        Output.Line("  rollback     --bundle NAME --reason TEXT [--root DIR]      对活动 bundle 执行原子回滚");
+        Output.Line("  recover      --cluster ID --reason TEXT [--root DIR]       归档并释放中断认领（InterruptedClaim），允许后续显式重跑");
         Output.Line();
         Output.Line("包清单与归档子命令（保留向后兼容）：");
         Output.Line("  export|reserve ROOT FILE.nupkg | watch|once ROOT | verify ROOT [SHA256] | backup ROOT BACKUP_DIR | restore BACKUP_DIR NEW_ROOT SHA256");
@@ -70,11 +75,14 @@ internal static class AutoHarnessCli
                 "status" => await RunStatusAsync(root, asJson, ct).ConfigureAwait(false),
                 "work-orders" => await RunWorkOrdersAsync(root, asJson, ct).ConfigureAwait(false),
                 "diagnose" => await RunDiagnoseAsync(root, rest, asJson, ct).ConfigureAwait(false),
+                "init-bundle" => await RunInitBundleAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 "run-app" => await RunAppAsync(root, rest, asJson, ct).ConfigureAwait(false),
+                "evaluate-app" => await RunEvaluateAppAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 "run-meta" => await RunMetaAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 "approve" => await RunDecisionAsync(root, rest, approved: true, asJson, ct).ConfigureAwait(false),
                 "reject" => await RunDecisionAsync(root, rest, approved: false, asJson, ct).ConfigureAwait(false),
                 "rollback" => await RunRollbackAsync(root, rest, asJson, ct).ConfigureAwait(false),
+                "recover" => await RunRecoverAsync(root, rest, asJson, ct).ConfigureAwait(false),
                 _ => UsageError($"未知子命令：{sub}")
             };
         }
@@ -466,7 +474,7 @@ internal static class AutoHarnessCli
             isolationMode = inProcess ? "InProcessCollectible" : "OutOfProcessWorker",
             workerPid,
             activated = false,
-            nextStep = "需先通过 ExecutableHarnessCampaign / HarnessEvolutionEngine 完成独立行为与留出集评测并产出 ValidatedCandidate，方可提交 HarnessHostActivationGate 审批激活。"
+            nextStep = $"请先初始化基线（若未激活）并运行留出集配对评测：dougong harness evaluate-app --root \"{root}\" --proposal \"{campaignId}\" --tasks <tasks.json>"
         };
         if (asJson) Output.Line(JsonSerializer.Serialize(okPayload, IndentedJson));
         else Output.Line($"App 插件战役 {campaignId} 已通过两克隆补丁校验与隔离冒烟，并登记不可直接激活的评审制品（plugin={pluginName}, tools={toolCount}, mode={okPayload.isolationMode}, outcome={okPayload.evaluationOutcome}）。{okPayload.nextStep}");
@@ -516,9 +524,18 @@ internal static class AutoHarnessCli
         { RequireObservedImprovement = true };
 
         var baseBranch = GetOption(args, "--base-branch") ?? "main";
-        IMetaPatchDelivery delivery = string.IsNullOrWhiteSpace(githubRepo)
-            ? new LocalMetaDraftDelivery(Path.Combine(metaRoot, "deliveries"))
-            : new GitHubMetaDraftDelivery(fullRepo, githubRepo, baseBranch, head, head);
+        IMetaPatchDelivery delivery;
+        if (string.IsNullOrWhiteSpace(githubRepo))
+        {
+            delivery = new LocalMetaDraftDelivery(Path.Combine(metaRoot, "deliveries"));
+        }
+        else
+        {
+            var remoteTip = GetOption(args, "--remote-tip");
+            if (string.IsNullOrWhiteSpace(remoteTip))
+                remoteTip = await ResolveRemoteBranchTipAsync(fullRepo, $"https://github.com/{githubRepo}.git", baseBranch, ct).ConfigureAwait(false);
+            delivery = new GitHubMetaDraftDelivery(fullRepo, githubRepo, baseBranch, head, remoteTip);
+        }
 
         var result = await campaign.RunTournamentAsync(
             clusterId,
@@ -620,6 +637,409 @@ internal static class AutoHarnessCli
         return 0;
     }
 
+    private sealed record EvaluationTaskItem(string Id, string Prompt, string? ExpectedSubstring = null);
+    private sealed record EvaluationTaskFile(
+        IReadOnlyList<EvaluationTaskItem>? Development = null,
+        IReadOnlyList<EvaluationTaskItem>? Validation = null);
+
+    private static async Task<int> RunInitBundleAsync(string root, string[] args, bool asJson, CancellationToken ct)
+    {
+        var bundleName = GetOption(args, "--bundle");
+        var reason = GetOption(args, "--reason");
+        if (string.IsNullOrWhiteSpace(bundleName) || !IsSafeIdentifier(bundleName))
+            return UsageError("init-bundle 需要有效的 --bundle <NAME>。");
+        if (string.IsNullOrWhiteSpace(reason))
+            return UsageError("init-bundle 强制要求非空 --reason <TEXT>（fail-closed）。");
+
+        var store = new HarnessBundleStore(Path.Combine(root, "store"));
+        var existing = await store.GetActiveAsync(bundleName, ct).ConfigureAwait(false);
+        if (existing is not null)
+            return UsageError($"bundle '{bundleName}' 已有活动版本（修订版 #{existing.Revision}），禁止通过 init-bundle 覆盖。");
+
+        var prompt = GetOption(args, "--prompt") ?? "Use verified plugin capabilities faithfully.";
+        var toolsCsv = GetOption(args, "--tools");
+        var checksCsv = GetOption(args, "--checks");
+        var toolIds = string.IsNullOrWhiteSpace(toolsCsv)
+            ? []
+            : toolsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var checkNames = string.IsNullOrWhiteSpace(checksCsv)
+            ? ["plugin_probe"]
+            : checksCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        var bundle = new HarnessBundle(bundleName, [
+            new(HarnessAssetKind.SystemPrompt, "main", prompt),
+            new(HarnessAssetKind.ContextPolicy, "context", JsonSerializer.Serialize(new HarnessContextPolicy(128_000, 4096), Json)),
+            new(HarnessAssetKind.ToolPolicy, "tools", JsonSerializer.Serialize(new HarnessToolPolicy(toolIds), Json)),
+            new(HarnessAssetKind.CompletionCheck, "checks", JsonSerializer.Serialize(new HarnessCompletionPolicy(checkNames), Json))
+        ]);
+        var version = await store.ImportAsync(bundle, ct).ConfigureAwait(false);
+        var activated = await store.ActivateAsync(version, 0, reason.Trim(), ct).ConfigureAwait(false);
+        if (asJson)
+            Output.Line(JsonSerializer.Serialize(activated, IndentedJson));
+        else
+            Output.Line($"已初始化并激活基线 bundle '{bundleName}' → 修订版 #{activated.Revision}（哈希 {version.ContentHash[..12]}）。");
+        return 0;
+    }
+
+    private static async Task<int> RunEvaluateAppAsync(string root, string[] args, bool asJson, CancellationToken ct)
+    {
+        var proposalId = GetOption(args, "--proposal");
+        if (string.IsNullOrWhiteSpace(proposalId) || !IsSafeIdentifier(proposalId))
+            return UsageError("evaluate-app 需要有效的 --proposal <ID>。");
+
+        var propDir = Path.GetFullPath(Path.Combine(root, "proposals"));
+        var propPath = Path.GetFullPath(Path.Combine(propDir, proposalId + ".json"));
+        if (!propPath.StartsWith(propDir + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !File.Exists(propPath))
+            return UsageError($"找不到提案：{propPath}");
+        if (File.Exists(Path.Combine(propDir, proposalId + ".decision.json")))
+            return UsageError($"提案 '{proposalId}' 已完成最终决策，禁止重新评测。");
+
+        var proposal = JsonSerializer.Deserialize<PendingActivationProposal>(await File.ReadAllBytesAsync(propPath, ct).ConfigureAwait(false), Json)
+            ?? throw new InvalidDataException("提案文件损坏。");
+
+        var store = new HarnessBundleStore(Path.Combine(root, "store"));
+        var active = await store.GetActiveAsync(proposal.BundleName, ct).ConfigureAwait(false);
+        if (active is null)
+            return UsageError($"bundle '{proposal.BundleName}' 尚无活动基线，请先运行：dougong harness init-bundle --root \"{root}\" --bundle \"{proposal.BundleName}\" --reason \"<审批理由>\"");
+
+        var tasksOpt = GetOption(args, "--tasks");
+        var (devItems, valItems) = await LoadEvaluationTasksAsync(root, tasksOpt, ct).ConfigureAwait(false);
+        if (devItems.Count < 2 || valItems.Count < 2)
+            return UsageError("evaluate-app 需要至少 2 条开发任务与 2 条独立留出任务（可通过 --tasks <JSON> 提供）。");
+
+        var err = ChatClientFactory.TryResolve(null, out var catalog, out _);
+        if (err is not null || catalog is null)
+            return UsageError($"evaluate-app 需要有效的 provider 配置：{err ?? "未配置"}");
+
+        using var http = OutboundHttp.Create(Log.Warning);
+        var client = ChatClientFactory.Create(catalog.Selected, http);
+        using var disposableClient = client as IDisposable;
+
+        var candidateBundle = await store.ReadAsync(proposal.Candidate, ct).ConfigureAwait(false);
+        var activeBundle = await store.ReadAsync(active.Version, ct).ConfigureAwait(false);
+        static IReadOnlyList<string> ReadToolIds(HarnessBundle b) =>
+            b.Assets.SingleOrDefault(a => a.Kind == HarnessAssetKind.ToolPolicy) is { } asset
+                ? (JsonSerializer.Deserialize<HarnessToolPolicy>(asset.Content, Json)?.AllowedToolIds ?? [])
+                : [];
+        var allowedEnvelope = ReadToolIds(activeBundle)
+            .Concat(ReadToolIds(candidateBundle))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        var expectedSubstrings = devItems.Concat(valItems)
+            .Where(t => !string.IsNullOrEmpty(t.ExpectedSubstring))
+            .ToDictionary(t => t.Id, t => t.ExpectedSubstring!, StringComparer.Ordinal);
+        var devTasks = devItems.Select(t => new HarnessEvaluationTask(t.Id, t.Prompt)).ToArray();
+        var valTasks = valItems.Select(t => new HarnessEvaluationTask(t.Id, t.Prompt)).ToArray();
+        var setId = GetOption(args, "--set-id") ?? ($"eval-{proposalId}-" + HarnessFilesHash(string.Join("\n", valTasks.Select(t => t.Id + ":" + t.Prompt)))[..16]);
+        var inProcess = args.Contains("--in-process");
+        var packagesDir = Path.Combine(root, "packages");
+
+        var optimizer = new PrebuiltCandidateOptimizer(candidateBundle, $"Prebuilt candidate {proposalId}");
+        var evaluator = new CliPluginBundleEvaluator(client, packagesDir, expectedSubstrings, inProcess);
+        var engine = new HarnessEvolutionEngine(store, optimizer, evaluator);
+        var plan = new HarnessEvolutionPlan(proposal.BundleName, setId, "cli-paired-evaluator-v1", devTasks, valTasks)
+        {
+            ValidationEvidenceIds = valTasks.Select(t => $"{setId}:{t.Id}").ToArray(),
+            AllowedToolIds = allowedEnvelope,
+            MaximumRounds = 1,
+            Repeats = 1,
+            MaximumTaskExecutions = (devTasks.Length * 2) + (valTasks.Length * 2) + 4,
+            MaximumCampaignTokens = 400_000,
+            MaximumCampaignCost = null,
+            Currency = "USD",
+            Promotion = HarnessPromotionMode.CandidateOnly,
+            Gates = new HarnessPromotionPolicy
+            {
+                MinimumDevelopmentQualityGain = 0.05m,
+                MaximumDurationRatio = 1.5m,
+                MaximumTokenRatio = 1.25m,
+                RequireCostMetrics = false
+            }
+        };
+
+        var evalResult = await engine.RunAsync(plan, ct).ConfigureAwait(false);
+        if (evalResult.Outcome != HarnessEvolutionOutcome.ValidatedCandidate || evalResult.Candidate != proposal.Candidate)
+        {
+            var ledger = new HarnessReflectionLedger(Path.Combine(root, "reflections"));
+            await ledger.RecordAsync(new HarnessReflectionEntry(
+                Guid.NewGuid().ToString("N"),
+                $"app:{proposal.BundleName}",
+                proposal.CampaignId,
+                $"Candidate {proposal.Candidate.ContentHash[..12]}",
+                evalResult.Outcome.ToString(),
+                false,
+                evalResult.Reason,
+                [$"Candidate failed independent holdout evaluation ({evalResult.Outcome}): {evalResult.Reason}"],
+                DateTimeOffset.UtcNow), ct).ConfigureAwait(false);
+            if (asJson) Output.Line(JsonSerializer.Serialize(evalResult, IndentedJson));
+            else Output.Line($"提案 '{proposalId}' 未通过独立行为/留出集评测：{evalResult.Outcome} — {evalResult.Reason}");
+            return 1;
+        }
+
+        var upgraded = proposal with { Evaluation = evalResult };
+        await WriteAtomicJsonAsync(propPath, upgraded, ct).ConfigureAwait(false);
+        var payload = new
+        {
+            proposalId,
+            bundleName = proposal.BundleName,
+            evaluationOutcome = evalResult.Outcome.ToString(),
+            activatable = true,
+            runId = evalResult.RunId,
+            taskExecutions = evalResult.TaskExecutions,
+            knownTokens = evalResult.KnownTokens,
+            nextStep = $"dougong harness approve --root \"{root}\" --proposal \"{proposalId}\" --reason \"<审批理由>\""
+        };
+        if (asJson) Output.Line(JsonSerializer.Serialize(payload, IndentedJson));
+        else Output.Line($"提案 '{proposalId}' 已通过独立行为与一次性留出集评测并晋升为 ValidatedCandidate。可执行：{payload.nextStep}");
+        return 0;
+    }
+
+    private static async Task<int> RunRecoverAsync(string root, string[] args, bool asJson, CancellationToken ct)
+    {
+        var clusterId = GetOption(args, "--cluster");
+        var reason = GetOption(args, "--reason");
+        if (string.IsNullOrWhiteSpace(clusterId) || !IsSafeIdentifier(clusterId))
+            return UsageError("recover 需要有效的 --cluster <ID>。");
+        if (string.IsNullOrWhiteSpace(reason))
+            return UsageError("recover 强制要求非空 --reason <TEXT>。");
+
+        var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff");
+        var recoveredLocations = new List<string>();
+
+        var clusterDir = Path.GetFullPath(Path.Combine(root, "clusters", clusterId));
+        if (Directory.Exists(clusterDir))
+        {
+            var claim = Path.Combine(clusterDir, "claim.json");
+            var res = Path.Combine(clusterDir, "result.json");
+            if (File.Exists(claim) && !File.Exists(res))
+            {
+                var archived = Path.Combine(clusterDir, $"claim.recovered-{stamp}.json");
+                File.Move(claim, archived, overwrite: false);
+                await WriteAtomicJsonAsync(Path.Combine(clusterDir, $"recovery-{stamp}.json"),
+                    new { clusterId, kind = "cluster", reason = reason.Trim(), recoveredAtUtc = DateTimeOffset.UtcNow }, ct).ConfigureAwait(false);
+                recoveredLocations.Add(archived);
+            }
+        }
+
+        var intakeItemDir = Path.GetFullPath(Path.Combine(root, "intake", clusterId));
+        if (Directory.Exists(intakeItemDir))
+        {
+            var claim = Path.Combine(intakeItemDir, "claim.json");
+            var res = Path.Combine(intakeItemDir, "result.json");
+            var isCancelled = false;
+            if (File.Exists(res))
+            {
+                using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(res, ct).ConfigureAwait(false));
+                isCancelled = doc.RootElement.TryGetProperty("outcome", out var o)
+                    && string.Equals(o.GetString(), nameof(HarnessIntakeOutcome.Cancelled), StringComparison.OrdinalIgnoreCase);
+            }
+            if (File.Exists(claim) && (!File.Exists(res) || isCancelled))
+            {
+                var archivedClaim = Path.Combine(intakeItemDir, $"claim.recovered-{stamp}.json");
+                File.Move(claim, archivedClaim, overwrite: false);
+                if (isCancelled && File.Exists(res))
+                    File.Move(res, Path.Combine(intakeItemDir, $"result.recovered-{stamp}.json"), overwrite: false);
+                await WriteAtomicJsonAsync(Path.Combine(intakeItemDir, $"recovery-{stamp}.json"),
+                    new { itemId = clusterId, kind = "intake", reason = reason.Trim(), recoveredAtUtc = DateTimeOffset.UtcNow }, ct).ConfigureAwait(false);
+                recoveredLocations.Add(archivedClaim);
+            }
+        }
+
+        if (recoveredLocations.Count == 0)
+            return UsageError($"未找到可恢复的中断认领（仅无完成结果的 InterruptedClaim 或已取消项允许恢复）：{clusterId}");
+
+        if (asJson)
+            Output.Line(JsonSerializer.Serialize(new { clusterId, recovered = recoveredLocations, reason = reason.Trim() }, IndentedJson));
+        else
+            Output.Line($"已归档并释放中断认领 '{clusterId}'（{recoveredLocations.Count} 处），后续诊断/调度可重新认领。");
+        return 0;
+    }
+
+    private static async Task<(IReadOnlyList<EvaluationTaskItem> Dev, IReadOnlyList<EvaluationTaskItem> Val)> LoadEvaluationTasksAsync(
+        string root, string? tasksFile, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(tasksFile))
+        {
+            var full = Path.GetFullPath(tasksFile);
+            if (!File.Exists(full)) throw new FileNotFoundException("找不到评测任务文件。", full);
+            using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(full, ct).ConfigureAwait(false));
+            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                var parsed = doc.RootElement.Deserialize<EvaluationTaskFile>(Json) ?? new();
+                return (parsed.Development ?? [], parsed.Validation ?? []);
+            }
+            if (doc.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                var all = doc.RootElement.Deserialize<EvaluationTaskItem[]>(Json) ?? [];
+                var half = all.Length / 2;
+                return (all[..half], all[half..]);
+            }
+            return ([], []);
+        }
+
+        var collected = new List<EvaluationTaskItem>();
+        var stagedApp = Path.Combine(root, "intake", "staged", "application");
+        if (Directory.Exists(stagedApp))
+        {
+            foreach (var file in Directory.EnumerateFiles(stagedApp, "*.json").Order(StringComparer.Ordinal))
+            {
+                using var doc = JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct).ConfigureAwait(false));
+                if (!doc.RootElement.TryGetProperty("extractedTasks", out var arr) || arr.ValueKind != JsonValueKind.Array)
+                    continue;
+                foreach (var item in arr.EnumerateArray())
+                {
+                    var id = item.TryGetProperty("id", out var i) ? i.GetString() : null;
+                    var prompt = item.TryGetProperty("prompt", out var p) ? p.GetString() : null;
+                    if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(prompt)
+                        && collected.All(x => x.Id != id))
+                        collected.Add(new EvaluationTaskItem(id, prompt));
+                }
+            }
+        }
+        var mid = collected.Count / 2;
+        return (collected.Take(mid).ToArray(), collected.Skip(mid).ToArray());
+    }
+
+    private static string HarnessFilesHash(string text) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+    private sealed class PrebuiltCandidateOptimizer(HarnessBundle candidate, string hypothesis) : IHarnessBundleOptimizer
+    {
+        public Task<HarnessOptimizationProposal> ProposeAsync(HarnessOptimizationRequest request, CancellationToken cancellationToken)
+        {
+            var taskIds = request.Observations.Where(o => !o.Passed).Select(o => o.TaskId).Distinct(StringComparer.Ordinal).ToArray();
+            if (taskIds.Length == 0)
+                taskIds = request.Observations.Select(o => o.TaskId).Take(1).ToArray();
+            return Task.FromResult(new HarnessOptimizationProposal(
+                candidate, hypothesis, taskIds, new HarnessResourceUsage(1, 0m, "USD")));
+        }
+    }
+
+    private sealed class CliPluginBundleEvaluator(
+        Microsoft.Extensions.AI.IChatClient client,
+        string packagesDir,
+        IReadOnlyDictionary<string, string> expectedSubstrings,
+        bool inProcess) : IHarnessBundleEvaluator
+    {
+        public async Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest request, CancellationToken ct)
+        {
+            var metering = new EvaluationUsageClient(client);
+            var pinned = HarnessPluginRuntime.CreateEvaluationSession(request);
+            var approver = new AutoAllowPluginApprover();
+            var agentReq = new AgentRunRequest(request.TrialId, "eval-1", [], request.Task.Prompt, 6);
+            var sb = new StringBuilder();
+            var outcome = AgentRunOutcome.Failed;
+            IReadOnlyList<HarnessCheckResult> checks;
+            Stopwatch sw;
+
+            if (pinned.ExecutionExtension is { Contract: HarnessExtensionContracts.AgentPlugin } extRef)
+            {
+                if (inProcess)
+                {
+                    await using var loaded = await LoadedHarnessPlugin.LoadAsync(packagesDir, extRef, ct).ConfigureAwait(false);
+                    var runtime = pinned.CreateRuntimeWithPlugin(loaded, metering, [], approver);
+                    sw = Stopwatch.StartNew();
+                    await foreach (var ev in runtime.RunAsync(agentReq, ct).ConfigureAwait(false))
+                    {
+                        if (ev is AgentEvent.TextDelta d) sb.Append(d.Text);
+                        if (ev is AgentEvent.RunFinished f) outcome = f.Outcome;
+                    }
+                    var hostChecks = BuildHostChecks(request.Task.Id, sb.ToString(), request.TrialId);
+                    var comp = await pinned.EvaluateCompletionWithPluginAsync(loaded, agentReq, outcome, sb.ToString(), hostChecks, ct).ConfigureAwait(false);
+                    sw.Stop();
+                    checks = FillMissingRequiredChecks(pinned.Completion.RequiredChecks, comp.Checks, request.TrialId);
+                }
+                else
+                {
+                    var ctx = new HarnessPluginContext(request.TrialId, request.Bundle.Name, request.Version.ContentHash, extRef.PackageHash);
+                    await using var isolated = await IsolatedHarnessPlugin.StartAsync(
+                        packagesDir, extRef, ctx, new IsolatedPluginOptions { CallTimeout = TimeSpan.FromSeconds(20) }, ct).ConfigureAwait(false);
+                    var runtime = pinned.CreateRuntimeWithIsolatedPlugin(isolated, metering, [], approver);
+                    sw = Stopwatch.StartNew();
+                    await foreach (var ev in runtime.RunAsync(agentReq, ct).ConfigureAwait(false))
+                    {
+                        if (ev is AgentEvent.TextDelta d) sb.Append(d.Text);
+                        if (ev is AgentEvent.RunFinished f) outcome = f.Outcome;
+                    }
+                    var hostChecks = BuildHostChecks(request.Task.Id, sb.ToString(), request.TrialId);
+                    var comp = await pinned.EvaluateCompletionWithIsolatedPluginAsync(isolated, agentReq, outcome, sb.ToString(), hostChecks, ct).ConfigureAwait(false);
+                    sw.Stop();
+                    checks = FillMissingRequiredChecks(pinned.Completion.RequiredChecks, comp.Checks, request.TrialId);
+                }
+            }
+            else
+            {
+                var runtime = pinned.CreateRuntime(metering, [], approver);
+                sw = Stopwatch.StartNew();
+                await foreach (var ev in runtime.RunAsync(agentReq, ct).ConfigureAwait(false))
+                {
+                    if (ev is AgentEvent.TextDelta d) sb.Append(d.Text);
+                    if (ev is AgentEvent.RunFinished f) outcome = f.Outcome;
+                }
+                var hostChecks = BuildHostChecks(request.Task.Id, sb.ToString(), request.TrialId);
+                sw.Stop();
+                checks = FillMissingRequiredChecks(pinned.Completion.RequiredChecks, hostChecks, request.TrialId);
+            }
+
+            var allPassed = outcome == AgentRunOutcome.Completed && checks.All(c => c.Passed);
+            if (outcome != AgentRunOutcome.Completed && checks.All(c => c.Passed))
+                checks = [.. checks, new HarnessCheckResult("run_completed", false, request.TrialId)];
+            var quality = checks.Count == 0 ? (allPassed ? 1m : 0m) : (decimal)checks.Count(c => c.Passed) / checks.Count;
+            var tokens = Math.Max(1L, metering.TotalTokens);
+            var metrics = new HarnessTaskMetrics(quality, Math.Max(0.050m, (decimal)sw.Elapsed.TotalSeconds), new HarnessResourceUsage(tokens, 0m, "USD"));
+            return new HarnessTaskEvaluation(true, allPassed, checks, metrics, allPassed ? "ok" : "failed checks", request.TrialId);
+        }
+
+        private IReadOnlyList<HarnessCheckResult> BuildHostChecks(string taskId, string output, string evidenceId)
+        {
+            if (!expectedSubstrings.TryGetValue(taskId, out var expected)) return [];
+            return [new HarnessCheckResult("expected_output", output.Contains(expected, StringComparison.Ordinal), evidenceId)];
+        }
+
+        private static IReadOnlyList<HarnessCheckResult> FillMissingRequiredChecks(
+            IReadOnlyList<string> required, IReadOnlyList<HarnessCheckResult> actual, string evidenceId)
+        {
+            var list = actual.Select(c => string.IsNullOrWhiteSpace(c.EvidenceId) ? c with { EvidenceId = evidenceId } : c).ToList();
+            foreach (var req in required)
+            {
+                if (!list.Any(c => c.Name == req))
+                    list.Add(new HarnessCheckResult(req, false, evidenceId));
+            }
+            if (list.Count == 0)
+                list.Add(new HarnessCheckResult("turn_completed", true, evidenceId));
+            return list;
+        }
+    }
+
+    private sealed class AutoAllowPluginApprover : IToolApprover
+    {
+        public ValueTask<ToolApprovalDecision> RequestApprovalAsync(ToolApprovalRequest request, CancellationToken cancellationToken = default) =>
+            ValueTask.FromResult(ToolApprovalDecision.Allow("Isolated evaluation trial"));
+    }
+
+    private sealed class EvaluationUsageClient(Microsoft.Extensions.AI.IChatClient inner) : Microsoft.Extensions.AI.DelegatingChatClient(inner)
+    {
+        private long _tokens;
+        public long TotalTokens => Interlocked.Read(ref _tokens);
+
+        public override async IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
+            Microsoft.Extensions.AI.ChatOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken).ConfigureAwait(false))
+            {
+                foreach (var u in update.Contents.OfType<Microsoft.Extensions.AI.UsageContent>())
+                {
+                    var count = u.Details.TotalTokenCount ?? ((u.Details.InputTokenCount ?? 0) + (u.Details.OutputTokenCount ?? 0));
+                    if (count > 0) Interlocked.Add(ref _tokens, count);
+                }
+                yield return update;
+            }
+        }
+    }
+
     private static async Task<HarnessClusterOutcome> StageClusterAsync(
         string intakeRoot, string lane, HarnessClusterWorkOrder order, CancellationToken ct)
     {
@@ -688,6 +1108,26 @@ internal static class AutoHarnessCli
             catch (JsonException) { break; }
         }
         return records;
+    }
+
+    private static async Task<string> ResolveRemoteBranchTipAsync(string repo, string remoteUrl, string baseBranch, CancellationToken ct)
+    {
+        var psi = new ProcessStartInfo("git") { WorkingDirectory = repo, RedirectStandardOutput = true, RedirectStandardError = true };
+        psi.ArgumentList.Add("ls-remote");
+        psi.ArgumentList.Add(remoteUrl);
+        psi.ArgumentList.Add("refs/heads/" + baseBranch);
+        psi.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start git ls-remote.");
+        var stdout = await proc.StandardOutput.ReadToEndAsync(ct).ConfigureAwait(false);
+        var stderr = await proc.StandardError.ReadToEndAsync(ct).ConfigureAwait(false);
+        await proc.WaitForExitAsync(ct).ConfigureAwait(false);
+        if (proc.ExitCode != 0 || string.IsNullOrWhiteSpace(stdout))
+            throw new InvalidOperationException($"无法读取远端分支 '{baseBranch}' 最新提交（可通过 --remote-tip <SHA> 指定）：{stderr.Trim()}");
+        var tab = stdout.IndexOf('\t');
+        var sha = (tab > 0 ? stdout[..tab] : stdout).Trim();
+        if (sha.Length != 40 || !sha.All(char.IsAsciiHexDigit))
+            throw new InvalidOperationException($"远端分支 '{baseBranch}' 返回了无效 SHA：{sha}");
+        return sha.ToLowerInvariant();
     }
 
     private static async Task<string> RunGitHeadAsync(string repo, CancellationToken ct)

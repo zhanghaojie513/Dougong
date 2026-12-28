@@ -374,4 +374,77 @@ public sealed class EvolutionE1Tests : IDisposable
             return new MetaBehaviorEvaluationResult(evals);
         }
     }
+
+    [Fact]
+    public void Redaction_StripsGitHubPat_VendorTokens_AndBasicAuthUrls()
+    {
+        var raw = "ghp_1234567890abcdefghijABCDEF github_pat_11ABCDEF_1234567890abcdefghij " +
+                  "hf_abcdefghijklmnopqrstuvwxyz1234 tp-abcdefghijklmnopqrstuvwxyz123456 " +
+                  "https://deploy:SuperSecret123@registry.internal.local/v2/pkg";
+        var redacted = HarnessEvidenceRedaction.Redact(raw);
+        Assert.DoesNotContain("ghp_123456", redacted);
+        Assert.DoesNotContain("github_pat_", redacted);
+        Assert.DoesNotContain("hf_abcdef", redacted);
+        Assert.DoesNotContain("tp-abcdef", redacted);
+        Assert.DoesNotContain("SuperSecret123", redacted);
+    }
+
+    [Fact]
+    public async Task GitHubDraftDelivery_EnsureAncestralLineage_SupportsAdvancedRemoteAndBlocksDivergence()
+    {
+        var remoteBare = Path.Combine(_root, "remote.git");
+        var workRepo = Path.Combine(_root, "work");
+        var checkoutRepo = Path.Combine(_root, "checkout");
+        Directory.CreateDirectory(remoteBare);
+        Directory.CreateDirectory(workRepo);
+
+        static async Task<string> GitAsync(string cwd, params string[] args)
+        {
+            var psi = new ProcessStartInfo("git") { WorkingDirectory = cwd, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in args) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi)!;
+            var o = await p.StandardOutput.ReadToEndAsync();
+            var e = await p.StandardError.ReadToEndAsync();
+            await p.WaitForExitAsync();
+            Assert.True(p.ExitCode == 0, $"git {string.Join(' ', args)} failed: {o}\n{e}");
+            return o.Trim();
+        }
+
+        await GitAsync(remoteBare, "init", "--bare", "-b", "main");
+        await GitAsync(workRepo, "init", "-b", "main");
+        await GitAsync(workRepo, "config", "user.email", "test@example.invalid");
+        await GitAsync(workRepo, "config", "user.name", "Test");
+
+        await File.WriteAllTextAsync(Path.Combine(workRepo, "a.txt"), "v1\n");
+        await GitAsync(workRepo, "add", ".");
+        await GitAsync(workRepo, "-c", "commit.gpgsign=false", "commit", "-m", "c1");
+        var c1 = await GitAsync(workRepo, "rev-parse", "HEAD");
+        await GitAsync(workRepo, "push", remoteBare, "HEAD:refs/heads/main");
+
+        // Clone checkout at c1 (simulating pinned campaign base commit before remote main advances).
+        await GitAsync(_root, "clone", "--quiet", workRepo, checkoutRepo);
+
+        // Advance remote main to c2.
+        await File.WriteAllTextAsync(Path.Combine(workRepo, "a.txt"), "v2\n");
+        await GitAsync(workRepo, "add", ".");
+        await GitAsync(workRepo, "-c", "commit.gpgsign=false", "commit", "-m", "c2");
+        var c2 = await GitAsync(workRepo, "rev-parse", "HEAD");
+        await GitAsync(workRepo, "push", remoteBare, "HEAD:refs/heads/main");
+
+        // 1. Pinned c1 is ancestor of advanced remote c2 -> must succeed after fetching main!
+        await GitHubDraftDelivery.EnsureAncestralLineageAsync(checkoutRepo, remoteBare, "main", c1, c2, CancellationToken.None);
+
+        // 2. Local c2 is ahead of older remote c1 -> must also succeed!
+        await GitHubDraftDelivery.EnsureAncestralLineageAsync(checkoutRepo, remoteBare, "main", c2, c1, CancellationToken.None);
+
+        // 3. Create divergent commit d1 parented on c1 (diverged from c2) -> must reject!
+        await GitAsync(checkoutRepo, "checkout", "--detach", "--quiet", c1);
+        await File.WriteAllTextAsync(Path.Combine(checkoutRepo, "b.txt"), "diverged\n");
+        await GitAsync(checkoutRepo, "add", ".");
+        await GitAsync(checkoutRepo, "-c", "commit.gpgsign=false", "commit", "-m", "d1");
+        var d1 = await GitAsync(checkoutRepo, "rev-parse", "HEAD");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            GitHubDraftDelivery.EnsureAncestralLineageAsync(checkoutRepo, remoteBare, "main", d1, c2, CancellationToken.None));
+    }
 }

@@ -398,6 +398,11 @@ Expect("AutoHarnessOrchestratorOptions 默认跨会话最小聚类数",
     orchOptsType.GetProperty("MinimumSessions")!.GetValue(orchOpts),
     2);
 
+var workerDllPath = Path.Combine(AppContext.BaseDirectory, "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.dll");
+var workerCfgPath = Path.Combine(AppContext.BaseDirectory, "dougong-plugin-worker", "Dougong.Evolution.PluginWorker.runtimeconfig.json");
+Expect("PluginWorker.dll 经 buildTransitive 复制到输出目录", File.Exists(workerDllPath), true);
+Expect("PluginWorker.runtimeconfig.json 经 buildTransitive 复制到输出目录", File.Exists(workerCfgPath), true);
+
 Console.WriteLine(failures == 0 ? "BEHAVIOR: ALL PASS" : $"BEHAVIOR: {failures} FAILURE(S)");
 return failures == 0 ? 0 : 1;
 BEHAVE_CS

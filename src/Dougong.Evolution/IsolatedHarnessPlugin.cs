@@ -32,6 +32,7 @@ public sealed record IsolatedPluginOptions
 {
     public TimeSpan StartupTimeout { get; init; } = TimeSpan.FromSeconds(15);
     public TimeSpan CallTimeout { get; init; } = TimeSpan.FromSeconds(30);
+    public TimeSpan DescribeTimeout { get; init; } = TimeSpan.FromSeconds(5);
     public long MaxWorkingSetBytes { get; init; } = 256L * 1024 * 1024;
     public int MaxResponseBytes { get; init; } = 512 * 1024;
     public string? WorkingDirectory { get; init; }
@@ -619,10 +620,11 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
 
         // Offload onto the ThreadPool so synchronous callers running under a SynchronizationContext
         // (e.g. desktop UI threads) cannot deadlock while waiting on the async RPC gate.
+        var describeTimeout = _options.DescribeTimeout <= _options.CallTimeout ? _options.DescribeTimeout : _options.CallTimeout;
         return Task.Run(() => InvokeRpcAsync(
             "tool/describe",
             new { toolId, arguments = safeArgs },
-            _options.CallTimeout,
+            describeTimeout,
             CancellationToken.None)).GetAwaiter().GetResult();
     }
 
@@ -743,6 +745,7 @@ public sealed class IsolatedHarnessPlugin : IAsyncDisposable
     private static void ValidateOptions(IsolatedPluginOptions options)
     {
         if (options.StartupTimeout <= TimeSpan.Zero || options.CallTimeout <= TimeSpan.Zero
+            || options.DescribeTimeout <= TimeSpan.Zero
             || options.MaxWorkingSetBytes < 16L * 1024 * 1024 || options.MaxResponseBytes < 4096)
             throw new ArgumentException("Invalid isolated plugin options.", nameof(options));
     }

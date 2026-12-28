@@ -13,11 +13,14 @@ public static class HarnessEvidenceRedaction
     [
         new(@"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----", RegexOptions.CultureInvariant),
         new(@"\b(?:sk|rk|pk)-[A-Za-z0-9_\-]{8,}\b", RegexOptions.CultureInvariant),
+        new(@"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b", RegexOptions.CultureInvariant),
+        new(@"\b(?:xox[baprs]-[A-Za-z0-9\-]{10,}|hf_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_\-]{35}|tp-[A-Za-z0-9]{24,})\b", RegexOptions.CultureInvariant),
         new(@"\bAKIA[0-9A-Z]{16}\b", RegexOptions.CultureInvariant),
         new(@"(?i)\b(?:bearer\s+)[A-Za-z0-9._\-+/=]{8,}", RegexOptions.CultureInvariant),
         new(@"(?i)\b(?:api[_-]?key|access[_-]?token|secret|password|passwd|pwd)\b\s*[:=]\s*['""]?[^\s'""]+", RegexOptions.CultureInvariant),
         new(@"\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
         new(@"(?i)\b(?:mongodb|postgres|mysql|redis|amqp)://[^\s]+", RegexOptions.CultureInvariant),
+        new(@"(?i)\b(?:https?|ftp|wss?)://[^/\s:@]+:[^/\s@]+@[^\s'""]+", RegexOptions.CultureInvariant),
     ];
 
     public static string Redact(string text)
