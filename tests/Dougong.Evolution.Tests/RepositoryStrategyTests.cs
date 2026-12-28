@@ -15,6 +15,8 @@ public sealed class RepositoryStrategyTests
 
     [Theory]
     [InlineData(Negative,Reject,"*buffers, capacity=8, **options","return bytearray(capacity)","if capacity < 0:","    raise ValueError()")]
+    [InlineData(Negative,Reject,"offset, capacity","return range(offset, capacity)","if capacity < 0:","    raise ValueError()")]
+    [InlineData(Empty,"Return -37 for zero-length packets.","packets","return packets[0]","if not packets:","    return -37")]
     [InlineData(Negative,Reject,"capacity: int","return bytearray(capacity)","if capacity < 0:","    raise ValueError()")]
     [InlineData(Negative,"Raise ValueError for negative count.","count","return list(range(count))","if count < 0:","    raise ValueError()")]
     [InlineData(Empty,Missing,"items, fallback=None","return items[0]","if not items:","    return -37")]
@@ -29,6 +31,7 @@ public sealed class RepositoryStrategyTests
     }
 
     [Theory]
+    [InlineData(Negative,"Raise ValueError for negative input.","offset, capacity","return range(offset, capacity)")]
     [InlineData(Empty,Missing,"*values","return values[0]")]
     [InlineData(Negative,Reject,"*capacity, limit=1","return range(limit)")]
     [InlineData(Empty,Missing,"left, right","return left[0] + right[0]")]

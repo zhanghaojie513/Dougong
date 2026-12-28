@@ -190,13 +190,14 @@ public sealed class RepositoryRepair
         return await validator.ValidateAsync(task.Plan,Apply(source,shown,prepared),ct);
     }
 
-    private static async Task<(RepositoryUpstream.Site[],RepositoryCallGraph.Edge[])> ResolveSites(
+    private static async Task<(RepositoryUpstream.Site[],RepositoryCallGraph.Edge[],RepositoryCallGraph.Edge[])> ResolveSites(
         RepositoryRepairTask task,SdkPatchValidator validator,CancellationToken ct)
     {
         var plan=task.Plan;
         RepositoryCallGraph.Edge[] edges=[];
+        RepositoryCallGraph.Edge[] direct=[];
         var sites=task.SymptomOnly
-            ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(plan.Repository,plan.BaseCommit,ct),task.Problem,out edges)
+            ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(plan.Repository,plan.BaseCommit,ct),task.Problem,out edges,out direct)
             : RepositoryUpstream.Locate(await SdkPatchValidator.ProductionIndex(plan.Repository,plan.BaseCommit,ct),task.Problem);
         var js=sites.Where(s=>s.Path.EndsWith(".js",StringComparison.Ordinal)).Select(s=>s.Path).Distinct().ToArray();
         if(js.Length>0)
@@ -205,7 +206,19 @@ public sealed class RepositoryRepair
             var index=await SdkPatchValidator.ProductionIndex(plan.Repository,plan.BaseCommit,ct);
             sites=RepositoryUpstream.IncludeDelegates(index,sites,roots.Files);
         }
-        return (sites,edges);
+        return (sites,edges,direct);
+    }
+
+    /// <summary>Discover checks to freeze in the host manifest without dispatching, executing checks or exposing labels.</summary>
+    public async Task<RepositoryUpstream.Site[]> RequiredProtectionAsync(string id,string scratch,CancellationToken ct=default)
+    {
+        var task=batch.Tasks.Single(t=>t.Id==id);
+        if(!task.SymptomOnly)throw new InvalidOperationException("Requires symptom-only mode.");
+        var validator=new SdkPatchValidator(scratch);
+        var (sites,_,direct)=await ResolveSites(task,validator,ct);
+        var source=await validator.CaptureSitesAsync(task.Plan.Repository,task.Plan.BaseCommit,sites,ct);
+        var boundary=RepositoryEditBoundary.Resolve(task.Problem,sites,source.Files,task.Plan.AllowedDeclarations);
+        return RepositoryProtection.Required(sites,direct,boundary);
     }
 
     /// <summary>Resolve and render both arms without a client, checker execution or attempt claim.</summary>
@@ -225,10 +238,11 @@ public sealed class RepositoryRepair
         var task=batch.Tasks.Single(t=>t.Id==id);
         if(!task.SymptomOnly)throw new InvalidOperationException("Requires symptom-only mode.");
         var validator=new SdkPatchValidator(scratch);
-        var (sites,edges)=await ResolveSites(task,validator,ct);
+        var (sites,edges,direct)=await ResolveSites(task,validator,ct);
         SdkPatchValidator.Freeze(task.Plan with {AllowedFiles=sites.Select(s=>s.Path).Distinct().ToArray()});
         var source=await validator.CaptureSitesAsync(task.Plan.Repository,task.Plan.BaseCommit,sites,ct);
         var boundary=RepositoryEditBoundary.Resolve(task.Problem,sites,source.Files,task.Plan.AllowedDeclarations);
+        RepositoryProtection.Verify(task.Plan,RepositoryProtection.Required(sites,direct,boundary));
         RepositoryOutputBudget? baseline=null;
         string? schema=null;
         foreach(var (reuse,offer) in new[]{(false,false),(true,false),(true,strategyEnabled)})
@@ -316,10 +330,11 @@ public sealed class RepositoryRepair
         var validator=new SdkPatchValidator(dir);
         RepositoryUpstream.Site[]? sites=null;
         RepositoryCallGraph.Edge[] edges=[];
+        RepositoryCallGraph.Edge[] direct=[];
         if(t.Upstream)
         {
             if(!coordinated)throw new InvalidDataException("Upstream requires a single independent submission.");
-            (sites,edges)=await ResolveSites(t,validator,token);
+            (sites,edges,direct)=await ResolveSites(t,validator,token);
             t=t with {Plan=t.Plan with {AllowedFiles=sites.Select(x=>x.Path).Distinct().ToArray()}};
             await HarnessFiles.Publish(Path.Combine(dir,"sites.json"),sites,token);
         }
@@ -353,7 +368,14 @@ public sealed class RepositoryRepair
         if(coordinated && t.SymptomOnly && upstream!=null && sites!=null)
         {
             boundaryResolution=RepositoryEditBoundary.Resolve(t.Problem,sites,source.Files,t.Plan.AllowedDeclarations);
-            t=t with {Plan=t.Plan with {AllowedDeclarations=boundaryResolution.Allowed}};
+            stage="protection";
+            var required=RepositoryProtection.Required(sites,direct,boundaryResolution);
+            var protectedPlan=SdkPatchValidator.Freeze(t.Plan with {AllowedDeclarations=boundaryResolution.Allowed});
+            await HarnessFiles.Publish(Path.Combine(dir,"protection.json"),new {direct,required,
+                checks=protectedPlan.NonTargetChecks.Select(c=>new {c.Name,c.Protects})},token);
+            RepositoryProtection.Verify(protectedPlan,required);
+            t=t with {Plan=protectedPlan};
+            stage="projection";
             await HarnessFiles.Publish(Path.Combine(dir,"boundary.json"),boundaryResolution,token);
         }
         if(firstOnly && pending.Length!=source.Files.Count)throw new InvalidDataException("Require independent model work for every file.");

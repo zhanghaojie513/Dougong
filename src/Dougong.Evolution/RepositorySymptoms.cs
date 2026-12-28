@@ -98,6 +98,10 @@ public static class RepositorySymptoms
     public static Site[] Locate(string index,string issue)=>Locate(index,issue,out _);
 
     internal static Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges)
+        => Locate(index,issue,out edges,out _);
+
+    internal static Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges,
+        out RepositoryCallGraph.Edge[] direct)
     {
         var corpus=new RepositoryDeclarationIndex(index);
         var ranked=Rank(corpus,issue);
@@ -110,7 +114,7 @@ public static class RepositorySymptoms
         var context=eligible.Where(h=>h.Coverage>=2).OrderByDescending(h=>h.Context+h.Operation).Take(1);
         var roots=ranked.Take(1).Concat(identity).Concat(context).Concat(eligible)
             .Select(h=>h.Site).Distinct().Take(3).ToArray();
-        edges=corpus.Graph.Expand(roots);
+        edges=corpus.Graph.Expand(roots,out direct);
         var selected=roots.Concat(edges.SelectMany(e=>new[]{e.Caller,e.Callee})).Distinct().ToArray();
         foreach(var site in selected)SdkPatchRules.Path(site.Path);
         return selected;

@@ -218,4 +218,49 @@ public sealed class RepositoryEditBoundaryTests : IDisposable
         var badSpanPlan = basePlan with { AllowedDeclarations = [new("shapes.py", "cube_volume", 5, 2)] };
         await Assert.ThrowsAsync<ArgumentException>(() => validator.ValidateAsync(badSpanPlan, goodPatch));
     }
+
+    [Fact]
+    public async Task DependencyProtectionIsRequiredBeforeDispatchAndCheckedBeforeScoring()
+    {
+        await SetupPythonRepo();
+        const string code = "def invoice(count):\n    return rebate(count)\n\ndef rebate(count):\n    return count * 2\n";
+        await File.WriteAllTextAsync(Path.Combine(Source,"account.py"),code);
+        Assert.Equal(0,(await Git(Source,"add","account.py")).Code);
+        Assert.Equal(0,(await Git(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","fixture")).Code);
+        var commit=(await Git(Source,"rev-parse","HEAD")).Text.Trim();
+        var git=GitExe(Source);
+        var plan=new SdkPatchValidationPlan(Source,commit,[],
+            [new("behavior",git,["grep","-F","count * 3","--","account.py"],1)]);
+        RepositoryRepair Repair(SdkPatchValidationPlan approved)
+        {
+            var batch=new RepositoryRepairBatch([new("bill","Fix invoice.",new(),approved){Upstream=true,SymptomOnly=true}],
+                [new(new string('e',40),"Previous change","-old",[false,true],[true,true])]);
+            var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(batch);
+            return new(raw,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)));
+        }
+        var scratch=Path.Combine(_root,"probe");
+        var repair=Repair(plan);
+        var dependency=Assert.Single(await repair.RequiredProtectionAsync("bill",scratch));
+        Assert.Equal(new RepositoryUpstream.Site("account.py",4,"rebate"),dependency);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>repair.CheckReadinessAsync("bill",scratch));
+        await Assert.ThrowsAsync<InvalidDataException>(()=>repair.RunAsync("bill",false,scratch,null!,_=>throw new Exception(),
+            firstOnly:true,coordinated:true));
+        Assert.Empty(Directory.GetFiles(scratch,"intent-*.json",SearchOption.AllDirectories));
+        Assert.Single(Directory.GetFiles(scratch,"protection.json",SearchOption.AllDirectories));
+        plan=plan with {NonTargetChecks=[new("protect-rebate",git,["grep","-F","count * 2","--","account.py"]){Protects=dependency}]};
+        await Repair(plan).CheckReadinessAsync("bill",scratch);
+        var validator=new SdkPatchValidator(scratch);
+        var before=await validator.CaptureSourceAsync(Source,commit,["account.py"]);
+        async Task<SdkPatchValidationResult> Grade(string text)=>await validator.ValidateAsync(
+            plan with {AllowedFiles=["account.py"]}, HarnessSourceEdits.CreatePatch(before,[new("account.py",text)]));
+        var rejected=await Grade(code.Replace("count * 2","count * 3"));
+        Assert.Equal(SdkPatchValidationOutcome.Rejected,rejected.Outcome);
+        Assert.False(rejected.ImprovementObserved);
+        Assert.Single(rejected.Checks);
+        Assert.Equal(2,rejected.Protection.Count);
+        var accepted=await Grade(code.Replace("return rebate(count)","return count * 3"));
+        Assert.Equal(SdkPatchValidationOutcome.ReviewReady,accepted.Outcome);
+        Assert.Equal(2,accepted.Checks.Count);
+        Assert.Equal(2,accepted.Protection.Count);
+    }
 }

@@ -96,7 +96,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     // Similarity nominates candidates. The actual transfer requires one subject,
     // operation and condition together, inside one selected declaration.
     internal Match[] RankSites(string issue,RepositoryLesson[] history,RepositoryUpstream.Site[] sites,
-        IReadOnlyList<(string Path,int Line,string Text)> rows,List<Decision>? trace=null)
+        IReadOnlyList<(string Path,int Line,string Text)> rows,RepositoryUpstream.Site? target,List<Decision>? trace=null)
     {
         var result=new List<Match>();
         var query=RepositoryDeclarationIndex.Words(issue);
@@ -120,26 +120,9 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
                 .Intersect(query).Take(2).Count()<2){Skip("subject");continue;}
             result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record).Select(m=>m with {Site=site}));
         }
-        // Cosine scores are constant across sites for the same witness. Resolve
-        // only identical advice, using discriminating declaration-name tokens.
-        // A tie, or a competing recommendation, still goes through the margin gate.
-        var resolved=new List<Match>();
-        foreach(var group in result.GroupBy(m=>(m.Invariant,m.Advice)))
-        {
-            var names=group.Select(m=>m.Site!).Distinct()
-                .ToDictionary(s=>s,s=>RepositoryDeclarationIndex.Words(s.Name));
-            if(group.Key.Advice==null || names.Count<2){resolved.AddRange(group);continue;}
-            // Score the full subject. A lone unique token in a helper name
-            // must not outweigh several shared tokens in a more specific name.
-            static string Stem(string word)=>word.Length>=5?word.TrimEnd('e'):word;
-            var terms=query.Select(Stem).ToHashSet();
-            var scores=names.ToDictionary(p=>p.Key,p=>p.Value.Select(Stem).Intersect(terms).Count());
-            var best=scores.Values.Max();
-            var anchors=scores.Where(pair=>pair.Value==best).Select(pair=>pair.Key).ToArray();
-            if(anchors.Length!=1 || best==0){resolved.AddRange(group);continue;}
-            resolved.AddRange(group.Where(m=>m.Site==anchors[0]));
-        }
-        return resolved.OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
+        // Preserve every site decision for recall audits, but only the shared target
+        // participates in the margin check. A second name ranker could veto it.
+        return result.Where(m=>m.Site==target).OrderByDescending(m=>m.Score).ThenBy(m=>m.Commit,StringComparer.Ordinal)
             .ThenBy(m=>m.Site!.Path,StringComparer.Ordinal).ThenBy(m=>m.Site!.Line).ToArray();
     }
 

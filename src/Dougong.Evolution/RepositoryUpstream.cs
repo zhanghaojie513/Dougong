@@ -398,7 +398,7 @@ public sealed class RepositoryUpstream
             }
             else if(semantics!=null)
             {
-                Matches=semantics.RankSites(issue,history,sites,rows,Decisions).Where(m=>m.Site==TargetDecision?.Site).ToArray();
+                Matches=semantics.RankSites(issue,history,sites,rows,TargetDecision?.Site,Decisions);
                 // Independent witnesses for the exact same bound advice are not
                 // alternatives. Keep all receipts, expose only the strongest witness.
                 var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||

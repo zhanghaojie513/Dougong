@@ -23,6 +23,13 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         return null;
     }
 
+    internal static string NormalizeCondition(string text)
+    {
+        const RegexOptions options=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
+        text=Regex.Replace(text,@"\b(?:below zero|less than zero)\b","negative",options);
+        return Regex.Replace(text,@"\b(?:zero[- ]length|of length zero)\b","empty",options);
+    }
+
     internal string? Bind(string problem,IReadOnlyList<string> source)
     {
         bool Wants(string pattern)=>Regex.IsMatch(problem,pattern,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
@@ -34,8 +41,9 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 return "Use strict less-than on the elements. For stable ordering, select the left item unless the right is strictly smaller.";
             return null;
         }
+        problem=NormalizeCondition(problem);
         var predicate=Kind=="empty"?@"\bempty\b":@"\bnegative\b";
-        if(!Wants(predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
+        if(!Wants(predicate) || Wants(@"\b(?:not|never|non)[ -]+"+predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
            Wants(@"\b(?:never|not|avoid) (?:throw|raise|return)\b"))return null;
         var effect=Effect.Split(' ')[1];
         if(Effect.StartsWith("raise"))
@@ -72,7 +80,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 if(Regex.IsMatch(line,@"^ *(?:if|elif|assert) .*"+name))guarded.Add(arg);
                 if(guarded.Contains(arg))continue;
                 var risk=Kind=="empty"?name+@"\s*\[\s*-?\d+\s*\]":
-                    @"(?:\b(?:range|bytes|bytearray)\(\s*(?:-?\d+\s*,\s*)?"+name+@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>)|[\w\]\)]\s*\*\s*"+name+@")";
+                    @"(?:\b(?:range|bytes|bytearray)\(\s*(?:-?\d+\s*,\s*)?"+name+@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>)|[\w\]\)]\s*\*\s*"+name+@"|\brange\(\s*\w+\s*,\s*"+name+@"\s*[,\)])";
                 if(Regex.IsMatch(line,risk))
                     return $"Check the {Kind} input before the dependent operation. The witnessed outcome was {Effect}. Preserve valid inputs.";
             }

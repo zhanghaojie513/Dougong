@@ -54,7 +54,9 @@ internal sealed class RepositoryCallGraph
         calls[site]=names.ToArray();
     }
 
-    internal Edge[] Expand(Site[] roots)
+    internal Edge[] Expand(Site[] roots) => Expand(roots, out _);
+
+    internal Edge[] Expand(Site[] roots, out Edge[] direct)
     {
         var symbols=calls.Keys.ToLookup(s=>(s.Path,s.Name));
         var byName=calls.Keys.ToLookup(s=>s.Name);
@@ -82,6 +84,8 @@ internal sealed class RepositoryCallGraph
                 seen.Add(edge.Caller);seen.Add(edge.Callee);chosen.Add(edge);
             }
         }
+        // The model context limit is not a limit on required regression coverage.
+        direct=edges.Where(e=>seen.Contains(e.Caller)).Distinct().ToArray();
         return chosen.ToArray();
     }
 }

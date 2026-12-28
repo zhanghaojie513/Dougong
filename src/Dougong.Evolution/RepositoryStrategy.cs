@@ -57,6 +57,7 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
 
         // Reuse the retrieval layer's condition, outcome, argument and operation
         // tests. Isolating one formal at a time makes ambiguous consumers visible.
+        issue=RepositoryInvariant.NormalizeCondition(issue);
         var args=new List<string>();
         foreach(var part in header.Groups["parameters"].Value.Split(',',StringSplitOptions.TrimEntries))
         {
@@ -76,9 +77,12 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             if(name is "self" or "cls")continue;
             args.Add(name);
         }
+        var named=args.Where(a=>Regex.IsMatch(issue,$@"\b{contract.Kind} +{a}\b",RegexOptions.IgnoreCase)).ToArray();
+        if(named.Length>1)return null;
         string? selected=null;
         foreach(var arg in args)
         {
+            if(named.Length==1 && named[0]!=arg)continue;
             var source=executable.Prepend($"def subject({arg}):").ToArray();
             if(contract.Bind(issue,source)==null)continue;
             if(selected!=null || executable.Any(line=>Regex.IsMatch(line,

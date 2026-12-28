@@ -6,7 +6,11 @@ using System.Text.RegularExpressions;
 namespace Dougong.Evolution;
 
 public sealed record SdkRepositoryCheck(string Name, string Executable, IReadOnlyList<string> Arguments,
-    int BaselineExpectedExitCode = 0, int CandidateExpectedExitCode = 0, int TimeoutSeconds = 60);
+    int BaselineExpectedExitCode = 0, int CandidateExpectedExitCode = 0, int TimeoutSeconds = 60)
+{
+    /// <summary>Declaration exercised by this host-owned NonTargetChecks entry at the pinned commit.</summary>
+    public RepositoryUpstream.Site? Protects { get; init; }
+}
 public sealed record SdkPatchValidationPlan(string Repository, string BaseCommit, IReadOnlyList<string> AllowedFiles,
     IReadOnlyList<SdkRepositoryCheck> Checks)
 {
@@ -22,7 +26,11 @@ public sealed record SdkPatchValidationPlan(string Repository, string BaseCommit
 public enum SdkPatchValidationOutcome { ReviewReady, NoImprovement, Rejected, Incomplete, Cancelled, Failed }
 public sealed record SdkRepositoryCheckResult(string Name, string Phase, int ExitCode, bool TimedOut, string LogPath, decimal ElapsedSeconds);
 public sealed record SdkPatchValidationResult(string Id, SdkPatchValidationOutcome Outcome, string BaseCommit, string PatchHash,
-    string Directory, IReadOnlyList<SdkRepositoryCheckResult> Checks, bool ImprovementObserved, bool RequiresCodeReview, string Reason);
+    string Directory, IReadOnlyList<SdkRepositoryCheckResult> Checks, bool ImprovementObserved, bool RequiresCodeReview, string Reason)
+{
+    /// <summary>Preservation evidence is separate from scored behavior checks.</summary>
+    public IReadOnlyList<SdkRepositoryCheckResult> Protection { get; init; } = [];
+}
 
 /// <summary>
 /// Validates a host-requested source patch in two fresh local Git clones at a pinned commit.
@@ -142,12 +150,14 @@ public sealed class SdkPatchValidator
         var patchFile = Path.Combine(directory, "candidate.diff");
         await File.WriteAllTextAsync(patchFile, patch, new UTF8Encoding(false), cancellationToken);
         var patchHash = HarnessFiles.Hash(Encoding.UTF8.GetBytes(patch));
+        var protection = new List<SdkRepositoryCheckResult>();
         var checks = new List<SdkRepositoryCheckResult>(); bool improved = false;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(plan.Timeout); var ct = deadline.Token;
         await HarnessFiles.Publish(Path.Combine(directory, "plan.json"), new { plan, patchHash, isolation = "two-new-clones; no original writes; no automatic application/commit/push" }, ct);
         async Task<SdkPatchValidationResult> Finish(SdkPatchValidationOutcome outcome, string reason)
         {
-            var result = new SdkPatchValidationResult(id, outcome, plan.BaseCommit, patchHash, directory, checks.AsReadOnly(), improved, true, reason);
+            var result = new SdkPatchValidationResult(id, outcome, plan.BaseCommit, patchHash, directory, checks.AsReadOnly(), improved, true, reason)
+                { Protection = protection.AsReadOnly() };
             await HarnessFiles.Publish(Path.Combine(directory, "result.json"), result, CancellationToken.None);
             var report = $"# SDK patch review\n\nStatus: {outcome}\nBase: {plan.BaseCommit}\nPatch SHA-256: {patchHash}\n\n{reason}\n\nRepository checks: {checks.Count}; observed regression fix: {improved}.\n\nReview candidate.diff, plan.json and all check logs. This is not approval; original repository files and branches were not changed.\n";
             await File.WriteAllTextAsync(Path.Combine(directory, "review.md"), report, CancellationToken.None);
@@ -175,8 +185,8 @@ public sealed class SdkPatchValidator
                 var run = await Command(Path.Combine(directory, name), check.Executable, check.Arguments, check.TimeoutSeconds, ct);
                 var log = Path.Combine(directory, phase + "-" + check.Name + ".json");
                 await HarnessFiles.Publish(log, run, CancellationToken.None);
-                checks.Add(new(check.Name, phase, run.ExitCode, run.TimedOut, log, run.Seconds));
-                if (run.TimedOut || run.ExitCode != 0) return false;
+                (check.Protects == null ? checks : protection).Add(new(check.Name, phase, run.ExitCode, run.TimedOut, log, run.Seconds));
+                if (run.TimedOut || run.Truncated || run.ExitCode != 0) return false;
             }
             return true;
         }
@@ -252,8 +262,8 @@ public sealed class SdkPatchValidator
                         return await Finish(SdkPatchValidationOutcome.Rejected,"Preflight failed: "+check.Name);
                 }
             }
-            if (!await RunChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Candidate check failed/timed out; no patch approved.");
             if (!await RunNonTargetChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Non-target behavior regression detected; no patch approved.");
+            if (!await RunChecks("candidate")) return await Finish(SdkPatchValidationOutcome.Rejected, "Candidate check failed/timed out; no patch approved.");
             var actualDiff = await Command(work, "git", ["diff", "--cached", "--binary", "HEAD", "--"], 30, ct);
             if (actualDiff.Truncated || actualDiff.Output != expectedDiff.Output
                 || (await Command(work, "git", ["rev-parse", "HEAD"], 30, ct)).Output.Trim() != plan.BaseCommit
@@ -309,6 +319,13 @@ public sealed class SdkPatchValidator
         if (plan.NonTargetChecks is not { Count: <= 16 } || plan.NonTargetChecks.Any(c => c == null ||
             !Path.IsPathFullyQualified(c.Executable) || c.BaselineExpectedExitCode != 0 || c.CandidateExpectedExitCode != 0))
             throw new ArgumentException("Require bounded, absolute host non-target regression commands.");
+        foreach (var check in plan.NonTargetChecks)
+            if (check.Protects is {} site)
+            {
+                SdkPatchRules.Path(site.Path);
+                if (site.Line < 1 || string.IsNullOrWhiteSpace(site.Name))
+                    throw new ArgumentException("Invalid protected declaration.");
+            }
         if (plan.AllowedDeclarations is not { Count: <= 64 })
             throw new ArgumentException("Require bounded declaration boundaries.");
         var declarations = plan.AllowedDeclarations.Select(d =>
