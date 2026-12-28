@@ -118,6 +118,13 @@ internal static class RepositoryLessonSearch
             var lines=h.Change.Split('\n');
             if(lines.Count(l=>l.StartsWith("+++ "))!=1)continue;
             bool Change(string pattern)=>Regex.IsMatch(h.Change,pattern,RegexOptions.Multiline);
+            // Transfer the guard, never the historical return type. Require a
+            // direct read of the same string parameter, not an unrelated index.
+            if(Report(@"\bempty strings?\b") && Report(@"\b(?:return|yield)s? (?:an? )?empty strings?\b") &&
+               !Report(@"\b(?:reject|throw|raise|never|nonempty|non-empty)\b") &&
+               Has(@"(?m)^def \w+\([^\n)]*\b(\w+)\s*:\s*str\b[^\n]*\n[\s\S]*?\b\1\[0\]") &&
+               Change(@"^\+ +if not \w+:\n\+ +return \[\]$"))
+                matches.Add((h,"Guard the first index against empty input. Use the current string contract for the empty result and preserve nonempty behavior."));
             if(Report(@"\bempty\b") && Report(@"\[\]|empty (?:list|array|collection|sequence) (?:result|output)|return (?:an )?empty (?:list|array)") &&
                !Report(@"\b(?:raise|reject|throw|nonempty|non-empty)\b") &&
                Has(@"\w+\[0\]|\b(?:max|min|next)\(") &&

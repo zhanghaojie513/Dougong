@@ -165,6 +165,16 @@ public sealed class HttpClientChatClient : IChatClient
             if (decoder.IsTerminal) { sawTerminalSignal = true; break; }
         }
 
+        // A partially received tool argument can still parse as valid JSON.
+        // Never flush it into a required call on an unterminated stream.
+        if (options?.ToolMode is RequiredChatToolMode && !sawTerminalSignal && payloadCount > 0)
+        {
+            var incomplete = WireFailure(payloadCount, "Required tool stream ended without a terminal signal.");
+            incomplete.Data["dougong.sse.terminal"] = false;
+            incomplete.Data["dougong.sse.thinking"] = decoder.ThinkingDeltaCount;
+            incomplete.Data["dougong.sse.reason"] = "missing_terminal";
+            throw incomplete;
+        }
         var flushed = decoder.Flush();
         foreach (var update in flushed) yield return update;
         decodedContentCount += flushed.Count;
@@ -206,6 +216,13 @@ public sealed class HttpClientChatClient : IChatClient
                 + "（HTTP 状态码是 200，所以不会走状态码错误分支。）");
         }
 
+        // A metered, terminal output limit is a rejected attempt. The caller
+        // already received Length and usage above. Do not manufacture a tool call.
+        if (decodedContentCount == 0 && options?.ToolMode is RequiredChatToolMode && sawTerminalSignal &&
+            decoder.StopReason is "max_tokens" or "length" &&
+            decoder.Usage is { InputTokenCount: >= 0, OutputTokenCount: >= 0, TotalTokenCount: > 0 })
+            yield break;
+
         if (payloadCount > 0 && decodedContentCount == 0)
         {
             var detail = decoder.StopReason switch
@@ -214,9 +231,21 @@ public sealed class HttpClientChatClient : IChatClient
                 null when !sawTerminalSignal => "未收到终止信号。",
                 _ => "已收到终止信号。",
             };
-            throw WireFailure(payloadCount,
+            var failure = WireFailure(payloadCount,
                 $"收到 {payloadCount} 条 SSE 数据帧，其中 {decoder.ThinkingDeltaCount} 条 thinking_delta，"
                 + $"未解析出正文或工具调用。{detail}");
+            failure.Data["dougong.sse.terminal"] = sawTerminalSignal;
+            failure.Data["dougong.sse.thinking"] = decoder.ThinkingDeltaCount;
+            failure.Data["dougong.sse.reason"] = decoder.StopReason switch
+            {
+                "max_tokens" or "length" => "output_limit",
+                _ when !sawTerminalSignal => "missing_terminal",
+                _ => "empty_response"
+            };
+            if (decoder.Usage is { InputTokenCount: >= 0, OutputTokenCount: >= 0, TotalTokenCount: > 0 } bill
+                && sawTerminalSignal)
+                failure.Data["dougong.sse.tokens"] = bill.TotalTokenCount.Value;
+            throw failure;
         }
 
         if (!sawTerminalSignal && !decoder.IsTerminal && decoder.Usage is { } usage)

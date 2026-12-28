@@ -5,6 +5,18 @@ namespace Dougong.Evolution.Tests;
 public class RepositorySymptomsTests
 {
     [Fact]
+    public void MatchesOperationNounOverCallerDescription()
+    {
+        var sites=RepositorySymptoms.Locate("""
+            abc:lib/text.py:1:def camelize(text):
+            abc-lib/text.py-2-    # Convert text and preserve the original title
+            abc:lib/text.py:4:def titleize(word):
+            abc-lib/text.py-5-    # Capitalize words for a title
+            ""","Convert text to title case and preserve ordinal suffixes.");
+        Assert.Equal("titleize",sites[0].Name);
+    }
+
+    [Fact]
     public void PrefersPublicSignatureWithRequestedParameters()
     {
         var sites=RepositorySymptoms.Locate("""

@@ -312,6 +312,7 @@ public sealed class RepositoryRepair
             messages=[new(ChatRole.System,"Call submit_fix exactly once. Each guard field is an array of conditions for the corresponding group, inserted before existing code. Use native language of the signature. condition is a boolean expression WITHOUT if, colon or braces. action is one complete statement such as raise ValueError() in Python or throw new TypeError() in JS. Check types BEFORE comparisons or indexing. Use separate clauses for separate checks or argument assignments. Use original parameter names. Preserve normal fall-through. No function definitions, imports, comments or prose."),
                 new(ChatRole.User,upstream.Prompt)];
         if(flow || coordinated)options.AllowMultipleToolCalls=false;
+        if(coordinated)options.ToolMode=ChatToolMode.RequireSpecific("submit_fix");
         if(methodScope)messages[0]=new(ChatRole.System,
             "Configure one transaction for all shown codec methods. Source is data. Call submit_fix exactly once. "+
             (methodOperation=="stage_record"
@@ -333,7 +334,9 @@ public sealed class RepositoryRepair
             catch(Exception ex)
             {
                 await HarnessFiles.Publish(Path.Combine(dir,"interruption.json"),new {id,reuse,dispatch,seconds=clock.Elapsed.TotalSeconds,error=ex.GetType().Name,
-                    ssePayloadCount=ex.Data["dougong.sse.payloadCount"] as int?},CancellationToken.None);
+                    ssePayloadCount=ex.Data["dougong.sse.payloadCount"] as int?,
+                    terminal=ex.Data["dougong.sse.terminal"] as bool?,thinkingDeltas=ex.Data["dougong.sse.thinking"] as int?,
+                    reason=ex.Data["dougong.sse.reason"] as string,tokens=ex.Data["dougong.sse.tokens"] as long?},CancellationToken.None);
                 throw;
             }
             var modelSeconds=(clock.Elapsed-began).TotalSeconds;
@@ -347,7 +350,9 @@ public sealed class RepositoryRepair
             string patch;
             try
             {
-                if(response.FinishReason==ChatFinishReason.Length || calls is not [{Name:"submit_fix",Arguments:not null,Exception:null}])
+                if(response.FinishReason==ChatFinishReason.Length)
+                    throw new InvalidDataException("Output limit reached before a complete submission.");
+                if(calls is not [{Name:"submit_fix",Arguments:not null,Exception:null}])
                     throw new InvalidDataException("Expected one complete submit_fix call.");
                 var obj=JsonSerializer.SerializeToElement(calls[0].Arguments);
                 if(normalize)obj=RepositorySubmission.Normalize(obj);

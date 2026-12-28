@@ -34,6 +34,11 @@ public static class RepositorySymptoms
                     .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])).ToArray();
                 var text=python?line+"\n"+string.Join("\n",body):string.Join("\n",Enumerable.Range(n-48,75).Where(lines.ContainsKey).Select(i=>lines[i]));
                 var signature=Words(name+" "+Path.GetFileNameWithoutExtension(file.Key));
+                // A verb derived from a noun (e.g. tokenize) often names the
+                // operation while its documentation uses the noun.
+                var roots=Words(name).Where(w=>w.Length>=7 && (w.EndsWith("ize",StringComparison.Ordinal) ||
+                    w.EndsWith("ise",StringComparison.Ordinal))).Select(w=>w[..^3]).ToArray();
+                signature.UnionWith(roots);
                 var context=Words(text);
                 var structure=0;
                 // Require the same optional parameter in both the signature
@@ -96,6 +101,11 @@ public static class RepositorySymptoms
             var name=Words(c.Site.Name);
             var op=focus.Where(t=>name.Contains(t) || t.Length>=4 && name.Contains(t+"e")).ToArray();
             double hint=c.Structure;
+            // Require agreement between the opening symptom and the declaration.
+            // Incidental mentions in callers should not outrank the actual operation.
+            foreach(var term in focus.Where(t=>t.Length>=4 && c.Description.Contains(t)))
+                if(name.Contains(term+"ize") || name.Contains(term+"ise"))
+                    hint+=weights[term]*32;
             // Prefer the operation itself over a reference in adjacent prose.
             // Inflection can drop a silent e (rotating -> rotate).
             if(python && name.Count==1 && focus.Length>0 && name.Contains(focus[0]+"e"))
@@ -122,7 +132,7 @@ public static class RepositorySymptoms
                 if(c.Protocol)hint+=30;
                 if(op.Length>0 && focus.Length>=3 && focus.Take(3).All(t=>c.Parameters.Contains(t) || op.Contains(t)))
                     hint+=focus.Take(3).Sum(t=>weights[t])*6;
-                var distinctive=uniqueDescriptions.Where(c.Description.Contains).ToArray();
+                var distinctive=uniqueDescriptions.Where(t=>c.Description.Contains(t) && (!c.Signature.Contains(t) || name.Contains(t))).ToArray();
                 if(distinctive.Length>0 && focus.Count(c.Description.Contains)>=2)
                     hint+=distinctive.Sum(t=>weights[t])*10;
             }

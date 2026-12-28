@@ -146,6 +146,14 @@ public sealed class AnthropicMessagesFormat : IChatWireFormat
         ThinkingParameters.ApplyAnthropic(
             body, ReadReasoningEffort(options), _adaptiveThinking);
 
+        // Extended thinking is incompatible with forced tool selection.
+        if (body["thinking"] is null && options?.ToolMode is RequiredChatToolMode { RequiredFunctionName: { } required }
+            && declarations.Any(t => t.Name == required))
+        {
+            var choice = new JsonObject { ["type"] = "tool", ["name"] = required };
+            if (options.AllowMultipleToolCalls == false) choice["disable_parallel_tool_use"] = true;
+            body["tool_choice"] = choice;
+        }
         return body;
     }
 
