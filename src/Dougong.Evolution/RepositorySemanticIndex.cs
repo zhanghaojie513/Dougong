@@ -96,7 +96,8 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     // Similarity nominates candidates. The actual transfer requires one subject,
     // operation and condition together, inside one selected declaration.
     internal Match[] RankSites(string issue,RepositoryLesson[] history,RepositoryUpstream.Site[] sites,
-        IReadOnlyList<(string Path,int Line,string Text)> rows,RepositoryUpstream.Site? target,List<Decision>? trace=null)
+        IReadOnlyList<(string Path,int Line,string Text)> rows,RepositoryUpstream.Site? target,List<Decision>? trace=null,
+        bool symptomVerifiedTarget=false)
     {
         var result=new List<Match>();
         var query=RepositoryDeclarationIndex.Words(issue);
@@ -111,12 +112,34 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             var start=Enumerable.Range(0,rows.Count).FirstOrDefault(i=>rows[i].Path==site.Path &&
                 rows[i].Line==site.Line,-1);
             if(start<0){Skip("hidden");continue;}
-            var body=rows.Skip(start+1).TakeWhile(r=>r.Path==site.Path &&
-                !Regex.IsMatch(r.Text,@"^\s*(?:(?:async|export|default) +)*(?:def|class|function)\b|^(?:const|let|var) +\w+"))
-                .Select(r=>r.Text).ToArray();
+            string[] body;
+            if(site.Path.EndsWith(".py",StringComparison.Ordinal))
+            {
+                var fileSlice=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
+                var defIndent=rows[start].Text.Length-rows[start].Text.TrimStart().Length;
+                var bodyOffset=RepositoryInvariant.TryExtractSignature(fileSlice,0,out var sigEnd,out _,out _,out _)?sigEnd+1:1;
+                var declLines=new List<string>();
+                for(int i=1;i<bodyOffset && i<fileSlice.Length;i++)declLines.Add(fileSlice[i]);
+                for(int i=bodyOffset;i<fileSlice.Length;i++)
+                {
+                    var text=fileSlice[i];
+                    if(string.IsNullOrWhiteSpace(text)){declLines.Add(text);continue;}
+                    var rowIndent=text.Length-text.TrimStart().Length;
+                    if(rowIndent<=defIndent)break;
+                    declLines.Add(text);
+                }
+                body=declLines.ToArray();
+            }
+            else
+            {
+                body=rows.Skip(start+1).TakeWhile(r=>r.Path==site.Path &&
+                    !Regex.IsMatch(r.Text,@"^\s*(?:(?:async|export|default) +)*(?:def|class|function)\b|^(?:const|let|var) +\w+"))
+                    .Select(r=>r.Text).ToArray();
+            }
             if(body.Length==0){Skip("empty-body");continue;}
             var subject=RepositoryDeclarationIndex.Words(site.Name+" "+Path.GetFileNameWithoutExtension(site.Path));
-            if(!subject.Overlaps(query) && RepositoryDeclarationIndex.Words(rows[start].Text+" "+string.Join(" ",body))
+            if(!(symptomVerifiedTarget && site==target) &&
+               !subject.Overlaps(query) && RepositoryDeclarationIndex.Words(rows[start].Text+" "+string.Join(" ",body))
                 .Intersect(query).Take(2).Count()<2){Skip("subject");continue;}
             result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record).Select(m=>m with {Site=site}));
         }

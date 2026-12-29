@@ -377,7 +377,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 else
                 {
                     var risk=@"(?:\b(?:range|bytes|bytearray)\(\s*(?:-?\d+\s*,\s*)?"+name
-                        +@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>)|[\w\]\)]\s*\*\s*"+name
+                        +@"|"+name+@"\s*(?:[+*/%&|^]|<<|>>)|[\w\]\)]\s*\*{1,2}\s*"+name
                         +@"|\brange\(\s*\w+\s*,\s*"+name+@"\s*[,\)])";
                     if(Regex.IsMatch(line,risk))return Advice();
                     if(checkingAssert && Effect.StartsWith("raise ",StringComparison.Ordinal) &&

@@ -13,10 +13,13 @@ public static class RepositorySymptoms
         "chunk partition split divide break group", "even evenly uniform", "last tail suffix",
         "first head prefix", "default fallback", "assoc associate set assign", "lookup get retrieve",
         "array list", "unique distinct", "order sort", "concat join combine", "flatten flat",
-        "reverse backwards", "accumulate cumulative scan", "remove delete drop"
+        "reverse backwards", "accumulate cumulative scan", "remove delete drop",
+        "recursive recursion recurse"
     }.Select(Words).ToArray();
     private static bool Related(string a,string b)=>a==b || a==b+"e" || b==a+"e" ||
         (a.Length>=4 && (b==a+"ize" || b==a+"ise")) ||
+        (a.Length>=6 && b.Length>=6 && ((a.EndsWith("ive",StringComparison.Ordinal) && b.EndsWith("ion",StringComparison.Ordinal)) ||
+            (a.EndsWith("ion",StringComparison.Ordinal) && b.EndsWith("ive",StringComparison.Ordinal))) && a[..^3]==b[..^3]) ||
         (Math.Min(a.Length,b.Length)>=3 && Math.Max(a.Length,b.Length)>=6 &&
          (a.StartsWith(b,StringComparison.Ordinal) || b.StartsWith(a,StringComparison.Ordinal)));
 
@@ -83,9 +86,29 @@ public static class RepositorySymptoms
             if(name>0 && context>0)context*=1.25;
             if(d.Site.Name.StartsWith('_'))name*=.85;
             var anchor=literals.Any(s=>d.Text.Contains(s,StringComparison.Ordinal))?500:0;
-            if(phrases.Contains(d.Site.Name.Replace("_","")) &&
-               (!d.Name.Overlaps(terms) || d.Site.Name.Split('_').Any(w=>w.Length is 1 or 2)))
+            var exactPhrase=phrases.Contains(d.Site.Name.Replace("_","")) &&
+                (!d.Name.Overlaps(terms) || d.Site.Name.Split('_').Any(w=>w.Length is 1 or 2));
+            var hasMoreSpecificSibling=exactPhrase && index.Documents.Any(other=>
+                other.Site.Path==d.Site.Path &&
+                other.Site.Name.StartsWith(d.Site.Name+"_",StringComparison.OrdinalIgnoreCase) &&
+                other.Name.Except(d.Name).Any(n=>terms.Any(t=>Related(n,t))));
+            if(exactPhrase && !hasMoreSpecificSibling)
                 anchor+=100;
+            else if(!exactPhrase && d.Site.Name.Contains('_',StringComparison.Ordinal))
+            {
+                var parts=d.Site.Name.Split('_',StringSplitOptions.RemoveEmptyEntries);
+                for(int k=parts.Length-1;k>=2;k--)
+                {
+                    var prefix=string.Concat(parts.Take(k));
+                    var suffixTokens=Words(string.Join("_",parts.Skip(k)));
+                    if(phrases.Contains(prefix) && suffixTokens.Count>0 &&
+                       suffixTokens.All(n=>terms.Any(t=>Related(n,t))))
+                    {
+                        anchor+=100;
+                        break;
+                    }
+                }
+            }
             if(compounds.Contains(d.Site.Name.Replace("_","")))anchor+=200;
             if(hashRisk && coverage>=2 && Regex.IsMatch(d.Text,@"\b(set|frozenset|hash|dict\.fromkeys)\("))anchor+=150;
             if(name+context+operation+anchor<=0)continue;
@@ -102,9 +125,13 @@ public static class RepositorySymptoms
 
     internal static Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges,
         out RepositoryCallGraph.Edge[] direct)
+        => Locate(index,issue,out edges,out direct,out _);
+
+    internal static Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges,
+        out RepositoryCallGraph.Edge[] direct,out Hit[] ranked)
     {
         var corpus=new RepositoryDeclarationIndex(index);
-        var ranked=Rank(corpus,issue);
+        ranked=Rank(corpus,issue);
         if(ranked.Length==0)throw new InvalidDataException("No production evidence for these symptoms.");
         var best=ranked[0];
         var eligible=ranked.Where(h=>h.Score>=best.Score*.32 && (h.Coverage>=2 ||

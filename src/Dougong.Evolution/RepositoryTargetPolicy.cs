@@ -53,6 +53,17 @@ internal static class RepositoryTargetPolicy
     /// Evaluates <paramref name="candidates"/> against <paramref name="issue"/> without throwing on ambiguity or misses.
     /// </summary>
     public static TargetDecision TrySelect(IReadOnlyList<Site> candidates, string issue)
+        => TrySelect(candidates, issue, null);
+
+    /// <summary>
+    /// Evaluates <paramref name="candidates"/> against <paramref name="issue"/> without throwing on ambiguity or misses.
+    /// When lexical name/path matching finds zero evidence, optional dominant <paramref name="symptomHits"/>
+    /// can nominate a single retrieval target without tightening the edit boundary.
+    /// </summary>
+    internal static TargetDecision TrySelect(
+        IReadOnlyList<Site> candidates,
+        string issue,
+        IReadOnlyList<RepositorySymptoms.Hit>? symptomHits)
     {
         if (candidates is null || candidates.Count == 0)
             return new(null, "no-candidates", []);
@@ -125,7 +136,22 @@ internal static class RepositoryTargetPolicy
         // 3. Name + path word-hit ranking with strict ambiguity checks.
         var matched = scored.Where(e => e.NameHits > 0 || e.PathHits > 0).ToArray();
         if (matched.Length == 0)
+        {
+            if (symptomHits is { Count: > 0 })
+            {
+                var candidateSet = unique.ToHashSet();
+                var inScope = symptomHits.Where(h => candidateSet.Contains(h.Site) && h.Score > 0).ToArray();
+                var preferred = inScope.Any(h => !h.Site.Name.StartsWith('_'))
+                    ? inScope.Where(h => !h.Site.Name.StartsWith('_')).ToArray()
+                    : inScope;
+                if (preferred.Length > 0 && preferred[0].Coverage >= 2 &&
+                    (preferred.Length == 1 || preferred[0].Score >= preferred[1].Score * 1.5))
+                {
+                    return new(preferred[0].Site, "ranked-by-symptoms", scored);
+                }
+            }
             return new(null, "no-target-evidence", scored);
+        }
 
         // Without exact identifier or path evidence, a private helper must not
         // outrank matching public declarations.

@@ -208,6 +208,94 @@ public sealed class RepositoryUpstream
         return edits.ToArray();
     }
 
+    private static string CollectReadOnlyConstants(string[] lines,HashSet<int> visible,bool py)
+    {
+        // Index simple top-level constant definitions outside the editable lines,
+        // then pull only constants referenced by visible declarations (up to 2 hops).
+        var defs=new Dictionary<string,(int Start,int End)>(StringComparer.Ordinal);
+        string? tripleQuote=null;
+        for(int i=0;i<lines.Length;i++)
+        {
+            var raw=lines[i];
+            if(py && RepositoryInvariant.ConsumeTripleQuoteDocstring(raw,ref tripleQuote))continue;
+            if(visible.Contains(i+1) || raw.Length==0 || char.IsWhiteSpace(raw[0]))continue;
+            if(py && Regex.IsMatch(raw,@"^(?:def|class|if|for|while|with|try|import|from|return|@)\b"))continue;
+            var match=py
+                ? Regex.Match(raw,@"^([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?=(?!=)")
+                : Regex.Match(raw,@"^(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=(?!=)");
+            if(!match.Success)continue;
+            var name=match.Groups[1].Value;
+            if(name is "__all__" or "__version__" or "__author__")continue;
+            if(!py && Regex.IsMatch(raw,@"=>|\bfunction\b"))continue;
+            int depth=0;
+            bool closed=false;
+            int end=i;
+            for(int j=i;j<lines.Length && j<i+8;j++)
+            {
+                var line=lines[j];
+                if(py && (line.Contains("\"\"\"",StringComparison.Ordinal) || line.Contains("'''",StringComparison.Ordinal)))
+                {
+                    closed=false;
+                    break;
+                }
+                char q='\0';
+                for(int c=0;c<line.Length;c++)
+                {
+                    var ch=line[c];
+                    if(q!='\0'){if(ch=='\\'){c++;continue;}if(ch==q)q='\0';continue;}
+                    if(ch is '\'' or '"'){q=ch;continue;}
+                    if(py && ch=='#')break;
+                    if(!py && ch=='/' && c+1<line.Length && line[c+1]=='/')break;
+                    if(ch is '(' or '[' or '{')depth++;
+                    else if(ch is ')' or ']' or '}' && depth>0)depth--;
+                }
+                end=j;
+                if(depth==0 && !line.TrimEnd().EndsWith('\\'))
+                {
+                    closed=true;
+                    break;
+                }
+            }
+            if(closed && !defs.ContainsKey(name))
+                defs[name]=(i,end);
+        }
+        if(defs.Count==0)return "";
+        var needed=new HashSet<string>(StringComparer.Ordinal);
+        var frontier=visible.SelectMany(n=>Regex.Matches(lines[n-1],@"\b[A-Za-z_][A-Za-z0-9_]*\b").Select(m=>m.Value))
+            .Where(defs.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        for(int hop=0;hop<3 && frontier.Count>0 && needed.Count<8;hop++)
+        {
+            var next=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var name in frontier.OrderBy(n=>defs[n].Start))
+            {
+                if(needed.Count>=8)break;
+                if(!needed.Add(name))continue;
+                var (s,e)=defs[name];
+                for(int k=s;k<=e;k++)
+                {
+                    foreach(Match m in Regex.Matches(lines[k],@"\b[A-Za-z_][A-Za-z0-9_]*\b"))
+                        if(defs.ContainsKey(m.Value) && !needed.Contains(m.Value))
+                            next.Add(m.Value);
+                }
+            }
+            frontier=next;
+        }
+        if(needed.Count==0)return "";
+        var sb=new StringBuilder();
+        int lineCount=0;
+        foreach(var name in needed.OrderBy(n=>defs[n].Start))
+        {
+            var (s,e)=defs[name];
+            if(lineCount+(e-s+1)>24)break;
+            var block=string.Join("\n",Enumerable.Range(s,e-s+1).Select(k=>lines[k].TrimEnd()));
+            if(sb.Length+block.Length+(sb.Length>0?1:0)>1200)break;
+            if(sb.Length>0)sb.Append('\n');
+            sb.Append(block);
+            lineCount+=e-s+1;
+        }
+        return sb.ToString();
+    }
+
     private readonly bool genericOnly;
     public RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,bool symptomOnly=false)
         : this(sites,files,issue,history,symptomOnly,null,[]) {}
@@ -218,10 +306,11 @@ public sealed class RepositoryUpstream
     internal List<RepositorySemanticIndex.Decision> Decisions {get;}=[];
     internal RepositorySemanticIndex.Match[] Matches {get;}=[];
     internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
-        bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges,string? conventionScope=null,bool strategyEnabled=true)
+        bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges,string? conventionScope=null,bool strategyEnabled=true,
+        IReadOnlyList<RepositorySymptoms.Hit>? symptomHits=null)
     {
         offerStrategy=strategyEnabled;
-        if(symptomOnly)TargetDecision=RepositoryTargetPolicy.TrySelect(sites,issue);
+        if(symptomOnly)TargetDecision=RepositoryTargetPolicy.TrySelect(sites,issue,symptomHits);
         RepositoryConvention? binding=null;
         history=history.Where(h=>h.ConventionScope==conventionScope && h.Before.Length>=2 && h.Before.Length==h.After.Length &&
             h.Before.Any(x=>x) && h.Before.Any(x=>!x) && h.After.All(x=>x))
@@ -309,12 +398,19 @@ public sealed class RepositoryUpstream
                     .Take(16);
                 var context=string.Join("\n",bindings);
                 if(context.Length is >0 and <=1200)prompt.AppendLine("Read-only import context:\n"+context);
+                var constants=CollectReadOnlyConstants(lines,visible,true);
+                if(constants.Length>0)prompt.AppendLine("Read-only module constants:\n"+constants);
             }
             if(!py)
             {
                 var imports=lines.Select(l=>Regex.Match(l,@"^import (\w+) from "))
                     .Where(m=>m.Success).Select(m=>m.Groups[1].Value).Distinct();
                 prompt.AppendLine("Module-local imports (read-only): "+string.Join(", ",imports));
+                if(symptomOnly)
+                {
+                    var constants=CollectReadOnlyConstants(lines,visible,false);
+                    if(constants.Length>0)prompt.AppendLine("Read-only module constants:\n"+constants);
+                }
             }
             bool doc=false;
             foreach(var n in visible.Order().ToArray())
@@ -398,7 +494,8 @@ public sealed class RepositoryUpstream
             }
             else if(semantics!=null)
             {
-                Matches=semantics.RankSites(issue,history,sites,rows,TargetDecision?.Site,Decisions);
+                Matches=semantics.RankSites(issue,history,sites,rows,TargetDecision?.Site,Decisions,
+                    TargetDecision?.Reason=="ranked-by-symptoms");
                 // Independent witnesses for the exact same bound advice are not
                 // alternatives. Keep all receipts, expose only the strongest witness.
                 var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||

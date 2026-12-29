@@ -83,13 +83,14 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         if(!RepositoryInvariant.TryExtractSignature(fileRows,0,out var sigEnd,out var defName,out var indent,out var rawParams) ||
            defName!=site.Name)return null;
         var rawBody=rows.Skip(start+sigEnd+1).TakeWhile(r=>r.Path==site.Path && r.Line>rows[start+sigEnd].Line &&
-            r.Text.Length>indent && r.Text[indent]==' ' && !Boundary.IsMatch(r.Text))
+            (string.IsNullOrWhiteSpace(r.Text) || (r.Text.Length>indent && r.Text[indent]==' ')))
             .Where(r=>!string.IsNullOrWhiteSpace(r.Text) && !r.Text.TrimStart().StartsWith('#')).ToArray();
         string? docQuote=null;
         var body=rawBody.Where(r=>!RepositoryInvariant.ConsumeTripleQuoteDocstring(r.Text,ref docQuote)).ToArray();
         if(body.Length==0)return null;
         var executable=body.Select(r=>RepositoryInvariant.StripCodeNoise(r.Text)).ToArray();
         if(executable.Any(l=>Regex.IsMatch(l,@"\byield\b")) ||
+           Boundary.IsMatch(executable[0]) ||
            Regex.IsMatch(executable[0],@"^ *(?:else|elif|except|finally|case)\b"))return null;
 
         // Reuse the retrieval layer's condition, outcome, argument and operation
@@ -128,10 +129,13 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             // any clause specifies an unmatched semantic role (e.g. "negative divisor")
             // or if multiple parameters are plausibly numeric for a negative guard.
             var generic=contract.Kind=="negative"?GenericNegativeNouns:GenericEmptyNouns;
-            foreach(Match roleMatch in Regex.Matches(maskedIssue,$@"\b{contract.Kind} +([A-Za-z_]\w*)\b",RegexOptions.IgnoreCase))
+            foreach(Match roleMatch in Regex.Matches(maskedIssue,$@"\b{contract.Kind} +([A-Za-z_]\w*)(?: +([A-Za-z_]\w*))?\b",RegexOptions.IgnoreCase))
             {
                 var role=roleMatch.Groups[1].Value;
-                if(!generic.Contains(role) && !args.Any(a=>MatchesRole(a,role)))
+                var head=roleMatch.Groups[2].Success?roleMatch.Groups[2].Value:null;
+                if(args.Any(a=>MatchesRole(a,role) || (head!=null && MatchesRole(a,head))))
+                    continue;
+                if(!generic.Contains(role))
                     return null;
             }
             if(contract.Kind=="negative" && args.Count(a=>LooksNumeric(a,annotations[a],executable))>=2)
