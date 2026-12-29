@@ -6,6 +6,18 @@ def read(p):return json.loads(p.read_bytes())
 def require(condition,label):
     if not condition:raise ValueError(label)
 def git(r,*args):return subprocess.check_output(['git','-C',r,*args],text=True).strip()
+def verify_public_scope(task, group, smoke):
+    entry=group.get('public_api')
+    if not isinstance(entry,str) or not re.fullmatch(r'[A-Za-z]\w*(?:\.[A-Za-z]\w*)*:[A-Za-z]\w*',entry):
+        raise ValueError('Missing or private public scoring entry')
+    if any(group.get(k)!=smoke.get(k) for k in ('repo','path','api','public_api')):
+        raise ValueError('Smoke and behavior entries differ')
+    if re.search(r'\b'+re.escape(entry.split(':')[1])+r'\b',task['Problem'],re.I):
+        raise ValueError('Public identifier in symptom')
+    if group.get('after_api') or group.get('preserve') or smoke.get('preserve'):
+        raise ValueError('Conflicting scoring scopes')
+
+
 def verify(d):
     sealed=read(d/'seal.json')
     for name in ['batch.json','training.json','reference.json']:
@@ -28,6 +40,12 @@ def verify(d):
         key=task['Id']
         plan=task['Plan']
         require(not plan['AllowedFiles'] and not task['Locations'] and task['Upstream'],key)
+        if re.fullmatch(r'study-\d+',d.name) and int(d.name[6:])>=38:
+            group,=refs[key]['groups']
+            smoke,=[c for c in plan['PreflightChecks'] if c['Name']=='smoke']
+            args=smoke['Arguments']
+            require(len(args)==4 and args[2]=='smoke','Invalid smoke arguments')
+            verify_public_scope(task,group,json.loads(args[3]))
         for g in refs[key]['groups']:
             r=d.parent/g['repo']
             require(git(r,'rev-parse',g['fix']+'^')==g['base'],key)

@@ -185,6 +185,7 @@ def audit(diagnostic,final):
             row['expected']=g['after'][0]
         else:
             row.update(repo=g['repo'],fix=g['fix'])
+            if 'public_api' in g:row['public_api']=g['public_api']
         end=0
         for code in orders[i%6]:
             arm=arms[code]

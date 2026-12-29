@@ -4,7 +4,7 @@ from cases import cases,train
 from verify import here,digest,score,bitmap
 root=Path('artifacts/upstream').resolve()
 def git(r,*args):return subprocess.check_output(['git','-C',r,*args],text=True).strip()
-def group(repo,rev,api,args,after_api=None):
+def group(repo,rev,api,args,after_api=None,public_api=None):
  r=root/repo
  fix=git(r,'rev-parse',rev)
  base=git(r,'rev-parse',rev+'^')
@@ -15,6 +15,9 @@ def group(repo,rev,api,args,after_api=None):
  if not paths:paths=[x for x in files if x.endswith('/_'+api+'.js')]
  path,=paths
  g=dict(repo=repo,fix=fix,base=base,api=api,args=args,path=repo+'/'+path,node=str(Path(shutil.which('node')).resolve()))
+ if public_api is not None:
+  if after_api:raise ValueError('Public entry must be stable across revisions')
+  g['public_api']=public_api
  for commit,label in [(base,'before'),(fix,'after')]:
   with tempfile.TemporaryDirectory() as tmp:
    folder=Path(tmp).resolve()
@@ -36,7 +39,7 @@ def group(repo,rev,api,args,after_api=None):
     g['after_api']=after_api
     g[label]=score(folder,dict(g,api=after_api))
     continue
-   if label=='after' and api=='kmp':
+   if label=='after' and api=='kmp' and not public_api:
     g[label]=score(folder,dict(g,api='knuth_morris_pratt',args=[a[::-1] for a in args]))
     continue
    g[label]=score(folder,dict(g,api='abs_min') if label=='after' and api=='absMin' else g)

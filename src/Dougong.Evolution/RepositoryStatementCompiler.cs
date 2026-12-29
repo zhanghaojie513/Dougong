@@ -19,9 +19,11 @@ internal sealed class RepositoryStatementCompiler
     private sealed record Entry(string Signature,string BodyId,string[] Context);
     private readonly Dictionary<string,Entry> entries=new(StringComparer.Ordinal);
     internal JsonElement Schema {get;}
+    internal string GuardTargets {get;}
 
     internal RepositoryStatementCompiler(IReadOnlyList<(string Path,int Line,string Text)> rows,
-        Dictionary<string,int> targets,RepositoryOutputBudget limits,IReadOnlySet<int> documentedHeaders,RepositorySuggestion? suggestion=null)
+        Dictionary<string,int> targets,RepositoryOutputBudget limits,IReadOnlySet<int> documentedHeaders,RepositorySuggestion? suggestion=null,
+        IReadOnlyList<SdkDeclarationScope>? allowed=null,IReadOnlySet<int>? stringRows=null)
     {
         this.suggestion=suggestion;
         blocks=new(rows,targets,limits);
@@ -54,10 +56,13 @@ internal sealed class RepositoryStatementCompiler
             if(!row.Path.EndsWith(".py",StringComparison.Ordinal) || body.Path!=row.Path ||
                !Regex.IsMatch(row.Text,@"^\s*(?:async +)?def +\w+\(.*\).*:\s*$") ||
                body.Line!=row.Line+1 && !documentedHeaders.Contains(i+1))continue;
+            if(stringRows?.Contains(i+1)==true || stringRows?.Contains(i+2)==true)continue;
+            if(allowed!=null && !allowed.Any(d=>d.Path==row.Path &&
+                d.StartLine<=row.Line && body.Line<=d.EndLine))continue;
             var margin=row.Text[..(row.Text.Length-row.Text.TrimStart().Length)];
             var prefix=margin+units[ids[i+1]];
-            if(!body.Text.StartsWith(prefix,StringComparison.Ordinal) || Opens(body.Text) &&
-                Regex.IsMatch(body.Text,@"^\s*(?:(?:async +)?def|class)\b"))continue;
+            if(!body.Text.StartsWith(prefix,StringComparison.Ordinal) ||
+                Regex.IsMatch(body.Text,@"^\s*(?:@|(?:(?:async +)?def|class|elif|else|except|finally|case)\b)"))continue;
             // Do not insert ahead of a potential Python docstring. Only the
             // upstream scanner can prove a hidden docstring was fully consumed.
             if(Regex.IsMatch(body.Text,@"^\s*(?:\(|[rRuUbBfF]*['""])"))continue;
@@ -71,12 +76,18 @@ internal sealed class RepositoryStatementCompiler
             }
             entries.Add(ids[i+1],new(row.Text.TrimStart(),ids[i+2],context.ToArray()));
         }
+        // Advertise exactly the header IDs accepted by the compiler. Source
+        // text, hidden rows and history cannot add targets to this list.
+        GuardTargets=string.Join(", ",entries.Keys);
+        var operations=new List<string>{"replace","insert","delete",RepositoryStrategyOperation.OpName};
+        if(entries.Count!=0)operations.Add("entry_guard");
         Schema=JsonSerializer.SerializeToElement(new {
             type="object",properties=new {
                 edits=new {type="array",minItems=1,maxItems=limits.Edits,items=new {
                     type="object",properties=new {
-                        op=new {type="string",@enum=new[]{"replace","insert","delete","entry_guard",RepositoryStrategyOperation.OpName}},
-                        target=new {type="string",@enum=keys,description="One displayed statement ID. Insert goes before it."},
+                        op=new {type="string",@enum=operations},
+                        target=new {type="string",@enum=keys,description="One displayed statement ID. Insert goes before it." +
+                            (entries.Count==0?"":" For entry_guard choose a def ID from: "+GuardTargets)},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
                                 depth=new {type="integer",minimum=0,maximum=12,description="First line sets the base. Use 0 for siblings, 1 for children, 2 for grandchildren."},

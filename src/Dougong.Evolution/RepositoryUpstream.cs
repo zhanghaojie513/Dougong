@@ -87,6 +87,7 @@ public sealed class RepositoryUpstream
     private readonly HashSet<(string Path,int Line)> blanks=[];
     private readonly Dictionary<(string Path,int Line),string> protectedLabels=[];
     private readonly HashSet<int> documentedHeaders=[];
+    private readonly HashSet<int> stringRows=[];
     private readonly HashSet<int> commentedReturns=[];
     private readonly List<(Site[] Sites,int[] Lines)> entries=[];
     private readonly Dictionary<Site,string[]> parameters=[];
@@ -601,6 +602,10 @@ public sealed class RepositoryUpstream
                     if(constants.Length>0)prompt.AppendLine("Read-only module constants:\n"+constants);
                 }
             }
+            // The excerpt may start inside a multiline string. Track the original
+            // file, including skipped rows, before assigning guard entry IDs.
+            string? guardQuote=null;
+            int scanned=0;
             bool doc=false;
             foreach(var n in visible.Order().ToArray())
             {
@@ -636,6 +641,12 @@ public sealed class RepositoryUpstream
                    rows[^1].Line+1<n && Regex.IsMatch(text,@"^ +return\s") &&
                    lines[rows[^1].Line..(n-1)].All(l=>string.IsNullOrWhiteSpace(l) || l.TrimStart().StartsWith('#')))
                     commentedReturns.Add(rows.Count+1);
+                if(symptomOnly && py)
+                {
+                    while(scanned<n-1)
+                        RepositoryInvariant.AdvancePythonTripleQuote(lines[scanned++],ref guardQuote);
+                    if(guardQuote!=null)stringRows.Add(rows.Count+1);
+                }
                 rows.Add((path,n,text));
                 prompt.AppendLine($"{rows.Count}|{text}");
                 if(symptomOnly)continue;
@@ -890,7 +901,9 @@ public sealed class RepositoryUpstream
     // Keep the two arms on the same budget. Only visible source contributes.
     internal RepositoryOutputBudget Budget => RepositoryOutputBudget.For(rows.Count,rows.Sum(r=>r.Text.Length));
 
-    internal RepositoryStatementCompiler Statements => new(rows,targets,Budget,documentedHeaders,offerStrategy?Suggestion:null);
+    internal RepositoryStatementCompiler Statements => StatementsFor(null);
+    internal RepositoryStatementCompiler StatementsFor(IReadOnlyList<SdkDeclarationScope>? allowed)
+        =>new(rows,targets,Budget,documentedHeaders,offerStrategy?Suggestion:null,allowed,stringRows);
 
     internal RepositoryBlockCompiler Blocks => new(rows,targets,Budget);
 

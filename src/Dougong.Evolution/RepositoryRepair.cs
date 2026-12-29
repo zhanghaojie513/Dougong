@@ -253,7 +253,7 @@ public sealed class RepositoryRepair
             baseline??=view.Budget;
             if(baseline!=view.Budget)throw new InvalidDataException("Unequal paired budgets.");
             // Exercise the actual wire schema and expansion locally. No patch or validation is dispatched.
-            var blocks=view.Statements;
+            var blocks=view.StatementsFor(boundary.Allowed);
             schema??=blocks.Schema.GetRawText();
             if(schema!=blocks.Schema.GetRawText())throw new InvalidDataException("Arm schema mismatch.");
             if(view.Suggestion is {} proposal)
@@ -424,7 +424,7 @@ public sealed class RepositoryRepair
         var methodScope=flow && RepositoryFlow.MethodScope(t.Locations.Values.SelectMany(x=>x));
         var methodOperation=methodScope?RepositoryFlow.MethodOperation(t.Locations.Values.SelectMany(x=>x)):null;
         var option=methodOperation=="stage_record"?"drain_partial_writes":"preserve_original_error";
-        var compiler=t.SymptomOnly?upstream!.Statements:null;
+        var compiler=t.SymptomOnly?upstream!.StatementsFor(boundaryResolution!.Allowed):null;
         var schema=t.SymptomOnly ? compiler!.Schema : upstream?.Schema ?? discovery?.Schema ?? plan?.Schema ?? (methodScope ? JsonSerializer.SerializeToElement(new {type="object",
             properties=new Dictionary<string,object>{{option,new {type="boolean"}}},required=new[]{option},additionalProperties=false})
             : flow ? JsonSerializer.SerializeToElement(new {type="object",properties=new {
@@ -473,10 +473,10 @@ public sealed class RepositoryRepair
                 Each edit has op, target and lines. Use only an ID before |. Blank ID rows continue the previous statement and belong to it.
                 The host selects the entire statement. For adjacent statements use separate edits, one per ID. Never specify an end ID.
                 lines is an array of objects with integer depth and one complete unindented code line. The host owns indentation.
-                entry_guard: use alone on a single-line Python def immediately followed by executable code or a recognized docstring and code. Supply exactly two unindented lines BOTH at depth 0, e.g. "if not items:" and "return []". The host nests the return or raise after any docstring. No comments, semicolons or backslashes.
+                {(compiler!.GuardTargets.Length==0?"No entry_guard is available.":$"entry_guard only accepts these def IDs: {compiler.GuardTargets}. Never target the body. Use alone with two lines at depth 0: an if header and a return or raise. The host nests the exit and preserves the docstring. No comments, semicolons or backslashes.")}
                 For insert and replace start at depth 0. A child after a header uses parent depth + 1. Siblings share depth.
                 replace: give complete new statements. The original multiline expression including its closing bracket is replaced automatically. Keep each new expression on one line.
-                insert: new statements go BEFORE target. Do not repeat the anchor. For guards target the first executable body statement.
+                insert: new statements go BEFORE target. Do not repeat the anchor. For ordinary insert before a body statement use its own ID, with child lines at depth 1.
                 delete: use lines=[] for the selected statement. Never span a gap, declaration or file boundary. Split distant changes into separate edits.
                 No unchanged edits, partial expressions or IDs in code. Stop after the tool call.
                 Select the declaration whose documented operation and data flow match the issue. Keep public names and signatures unless the contract requires a change.

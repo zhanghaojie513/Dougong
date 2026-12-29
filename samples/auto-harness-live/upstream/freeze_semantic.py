@@ -16,9 +16,10 @@ def enrich(d,smoke):
     for task,args in zip(batch['Tasks'],smoke,strict=True):
         g,=refs[task['Id']]['groups']
         if args in g['args']:raise ValueError('Overlapping smoke input')
-        test=freeze.group(g['repo'],g['fix'],g['api'],[args],g.get('after_api'))
+        test=freeze.group(g['repo'],g['fix'],g['api'],[args],g.get('after_api'),g.get('public_api'))
         if test['bits']!=[True] or str(test['before'][0]).startswith('!'):raise ValueError(task['Id'])
         public=dict(repo=g['repo'],path=g['path'],api=g['api'],args=[args],expected=test['before'])
+        if 'public_api' in g:public['public_api']=g['public_api']
         def command(name,*extra):
             return dict(Name=name,Executable=str(Path(sys.executable).resolve()),TimeoutSeconds=15,
                 Arguments=['-IB',str(here/'preflight.py'),name,*extra])
