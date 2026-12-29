@@ -1,0 +1,309 @@
+[
+  {
+    "scope": "development",
+    "task": "issue-6",
+    "arm": "cold",
+    "dispatch": "7d963639c2204951bdd295989a5fae0e",
+    "target": "F57DAFAE",
+    "depths": [
+      0
+    ],
+    "lineCount": 1,
+    "compiled": false,
+    "rejection": "Guard requires a visible function entry.",
+    "bits": null,
+    "passed": false
+  },
+  {
+    "scope": "development",
+    "task": "issue-7",
+    "arm": "summary",
+    "dispatch": "9ca33ee21ce64f21ba81ccad91a9a701",
+    "target": "0C09AECA",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": false,
+    "rejection": "Guard requires a visible function entry.",
+    "bits": null,
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "crate_mass-0",
+    "arm": "cold",
+    "dispatch": "48cda578344b4b23b7b7cbab78cc6025",
+    "target": "A29E0AA2",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "crate_mass-0",
+    "arm": "summary",
+    "dispatch": "9d76f443539d4f9c939ee8ba1b122092",
+    "target": "A29E0AA2",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      true,
+      true,
+      true
+    ],
+    "passed": true
+  },
+  {
+    "scope": "diagnostic",
+    "task": "crate_mass-1",
+    "arm": "cold",
+    "dispatch": "61019fd771dd4e1cb11004add2f2ede5",
+    "target": "A29E0AA2",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "crate_mass-1",
+    "arm": "summary",
+    "dispatch": "f8bb0eb532374c37b86cf56aec740272",
+    "target": "A29E0AA2",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lane_slots-0",
+    "arm": "cold",
+    "dispatch": "9dbb8f6122d84235bcb68099b518f011",
+    "target": "A7603712",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lane_slots-0",
+    "arm": "summary",
+    "dispatch": "03596ce70c4944d4b1f0513ec37446fb",
+    "target": "A7603712",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lane_slots-1",
+    "arm": "cold",
+    "dispatch": "7610a42184d445d897361bef7c4ca347",
+    "target": "A7603712",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lane_slots-1",
+    "arm": "summary",
+    "dispatch": "5ae47309f9784396ba8395ca0f3fbe50",
+    "target": "A7603712",
+    "depths": [
+      1,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": false,
+    "rejection": "Expected an if header at depth 0 and one early exit at depth 1 or 0.",
+    "bits": null,
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lead_deposit-0",
+    "arm": "cold",
+    "dispatch": "fefbc0668d4f4873ad31279c3cddb59b",
+    "target": "DD44320D",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lead_deposit-0",
+    "arm": "summary",
+    "dispatch": "74f204868b8d4c20915ff42b76c872f4",
+    "target": "DD44320D",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      true,
+      true,
+      true
+    ],
+    "passed": true
+  },
+  {
+    "scope": "diagnostic",
+    "task": "lead_deposit-1",
+    "arm": "cold",
+    "dispatch": "c5cb9d484dbb46b5b9fe876814e81c2a",
+    "target": "DD44320D",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "tail_payout-0",
+    "arm": "cold",
+    "dispatch": "f5dd6c90f8e3454fa08a25413f5aab69",
+    "target": "E354633B",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  },
+  {
+    "scope": "diagnostic",
+    "task": "tail_payout-0",
+    "arm": "summary",
+    "dispatch": "31a3e311a75042e88144baf8eb9428b8",
+    "target": "E354633B",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      true,
+      true,
+      true
+    ],
+    "passed": true
+  },
+  {
+    "scope": "diagnostic",
+    "task": "tail_payout-1",
+    "arm": "cold",
+    "dispatch": "904736db699549dd8cc51e089d309611",
+    "target": "E354633B",
+    "depths": [
+      0,
+      1
+    ],
+    "lineCount": 2,
+    "compiled": true,
+    "rejection": null,
+    "bits": [
+      false,
+      true,
+      true
+    ],
+    "passed": false
+  }
+]

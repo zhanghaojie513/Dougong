@@ -1,0 +1,1008 @@
+{
+  "totals": {
+    "cold": {
+      "passed": 0,
+      "scored": 8,
+      "knownTokens": 8930,
+      "metered": 8,
+      "seconds": 49.364014707,
+      "tokens": 8930
+    },
+    "summary": {
+      "passed": 5,
+      "scored": 7,
+      "knownTokens": 8838,
+      "metered": 8,
+      "seconds": 41.765381252,
+      "tokens": 8838
+    },
+    "strategy": {
+      "passed": 8,
+      "scored": 8,
+      "knownTokens": 9312,
+      "metered": 8,
+      "seconds": 39.812280125,
+      "tokens": 9312
+    }
+  },
+  "comparisons": {
+    "summary-vs-cold": {
+      "scored": {
+        "n": 7,
+        "wins": 5,
+        "losses": 0,
+        "regressions": 0
+      },
+      "changedPrompt": {
+        "n": 7,
+        "wins": 5,
+        "losses": 0,
+        "regressions": 0
+      },
+      "secondsRatio": 0.8460693786738847,
+      "tokenRatio": 0.9896976483762598
+    },
+    "strategy-vs-cold": {
+      "scored": {
+        "n": 8,
+        "wins": 8,
+        "losses": 0,
+        "regressions": 0
+      },
+      "changedPrompt": {
+        "n": 8,
+        "wins": 8,
+        "losses": 0,
+        "regressions": 0
+      },
+      "secondsRatio": 0.8065040973937331,
+      "tokenRatio": 1.042777155655095
+    },
+    "strategy-vs-summary": {
+      "scored": {
+        "n": 7,
+        "wins": 2,
+        "losses": 0,
+        "regressions": 0
+      },
+      "changedPrompt": {
+        "n": 7,
+        "wins": 2,
+        "losses": 0,
+        "regressions": 0
+      },
+      "secondsRatio": 0.9532363630247845,
+      "tokenRatio": 1.053632043448744
+    }
+  },
+  "experienceFunnel": {
+    "summary": {
+      "total": 8,
+      "candidateHits": 8,
+      "candidateHitRate": 1.0,
+      "summaryExposed": 8,
+      "summaryExposedRate": 1.0,
+      "strategyGenerated": 0,
+      "strategyGeneratedRate": 0.0,
+      "strategyOpAdopted": 0,
+      "strategyExactAdopted": 0,
+      "strategyAdoptionRate": 0.0
+    },
+    "strategy": {
+      "total": 8,
+      "candidateHits": 8,
+      "candidateHitRate": 1.0,
+      "summaryExposed": 8,
+      "summaryExposedRate": 1.0,
+      "strategyGenerated": 8,
+      "strategyGeneratedRate": 1.0,
+      "strategyOpAdopted": 5,
+      "strategyExactAdopted": 8,
+      "strategyAdoptionRate": 0.625
+    }
+  },
+  "rows": [
+    {
+      "id": "crate_mass-0",
+      "api": "crate_mass",
+      "expected": null,
+      "cold": {
+        "seconds": 7.262951416,
+        "start": 48200572090250,
+        "end": 48207835041666,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "48cda578344b4b23b7b7cbab78cc6025",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "tokens": 1086,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "BFCD467DF81BC38B3A9824DF23202B97146C65C6786D37258B91274A5E9F00BC",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "summary": {
+        "seconds": 4.4363435,
+        "start": 48207841933791,
+        "end": 48212278277291,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "9d76f443539d4f9c939ee8ba1b122092",
+        "lessons": [
+          "25dd17fd94018037b23968a345f986072cc5dd1d",
+          "8701ce8fcb3bc14c7a01682fa0eb3d1f27d72bc1"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "7EAF6A2D2681CA60265726862A70CD4DC8BF35972631A0AB24FF5C9C6B691322",
+        "tokens": 1090,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "DB1841BF9E4D0BBA37174194A322C718A8DC0D1113800B83D64AA71475879751",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 9.214550542,
+        "start": 48212285054416,
+        "end": 48221499604958,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "ef40e01baa344ac8a6d675fa5021cd2c",
+        "lessons": [
+          "25dd17fd94018037b23968a345f986072cc5dd1d",
+          "8701ce8fcb3bc14c7a01682fa0eb3d1f27d72bc1"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "A85CCF2B4B2A3D88D23E40157434A16753BE715232DCCCEC224F28BC52069713",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "crate_mass"
+        },
+        "correctSite": true,
+        "tokens": 1147,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": true,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "DB1841BF9E4D0BBA37174194A322C718A8DC0D1113800B83D64AA71475879751",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "crate_mass-1",
+      "api": "crate_mass",
+      "expected": -79,
+      "summary": {
+        "seconds": 4.648978792,
+        "start": 48221512434666,
+        "end": 48226161413458,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "f8bb0eb532374c37b86cf56aec740272",
+        "lessons": [
+          "0e45ad4f66bdbb706635fc7b4ba42e4aaec64d1a",
+          "278101aee85624aa502dbd6a713f85bb8dfa36bb"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "1E818C910A3DE032951A901D8994540EDC74C19C20598C51D5A766A231BDD3CA",
+        "tokens": 1137,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "004568F5A908B82F50D9A18C2FC9B011B4AF25DF9B14C892C8519DC516A73C95",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 4.483285166,
+        "start": 48226168495750,
+        "end": 48230651780916,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "736032c2224445babf364b7bfe103fd0",
+        "lessons": [
+          "0e45ad4f66bdbb706635fc7b4ba42e4aaec64d1a",
+          "278101aee85624aa502dbd6a713f85bb8dfa36bb"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "F88F225AC2A80685FBAD086897C068B7032B79344351AB66F21584B7FC148B2B",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "crate_mass"
+        },
+        "correctSite": true,
+        "tokens": 1157,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": true,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "40E5DB605F1424BF2C5AB8A3B0D93FD15060FFFE336AB4385666E5C5C5639FB0",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "cold": {
+        "seconds": 4.501698667,
+        "start": 48230658608583,
+        "end": 48235160307250,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "61019fd771dd4e1cb11004add2f2ede5",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "system": "FD56AE5BDE95A991231F27D24550897C6E5ABADE6959233CDCA1109E911A6BEA",
+        "schema": "DF43E41063846EF540578E0617DB244171364BD5171595BC2ADDD0EA0B35A6A4",
+        "prompt": "4778C7CA7496283A7D80509D2B6F6506D8775966B7A82A5A59DD61E350E17A86",
+        "tokens": 1137,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "004568F5A908B82F50D9A18C2FC9B011B4AF25DF9B14C892C8519DC516A73C95",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "lane_slots-0",
+      "api": "lane_slots",
+      "expected": -64,
+      "strategy": {
+        "seconds": 4.386438292,
+        "start": 48235167286541,
+        "end": 48239553724833,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "a73fd32c3d804de89858f4eb39499f2a",
+        "lessons": [
+          "97ec4dc8d52c54ef0a732cd1438db560717e937e",
+          "f136c78b8b8c8960186387a49440b55c4426bc33"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "EC049C36F7047A53A2C0F1CF615EE005B4A1B4592C00BCE2DCD57A6CA6F58D9D",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "lane_slots"
+        },
+        "correctSite": true,
+        "tokens": 1179,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "C0B72DD9DE9BBDB6D0FF3EB06F55FA4B5664BAA5039E8F7FF288FFC23E0127CA",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "cold": {
+        "seconds": 7.636952875,
+        "start": 48239560772125,
+        "end": 48247197725000,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "9dbb8f6122d84235bcb68099b518f011",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "tokens": 1088,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "149C2F728BCDE668F30A65E42C471FDE87216490A6CDC6BF006F0F0987CA8CCA",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "summary": {
+        "seconds": 4.733088917,
+        "start": 48247204802583,
+        "end": 48251937891500,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "03596ce70c4944d4b1f0513ec37446fb",
+        "lessons": [
+          "97ec4dc8d52c54ef0a732cd1438db560717e937e",
+          "f136c78b8b8c8960186387a49440b55c4426bc33"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "1E37D267072861B550A8733F9636029BD7520E792B6E0CF464AF0C73E94195EB",
+        "tokens": 1130,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "149C2F728BCDE668F30A65E42C471FDE87216490A6CDC6BF006F0F0987CA8CCA",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "lane_slots-1",
+      "api": "lane_slots",
+      "expected": null,
+      "strategy": {
+        "seconds": 4.323911542,
+        "start": 48251945838208,
+        "end": 48256269749750,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "435da1e2fa2d41bf963a1962eed4ad18",
+        "lessons": [
+          "b75aa1bc728d678c58da9b274da1b5cb9dc9fc95",
+          "e0e7493eb82b1d1f990a7d049bd73aede85c2012"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "53D1942F1A78EC55E2333243109A7CC7294F106AD402D3D0E223407B9A1A5931",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "lane_slots"
+        },
+        "correctSite": true,
+        "tokens": 1165,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": true,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "718E5EBC85F763D27649E9647343ABA6F1D1CCBEC4284341BE8CD31765CFE52A",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "summary": {
+        "seconds": 6.986738459,
+        "start": 48256277001791,
+        "end": 48263263740250,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "5ae47309f9784396ba8395ca0f3fbe50",
+        "lessons": [
+          "b75aa1bc728d678c58da9b274da1b5cb9dc9fc95",
+          "e0e7493eb82b1d1f990a7d049bd73aede85c2012"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "FC268361763CCBA877BE3B446A199E1919D57A5E6E772C90EDBF46AAA528CBF0",
+        "failure": "submission",
+        "rejection": "Expected an if header at depth 0 and one early exit at depth 1 or 0.",
+        "tokens": 1092,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site"
+      },
+      "cold": {
+        "seconds": 5.896680958,
+        "start": 48263271037458,
+        "end": 48269167718416,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "7610a42184d445d897361bef7c4ca347",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "system": "02D673302CEC860423E717831C6423FBEEFBD115745F3663F6C3D4B4DEFEED3D",
+        "schema": "FDB2DA1B2BFA394EB408234653E928332DFCA874536E7EC5FD2BF4B7C2C4F55A",
+        "prompt": "5B926602A55BFEA01245CEC1223BAC6D8B9C364CB153AE586BDF7C0EFB8D8CAE",
+        "tokens": 1101,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "E8CC896BF88D4153EB47BEDB6D1255EE5C9CD851DF32898C248D8DC8F67EE97E",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "lead_deposit-0",
+      "api": "lead_deposit",
+      "expected": -28,
+      "cold": {
+        "seconds": 7.349477875,
+        "start": 48269175177250,
+        "end": 48276524655125,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "fefbc0668d4f4873ad31279c3cddb59b",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "tokens": 1150,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "5611C495103F76FA338B02817CFADB4712BFA25D53C5D0C72E12333E77958657",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 3.665693917,
+        "start": 48276531856083,
+        "end": 48280197550000,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "b2e0d34b64c84f429f247af0d82e72c9",
+        "lessons": [
+          "471d1d55a4e4c6dfcb00f557714cef2a48514374",
+          "d2edef9da9f8e8490a98f4c93aed17252b75e2b4"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "15C5E02D6DD274C60F596AD8FACBA9880E174B9AD21F88D9240B529C184C414B",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "lead_deposit"
+        },
+        "correctSite": true,
+        "tokens": 1170,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": true,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "A076EFE7163D2BE78961490A0CB0D3D4F4E16EC55A4D8CFBEC16A4FAEFDE33FA",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "summary": {
+        "seconds": 3.71409875,
+        "start": 48280204358041,
+        "end": 48283918456791,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "74f204868b8d4c20915ff42b76c872f4",
+        "lessons": [
+          "471d1d55a4e4c6dfcb00f557714cef2a48514374",
+          "d2edef9da9f8e8490a98f4c93aed17252b75e2b4"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "4049C451452F55A2AB30943D33803CA714DF6B97A98F991D7F31CB9A3045A0B6",
+        "tokens": 1087,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "A076EFE7163D2BE78961490A0CB0D3D4F4E16EC55A4D8CFBEC16A4FAEFDE33FA",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "lead_deposit-1",
+      "api": "lead_deposit",
+      "expected": null,
+      "summary": {
+        "seconds": 4.541343584,
+        "start": 48283930997666,
+        "end": 48288472341250,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "fa6fcf3b0e3b450aa569aa380c97625d",
+        "lessons": [
+          "ae4a9b0feca9a663b9ad0671aaee3775de2234b5",
+          "cdefcfab9ee304013139b62318aa3cbd892a787f"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "BFEEF71871D59C53D5514AB7A72FE065D8B08FEE7631D358E02AEBD496594A86",
+        "tokens": 1106,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "08869477C005FA0CF25F4D4B6383F11953C4120FBDD2BCAAFB3599950BDA2FBD",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "cold": {
+        "seconds": 4.311903,
+        "start": 48288479515916,
+        "end": 48292791418916,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "c5cb9d484dbb46b5b9fe876814e81c2a",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "tokens": 1139,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "5611C495103F76FA338B02817CFADB4712BFA25D53C5D0C72E12333E77958657",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 4.174642958,
+        "start": 48292798599000,
+        "end": 48296973241958,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "806411daf34b49f3956722ad8acc0a0c",
+        "lessons": [
+          "ae4a9b0feca9a663b9ad0671aaee3775de2234b5",
+          "cdefcfab9ee304013139b62318aa3cbd892a787f"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "73A027496C307111D7B8CD6E20B766D6D8F48B845150DBF92AB480942DEB2493",
+        "system": "102EBCB8E46E6FAA9A34799FE5010B7DAEF5CC7390F85928677833CBE9417001",
+        "schema": "E986AC7513C579082969FDAE44D26AE29593709CC630F50965553079D6DA95BF",
+        "prompt": "C19FBFF7964D2C9E2146DCA067618F686EC1C4743B6033E1E2A32BD701E1EDBE",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "lead_deposit"
+        },
+        "correctSite": true,
+        "tokens": 1169,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "08869477C005FA0CF25F4D4B6383F11953C4120FBDD2BCAAFB3599950BDA2FBD",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "tail_payout-0",
+      "api": "tail_payout",
+      "expected": null,
+      "cold": {
+        "seconds": 4.612694875,
+        "start": 48296980750625,
+        "end": 48301593445500,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "f5dd6c90f8e3454fa08a25413f5aab69",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "tokens": 1128,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "DF30AB6E8765572FCC5D4236223F4922631BDDE959E4649835FDBF712CAA2261",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      },
+      "summary": {
+        "seconds": 8.33290575,
+        "start": 48301600520916,
+        "end": 48309933426666,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "31a3e311a75042e88144baf8eb9428b8",
+        "lessons": [
+          "3022ce9ff04d4d3dd8b9ea5f91ee366c63f67d3b",
+          "3b41c8506517db50c76ce642f3acb62b81bd870f"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "2196F2432CC01FBE1C603FB59B7CAE0AA4CBACAC47E07046EF05A7BFFFE1E18D",
+        "tokens": 1093,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "817EC07E86545CFF35BFA2E616E649EDF0531191133AC74AFC03F915897C42BD",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 4.362169208,
+        "start": 48309940637125,
+        "end": 48314302806333,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "b9cfcbe7f45f46e1a5a7d915d5f5fa6c",
+        "lessons": [
+          "3022ce9ff04d4d3dd8b9ea5f91ee366c63f67d3b",
+          "3b41c8506517db50c76ce642f3acb62b81bd870f"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "6CFF25AAEB7B8580B9EA06919F69B7A15A7502C242F28B534859256D4B07ACE6",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "tail_payout"
+        },
+        "correctSite": true,
+        "tokens": 1148,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": true,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "817EC07E86545CFF35BFA2E616E649EDF0531191133AC74AFC03F915897C42BD",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "tail_payout-1",
+      "api": "tail_payout",
+      "expected": -46,
+      "summary": {
+        "seconds": 4.3718835,
+        "start": 48314313388583,
+        "end": 48318685272083,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "4bd59fbfbde34bbbb0f34745d572e36b",
+        "lessons": [
+          "75cbc7c0e0452885ac86841fd3863f08a995d6af",
+          "77407cdc81b461c22c38ff16ea9fca392459d2a8"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": false,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "788D38A8BE761EFC9F405E83307A0EA0F67411108D162B8B1C2781E4530D72F7",
+        "tokens": 1103,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "4659375AF83F1835A7BDB714117F66CA59A2DCE83CBF3F8391E94F5C02CE486E",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "strategy": {
+        "seconds": 5.2015885,
+        "start": 48318691990416,
+        "end": 48323893578916,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "5a03026404d348e48e81664e7ffbc2ca",
+        "lessons": [
+          "75cbc7c0e0452885ac86841fd3863f08a995d6af",
+          "77407cdc81b461c22c38ff16ea9fca392459d2a8"
+        ],
+        "candidateHit": true,
+        "summaryExposed": true,
+        "strategyGenerated": true,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "FA2BDAE5BA02EA5F67AFBBEDE70B2E90266AF62C996643BE6F795C4625909124",
+        "site": {
+          "path": "library.py",
+          "line": 1,
+          "name": "tail_payout"
+        },
+        "correctSite": true,
+        "tokens": 1177,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": true,
+        "patch": "4659375AF83F1835A7BDB714117F66CA59A2DCE83CBF3F8391E94F5C02CE486E",
+        "bits": [
+          true,
+          true,
+          true
+        ]
+      },
+      "cold": {
+        "seconds": 7.791655041,
+        "start": 48323900286875,
+        "end": 48331691941916,
+        "hostError": null,
+        "rank": 1,
+        "dispatch": "904736db699549dd8cc51e089d309611",
+        "lessons": [],
+        "candidateHit": false,
+        "summaryExposed": false,
+        "strategyGenerated": false,
+        "source": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "system": "21AE72F068C480A58DAA2A6B09859325AF454854F9C7B2698651DD3A861EFA57",
+        "schema": "793AF93184FD88CE029103CE9F2439234B53EE1B1215E13BFB0198672FEDBACC",
+        "prompt": "931C152D577D96DCB5E415AE27A3339C7FF124D478C4602AABE3183ADA553230",
+        "tokens": 1101,
+        "budget": {
+          "edits": 2,
+          "text": 2048,
+          "payloadBytes": 4096,
+          "outputTokens": 8192
+        },
+        "strategyOperation": false,
+        "boundary": "sole-site",
+        "exact": false,
+        "patch": "817EC07E86545CFF35BFA2E616E649EDF0531191133AC74AFC03F915897C42BD",
+        "bits": [
+          false,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "dispatches": 24,
+  "seal": "cd5dff28048203d0524a30d76ba8ff0650d3101c71bf1071a1441348724ea5e0",
+  "model": "glm-5.3-flash"
+}
