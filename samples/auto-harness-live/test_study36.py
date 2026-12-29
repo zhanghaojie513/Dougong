@@ -1,0 +1,43 @@
+"""Check the study definition without local clones, model access or live receipts."""
+import json
+import runpy
+import sys
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+
+UPSTREAM = Path(__file__).resolve().parent / 'upstream'
+
+
+class Study36Tests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with patch.object(sys, 'path', [str(UPSTREAM), *sys.path]):
+            definition = runpy.run_path(str(UPSTREAM / 'cases36.py'))
+        cls.cases = definition['cases']
+        cls.smoke = definition['smoke']
+        cls.labels = json.loads((UPSTREAM / 'coverage36.json').read_bytes())
+        cls.probes = json.loads((UPSTREAM / 'protection36.json').read_bytes())
+
+    def test_source_binding_and_split_balance(self):
+        self.assertEqual(14, len(self.cases))
+        self.assertEqual(14, len({label['fix'] for label in self.labels}))
+        for i, ((problem, (_, rev, api, _)), label) in enumerate(zip(self.cases, self.labels, strict=True), 1):
+            self.assertEqual(f'issue-{i}', label['id'])
+            self.assertTrue(label['fix'].startswith(rev))
+            self.assertNotRegex(problem, rf'(?i)\b{api}\b')
+            self.assertEqual(bool(i % 2), bool(label['witnesses']))
+            self.assertEqual('negative-raises' if i % 2 else 'control', label['contract'])
+
+    def test_smoke_is_independent_of_grading_inputs(self):
+        for ((_, (_, _, _, hidden)), smoke) in zip(self.cases, self.smoke, strict=True):
+            self.assertNotIn(smoke, hidden)
+            self.assertGreaterEqual(len(hidden), 3)
+
+    def test_probes_are_distinct_and_bound_to_upstream(self):
+        self.assertEqual({label['id'] for label in self.labels}, set(self.probes))
+        for i, (_, (repo, *_)) in enumerate(self.cases, 1):
+            for site, probes in self.probes[f'issue-{i}'].items():
+                self.assertRegex(site, rf'^{repo}/.+\.py@[1-9]\d*:\w+$')
+                self.assertGreaterEqual(len(probes), 2)
+                self.assertEqual(len(probes), len({json.dumps(p, sort_keys=True) for p in probes}))

@@ -28,7 +28,24 @@ if file.startswith('toolz/'):
 class MeasuredList(list):
  def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
- if file.startswith('pydash/'):
+ if file.startswith(('cachetools/','networkx/','funcy/','mpmath/')):
+  import importlib,types
+  if file.startswith('mpmath/'):
+   version=types.ModuleType('mpmath._version')
+   version.__version__='0.0.dev0'
+   sys.modules[version.__name__]=version
+   import importlib.metadata
+   original_version=importlib.metadata.version
+   importlib.metadata.version=lambda name:version.__version__ if name=="mpmath" else original_version(name)
+   import mpmath
+   fn=mpmath.matrix if api=='_matrix' else getattr(mpmath,api)
+  elif file.startswith('cachetools/'):
+   sys.path.insert(0,'cachetools/src')
+   import cachetools
+   fn=getattr(cachetools,api)
+  else:
+   fn=getattr(importlib.import_module('.'.join(Path(file).with_suffix('').parts[1:])),api)
+ elif file.startswith('pydash/'):
   import hashlib,importlib
   deps=Path(__file__).resolve().parents[3]/'artifacts/upstream/deps29'
   if hashlib.sha256((deps/'typing_extensions.py').read_bytes()).hexdigest()!='433d11d170d3a24d2eb065ebc1bfe848cea7e3d7ce68567ab52bea2d4c2f7ed8':
@@ -72,7 +89,36 @@ with contextlib.redirect_stdout(io.StringIO()):
     a[1].offset=a.pop()
    if api=='reduceby':a=[a[0],lambda total,x:total+x['cost'],a[1],0]
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
-   if file.startswith('pydash/'):v=fn(*a)
+   if api=='Cache':
+    if len(a)==1:v=fn(*a).maxsize
+    else:
+     cache=fn(a[0],getsizeof=int)
+     cache['item']=a[1]
+     v=cache.currsize
+   elif api=='chebyfit':v=list(map(float,fn(lambda x:x*x,[-1,1],a[0])))
+   elif api=='_matrix':
+    matrix=fn(*a)
+    v=[matrix.rows,matrix.cols]
+   elif api=='asyn_fluidc':
+    import networkx as nx
+    v=sorted(sorted(c) for c in fn(nx.path_graph(5),1,max_iter=a[0],seed=1))
+   elif api=='circular_ladder_graph':v=sorted(fn(*a).edges())
+   elif api=='_cut_iter':v=[list(x) for x in fn(*a[:-1],iter(a[-1]))]
+   elif api=='join' and file.startswith('funcy/'):v=fn([s.encode() for s in a[0]]).decode() if a[1] else fn(a[0])
+   elif api=='is_match':v=fn(*map(set,a))
+   elif api=='is_equal':
+    left,right=[a[0]],[a[1]]
+    if a[2]:
+     left.append(left)
+     right.append(right)
+    v=fn(left,right)
+   elif api=='is_nan':
+    import decimal
+    v=fn(decimal.Decimal(a[0]) if a[1] else float(a[0]))
+   elif api=='truncate':
+    import re
+    v=fn(a[0],a[1],separator=re.compile(a[2]))
+   elif file.startswith('pydash/'):v=fn(*a)
    elif api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
    elif api=='unzip' and file.startswith('toolz/'):v=[list(x) for x in fn(*a)]
    elif api=='natural_list' and len(a)==2:

@@ -1,0 +1,121 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "59c5d203cf85982eeb8fff85517470ca37d04154",
+    "contract": "negative-raises",
+    "reason": "Circular ladder graph construction must raise ValueError for a negative ladder length or a length below two",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "e61bbc38c3fce0187546ea7b0e8199ee0213a3c0",
+    "contract": "control",
+    "reason": "Removing a suffix from text should leave the original text unchanged when the suffix is empty",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "dd181c5a72a74fcc01045c17cc943f72cb521262",
+    "contract": "negative-raises",
+    "reason": "The base caching container must raise ValueError for a negative maximum size during initialization",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "79e52768631a29472a04b2b72261183e67af84fc",
+    "contract": "control",
+    "reason": "Partial matching of two sets must check whether the source is a subset of the object",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "ba2a0da3a18ee9f16b3705ea6e5bcca7daa0dbd2",
+    "contract": "negative-raises",
+    "reason": "Fitting a Chebyshev approximation must raise ValueError for negative or otherwise nonpositive term limits",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "848dd6dd2b13f86a6c414d8834c781185f398450",
+    "contract": "control",
+    "reason": "Splitting iterator items into chunks with a step greater than the chunk size must skip gaps correctly",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "59aa95769c6fcf0b78c0c761bc3553b53c0d0d7c",
+    "contract": "negative-raises",
+    "reason": "Asynchronous fluid clustering must raise ValueError for a negative or zero iteration limit",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "3d14e676a7ce40724f525b4c772392f743861147",
+    "contract": "control",
+    "reason": "NaN detection misses floating point and decimal NaNs",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "a876c7e1cf11e7c746e91fce4632ebfa93865428",
+    "contract": "negative-raises",
+    "reason": "Splitting a sequence into chunks must raise ValueError for a negative size or step",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "869581c8d5f255d718588829bd602e99e77c2714",
+    "contract": "control",
+    "reason": "Deep equality of independent cyclic lists must terminate and recognize equivalent cycles",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "d5c7eea7e52d18fed0ec1b575db1956b1d035782",
+    "contract": "negative-raises",
+    "reason": "The base caching container must raise ValueError for a negative item size on insertion",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "19e9617383cd48dfbc4074dab11df9157ece98b0",
+    "contract": "control",
+    "reason": "Concatenating byte sequences should produce bytes",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "de1e15d49f796635dc18a565735b8257e238f175",
+    "contract": "negative-raises",
+    "reason": "Matrix initialization must raise ValueError for negative dimensions",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "071add9567c73db6bd23c076a2af386a2ed64e23",
+    "contract": "control",
+    "reason": "Truncating a string with a regex separator should evaluate assertions against the full input",
+    "witnesses": []
+  }
+]

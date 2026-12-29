@@ -18,8 +18,8 @@ orders = ('csa','sac','acs','asc','cas','sca')
 arms = dict(c='cold',s='summary',a='strategy')
 
 def files():
-    extra=[base/'deps33/six.py',here/'score_ablation.py',here/'run_convention_live.py'] if number in ('33','34','35') else []
-    if number in ('34','35'):extra.append(base/"deps29/typing_extensions.py")
+    extra=[base/'deps33/six.py',here/'score_ablation.py',here/'run_convention_live.py'] if number in ('33','34','35','36') else []
+    if number in ('34','35','36'):extra.append(base/"deps29/typing_extensions.py")
     return extra+[study/n for n in ('batch.json','reference.json','training.json','preview.json')] + [
         root/'host/src/DougongDesktop.Framework/ChatEvolution.cs',
         root/'sdk/src/Dougong.Evolution/RepositoryRepair.cs', *binary.glob('*.dll'),

@@ -1,0 +1,793 @@
+{
+  "issue-1": {
+    "networkx/networkx/exception.py@31:NetworkXError": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "networkx/networkx/generators/classic.py@364:circular_ladder_graph": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/generators/classic.py@566:empty_graph": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/generators/classic.py@664:ladder_graph": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ]
+  },
+  "issue-2": {
+    "funcy/funcy/strings.py@76:cut_suffix": [
+      [
+        "aaa",
+        "a"
+      ],
+      [
+        "foo",
+        "b"
+      ]
+    ],
+    "funcy/funcy/tree.py@8:tree_leaves": [
+      [
+        [
+          1,
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ],
+          4
+        ]
+      ]
+    ],
+    "funcy/funcy/tree.py@21:ltree_leaves": [
+      [
+        [
+          1,
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ],
+          4
+        ]
+      ]
+    ]
+  },
+  "issue-3": {
+    "cachetools/src/cachetools/__init__.py@27:_DefaultSize": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@45:Cache": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@449:TTLCache": [
+      [
+        3,
+        10
+      ],
+      [
+        5,
+        20
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@590:TLRUCache": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ]
+  },
+  "issue-4": {
+    "pydash/src/pydash/objects.py@1911:set_": [
+      [
+        {},
+        "a",
+        2
+      ],
+      [
+        {},
+        "b",
+        3
+      ]
+    ],
+    "pydash/src/pydash/objects.py@1955:set_with": [
+      [
+        {},
+        "a",
+        2
+      ],
+      [
+        {},
+        "b",
+        3
+      ]
+    ],
+    "pydash/src/pydash/predicates.py@1161:is_match": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "pydash/src/pydash/predicates.py@1220:is_match_with": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "pydash/src/pydash/utilities.py@128:cond": [
+      [
+        -4
+      ],
+      [
+        -5
+      ]
+    ]
+  },
+  "issue-5": {
+    "mpmath/mpmath/calculus/approximation.py@26:chebT": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "mpmath/mpmath/calculus/approximation.py@39:chebyfit": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "mpmath/mpmath/libmp/libhyper.py@565:mpf_expint": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ]
+  },
+  "issue-6": {
+    "funcy/funcy/seqs.py@252:split": [
+      {
+        "args": [
+          [
+            0,
+            1
+          ]
+        ],
+        "callable": "truth"
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "callable": "truth"
+      }
+    ],
+    "funcy/funcy/seqs.py@283:split_at": [
+      [
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        2,
+        [
+          2,
+          3,
+          4
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@289:lsplit_at": [
+      [
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        2,
+        [
+          2,
+          3,
+          4
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@355:_cut_seq": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@359:_cut_iter": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@372:_cut": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ]
+  },
+  "issue-7": {
+    "networkx/networkx/algorithms/cluster.py@325:average_clustering": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/algorithms/cluster.py@385:clustering": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/algorithms/cluster.py@543:square_clustering": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/algorithms/community/asyn_fluid.py@17:asyn_fluidc": [
+      [
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "networkx/networkx/exception.py@31:NetworkXError": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ]
+  },
+  "issue-8": {
+    "pydash/src/pydash/numerical.py@342:ceil": [
+      [
+        2.3
+      ],
+      [
+        3.7
+      ]
+    ],
+    "pydash/src/pydash/numerical.py@1458:rounder": [
+      {
+        "args": [
+          2.3,
+          0
+        ],
+        "callable": "ceil"
+      },
+      {
+        "args": [
+          3.7,
+          0
+        ],
+        "callable": "floor"
+      }
+    ],
+    "pydash/src/pydash/objects.py@2096:to_integer": [
+      [
+        "12"
+      ],
+      [
+        "45"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@533:chop_right": [
+      [
+        "abcd",
+        2
+      ],
+      [
+        "abcdef",
+        3
+      ]
+    ],
+    "pydash/src/pydash/strings.py@1017:number_format": [
+      [
+        2.3
+      ],
+      [
+        3.7
+      ]
+    ]
+  },
+  "issue-9": {
+    "funcy/funcy/seqs.py@51:take": [
+      [
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        2,
+        [
+          2,
+          3,
+          4
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@289:split_at": [
+      [
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        2,
+        [
+          2,
+          3,
+          4
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@361:_cut_seq": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@365:_cut_iter": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ],
+    "funcy/funcy/seqs.py@386:_cut": [
+      [
+        false,
+        1,
+        1,
+        [
+          7,
+          8
+        ]
+      ],
+      [
+        true,
+        2,
+        2,
+        [
+          4,
+          6,
+          8,
+          9
+        ]
+      ]
+    ]
+  },
+  "issue-10": {
+    "pydash/src/pydash/objects.py@509:defaults_deep": [
+      [
+        {},
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": 1
+        },
+        {
+          "a": 2
+        }
+      ]
+    ],
+    "pydash/src/pydash/objects.py@1494:merge_with": [
+      [
+        {},
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": 1
+        },
+        {
+          "a": 2
+        }
+      ]
+    ],
+    "pydash/src/pydash/objects.py@1549:_merge_with": [
+      [
+        {},
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": 1
+        },
+        {
+          "a": 2
+        }
+      ]
+    ],
+    "pydash/src/pydash/predicates.py@679:is_equal": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "pydash/src/pydash/predicates.py@740:is_equal_with": [
+      [
+        1,
+        1,
+        null
+      ],
+      [
+        2,
+        3,
+        null
+      ]
+    ]
+  },
+  "issue-11": {
+    "cachetools/src/cachetools/__init__.py@27:_DefaultSize": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@45:Cache": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@444:TTLCache": [
+      [
+        3,
+        10
+      ],
+      [
+        5,
+        20
+      ]
+    ],
+    "cachetools/src/cachetools/__init__.py@585:TLRUCache": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ]
+  },
+  "issue-12": {
+    "funcy/funcy/colls.py@54:iteritems": [
+      [
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": 2
+        }
+      ]
+    ],
+    "funcy/funcy/colls.py@64:join": [
+      [
+        [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ]
+      ]
+    ],
+    "funcy/funcy/colls.py@92:merge": [
+      [
+        {},
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": 1
+        },
+        {
+          "a": 2
+        }
+      ]
+    ],
+    "funcy/funcy/colls.py@100:join_with": [
+      [
+        [
+          {
+            "x": 1
+          },
+          {
+            "x": 2
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "y": 3
+          },
+          {
+            "y": 5
+          }
+        ]
+      ]
+    ],
+    "funcy/funcy/strings.py@64:str_join": [
+      [
+        "-",
+        [
+          "a",
+          "b"
+        ]
+      ],
+      [
+        "+",
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ]
+  },
+  "issue-13": {
+    "mpmath/mpmath/calculus/optimization.py@599:MDNewton": [
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ],
+    "mpmath/mpmath/matrices/matrices.py@10:_matrix": [
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "mpmath/mpmath/matrices/matrices.py@820:MatrixMethods": [
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "issue-14": {
+    "pydash/src/pydash/objects.py@1708:parse_int": [
+      [
+        "12"
+      ],
+      [
+        "45"
+      ]
+    ],
+    "pydash/src/pydash/objects.py@1756:_is_int": [
+      [
+        "12",
+        10
+      ],
+      [
+        "fe",
+        16
+      ]
+    ],
+    "pydash/src/pydash/objects.py@2299:to_string": [
+      [
+        "12"
+      ],
+      [
+        "45"
+      ]
+    ],
+    "pydash/src/pydash/predicates.py@1635:is_string": [
+      [
+        "12"
+      ],
+      [
+        "45"
+      ]
+    ],
+    "pydash/src/pydash/strings.py@2225:truncate": [
+      [
+        "abcdefghij",
+        6
+      ],
+      [
+        "abcdefgh",
+        5
+      ]
+    ]
+  }
+}

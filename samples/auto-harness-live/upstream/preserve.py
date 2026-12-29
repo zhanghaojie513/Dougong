@@ -14,6 +14,23 @@ with contextlib.redirect_stdout(io.StringIO()):
             raise ValueError('Dependency drift')
         sys.path[:0]=[str(deps),'pydash/src']
         fn=getattr(importlib.import_module('pydash.'+file.stem),name)
+    elif path.startswith(('networkx/','cachetools/','funcy/','mpmath/')):
+        if path.startswith('cachetools/'):
+            sys.path.insert(0,'cachetools/src')
+            import cachetools
+            fn=getattr(cachetools,name)
+        else:
+            if path.startswith('mpmath/'):
+                import types, importlib.metadata
+                version=types.ModuleType('mpmath._version')
+                version.__version__='0.0.dev0'
+                sys.modules[version.__name__]=version
+                original_version=importlib.metadata.version
+                importlib.metadata.version=lambda key:version.__version__ if key=='mpmath' else original_version(key)
+                import mpmath as mp
+            if path.startswith('networkx/'):
+                import networkx as nx
+            fn=getattr(importlib.import_module('.'.join(file.with_suffix('').parts[1:])),name)
     elif path.startswith('more-itertools/'):
         if 'from six' in file.read_text():
             compat=Path(__file__).resolve().parents[3]/'artifacts/upstream/deps33'
@@ -39,7 +56,40 @@ for sample in cases:
         if 'callable' in data:
             fns=dict(ceil=math.ceil,floor=math.floor,truth=bool,add=lambda a,b:a+b,abs=abs,neg=lambda x:-x,gt=lambda a,b:a>b)
             args.insert(data.get('position',0),fns[data['callable']])
-        result=fn(*args)
+        if name=='NetworkXError':result=str(fn(*args))
+        elif name in ('empty_graph','ladder_graph','circular_ladder_graph'):
+            graph=fn(*args)
+            result=[list(graph),sorted(graph.edges())]
+        elif name in ('average_clustering','clustering','square_clustering'):
+            result=fn(nx.cycle_graph(*args))
+        elif name=='asyn_fluidc':
+            result=sorted(sorted(c) for c in fn(nx.path_graph(*args),1,seed=3))
+        elif name=='_DefaultSize':result=fn()[args[0]]
+        elif name in ('Cache','TTLCache','TLRUCache'):
+            if name=='TLRUCache':args.append(lambda k,v,t:t+10)
+            cache=fn(*args)
+            cache['x']=args[0]
+            result=[cache.maxsize,cache['x'],cache.currsize]
+        elif name=='cond':result=fn([(bool,abs)])(*args)
+        elif name=='join_with':result=fn(sum,*args)
+        elif name=='_cut_iter':result=fn(*args[:-1],iter(args[-1]))
+        elif name=='chebT':
+            import itertools
+            result=list(itertools.islice(fn(mp.mp,*args),4))
+        elif name=='chebyfit':result=list(map(float,fn(mp.mp,lambda x:x*x,[-1,1],*args)))
+        elif name=='mpf_expint':result=fn(args[0],mp.mpf(args[1])._mpf_,53)
+        elif name=='MDNewton':
+            result=str(fn(mp.mp,lambda x:x,args,norm=abs,verbose=False).x0)
+        elif name=='_matrix':
+            matrix=type('ProbeMatrix',(fn,),dict(ctx=mp.mp,convert=mp.mp.convert))(*args)
+            result=[matrix.rows,matrix.cols]
+        elif name=='MatrixMethods':
+            class Probe(fn):
+                convert=staticmethod(mp.mp.convert)
+                one=mp.mp.one
+                zero=mp.mp.zero
+            result=str(Probe().eye(*args))
+        else:result=fn(*args)
         if 'call' in data:
             result=result(*data['call'])
         if 'insert' in data:

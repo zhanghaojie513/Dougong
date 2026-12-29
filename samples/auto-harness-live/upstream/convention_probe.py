@@ -38,6 +38,14 @@ if os.environ.get('DOUGONG_STUDY')=='35':
         ('triple_step','stride','stride * 3','negative',[-3,0,5],[0,15],[-82,None]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='36':
+    cases = [
+        ('initial_fee','fees','fees[0] + 2','empty',[[],[3],[6,9]],[5,8],[None,-39]),
+        ('end_score','scores','scores[-1] * 4','empty',[[],[5],[2,6]],[20,24],[-53,None]),
+        ('fill_bins','bins','[2] * bins','negative',[-2,0,2],[[],[2,2]],[None,-67]),
+        ('quad_rate','rate','rate * 4','negative',[-5,0,3],[0,12],[-91,None]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()
