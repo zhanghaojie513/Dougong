@@ -116,16 +116,20 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             if(site.Path.EndsWith(".py",StringComparison.Ordinal))
             {
                 var fileSlice=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
-                var defIndent=rows[start].Text.Length-rows[start].Text.TrimStart().Length;
-                var bodyOffset=RepositoryInvariant.TryExtractSignature(fileSlice,0,out var sigEnd,out _,out _,out _)?sigEnd+1:1;
+                var defIndent=RepositoryInvariant.LeadingIndent(rows[start].Text);
+                var bodyOffset=RepositoryInvariant.TryExtractSignature(fileSlice,0,out var sigEnd,out _,out _,out _)?sigEnd+1
+                    : RepositoryInvariant.TrySkipClassHeader(fileSlice,0,out var classEnd,out _)?classEnd+1
+                    : 1;
                 var declLines=new List<string>();
+                string? tripleQuote=null;
                 for(int i=1;i<bodyOffset && i<fileSlice.Length;i++)declLines.Add(fileSlice[i]);
                 for(int i=bodyOffset;i<fileSlice.Length;i++)
                 {
                     var text=fileSlice[i];
-                    if(string.IsNullOrWhiteSpace(text)){declLines.Add(text);continue;}
-                    var rowIndent=text.Length-text.TrimStart().Length;
-                    if(rowIndent<=defIndent)break;
+                    var wasInTriple=tripleQuote!=null;
+                    if(!wasInTriple && !string.IsNullOrWhiteSpace(text) && RepositoryInvariant.LeadingIndent(text)<=defIndent)
+                        break;
+                    RepositoryInvariant.AdvancePythonTripleQuote(text,ref tripleQuote);
                     declLines.Add(text);
                 }
                 body=declLines.ToArray();

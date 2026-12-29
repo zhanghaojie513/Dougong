@@ -9,7 +9,7 @@ namespace Dougong.Evolution;
 /// </summary>
 internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,string[] Lines,string Verification)
 {
-    private static readonly Regex Boundary=new(@"^ *(?:(?:async +)?def\b|class\b|@)");
+    private static readonly Regex Boundary=new(@"^[ \t]*(?:(?:async[ \t]+)?def\b|class\b|@)");
     private static readonly Regex Text=new("""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|#.*""");
     private static readonly Regex Effect=new(@"^(?:raise (?:ValueError|TypeError)|return (?:None|\[\]|-?(?:0|[1-9][0-9]{0,17})))$");
     private static readonly HashSet<string> GenericNegativeNouns=new(
@@ -17,6 +17,9 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> GenericEmptyNouns=new(
         "input inputs value values sequence sequences list lists array arrays iterable iterables collection collections string strings str text container containers argument arguments arg args param params parameter parameters interval intervals range ranges slice slices".Split(),
+        StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> RoleHeadStopwords=new(
+        "a an the by at in on for to of with from or and is are be was were if when while that than then as not no into over under must should will may can instead before after during without within only also just still already always never raise raises return returns throw throws default runtime error exception".Split(),
         StringComparer.OrdinalIgnoreCase);
 
     private static bool MatchesRole(string parameter,string role)
@@ -82,16 +85,46 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         var fileRows=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
         if(!RepositoryInvariant.TryExtractSignature(fileRows,0,out var sigEnd,out var defName,out var indent,out var rawParams) ||
            defName!=site.Name)return null;
-        var rawBody=rows.Skip(start+sigEnd+1).TakeWhile(r=>r.Path==site.Path && r.Line>rows[start+sigEnd].Line &&
-            (string.IsNullOrWhiteSpace(r.Text) || (r.Text.Length>indent && r.Text[indent]==' ')))
-            .Where(r=>!string.IsNullOrWhiteSpace(r.Text) && !r.Text.TrimStart().StartsWith('#')).ToArray();
+        var rawBodyList=new List<(string Path,int Line,string Text)>();
+        string? rawTriple=null;
+        for(int i=start+sigEnd+1;i<rows.Count;i++)
+        {
+            var r=rows[i];
+            if(r.Path!=site.Path || r.Line<=rows[start+sigEnd].Line)break;
+            var wasInTriple=rawTriple!=null;
+            if(!wasInTriple && !string.IsNullOrWhiteSpace(r.Text) && RepositoryInvariant.LeadingIndent(r.Text)<=indent)
+                break;
+            RepositoryInvariant.AdvancePythonTripleQuote(r.Text,ref rawTriple);
+            if(wasInTriple || (!string.IsNullOrWhiteSpace(r.Text) && !r.Text.TrimStart().StartsWith('#')))
+                rawBodyList.Add(r);
+        }
         string? docQuote=null;
-        var body=rawBody.Where(r=>!RepositoryInvariant.ConsumeTripleQuoteDocstring(r.Text,ref docQuote)).ToArray();
+        var body=rawBodyList.Where(r=>!RepositoryInvariant.ConsumeTripleQuoteDocstring(r.Text,ref docQuote)).ToArray();
         if(body.Length==0)return null;
         var executable=body.Select(r=>RepositoryInvariant.StripCodeNoise(r.Text)).ToArray();
-        if(executable.Any(l=>Regex.IsMatch(l,@"\byield\b")) ||
-           Boundary.IsMatch(executable[0]) ||
-           Regex.IsMatch(executable[0],@"^ *(?:else|elif|except|finally|case)\b"))return null;
+        if(Boundary.IsMatch(executable[0]) ||
+           Regex.IsMatch(executable[0],@"^[ \t]*(?:else|elif|except|finally|case)\b"))return null;
+        var outerLines=new List<string>(executable.Length);
+        int? nestedIndent=null;
+        foreach(var l in executable)
+        {
+            var t=l.Trim();
+            if(t.Length==0)continue;
+            var lIndent=RepositoryInvariant.LeadingIndent(l);
+            if(nestedIndent.HasValue)
+            {
+                if(lIndent>nestedIndent.Value)continue;
+                nestedIndent=null;
+            }
+            if(Regex.IsMatch(l,@"^[ \t]*(?:async[ \t]+)?(?:def|class)\b"))
+            {
+                nestedIndent=lIndent;
+                continue;
+            }
+            outerLines.Add(l);
+        }
+        var outerExecutable=outerLines.ToArray();
+        if(outerExecutable.Length==0 || outerExecutable.Any(l=>Regex.IsMatch(l,@"\byield\b")))return null;
 
         // Reuse the retrieval layer's condition, outcome, argument and operation
         // tests. Mask opposite-domain phrases (non-negative / non-empty) so they
@@ -132,13 +165,14 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             foreach(Match roleMatch in Regex.Matches(maskedIssue,$@"\b{contract.Kind} +([A-Za-z_]\w*)(?: +([A-Za-z_]\w*))?\b",RegexOptions.IgnoreCase))
             {
                 var role=roleMatch.Groups[1].Value;
-                var head=roleMatch.Groups[2].Success?roleMatch.Groups[2].Value:null;
+                var head=roleMatch.Groups[2].Success && !RoleHeadStopwords.Contains(roleMatch.Groups[2].Value)
+                    ? roleMatch.Groups[2].Value : null;
                 if(args.Any(a=>MatchesRole(a,role) || (head!=null && MatchesRole(a,head))))
                     continue;
                 if(!generic.Contains(role))
                     return null;
             }
-            if(contract.Kind=="negative" && args.Count(a=>LooksNumeric(a,annotations[a],executable))>=2)
+            if(contract.Kind=="negative" && args.Count(a=>LooksNumeric(a,annotations[a],outerExecutable))>=2)
                 return null;
         }
         string? selected=null;
@@ -146,17 +180,17 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
         {
             if(named.Length==1 && named[0]!=arg)continue;
             if(contract.Kind=="negative" && ClassifyScalarNumericAnnotation(annotations[arg])==false)continue;
-            var source=executable.Prepend($"def subject({arg}):").ToArray();
+            var source=outerExecutable.Prepend($"def subject({arg}):").ToArray();
             if(contract.Bind(issue,source)==null)continue;
-            if(selected!=null || executable.Any(line=>Regex.IsMatch(line,
-                $@"^ *{arg} *(?::[^=]+)?=(?!=)|\.\s*{arg}\b|\b{arg} +(?:and|or)\b|\bif +{arg} +else\b")))
+            if(selected!=null || outerExecutable.Any(line=>Regex.IsMatch(line,
+                $@"^[ \t]*{arg} *(?::[^=]+)?=(?!=)|\.\s*{arg}\b|\b{arg} +(?:and|or)\b|\bif +{arg} +else\b")))
                 return null;
             selected=arg;
         }
         if(selected==null)return null;
         // Do not insert a numeric ordering comparison ahead of a type check on the same parameter.
         if(contract.Kind=="negative" &&
-           executable.Any(line=>Regex.IsMatch(line,$@"\b(?:isinstance|type)\s*\(\s*{Regex.Escape(selected)}\b")))
+           outerExecutable.Any(line=>Regex.IsMatch(line,$@"\b(?:isinstance|type)\s*\(\s*{Regex.Escape(selected)}\b")))
             return null;
         // A named parameter in the request must agree with the risky operand.
         if(args.Any(a=>a!=selected && Regex.IsMatch(maskedIssue,$@"\b{contract.Kind} +{Regex.Escape(a)}\b",RegexOptions.IgnoreCase)))

@@ -208,60 +208,249 @@ public sealed class RepositoryUpstream
         return edits.ToArray();
     }
 
+    private static bool ScanJsLine(string line,ref bool inBlockComment,ref bool inTemplate,ref int depth,out bool hasFunc)
+    {
+        hasFunc=false;
+        char q='\0';
+        var code=new StringBuilder(line.Length);
+        for(int c=0;c<line.Length;c++)
+        {
+            var ch=line[c];
+            if(inBlockComment)
+            {
+                if(ch=='*' && c+1<line.Length && line[c+1]=='/'){inBlockComment=false;c++;}
+                continue;
+            }
+            if(inTemplate)
+            {
+                if(ch=='\\' && c+1<line.Length){c++;continue;}
+                if(ch=='`')inTemplate=false;
+                continue;
+            }
+            if(q!='\0')
+            {
+                if(ch=='\\' && c+1<line.Length){c++;continue;}
+                if(ch==q)q='\0';
+                continue;
+            }
+            if(ch=='/' && c+1<line.Length)
+            {
+                if(line[c+1]=='/')break;
+                if(line[c+1]=='*'){inBlockComment=true;c++;continue;}
+            }
+            if(ch=='`'){inTemplate=true;continue;}
+            if(ch is '\'' or '"'){q=ch;continue;}
+            code.Append(ch);
+            if(ch is '(' or '[' or '{')depth++;
+            else if(ch is ')' or ']' or '}' && depth>0)depth--;
+        }
+        var stripped=code.ToString();
+        hasFunc=Regex.IsMatch(stripped,@"=>|\bfunction\b");
+        return !inBlockComment && !inTemplate && depth==0;
+    }
+
+    private static string StripJsCodeNoise(string line)
+    {
+        var sb=new StringBuilder(line.Length);
+        char q='\0';
+        bool block=false;
+        for(int c=0;c<line.Length;c++)
+        {
+            var ch=line[c];
+            if(block)
+            {
+                if(ch=='*' && c+1<line.Length && line[c+1]=='/'){block=false;c++;}
+                continue;
+            }
+            if(q!='\0')
+            {
+                if(ch=='\\' && c+1<line.Length){c++;continue;}
+                if(ch==q)q='\0';
+                continue;
+            }
+            if(ch=='/' && c+1<line.Length)
+            {
+                if(line[c+1]=='/')break;
+                if(line[c+1]=='*'){block=true;c++;continue;}
+            }
+            if(ch is '\'' or '"' or '`'){q=ch;sb.Append(' ');continue;}
+            sb.Append(ch);
+        }
+        return sb.ToString();
+    }
+
+    private static void ScanPythonDepth(string line,ref int depth)
+    {
+        char q='\0';
+        for(int c=0;c<line.Length;c++)
+        {
+            var ch=line[c];
+            if(q!='\0'){if(ch=='\\' && c+1<line.Length){c++;continue;}if(ch==q)q='\0';continue;}
+            if(ch is '\'' or '"'){q=ch;continue;}
+            if(ch=='#')break;
+            if(ch is '(' or '[' or '{')depth++;
+            else if(ch is ')' or ']' or '}' && depth>0)depth--;
+        }
+    }
+
     private static string CollectReadOnlyConstants(string[] lines,HashSet<int> visible,bool py)
     {
         // Index simple top-level constant definitions outside the editable lines,
         // then pull only constants referenced by visible declarations (up to 2 hops).
         var defs=new Dictionary<string,(int Start,int End)>(StringComparer.Ordinal);
+        var mutated=new HashSet<string>(StringComparer.Ordinal);
         string? tripleQuote=null;
+        bool inJsBlockComment=false;
+        bool inJsTemplate=false;
+        int topDepth=0;
         for(int i=0;i<lines.Length;i++)
         {
             var raw=lines[i];
-            if(py && RepositoryInvariant.ConsumeTripleQuoteDocstring(raw,ref tripleQuote))continue;
-            if(visible.Contains(i+1) || raw.Length==0 || char.IsWhiteSpace(raw[0]))continue;
-            if(py && Regex.IsMatch(raw,@"^(?:def|class|if|for|while|with|try|import|from|return|@)\b"))continue;
-            var match=py
-                ? Regex.Match(raw,@"^([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?=(?!=)")
-                : Regex.Match(raw,@"^(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=(?!=)");
-            if(!match.Success)continue;
-            var name=match.Groups[1].Value;
-            if(name is "__all__" or "__version__" or "__author__")continue;
-            if(!py && Regex.IsMatch(raw,@"=>|\bfunction\b"))continue;
-            int depth=0;
-            bool closed=false;
-            int end=i;
-            for(int j=i;j<lines.Length && j<i+8;j++)
+            if(py)
             {
-                var line=lines[j];
-                if(py && (line.Contains("\"\"\"",StringComparison.Ordinal) || line.Contains("'''",StringComparison.Ordinal)))
+                var wasInTriple=tripleQuote!=null;
+                RepositoryInvariant.AdvancePythonTripleQuote(raw,ref tripleQuote);
+                if(wasInTriple)continue;
+                if(tripleQuote!=null)
                 {
-                    closed=false;
-                    break;
+                    var assign=Regex.Match(raw,@"^([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?=(?!=)");
+                    if(assign.Success){var n=assign.Groups[1].Value;mutated.Add(n);defs.Remove(n);}
+                    continue;
                 }
-                char q='\0';
-                for(int c=0;c<line.Length;c++)
+                if(topDepth>0)
                 {
-                    var ch=line[c];
-                    if(q!='\0'){if(ch=='\\'){c++;continue;}if(ch==q)q='\0';continue;}
-                    if(ch is '\'' or '"'){q=ch;continue;}
-                    if(py && ch=='#')break;
-                    if(!py && ch=='/' && c+1<line.Length && line[c+1]=='/')break;
-                    if(ch is '(' or '[' or '{')depth++;
-                    else if(ch is ')' or ']' or '}' && depth>0)depth--;
+                    ScanPythonDepth(raw,ref topDepth);
+                    continue;
                 }
-                end=j;
-                if(depth==0 && !line.TrimEnd().EndsWith('\\'))
+                if(raw.Length==0 || char.IsWhiteSpace(raw[0]))continue;
+                var mut=Regex.Match(raw,@"^(?:del\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(?:[+\-*/%&|^@]=|<<=|>>=|//=|\*\*=|\[[^\]]+\]\s*=|\.(?:append|extend|insert|pop|remove|clear|sort|reverse|update|setdefault|add|discard)\s*\()");
+                if(mut.Success)
                 {
-                    closed=true;
-                    break;
+                    var mName=mut.Groups[1].Value;
+                    mutated.Add(mName);
+                    defs.Remove(mName);
+                    ScanPythonDepth(raw,ref topDepth);
+                    continue;
                 }
+                var delStmt=Regex.Match(raw,@"^del\s+([A-Za-z_][A-Za-z0-9_]*)\b");
+                if(delStmt.Success)
+                {
+                    var dName=delStmt.Groups[1].Value;
+                    mutated.Add(dName);
+                    defs.Remove(dName);
+                    continue;
+                }
+                if(Regex.IsMatch(raw,@"^(?:def|class|if|elif|else|for|while|with|try|except|finally|import|from|return|raise|assert|del|pass|break|continue|global|nonlocal|yield|async|await|match|case|@)\b"))
+                    continue;
+                var match=Regex.Match(raw,@"^([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?=(?!=)");
+                if(!match.Success)continue;
+                var name=match.Groups[1].Value;
+                if(name is "__all__" or "__version__" or "__author__")continue;
+                int depth=0;
+                bool closed=false;
+                int end=i;
+                for(int j=i;j<lines.Length && j<i+8;j++)
+                {
+                    var line=lines[j];
+                    if(j>i)
+                    {
+                        RepositoryInvariant.AdvancePythonTripleQuote(line,ref tripleQuote);
+                        if(tripleQuote!=null){end=j;closed=false;break;}
+                    }
+                    if(line.Contains("\"\"\"",StringComparison.Ordinal) || line.Contains("'''",StringComparison.Ordinal))
+                    {
+                        end=j;
+                        closed=false;
+                        break;
+                    }
+                    ScanPythonDepth(line,ref depth);
+                    end=j;
+                    if(depth==0 && !line.TrimEnd().EndsWith('\\'))
+                    {
+                        closed=true;
+                        break;
+                    }
+                }
+                if(closed)
+                {
+                    if(defs.ContainsKey(name))
+                    {
+                        mutated.Add(name);
+                        defs.Remove(name);
+                    }
+                    else if(!mutated.Contains(name) && !visible.Contains(i+1) &&
+                            !Enumerable.Range(i,end-i+1).Any(k=>Regex.IsMatch(lines[k],@"^[0-9A-Fa-f]{8}\|")))
+                    {
+                        defs[name]=(i,end);
+                    }
+                }
+                else
+                {
+                    mutated.Add(name);
+                    defs.Remove(name);
+                    if(tripleQuote==null)topDepth=depth;
+                }
+                i=end;
             }
-            if(closed && !defs.ContainsKey(name))
-                defs[name]=(i,end);
+            else
+            {
+                if(inJsBlockComment || inJsTemplate || topDepth>0)
+                {
+                    ScanJsLine(raw,ref inJsBlockComment,ref inJsTemplate,ref topDepth,out _);
+                    continue;
+                }
+                if(raw.Length==0 || char.IsWhiteSpace(raw[0]))
+                {
+                    ScanJsLine(raw,ref inJsBlockComment,ref inJsTemplate,ref topDepth,out _);
+                    continue;
+                }
+                var match=Regex.Match(raw,@"^(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=(?!=)");
+                if(!match.Success)
+                {
+                    ScanJsLine(raw,ref inJsBlockComment,ref inJsTemplate,ref topDepth,out _);
+                    continue;
+                }
+                var name=match.Groups[1].Value;
+                int depth=0;
+                bool closed=false;
+                bool anyFunc=false;
+                int end=i;
+                for(int j=i;j<lines.Length && j<i+8;j++)
+                {
+                    var isBalanced=ScanJsLine(lines[j],ref inJsBlockComment,ref inJsTemplate,ref depth,out var lineFunc);
+                    anyFunc|=lineFunc;
+                    end=j;
+                    if(isBalanced)
+                    {
+                        closed=true;
+                        break;
+                    }
+                }
+                if(closed && !anyFunc)
+                {
+                    if(defs.ContainsKey(name))
+                    {
+                        mutated.Add(name);
+                        defs.Remove(name);
+                    }
+                    else if(!mutated.Contains(name) && !visible.Contains(i+1) &&
+                            !Enumerable.Range(i,end-i+1).Any(k=>Regex.IsMatch(lines[k],@"^[0-9A-Fa-f]{8}\|")))
+                    {
+                        defs[name]=(i,end);
+                    }
+                }
+                else if(!closed)
+                {
+                    topDepth=depth;
+                }
+                i=end;
+            }
         }
         if(defs.Count==0)return "";
+        var idPattern=py ? @"\b[A-Za-z_][A-Za-z0-9_]*\b" : @"(?<![A-Za-z0-9_$])[A-Za-z_$][A-Za-z0-9_$]*(?![A-Za-z0-9_$])";
+        string StripNoise(string s)=>py ? RepositoryInvariant.StripCodeNoise(s) : StripJsCodeNoise(s);
         var needed=new HashSet<string>(StringComparer.Ordinal);
-        var frontier=visible.SelectMany(n=>Regex.Matches(lines[n-1],@"\b[A-Za-z_][A-Za-z0-9_]*\b").Select(m=>m.Value))
+        var frontier=visible.SelectMany(n=>Regex.Matches(StripNoise(lines[n-1]),idPattern).Select(m=>m.Value))
             .Where(defs.ContainsKey).ToHashSet(StringComparer.Ordinal);
         for(int hop=0;hop<3 && frontier.Count>0 && needed.Count<8;hop++)
         {
@@ -273,7 +462,7 @@ public sealed class RepositoryUpstream
                 var (s,e)=defs[name];
                 for(int k=s;k<=e;k++)
                 {
-                    foreach(Match m in Regex.Matches(lines[k],@"\b[A-Za-z_][A-Za-z0-9_]*\b"))
+                    foreach(Match m in Regex.Matches(StripNoise(lines[k]),idPattern))
                         if(defs.ContainsKey(m.Value) && !needed.Contains(m.Value))
                             next.Add(m.Value);
                 }

@@ -140,7 +140,15 @@ internal static class RepositoryTargetPolicy
             if (symptomHits is { Count: > 0 })
             {
                 var candidateSet = unique.ToHashSet();
-                var inScope = symptomHits.Where(h => candidateSet.Contains(h.Site) && h.Score > 0).ToArray();
+                var inScope = symptomHits
+                    .Where(h => candidateSet.Contains(h.Site) && double.IsFinite(h.Score) && h.Score > 0)
+                    .GroupBy(h => h.Site)
+                    .Select(g => g.OrderByDescending(h => h.Score).ThenByDescending(h => h.Coverage).First())
+                    .OrderByDescending(h => h.Score)
+                    .ThenByDescending(h => h.Coverage)
+                    .ThenBy(h => h.Site.Path, StringComparer.Ordinal)
+                    .ThenBy(h => h.Site.Line)
+                    .ToArray();
                 var preferred = inScope.Any(h => !h.Site.Name.StartsWith('_'))
                     ? inScope.Where(h => !h.Site.Name.StartsWith('_')).ToArray()
                     : inScope;

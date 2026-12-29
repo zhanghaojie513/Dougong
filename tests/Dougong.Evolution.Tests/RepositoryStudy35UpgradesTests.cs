@@ -473,4 +473,338 @@ public sealed class RepositoryStudy35UpgradesTests
         Assert.Equal([lesson.Commit], upstreamDirect.Evidence);
         Assert.NotNull(upstreamDirect.Suggestion);
     }
+
+    // =========================================================================
+    // Independent Blind Adversarial Audit Regressions (All 16 Findings)
+    // =========================================================================
+
+    [Fact]
+    public void NestedDef_DoesNotLeakInnerRiskOrReassignmentIntoOuterFunction()
+    {
+        var lesson = Lesson(new string('1', 40), "Negative size must raise ValueError.", NegativeValueError);
+        var issue = "Outer must raise ValueError for a negative n.";
+        var sem = IndexFor(issue,
+            ("Negative size must raise ValueError.", [0.95f, 0.05f, 0f]),
+            ("Noise one.", [0f, 1f, 0f]),
+            ("Noise two.", [0f, 0f, 1f]),
+            ("Noise three.", [0f, 0.7f, 0.7f]));
+        var history = new[]
+        {
+            lesson,
+            Lesson(new string('2', 40), "Noise one.", "+    return 1"),
+            Lesson(new string('3', 40), "Noise two.", "+    return 2"),
+            Lesson(new string('4', 40), "Noise three.", "+    return 3"),
+        };
+
+        // Finding #1A: already-guarded outer + risky nested def inner(y) must NOT trigger duplicate guard.
+        var targetA = new Site("pkg/m.py", 1, "outer");
+        var rowsA = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "def outer(n: int) -> list[int]:"),
+            ("pkg/m.py", 2, "    if n < 0:"),
+            ("pkg/m.py", 3, "        raise ValueError('already guarded')"),
+            ("pkg/m.py", 4, "    def inner(y: int) -> list[int]:"),
+            ("pkg/m.py", 5, "        return list(range(y))"),
+            ("pkg/m.py", 6, "    return inner(5)"),
+        };
+        Assert.Empty(sem.RankSites(issue, history, [targetA], rowsA, targetA));
+        Assert.Null(RepositoryStrategy.Bind(lesson, issue, targetA, rowsA));
+
+        // Finding #1B: shadowed inner(n) called with abs(n) must NOT trigger outer risk.
+        var rowsB = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "def outer(n: int) -> list[int]:"),
+            ("pkg/m.py", 2, "    def inner(n: int) -> list[int]:"),
+            ("pkg/m.py", 3, "        return list(range(n))"),
+            ("pkg/m.py", 4, "    return inner(abs(n))"),
+        };
+        Assert.Empty(sem.RankSites(issue, history, [targetA], rowsB, targetA));
+        Assert.Null(RepositoryStrategy.Bind(lesson, issue, targetA, rowsB));
+
+        // Finding #16: reassignment inside nested def must NOT veto outer binding.
+        var rowsC = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "def outer(n: int) -> list[int]:"),
+            ("pkg/m.py", 2, "    total = 0"),
+            ("pkg/m.py", 3, "    def inner():"),
+            ("pkg/m.py", 4, "        n = 5"),
+            ("pkg/m.py", 5, "        return n"),
+            ("pkg/m.py", 6, "    return [total for _ in range(n)]"),
+        };
+        var boundC = RepositoryStrategy.Bind(lesson, issue, targetA, rowsC);
+        Assert.NotNull(boundC);
+        Assert.Equal(["if n < 0:", "    raise ValueError()"], boundC!.Lines);
+    }
+
+    [Fact]
+    public void Strategy_StopwordRoleHeadDoesNotBypassRoleMismatchVeto()
+    {
+        // Finding #5: "by" and "at" in "negative offset by default" / "negative divisor at runtime"
+        // must not satisfy MatchesRole against step_by / at.
+        var lesson = Lesson(new string('1', 40), "Negative size must raise ValueError.", NegativeValueError);
+        var siteA = new Site("pkg/m.py", 1, "group");
+        var rowsA = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "def group(items: list[int], step_by: int):"),
+            ("pkg/m.py", 2, "    return list(range(step_by))"),
+        };
+        Assert.Null(RepositoryStrategy.Bind(lesson, "Group must raise ValueError for a negative offset by default.", siteA, rowsA));
+
+        var siteB = new Site("pkg/m.py", 1, "slice_at");
+        var rowsB = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "def slice_at(items: list[int], at: int):"),
+            ("pkg/m.py", 2, "    return list(range(at))"),
+        };
+        Assert.Null(RepositoryStrategy.Bind(lesson, "Slice must raise ValueError for a negative divisor at runtime.", siteB, rowsB));
+    }
+
+    [Fact]
+    public void Strategy_HandlesIndentedMethodsFollowedByColZeroLinesAndTabIndentation()
+    {
+        // Finding #9A: col-0 line "size = 1" after indented method must NOT be swallowed.
+        var lesson = Lesson(new string('1', 40), "Negative size must raise ValueError.", NegativeValueError);
+        var siteA = new Site("pkg/m.py", 2, "method");
+        var rowsA = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/m.py", 1, "class Box:"),
+            ("pkg/m.py", 2, "    def method(self, size: int) -> list[int]:"),
+            ("pkg/m.py", 3, "        return list(range(size))"),
+            ("pkg/m.py", 4, "size = 1"),
+        };
+        var boundA = RepositoryStrategy.Bind(lesson, "Method must raise ValueError for a negative size.", siteA, rowsA);
+        Assert.NotNull(boundA);
+        Assert.Equal(["if size < 0:", "    raise ValueError()"], boundA!.Lines);
+
+        // Finding #9B: tab-indented Python function binds cleanly.
+        var siteB = new Site("pkg/t.py", 1, "compute");
+        var rowsB = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/t.py", 1, "def compute(n: int) -> list[int]:"),
+            ("pkg/t.py", 2, "\treturn list(range(n))"),
+        };
+        var boundB = RepositoryStrategy.Bind(lesson, "Compute must raise ValueError for a negative n.", siteB, rowsB);
+        Assert.NotNull(boundB);
+        Assert.Equal(["if n < 0:", "    raise ValueError()"], boundB!.Lines);
+    }
+
+    [Fact]
+    public void RankSites_HandlesMultilineClassHeaderAndUnindentedSingleQuoteDocstring()
+    {
+        var lesson = Lesson(new string('1', 40), "Negative size must raise ValueError.", NegativeValueError);
+        var issueA = "Fixed-width bit container must raise ValueError for a negative length.";
+        var semA = IndexFor(issueA,
+            ("Negative size must raise ValueError.", [0.95f, 0.05f, 0f]),
+            ("Noise one.", [0f, 1f, 0f]),
+            ("Noise two.", [0f, 0f, 1f]),
+            ("Noise three.", [0f, 0.7f, 0.7f]));
+        var history = new[]
+        {
+            lesson,
+            Lesson(new string('2', 40), "Noise one.", "+    return 1"),
+            Lesson(new string('3', 40), "Noise two.", "+    return 2"),
+            Lesson(new string('4', 40), "Noise three.", "+    return 3"),
+        };
+
+        // Finding #10A: multiline class header.
+        var targetA = new Site("pkg/bits.py", 1, "Bits");
+        var rowsA = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/bits.py", 1, "class Bits("),
+            ("pkg/bits.py", 2, "    BaseA,"),
+            ("pkg/bits.py", 3, "    BaseB,"),
+            ("pkg/bits.py", 4, "):"),
+            ("pkg/bits.py", 5, "    def __init__(self, val=0, len_=None):"),
+            ("pkg/bits.py", 6, "        if val >= 2 ** len_:"),
+            ("pkg/bits.py", 7, "            raise ValueError('overflow')"),
+        };
+        Assert.Single(semA.RankSites(issueA, history, [targetA], rowsA, targetA));
+
+        // Finding #10B: unindented '''...''' docstring inside def.
+        var issueB = "Compute must raise ValueError for a negative n.";
+        var semB = IndexFor(issueB,
+            ("Negative size must raise ValueError.", [0.95f, 0.05f, 0f]),
+            ("Noise one.", [0f, 1f, 0f]),
+            ("Noise two.", [0f, 0f, 1f]),
+            ("Noise three.", [0f, 0.7f, 0.7f]));
+        var targetB = new Site("pkg/doc.py", 1, "compute");
+        var rowsB = new (string Path, int Line, string Text)[]
+        {
+            ("pkg/doc.py", 1, "def compute(n):"),
+            ("pkg/doc.py", 2, "    '''"),
+            ("pkg/doc.py", 3, "Unindented docstring line"),
+            ("pkg/doc.py", 4, "    '''"),
+            ("pkg/doc.py", 5, "    return list(range(n))"),
+        };
+        Assert.Single(semB.RankSites(issueB, history, [targetB], rowsB, targetB));
+        Assert.NotNull(RepositoryStrategy.Bind(lesson, issueB, targetB, rowsB));
+    }
+
+    [Fact]
+    public void Upstream_ReadOnlyConstantsHandleTripleQuotesMutationsKeywordsMultilineCallsAndNoise()
+    {
+        // Findings #2, #6, #11, #12, #14 (Python)
+        var pyCode = string.Join('\n',
+            "TEMPLATE = \"\"\"",
+            "FAKE_CONST = 999",
+            "\"\"\"",
+            "REAL_CONST = 42",
+            "LIMIT = 10",
+            "LIMIT = 20",
+            "MUTATED_LIST = [1, 2]",
+            "MUTATED_LIST.append(3)",
+            "CONFIG = dict(",
+            "foo=1,",
+            "bar=2,",
+            ")",
+            "SECRET = 123",
+            "if False: MODE = 1",
+            "else: MODE = 2",
+            "def f(x):",
+            "    if x > 0: return REAL_CONST + LIMIT + MUTATED_LIST[0] + CONFIG['foo'] + foo",
+            "    else: return 'SECRET'  # SECRET FAKE_CONST");
+
+        var site = new Site("pkg/m.py", 16, "f");
+        var upstream = new RepositoryUpstream(
+            [site],
+            new Dictionary<string, string> { ["pkg/m.py"] = pyCode },
+            "Fix f.",
+            [],
+            symptomOnly: true);
+
+        Assert.Contains("REAL_CONST = 42", upstream.LinePrompt);
+        Assert.Contains("CONFIG = dict(", upstream.LinePrompt);
+        Assert.DoesNotContain("FAKE_CONST = 999", upstream.LinePrompt);
+        Assert.DoesNotContain("LIMIT = 10", upstream.LinePrompt);
+        Assert.DoesNotContain("MUTATED_LIST = [1, 2]", upstream.LinePrompt);
+        Assert.DoesNotContain("SECRET = 123", upstream.LinePrompt);
+        Assert.DoesNotContain("else: MODE = 2", upstream.LinePrompt);
+        // Ensure `foo=1,` was not duplicated as a standalone constant block after CONFIG.
+        var constSection = upstream.LinePrompt.Split("Read-only module constants:\n")[1];
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(constSection, @"\bfoo=1,"));
+    }
+
+    [Fact]
+    public void Upstream_ReadOnlyConstantsHandleJsBlockCommentsTemplatesMultilineArrowsAndDollarIds()
+    {
+        // Findings #7A, #7B, #7C, #13 (JS)
+        var jsCode = string.Join('\n',
+            "/*",
+            "export const FAKE = 1;",
+            "*/",
+            "export const LINKS = [`https://a.com/(1)`, `https://b.com`];",
+            "export const $UNITS = ['B', 'K'];",
+            "export const arrowFn = (",
+            "  x",
+            ") => x + 1;",
+            "export function run(n) {",
+            "  return FAKE + LINKS.length + $UNITS.length + arrowFn(n);",
+            "}");
+
+        var site = new Site("pkg/m.js", 9, "run");
+        var upstream = new RepositoryUpstream(
+            [site],
+            new Dictionary<string, string> { ["pkg/m.js"] = jsCode },
+            "Fix run.",
+            [],
+            symptomOnly: true);
+
+        Assert.Contains("Read-only module constants:", upstream.LinePrompt);
+        Assert.Contains("export const LINKS =", upstream.LinePrompt);
+        Assert.Contains("export const $UNITS = ['B', 'K'];", upstream.LinePrompt);
+        Assert.DoesNotContain("export const FAKE = 1;", upstream.LinePrompt);
+        Assert.DoesNotContain("export const arrowFn", upstream.LinePrompt);
+    }
+
+    [Fact]
+    public void Symptoms_SuffixAnchorDoesNotBiasThreeWordSiblingsOrSuppressBaseOnPartialOverlapOrFalseMatchIveIon()
+    {
+        // Finding #3: binary_search vs binary_search_list must NOT give +100 anchor to binary_search_list.
+        var indexA = string.Join('\n',
+            "abc:pkg/search.py:1:def binary_search(arr, target):",
+            "abc:pkg/search.py:2:    \"\"\"Binary search on a sorted sequence returning -1 when target is missing.\"\"\"",
+            "abc:pkg/search.py:3:    return -1",
+            "abc:pkg/search.py:5:def binary_search_list(arr, target):",
+            "abc:pkg/search.py:6:    return -1");
+        RepositorySymptoms.Locate(indexA, "Binary search on a sorted list must return -1 when target is missing.",
+            out _, out _, out var rankedA);
+        Assert.All(rankedA, h => Assert.Equal(0, h.Anchor));
+        Assert.Equal("binary_search", rankedA[0].Site.Name);
+
+        // Finding #8: sum_of_digits vs sum_of_digits_compact_integer keeps base +100 anchor when "compact" is absent.
+        var indexB = string.Join('\n',
+            "abc:maths/sum_of_digits.py:1:def sum_of_digits(n):",
+            "abc:maths/sum_of_digits.py:2:    return n",
+            "abc:maths/sum_of_digits.py:4:def sum_of_digits_compact_integer(n):",
+            "abc:maths/sum_of_digits.py:5:    return n");
+        RepositorySymptoms.Locate(indexB, "Sum of digits for an integer must raise ValueError for negative input.",
+            out _, out _, out var rankedB);
+        var baseHit = Assert.Single(rankedB, h => h.Site.Name == "sum_of_digits");
+        var compactHit = Assert.Single(rankedB, h => h.Site.Name == "sum_of_digits_compact_integer");
+        Assert.Equal(100, baseHit.Anchor);
+        Assert.Equal(0, compactHit.Anchor);
+
+        // Finding #15: passive must NOT match passion via over-broad -ive/-ion stemming.
+        var indexC = string.Join('\n',
+            "abc:pkg/m.py:1:def passion_mode(x):",
+            "abc:pkg/m.py:2:    return x",
+            "abc:pkg/m.py:4:def passive_mode(x):",
+            "abc:pkg/m.py:5:    return x");
+        RepositorySymptoms.Locate(indexC, "Fix passive behavior.", out _, out _, out var rankedC);
+        Assert.Single(rankedC);
+        Assert.Equal("passive_mode", rankedC[0].Site.Name);
+    }
+
+    [Fact]
+    public void TargetPolicy_SymptomFallbackSortsDeduplicatesAndRejectsNonFiniteScores()
+    {
+        // Findings #4A, #4B, #4C
+        var a = new Site("pkg/a.py", 1, "alpha");
+        var b = new Site("pkg/b.py", 1, "beta");
+        var c = new Site("pkg/c.py", 1, "gamma");
+        var issue = "Inverse column splitting must return [] for empty sequence.";
+
+        // Unsorted with close top-2 (40 vs 30 => 1.33x < 1.5x) must refuse.
+        var unsortedClose = new RepositorySymptoms.Hit[]
+        {
+            new(b, 0, 30.0, 0, 0, 3),
+            new(c, 0, 10.0, 0, 0, 2),
+            new(a, 0, 40.0, 0, 0, 4),
+        };
+        Assert.Null(RepositoryTargetPolicy.TrySelect([a, b, c], issue, unsortedClose).Site);
+
+        // Unsorted with dominant winner (30 vs 10) selects a.
+        var unsortedDominant = new RepositorySymptoms.Hit[]
+        {
+            new(b, 0, 10.0, 0, 0, 2),
+            new(a, 0, 30.0, 0, 0, 3),
+        };
+        Assert.Equal(a, RepositoryTargetPolicy.TrySelect([a, b], issue, unsortedDominant).Site);
+
+        // Duplicate Site for winner must NOT self-veto.
+        var dupWinner = new RepositorySymptoms.Hit[]
+        {
+            new(a, 0, 30.0, 0, 0, 4),
+            new(a, 0, 30.0, 0, 0, 4),
+            new(b, 0, 10.0, 0, 0, 2),
+        };
+        Assert.Equal(a, RepositoryTargetPolicy.TrySelect([a, b], issue, dupWinner).Site);
+
+        // Duplicate Site for winner with lower second copy must NOT hide close rival b(28).
+        var dupHidingRival = new RepositorySymptoms.Hit[]
+        {
+            new(a, 0, 30.0, 0, 0, 4),
+            new(a, 0, 10.0, 0, 0, 2),
+            new(b, 0, 28.0, 0, 0, 3),
+        };
+        Assert.Null(RepositoryTargetPolicy.TrySelect([a, b], issue, dupHidingRival).Site);
+
+        // Non-finite scores (+Inf / NaN) must be rejected.
+        var infHits = new RepositorySymptoms.Hit[]
+        {
+            new(a, 0, double.PositiveInfinity, 0, 0, 4),
+            new(b, 0, double.PositiveInfinity, 0, 0, 4),
+        };
+        Assert.Null(RepositoryTargetPolicy.TrySelect([a, b], issue, infHits).Site);
+    }
 }

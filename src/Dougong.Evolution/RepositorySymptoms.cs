@@ -18,10 +18,11 @@ public static class RepositorySymptoms
     }.Select(Words).ToArray();
     private static bool Related(string a,string b)=>a==b || a==b+"e" || b==a+"e" ||
         (a.Length>=4 && (b==a+"ize" || b==a+"ise")) ||
-        (a.Length>=6 && b.Length>=6 && ((a.EndsWith("ive",StringComparison.Ordinal) && b.EndsWith("ion",StringComparison.Ordinal)) ||
-            (a.EndsWith("ion",StringComparison.Ordinal) && b.EndsWith("ive",StringComparison.Ordinal))) && a[..^3]==b[..^3]) ||
         (Math.Min(a.Length,b.Length)>=3 && Math.Max(a.Length,b.Length)>=6 &&
          (a.StartsWith(b,StringComparison.Ordinal) || b.StartsWith(a,StringComparison.Ordinal)));
+
+    private static bool MatchesToken(string a,string b)=>Related(a,b) ||
+        Families.Any(f=>f.Any(w=>Related(a,w)) && f.Any(w=>Related(b,w)));
 
     // A shortened identifier is evidence only alongside an exact token.
     private static bool Abbreviates(string word,string shortName)
@@ -91,7 +92,8 @@ public static class RepositorySymptoms
             var hasMoreSpecificSibling=exactPhrase && index.Documents.Any(other=>
                 other.Site.Path==d.Site.Path &&
                 other.Site.Name.StartsWith(d.Site.Name+"_",StringComparison.OrdinalIgnoreCase) &&
-                other.Name.Except(d.Name).Any(n=>terms.Any(t=>Related(n,t))));
+                Words(other.Site.Name[(d.Site.Name.Length+1)..]) is {Count:>0} extra &&
+                extra.All(n=>terms.Any(t=>MatchesToken(n,t))));
             if(exactPhrase && !hasMoreSpecificSibling)
                 anchor+=100;
             else if(!exactPhrase && d.Site.Name.Contains('_',StringComparison.Ordinal))
@@ -99,10 +101,14 @@ public static class RepositorySymptoms
                 var parts=d.Site.Name.Split('_',StringSplitOptions.RemoveEmptyEntries);
                 for(int k=parts.Length-1;k>=2;k--)
                 {
-                    var prefix=string.Concat(parts.Take(k));
+                    var prefixParts=parts.Take(k).ToArray();
+                    var prefix=string.Concat(prefixParts);
+                    var prefixWords=Words(string.Join("_",prefixParts));
+                    var prefixQualifies=phrases.Contains(prefix) &&
+                        (!prefixWords.Overlaps(terms) || prefixParts.Any(w=>w.Length is 1 or 2));
                     var suffixTokens=Words(string.Join("_",parts.Skip(k)));
-                    if(phrases.Contains(prefix) && suffixTokens.Count>0 &&
-                       suffixTokens.All(n=>terms.Any(t=>Related(n,t))))
+                    if(prefixQualifies && suffixTokens.Count>0 &&
+                       suffixTokens.All(n=>terms.Any(t=>MatchesToken(n,t))))
                     {
                         anchor+=100;
                         break;

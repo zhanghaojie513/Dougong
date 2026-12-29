@@ -56,6 +56,18 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         return raw;
     }
 
+    internal static int LeadingIndent(string text)
+    {
+        int width=0;
+        for(int i=0;i<text.Length;i++)
+        {
+            if(text[i]==' ')width++;
+            else if(text[i]=='\t')width+=4;
+            else break;
+        }
+        return width;
+    }
+
     internal static bool TryExtractSignature(IReadOnlyList<string> lines,int start,out int end,out string name,out int indent,out string parameters)
     {
         end=start;
@@ -63,10 +75,10 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         indent=0;
         parameters="";
         var first=StripCommentOnly(lines[start]);
-        var open=Regex.Match(first,@"^(?<indent> *)(?:async +)?def +(?<name>[A-Za-z_]\w*)");
+        var open=Regex.Match(first,@"^(?<indent>[ \t]*)(?:async[ \t]+)?def[ \t]+(?<name>[A-Za-z_]\w*)");
         if(!open.Success)return false;
         name=open.Groups["name"].Value;
-        indent=open.Groups["indent"].Length;
+        indent=LeadingIndent(open.Groups["indent"].Value);
         var pos=open.Index+open.Length;
         while(pos<first.Length && char.IsWhiteSpace(first[pos]))pos++;
         // Advance past optional balanced PEP 695 generic type parameter list, including nested brackets.
@@ -195,6 +207,81 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         return [..result];
     }
 
+    internal static bool TrySkipClassHeader(IReadOnlyList<string> lines,int start,out int end,out int indent)
+    {
+        end=start;
+        indent=0;
+        var first=StripCommentOnly(lines[start]);
+        var open=Regex.Match(first,@"^(?<indent>[ \t]*)class[ \t]+[A-Za-z_]\w*");
+        if(!open.Success)return false;
+        indent=LeadingIndent(open.Groups["indent"].Value);
+        int depth=0;
+        var limit=Math.Min(lines.Count,start+24);
+        for(int i=start;i<limit;i++)
+        {
+            var clean=StripCommentOnly(lines[i]);
+            char quote='\0';
+            for(int c=i==start?open.Index+open.Length:0;c<clean.Length;c++)
+            {
+                var ch=clean[c];
+                if(quote!='\0')
+                {
+                    if(ch=='\\' && c+1<clean.Length){c++;continue;}
+                    if(ch==quote)quote='\0';
+                    continue;
+                }
+                if(ch is '\'' or '"'){quote=ch;continue;}
+                if(ch is '(' or '[')depth++;
+                else if(ch is ')' or ']' && depth>0)depth--;
+                else if(ch==':' && depth==0)
+                {
+                    end=i;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Advance Python triple-quoted string state across any raw line, handling escapes, single-line quotes, and # comments.</summary>
+    internal static void AdvancePythonTripleQuote(string raw,ref string? tripleQuote)
+    {
+        char single='\0';
+        for(int i=0;i<raw.Length;i++)
+        {
+            if(tripleQuote!=null)
+            {
+                if(raw[i]=='\\' && i+1<raw.Length){i++;continue;}
+                if(i+2<raw.Length && raw[i]==tripleQuote[0] && raw[i+1]==tripleQuote[1] && raw[i+2]==tripleQuote[2])
+                {
+                    tripleQuote=null;
+                    i+=2;
+                }
+                continue;
+            }
+            var ch=raw[i];
+            if(single!='\0')
+            {
+                if(ch=='\\' && i+1<raw.Length){i++;continue;}
+                if(ch==single)single='\0';
+                continue;
+            }
+            if(ch=='#')break;
+            if(ch is '"' or '\'')
+            {
+                if(i+2<raw.Length && raw[i+1]==ch && raw[i+2]==ch)
+                {
+                    tripleQuote=ch=='"'?"\"\"\"":"'''";
+                    i+=2;
+                }
+                else
+                {
+                    single=ch;
+                }
+            }
+        }
+    }
+
     /// <summary>Advance multiline triple-quoted docstring state across a raw Python line; returns true if the line is non-executable docstring content.</summary>
     internal static bool ConsumeTripleQuoteDocstring(string raw,ref string? tripleQuote)
     {
@@ -227,10 +314,11 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         return false;
     }
 
-    private sealed class DeclScope(int defIndent,HashSet<string> args)
+    private sealed class DeclScope(int defIndent,HashSet<string> args,bool isClass)
     {
         public int DefIndent {get;}=defIndent;
         public HashSet<string> Args {get;}=args;
+        public bool IsClass {get;}=isClass;
         public HashSet<string> Guarded {get;}=[];
         public HashSet<string> Iterated {get;}=[];
         public int? BodyIndent {get;set;}
@@ -295,26 +383,35 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
             var line=StripCodeNoise(raw);
             var trimmed=line.Trim();
             if(trimmed.Length==0)continue;
-            var lineIndent=line.Length-line.TrimStart().Length;
+            var lineIndent=LeadingIndent(line);
 
-            if(Regex.IsMatch(line,@"^ *(?:async +)?(?:def|class)\b"))
+            if(Regex.IsMatch(line,@"^[ \t]*(?:async[ \t]+)?(?:def|class)\b"))
             {
                 if(PopClosedScopes(lineIndent))return Advice();
+                var insideDef=scopes.Any(s=>!s.IsClass);
                 if(TryExtractSignature(source,idx,out var sigEnd,out _,out var defIndent,out var rawParams))
                 {
                     var declArgs=new HashSet<string>();
-                    foreach(var part in SplitTopLevelParameters(rawParams))
+                    if(!insideDef)
                     {
-                        if(part is "" or "/" or "*" || part.StartsWith('*'))continue;
-                        var id=Regex.Match(part,@"^([A-Za-z_]\w*)").Groups[1].Value;
-                        if(id.Length>0 && id is not ("self" or "cls"))declArgs.Add(id);
+                        foreach(var part in SplitTopLevelParameters(rawParams))
+                        {
+                            if(part is "" or "/" or "*" || part.StartsWith('*'))continue;
+                            var id=Regex.Match(part,@"^([A-Za-z_]\w*)").Groups[1].Value;
+                            if(id.Length>0 && id is not ("self" or "cls"))declArgs.Add(id);
+                        }
                     }
-                    scopes.Push(new(defIndent,declArgs));
+                    scopes.Push(new(defIndent,declArgs,isClass:false));
                     idx=sigEnd;
+                }
+                else if(TrySkipClassHeader(source,idx,out var classEnd,out var classIndent))
+                {
+                    scopes.Push(new(classIndent,[],isClass:!insideDef));
+                    idx=classEnd;
                 }
                 else
                 {
-                    scopes.Push(new(lineIndent,[]));
+                    scopes.Push(new(lineIndent,[],isClass:false));
                 }
                 continue;
             }
@@ -331,7 +428,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
             if(lineIndent==scope.BodyIndent && matchesEffect)
                 scope.TopFallthroughMatches=true;
 
-            var startsAssert=Regex.IsMatch(line,@"^ *assert\b");
+            var startsAssert=Regex.IsMatch(line,@"^[ \t]*assert\b");
             if(startsAssert)
             {
                 scope.InAssert=true;
@@ -356,9 +453,9 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 // decimal thresholds and compound arithmetic expressions are not guards.
                 var isGuarded=Kind=="empty"
                     ? Regex.IsMatch(line,
-                        $@"^ *(?:if|elif)\b[^:\n]*(?:\bnot +{name}(?!\s*[\[\(.])|len\(\s*{name}\s*\)\s*(?:==\s*0(?![.\d])\b|<=\s*0(?![.\d])\b|<\s*1(?![.\d])\b|!=\s*0(?![.\d])\b|>\s*0(?![.\d])\b)|{name}\s*(?:==|!=)\s*(?:\[\]|\(\)|""""))|^ *(?:if|elif) +{name}\s*(?:and\b|:)")
+                        $@"^[ \t]*(?:if|elif)\b[^:\n]*(?:\bnot +{name}(?!\s*[\[\(.])|len\(\s*{name}\s*\)\s*(?:==\s*0(?![.\d])\b|<=\s*0(?![.\d])\b|<\s*1(?![.\d])\b|!=\s*0(?![.\d])\b|>\s*0(?![.\d])\b)|{name}\s*(?:==|!=)\s*(?:\[\]|\(\)|""""))|^[ \t]*(?:if|elif) +{name}\s*(?:and\b|:)")
                     : Regex.IsMatch(line,
-                        $@"^ *(?:if|elif)\b[^:\n]*(?:(?:(?<=^ *(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*)){name}\s*(?:<|<=|>|>=)\s*0(?![.\d])\b|(?:(?<=^ *(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*))0(?![.\d])\s*(?:>|>=|<|<=)\s*{name}(?!\s*[+\-*/%&|^]))");
+                        $@"^[ \t]*(?:if|elif)\b[^:\n]*(?:(?:(?<=^[ \t]*(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*)){name}\s*(?:<|<=|>|>=)\s*0(?![.\d])\b|(?:(?<=^[ \t]*(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*))0(?![.\d])\s*(?:>|>=|<|<=)\s*{name}(?!\s*[+\-*/%&|^]))");
                 if(isGuarded)scope.Guarded.Add(arg);
                 if(scope.Guarded.Contains(arg))continue;
 
