@@ -179,7 +179,33 @@ internal static class RepositoryEditBoundary
 
         sites = sites.DistinctBy(s => (s.Path, s.Line, s.Name)).ToArray();
 
-        var explicitTargets = FindExplicitMultiTargets(issue, sites);
+        // Do not turn a preservation clause into edit authorization.
+        var protectedSites = new HashSet<RepositoryUpstream.Site>();
+        issue = Regex.Replace(issue,
+            @"(?i)\b(?:without\s+(?:touching|changing|editing|modifying)|do\s+not\s+(?:touch|change|edit|modify)|preserv(?:e|ing)|leave\s+unchanged|(?:keep|leave)(?=\s+[^.;!?,\n]+?\s+(?:untouched|unchanged|intact)\b))\b[^.;!?,\n]*",
+            clause =>
+            {
+                var named = FindExplicitTargets(clause.Value, sites);
+                if (named.Length == 0) return clause.Value;
+                protectedSites.UnionWith(named);
+                return " ";
+            }).Trim(' ',',',';','.');
+        if (protectedSites.Count > 0)
+        {
+            if (FindExplicitTargets(issue,sites).Any(protectedSites.Contains))
+                throw new InvalidDataException("Conflicting edit and preservation targets.");
+            sites=sites.Where(s=>!protectedSites.Contains(s)).ToArray();
+            if(sites.Length==0)throw new InvalidDataException("No editable declaration remains.");
+        }
+        if (sites.Length == 1)
+            return new([ComputeSpan(sites[0], files[sites[0].Path])], "sole-site", sites[0].Name);
+
+        var explicitTargets = FindExplicitTargets(issue, sites);
+        if (explicitTargets.Length == 1)
+        {
+            var named = explicitTargets[0];
+            return new([ComputeSpan(named,files[named.Path])], "policy-single-target", named.Name);
+        }
         if (explicitTargets.Length >= 2)
         {
             var scopes = explicitTargets
@@ -188,10 +214,11 @@ internal static class RepositoryEditBoundary
             return new(scopes, "explicit-multi-target", null);
         }
 
-        if (sites.Length == 1)
-            return new([ComputeSpan(sites[0], files[sites[0].Path])], "sole-site", sites[0].Name);
         var decision = RepositoryTargetPolicy.TrySelect(sites, issue);
-        if (decision.Site is not null && RepositoryTargetPolicy.IsExplicitTargetReason(decision.Reason))
+        // An ordinary word can be an exact lexical hit without identifying a
+        // declaration. Only code-shaped references can narrow the edit set.
+        if (decision.Site is not null &&
+            decision.Reason == "exact-path")
         {
             if (!files.TryGetValue(decision.Site.Path, out var source))
                 throw new InvalidDataException($"Selected site file is not captured: {decision.Site.Path}.");
@@ -203,9 +230,14 @@ internal static class RepositoryEditBoundary
         return new(sites.Select(s=>ComputeSpan(s,files[s.Path])).ToArray(),"single-choice",decision.Site?.Name);
     }
 
-    private static RepositoryUpstream.Site[] FindExplicitMultiTargets(string issue, RepositoryUpstream.Site[] sites)
+    private static RepositoryUpstream.Site[] FindExplicitTargets(string issue, RepositoryUpstream.Site[] sites)
     {
         var explicitlyQuoted = new HashSet<string>(StringComparer.Ordinal);
+        // A standalone command names its entire object. A word inside a
+        // longer symptom sentence has no such guarantee.
+        var directive = Regex.Match(issue, @"^\s*(?i:fix|edit|update)\s+([A-Za-z_]\w*)[.!]?\s*\z");
+        if (directive.Success)
+            explicitlyQuoted.Add(directive.Groups[1].Value);
         foreach (Match m in ExplicitTargetPattern.Matches(issue))
         {
             var name = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
@@ -214,15 +246,23 @@ internal static class RepositoryEditBoundary
 
         var matched = sites.Where(s =>
         {
-            if (explicitlyQuoted.Contains(s.Name))
+            if (explicitlyQuoted.Contains(s.Name) ||
+                Regex.IsMatch(issue, @"\b"+Regex.Escape(s.Name)+@"\(\)"))
                 return true;
             // Require a distinctive identifier (snake_case or mixed case) to avoid matching ordinary English words.
             var isDistinctive = s.Name.Contains('_') ||
-                                (s.Name.Any(char.IsUpper) && s.Name.Any(char.IsLower));
+                                Regex.IsMatch(s.Name, @"[a-z][A-Z]");
             return isDistinctive && Regex.IsMatch(issue, @"\b" + Regex.Escape(s.Name) + @"\b", RegexOptions.CultureInvariant);
         }).DistinctBy(s => (s.Path, s.Line, s.Name)).ToArray();
 
-        return matched.Select(s=>s.Name).Distinct().Count()==matched.Length ? matched : [];
+        if (matched.Select(s=>s.Name).Distinct().Count()==matched.Length)return matched;
+        if (matched.Select(s=>s.Name).Distinct().Count()==1)
+        {
+            var pinned=matched.Where(s=>Regex.IsMatch(issue.Replace('\\','/'),
+                @"(?<![\w./-])"+Regex.Escape(s.Path)+@"(?![\w/-]|\.\w)")).ToArray();
+            if(pinned.Length==1)return pinned;
+        }
+        return [];
     }
 
     /// <summary>Verifies every edit range falls strictly within a single allowed declaration boundary.</summary>

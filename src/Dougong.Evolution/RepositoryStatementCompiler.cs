@@ -58,6 +58,9 @@ internal sealed class RepositoryStatementCompiler
             var prefix=margin+units[ids[i+1]];
             if(!body.Text.StartsWith(prefix,StringComparison.Ordinal) || Opens(body.Text) &&
                 Regex.IsMatch(body.Text,@"^\s*(?:(?:async +)?def|class)\b"))continue;
+            // Do not insert ahead of a potential Python docstring. Only the
+            // upstream scanner can prove a hidden docstring was fully consumed.
+            if(Regex.IsMatch(body.Text,@"^\s*(?:\(|[rRuUbBfF]*['""])"))continue;
             var context=new List<string>();
             for(int j=i+1;j<rows.Count && context.Count<128;j++)
             {
@@ -72,7 +75,7 @@ internal sealed class RepositoryStatementCompiler
             type="object",properties=new {
                 edits=new {type="array",minItems=1,maxItems=limits.Edits,items=new {
                     type="object",properties=new {
-                        op=new {type="string",@enum=new[]{"replace","insert","delete",RepositoryStrategyOperation.OpName}},
+                        op=new {type="string",@enum=new[]{"replace","insert","delete","entry_guard",RepositoryStrategyOperation.OpName}},
                         target=new {type="string",@enum=keys,description="One displayed statement ID. Insert goes before it."},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
@@ -132,6 +135,22 @@ internal sealed class RepositoryStatementCompiler
             var slice=partition.Slices[edit.GetProperty("target").GetString()!];
             var target=slice.First;
             var op=edit.GetProperty("op").GetString()!;
+            if(op=="entry_guard")
+            {
+                // Explicit two-row operation, anchored to a proven Python entry.
+                // Preserve the signature and docstring. Never infer arbitrary trees.
+                if(submission.GetProperty("edits").GetArrayLength()!=1 || !entries.TryGetValue(target,out var body))
+                    throw new InvalidDataException("Guard requires a visible function entry.");
+                var pair=Layout(edit.GetProperty("lines")).ToArray();
+                if(pair.Length!=2 || pair.Any(r=>r.Depth!=0 || r.Code!=r.Code.Trim() ||
+                    r.Code.IndexOfAny([';','#','\\'])>=0) ||
+                    !Regex.IsMatch(pair[0].Code,@"^if +\S.*:$") ||
+                    !Regex.IsMatch(pair[1].Code,@"^(?:raise|return)(?: +\S.*)?$"))
+                    throw new InvalidDataException("Expected a condition and an early exit at depth zero.");
+                var guard=pair[0].Code+"\n"+units[target]+pair[1].Code;
+                if(!inserts.TryAdd(body.BodyId,guard))throw new InvalidDataException("Duplicate insertion.");
+                continue;
+            }
             var lines=new List<string>();
             // Only depth differences carry information. A constant translation
             // of a whole tree must never change its compiled source.
@@ -155,7 +174,7 @@ internal sealed class RepositoryStatementCompiler
                 // early-exit guard prefix plus verbatim original context has
                 // a unique interpretation as an insertion at function entry.
                 var unit=units[target];
-                if(lines[0]!=entry.Signature || opens)
+                if(lines[0]!=entry.Signature)
                     throw new InvalidDataException("Ambiguous entry signature.");
                 int end=1;
                 while(end+1<lines.Count && lines[end].StartsWith(unit+"if ",StringComparison.Ordinal) &&
@@ -166,6 +185,9 @@ internal sealed class RepositoryStatementCompiler
                 if(end==1 || !suffix.SequenceEqual(entry.Context.Take(suffix.Length)) ||
                     lines.Skip(1).Take(end-1).SequenceEqual(entry.Context.Take(end-1)))
                     throw new InvalidDataException("Ambiguous entry context.");
+                // A trailing open header was only echoed context, proven
+                // byte-for-byte above. The extracted guard ends with an exit.
+                opens=false;
                 target=entry.BodyId;
                 lines=lines.Skip(1).Take(end-1).Select(line=>line[unit.Length..]).ToList();
                 op="insert";

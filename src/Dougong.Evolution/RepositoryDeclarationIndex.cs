@@ -38,7 +38,22 @@ internal sealed class RepositoryDeclarationIndex
             if(w.Length>5 && w.EndsWith("ly"))w=w[..^2];
             result.Add(w);
         }
+        result.UnionWith(Abbreviations(text));
         return result;
+    }
+
+    // Preserve short mixed-case abbreviations lost to camel-case splitting.
+    // The left boundary may itself be a camel-case transition (isNaN).
+    internal static IEnumerable<string> Abbreviations(string text)
+    {
+        foreach(Match m in Regex.Matches(text,@"(?<![A-Z0-9])[A-Z][a-zA-Z]{1,4}[A-Z]s?(?![a-zA-Z0-9])"))
+        {
+            var raw=m.Value.TrimEnd('s');
+            if(!raw.Any(char.IsLower) || Token.IsMatch(Boundary.Replace(raw,"$1$3 $2$4").ToLowerInvariant()))
+                continue;
+            var abbreviation=raw.ToLowerInvariant();
+            if(!Stop.Contains(abbreviation))yield return abbreviation;
+        }
     }
 
     internal double Weight(string word)=>1+Math.Log((Documents.Count+1d)/(1+frequency.GetValueOrDefault(word)));

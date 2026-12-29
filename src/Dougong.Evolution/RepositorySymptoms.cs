@@ -145,9 +145,13 @@ public static class RepositorySymptoms
         // Reserve space for a different retrieval channel before filling by overall rank.
         var identity=eligible.Where(h=>h.Identity>0).OrderByDescending(h=>h.Identity).Take(1);
         var context=eligible.Where(h=>h.Coverage>=2).OrderByDescending(h=>h.Context+h.Operation).Take(1);
-        var roots=ranked.Take(1).Concat(identity).Concat(context).Concat(eligible)
+        // A unique exact abbreviation in a declaration name supplies its
+        // own evidence even if generic body matches dominate the score.
+        var abbreviations=Abbreviations(issue).ToHashSet(StringComparer.Ordinal);
+        var named=abbreviations.Count==0 ? [] : ranked.Where(h=>Words(h.Site.Name).Overlaps(abbreviations)).Take(2).ToArray();
+        var roots=ranked.Take(1).Concat(named.Length==1?named:[]).Concat(identity).Concat(context).Concat(eligible)
             .Select(h=>h.Site).Distinct().Take(3).ToArray();
-        edges=corpus.Graph.Expand(roots,out direct);
+        edges=corpus.Graph.Expand(roots,out direct,ranked.ToDictionary(h=>h.Site,h=>h.Score));
         var selected=roots.Concat(edges.SelectMany(e=>new[]{e.Caller,e.Callee})).Distinct().ToArray();
         foreach(var site in selected)SdkPatchRules.Path(site.Path);
         return selected;

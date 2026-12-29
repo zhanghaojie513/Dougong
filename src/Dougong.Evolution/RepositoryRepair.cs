@@ -473,7 +473,8 @@ public sealed class RepositoryRepair
                 Each edit has op, target and lines. Use only an ID before |. Blank ID rows continue the previous statement and belong to it.
                 The host selects the entire statement. For adjacent statements use separate edits, one per ID. Never specify an end ID.
                 lines is an array of objects with integer depth and one complete unindented code line. The host owns indentation.
-                Example guard: first depth 0 code "if not items:", then depth 1 code "return []". Siblings always share depth. Start at 0.
+                entry_guard: use alone on a single-line Python def immediately followed by executable code or a recognized docstring and code. Supply exactly two unindented lines BOTH at depth 0, e.g. "if not items:" and "return []". The host nests the return or raise after any docstring. No comments, semicolons or backslashes.
+                For insert and replace start at depth 0. A child after a header uses parent depth + 1. Siblings share depth.
                 replace: give complete new statements. The original multiline expression including its closing bracket is replaced automatically. Keep each new expression on one line.
                 insert: new statements go BEFORE target. Do not repeat the anchor. For guards target the first executable body statement.
                 delete: use lines=[] for the selected statement. Never span a gap, declaration or file boundary. Split distant changes into separate edits.

@@ -56,7 +56,7 @@ internal sealed class RepositoryCallGraph
 
     internal Edge[] Expand(Site[] roots) => Expand(roots, out _);
 
-    internal Edge[] Expand(Site[] roots, out Edge[] direct)
+    internal Edge[] Expand(Site[] roots, out Edge[] direct, IReadOnlyDictionary<Site,double>? relevance=null)
     {
         var symbols=calls.Keys.ToLookup(s=>(s.Path,s.Name));
         var byName=calls.Keys.ToLookup(s=>s.Name);
@@ -72,18 +72,21 @@ internal sealed class RepositoryCallGraph
         }
         var seen=roots.ToHashSet();
         var chosen=new List<Edge>();
-        for(int depth=0;depth<2;depth++)
+        // Allocate the same two slots to implementations first. An incoming
+        // caller of a secondary root must not crowd out a two-hop delegate.
+        for(int hop=0;hop<2;hop++)
         {
-            var frontier=seen.ToHashSet();
-            foreach(var edge in edges.Where(e=>frontier.Contains(e.Caller) || frontier.Contains(e.Callee))
-                .OrderByDescending(e=>frontier.Contains(e.Caller)).ThenBy(e=>e.Caller.Path,StringComparer.Ordinal)
-                .ThenBy(e=>e.Caller.Line).ThenBy(e=>e.Callee.Line))
-            {
-                if(chosen.Contains(edge))continue;
-                if(seen.Count>=roots.Length+2 && (!seen.Contains(edge.Caller) || !seen.Contains(edge.Callee)))continue;
-                seen.Add(edge.Caller);seen.Add(edge.Callee);chosen.Add(edge);
-            }
+            var next=edges.Where(e=>seen.Contains(e.Caller)!=seen.Contains(e.Callee))
+                .OrderByDescending(e=>seen.Contains(e.Caller))
+                .ThenByDescending(e=>relevance?.GetValueOrDefault(seen.Contains(e.Caller)?e.Callee:e.Caller)??0)
+                .ThenBy(e=>e.Caller.Path,StringComparer.Ordinal)
+                .ThenBy(e=>e.Caller.Line).ThenBy(e=>e.Callee.Line).FirstOrDefault();
+            if(next==null)break;
+            seen.Add(next.Caller);
+            seen.Add(next.Callee);
+            chosen.Add(next);
         }
+        chosen.AddRange(edges.Where(e=>seen.Contains(e.Caller) && seen.Contains(e.Callee) && !chosen.Contains(e)));
         // The model context limit is not a limit on required regression coverage.
         direct=edges.Where(e=>seen.Contains(e.Caller)).Distinct().ToArray();
         return chosen.ToArray();
