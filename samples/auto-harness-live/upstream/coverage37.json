@@ -1,0 +1,120 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "0358e494c8ce847b5ca2864fd796ae81a7b499de",
+    "contract": "negative-raises",
+    "reason": "Semantic release construction must raise ValueError for a negative fractional major, minor or patch number even when integer conversion truncates it to zero",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "f6a23d363720ce1ff49b67be3954d5bc79442348",
+    "contract": "control",
+    "reason": "Counting nonisomorphic trees of order zero or one should return zero and one respectively",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "2b0eb67a222013d1061e807a32f7f0326b6d8d43",
+    "contract": "negative-raises",
+    "reason": "Airy function zero computation must raise ValueError for a negative root index or index zero",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "c0dc90b25e8eab30fe1285484bb8b71a1007460e",
+    "contract": "control",
+    "reason": "Terminal display width of a watch emoji with repeated text presentation selectors should apply the narrowing only once",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "400983fdf1e5613e5d104f24d31c05e00144cdfe",
+    "contract": "negative-raises",
+    "reason": "Weisfeiler Lehman graph hashing must raise ValueError for a negative or zero iteration count",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "f5f3302311bea56e2fc2778f8259f768f2ab126e",
+    "contract": "control",
+    "reason": "Decoding byte strings as prerelease and build metadata in semantic versions should yield plain text",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "f6d78880070f1f48c03699248166c1a77d446007",
+    "contract": "negative-raises",
+    "reason": "Hurwitz zeta evaluation must raise ValueError for a negative integral shift when the exponent exceeds one",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "7cfb9465fe7535fac3617475b84987f500d235c0",
+    "contract": "control",
+    "reason": "Clearing a collection should return a zero-length string for text inputs and a zero-length bytes object for binary inputs",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "643f45705eb68068e430367847829a35152f0ca5",
+    "contract": "negative-raises",
+    "reason": "Scale free graph generation must raise ValueError for a negative incoming or outgoing degree bias",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "011d37aced80bd24b6744717132b0126aa537967",
+    "contract": "control",
+    "reason": "Slicing across an undefined prerelease component must raise IndexError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "0309c63ce834b7d35aa3e29b8d5bb0357532b016",
+    "contract": "negative-raises",
+    "reason": "Semantic release construction must raise ValueError for a negative integer in any numeric component",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "72734e6af3e0b30ce131e5e9147af342d7f9b462",
+    "contract": "control",
+    "reason": "Compatibility of semantic versions should recognize equivalent prereleases with differently padded numeric suffixes",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "00a43573126279f51bc397fad62849c2a3d26997",
+    "contract": "empty-list",
+    "reason": "The longest path in a directed acyclic graph must return [] for an empty graph",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "36d0c36a575ab20f2f69893ee0963abad70c99f1",
+    "contract": "control",
+    "reason": "Clipping text by terminal columns with tab size zero should treat tabs as having zero width",
+    "witnesses": []
+  }
+]

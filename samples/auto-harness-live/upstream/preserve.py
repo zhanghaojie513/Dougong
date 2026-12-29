@@ -8,13 +8,19 @@ file=Path(path)
 cases=json.load(sys.stdin)
 sys.path.insert(0,file.parts[0])
 with contextlib.redirect_stdout(io.StringIO()):
-    if path.startswith('pydash/src/'):
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from fixture37 import load,probe
+    if path.startswith(('networkx/','wcwidth/','python-semver/')):
+        fn=load(path,name)
+        if path.startswith('networkx/'):
+            import networkx as nx
+    elif path.startswith('pydash/src/'):
         deps=Path(__file__).resolve().parents[3]/'artifacts/upstream/deps29'
         if hashlib.sha256((deps/'typing_extensions.py').read_bytes()).hexdigest()!='433d11d170d3a24d2eb065ebc1bfe848cea7e3d7ce68567ab52bea2d4c2f7ed8':
             raise ValueError('Dependency drift')
         sys.path[:0]=[str(deps),'pydash/src']
         fn=getattr(importlib.import_module('pydash.'+file.stem),name)
-    elif path.startswith(('networkx/','cachetools/','funcy/','mpmath/')):
+    elif path.startswith(('cachetools/','funcy/','mpmath/')):
         if path.startswith('cachetools/'):
             sys.path.insert(0,'cachetools/src')
             import cachetools
@@ -28,8 +34,6 @@ with contextlib.redirect_stdout(io.StringIO()):
                 original_version=importlib.metadata.version
                 importlib.metadata.version=lambda key:version.__version__ if key=='mpmath' else original_version(key)
                 import mpmath as mp
-            if path.startswith('networkx/'):
-                import networkx as nx
             fn=getattr(importlib.import_module('.'.join(file.with_suffix('').parts[1:])),name)
     elif path.startswith('more-itertools/'):
         if 'from six' in file.read_text():
@@ -89,7 +93,7 @@ for sample in cases:
                 one=mp.mp.one
                 zero=mp.mp.zero
             result=str(Probe().eye(*args))
-        else:result=fn(*args)
+        else:result=probe(file.parts[0],name,fn,args)
         if 'call' in data:
             result=result(*data['call'])
         if 'insert' in data:

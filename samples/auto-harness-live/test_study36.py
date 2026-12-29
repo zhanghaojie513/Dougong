@@ -10,14 +10,17 @@ UPSTREAM = Path(__file__).resolve().parent / 'upstream'
 
 
 class Study36Tests(TestCase):
+    study = 36
+    empty_cases = set()
+
     @classmethod
     def setUpClass(cls):
         with patch.object(sys, 'path', [str(UPSTREAM), *sys.path]):
-            definition = runpy.run_path(str(UPSTREAM / 'cases36.py'))
+            definition = runpy.run_path(str(UPSTREAM / f'cases{cls.study}.py'))
         cls.cases = definition['cases']
         cls.smoke = definition['smoke']
-        cls.labels = json.loads((UPSTREAM / 'coverage36.json').read_bytes())
-        cls.probes = json.loads((UPSTREAM / 'protection36.json').read_bytes())
+        cls.labels = json.loads((UPSTREAM / f'coverage{cls.study}.json').read_bytes())
+        cls.probes = json.loads((UPSTREAM / f'protection{cls.study}.json').read_bytes())
 
     def test_source_binding_and_split_balance(self):
         self.assertEqual(14, len(self.cases))
@@ -27,7 +30,8 @@ class Study36Tests(TestCase):
             self.assertTrue(label['fix'].startswith(rev))
             self.assertNotRegex(problem, rf'(?i)\b{api}\b')
             self.assertEqual(bool(i % 2), bool(label['witnesses']))
-            self.assertEqual('negative-raises' if i % 2 else 'control', label['contract'])
+            contract = 'empty-list' if i in self.empty_cases else 'negative-raises'
+            self.assertEqual(contract if i % 2 else 'control', label['contract'])
 
     def test_smoke_is_independent_of_grading_inputs(self):
         for ((_, (_, _, _, hidden)), smoke) in zip(self.cases, self.smoke, strict=True):
@@ -41,3 +45,8 @@ class Study36Tests(TestCase):
                 self.assertRegex(site, rf'^{repo}/.+\.py@[1-9]\d*:\w+$')
                 self.assertGreaterEqual(len(probes), 2)
                 self.assertEqual(len(probes), len({json.dumps(p, sort_keys=True) for p in probes}))
+
+
+class Study37Tests(Study36Tests):
+    study = 37
+    empty_cases = {13}

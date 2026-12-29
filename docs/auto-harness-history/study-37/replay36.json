@@ -1,0 +1,376 @@
+{
+  "sdk": "7c73417",
+  "fixture": "1ebbc7a",
+  "rows": [
+    {
+      "n": 3,
+      "arm": "cold",
+      "site": "Cache",
+      "status": "ReviewReady",
+      "PatchHash": "694360CA207589C1754382F6E90961729229C6B53D4673DDFB1B07952A8A61DE",
+      "BaseCommit": "f88b368db5f70892398cf060ce07e4f14375e18a",
+      "protection": 8,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "f85035f5cff147b4abb0dae098e5d1cb",
+      "previousPassed": false,
+      "wireSha256": "8889dbb5b5e2c81249115b8987dfbd7a3ffa17b10ecc77f582b11b51b372d7fe"
+    },
+    {
+      "n": 3,
+      "arm": "summary",
+      "site": "Cache",
+      "status": "ReviewReady",
+      "PatchHash": "BB1A07CF5B27A671681AF50C6131C9858C050A3DEEFE3C8CC0BA1A7A9BF162F4",
+      "BaseCommit": "f88b368db5f70892398cf060ce07e4f14375e18a",
+      "protection": 8,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "832a0fff4df041aaa906134abdc03e8b",
+      "previousPassed": false,
+      "wireSha256": "fefba4ec395c8233ed8c7c0aa5ccc3b7094558f5a9c7f0a35e662599908acac9"
+    },
+    {
+      "n": 3,
+      "arm": "strategy",
+      "site": "Cache",
+      "status": "ReviewReady",
+      "PatchHash": "BB1A07CF5B27A671681AF50C6131C9858C050A3DEEFE3C8CC0BA1A7A9BF162F4",
+      "BaseCommit": "f88b368db5f70892398cf060ce07e4f14375e18a",
+      "protection": 8,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "2aaadef9dfcd4fa5b7eb4d8f48eda99f",
+      "previousPassed": true,
+      "wireSha256": "a860c79c546b28cb358e50a98ae88c8b99e73ddad127f06e01d58bd66d72b514"
+    },
+    {
+      "n": 6,
+      "arm": "cold",
+      "site": "_cut_iter",
+      "status": "Rejected",
+      "PatchHash": "73B282545F6FA00FCACE8187B119C29737C6A49F41401F64B2E52F2A1CDC08FD",
+      "BaseCommit": "24ccbf2af29cff1b20f8b5f186925b3059e95fa3",
+      "protection": 16,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "6d0c9f3ef8164f6b86a03e732c832781",
+      "previousPassed": false,
+      "wireSha256": "34c141ff4dae83251d907d3ccbd0942cb4294289ffcecef1a540981809e6fe85"
+    },
+    {
+      "n": 6,
+      "arm": "summary",
+      "site": "_cut_iter",
+      "status": "Rejected",
+      "PatchHash": "E200158711DEC68E1DC734050F0ADBC27621E4D884D194460FDA827AEC5CEFE4",
+      "BaseCommit": "24ccbf2af29cff1b20f8b5f186925b3059e95fa3",
+      "protection": 16,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "8963e832d68b40698a6ac8507c4b9203",
+      "previousPassed": false,
+      "wireSha256": "b92d80e76234c9301f2ecf9fd3fe5de99e6fda4f7976731141d9eccf56197858"
+    },
+    {
+      "n": 6,
+      "arm": "strategy",
+      "site": "_cut_iter",
+      "status": "Rejected",
+      "PatchHash": "73B282545F6FA00FCACE8187B119C29737C6A49F41401F64B2E52F2A1CDC08FD",
+      "BaseCommit": "24ccbf2af29cff1b20f8b5f186925b3059e95fa3",
+      "protection": 16,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "f46007ab0f7e4ea8b6aac88e868773df",
+      "previousPassed": false,
+      "wireSha256": "34c141ff4dae83251d907d3ccbd0942cb4294289ffcecef1a540981809e6fe85"
+    },
+    {
+      "n": 7,
+      "arm": "cold",
+      "site": "asyn_fluidc",
+      "status": "ReviewReady",
+      "PatchHash": "D7DD2C58E8F4A1584325F13D2D9E03CD86985D60C6A34A375587A61F4D7FAF81",
+      "BaseCommit": "989d4cac1885f9ac5c5aae06b9855502611719bc",
+      "protection": 10,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "0da2949b717a49169995dbdf742dabc7",
+      "previousPassed": false,
+      "wireSha256": "0f8a6248a4d3652c34f54bd9c1856233b664fbfd821c6f9d7e521de0d3174a45"
+    },
+    {
+      "n": 7,
+      "arm": "summary",
+      "error": "Single choice",
+      "previousDispatch": "99e70be9c4444bb69f1eb1572b58abdb",
+      "previousPassed": false,
+      "wireSha256": "ebf213e64f7ba3bfe9ca7f2aca3134d53fde4c15367965f0bfe151f91f40720b"
+    },
+    {
+      "n": 7,
+      "arm": "strategy",
+      "site": "asyn_fluidc",
+      "status": "ReviewReady",
+      "PatchHash": "2FE5A48B7C1991019F4C1F6A26AF6AD8FC1367AC39C59277F94BD7E064650DD7",
+      "BaseCommit": "989d4cac1885f9ac5c5aae06b9855502611719bc",
+      "protection": 10,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "156600b0681e4af48afd173122878716",
+      "previousPassed": false,
+      "wireSha256": "17366dc86f912eb8609f7a5a6e19227e69081d29316c07adc38ee1c49200d007"
+    },
+    {
+      "n": 9,
+      "arm": "cold",
+      "site": "_cut",
+      "status": "ReviewReady",
+      "PatchHash": "6583DC5A8AF9FB49F3D9DABE376F82BC14F9402CB1B550A809CF51644078262F",
+      "BaseCommit": "e750e00baf41e0c1c67a17b76588eff1385b9e5a",
+      "protection": 12,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "0e6860b152cb40f0ab53ac97d9b2f5c1",
+      "previousPassed": false,
+      "wireSha256": "0a7301e6109778702b01c0ae3a29ad84cc8d9570de2761e178b7af99b003838c"
+    },
+    {
+      "n": 9,
+      "arm": "summary",
+      "error": "Invalid statement nesting.",
+      "previousDispatch": "904df4b8a5de44ec81f53f2cce47308a",
+      "previousPassed": false,
+      "wireSha256": "4bcda5d2c7958a1aca692a91ba77a2c13776392cf955dc52eebb707cc0b25050"
+    },
+    {
+      "n": 9,
+      "arm": "strategy",
+      "site": "_cut",
+      "status": "ReviewReady",
+      "PatchHash": "6583DC5A8AF9FB49F3D9DABE376F82BC14F9402CB1B550A809CF51644078262F",
+      "BaseCommit": "e750e00baf41e0c1c67a17b76588eff1385b9e5a",
+      "protection": 12,
+      "checks": [
+        {
+          "Phase": "baseline",
+          "ExitCode": 10,
+          "TimedOut": false,
+          "bits": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "Phase": "candidate",
+          "ExitCode": 0,
+          "TimedOut": false,
+          "bits": [
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "previousDispatch": "c915febdcb1f40df85879b485c90d6fa",
+      "previousPassed": false,
+      "wireSha256": "43e996c6aee14b16224aa213dafde247569139cb62acf4d27eaaa88d47cb82d0"
+    }
+  ]
+}

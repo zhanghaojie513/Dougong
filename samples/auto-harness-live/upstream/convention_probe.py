@@ -46,6 +46,14 @@ if os.environ.get('DOUGONG_STUDY')=='36':
         ('quad_rate','rate','rate * 4','negative',[-5,0,3],[0,12],[-91,None]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='37':
+    cases = [
+        ('opening_cost','costs','costs[0] * 5','empty',[[],[2],[7,4]],[10,35],[-31,None]),
+        ('closing_margin','margins','margins[-1] + 3','empty',[[],[8],[4,3]],[11,6],[None,-49]),
+        ('row_indices','height','list(range(height))','negative',[-4,0,3],[[],[0,1,2]],[-81,None]),
+        ('scale_units','units','units * 6','negative',[-3,0,4],[0,24],[None,-93]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()

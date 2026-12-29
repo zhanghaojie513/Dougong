@@ -28,7 +28,11 @@ if file.startswith('toolz/'):
 class MeasuredList(list):
  def __len__(self):return super().__len__()+self.offset
 with contextlib.redirect_stdout(io.StringIO()):
- if file.startswith(('cachetools/','networkx/','funcy/','mpmath/')):
+ if file.startswith(('wcwidth/','python-semver/','networkx/')):
+  sys.path.insert(0,str(Path(__file__).resolve().parent))
+  from fixture37 import load,version_case
+  fn=load(file,api)
+ elif file.startswith(('cachetools/','funcy/','mpmath/')):
   import importlib,types
   if file.startswith('mpmath/'):
    version=types.ModuleType('mpmath._version')
@@ -38,7 +42,9 @@ with contextlib.redirect_stdout(io.StringIO()):
    original_version=importlib.metadata.version
    importlib.metadata.version=lambda name:version.__version__ if name=="mpmath" else original_version(name)
    import mpmath
-   fn=mpmath.matrix if api=='_matrix' else getattr(mpmath,api)
+   if api in ('_airy_zero','_hurwitz'):
+    fn=getattr(importlib.import_module('.'.join(Path(file).with_suffix('').parts[1:])),api)
+   else:fn=mpmath.matrix if api=='_matrix' else getattr(mpmath,api)
   elif file.startswith('cachetools/'):
    sys.path.insert(0,'cachetools/src')
    import cachetools
@@ -89,7 +95,22 @@ with contextlib.redirect_stdout(io.StringIO()):
     a[1].offset=a.pop()
    if api=='reduceby':a=[a[0],lambda total,x:total+x['cost'],a[1],0]
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
-   if api=='Cache':
+   if file.startswith('networkx/') and api in ('dag_longest_path','scale_free_graph','weisfeiler_lehman_graph_hash'):
+    import networkx as nx
+    if api=='dag_longest_path':v=fn(nx.path_graph(a[0],create_using=nx.DiGraph()))
+    elif api=='scale_free_graph':v=len(fn(a[0],delta_in=a[1],delta_out=a[2],seed=42))
+    else:
+     graph=nx.path_graph(4)
+     nx.set_node_attributes(graph,'a','label')
+     v=fn(graph,node_attr='label',iterations=a[0])
+   elif file.startswith('python-semver/'):v=version_case(fn,a)
+   elif file.startswith('wcwidth/') and api=='clip':v=fn(*a,tabsize=0)
+   elif api=='_airy_zero':v=float(fn(mpmath.mp,0,a[0],0))
+   elif api=='_hurwitz':v=float(fn(mpmath.mp,mpmath.mpf(a[0]),a[1]))
+   elif api=='empty' and file.startswith('funcy/'):
+    result=fn(a[0].encode() if a[1]=='bytes' else a[0])
+    v=[type(result).__name__,len(result)]
+   elif api=='Cache':
     if len(a)==1:v=fn(*a).maxsize
     else:
      cache=fn(a[0],getsizeof=int)

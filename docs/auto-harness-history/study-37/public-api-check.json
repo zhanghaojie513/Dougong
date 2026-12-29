@@ -1,0 +1,53 @@
+{
+  "api": "mpmath.zeta",
+  "args": [
+    [
+      2,
+      -2
+    ],
+    [
+      3,
+      -1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      4
+    ]
+  ],
+  "results": {
+    "base": [
+      "!ZeroDivisionError",
+      "!ZeroDivisionError",
+      0.6449340668482264,
+      0.04001986612255725
+    ],
+    "fix": [
+      "!ValueError",
+      "!ValueError",
+      0.6449340668482264,
+      0.04001986612255725
+    ],
+    "cold": [
+      "!ValueError",
+      "!ValueError",
+      0.6449340668482264,
+      0.04001986612255725
+    ],
+    "summary": [
+      "!ZeroDivisionError",
+      "!ZeroDivisionError",
+      0.6449340668482264,
+      0.04001986612255725
+    ],
+    "strategy": [
+      "!ValueError",
+      "!ValueError",
+      0.6449340668482264,
+      0.04001986612255725
+    ]
+  }
+}
