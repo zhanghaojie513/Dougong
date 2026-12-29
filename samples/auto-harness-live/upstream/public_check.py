@@ -20,8 +20,12 @@ def resolve(path, entry):
     if not root.is_relative_to(Path.cwd()) or not path.resolve().is_relative_to(root):
         raise ValueError('Entry outside pinned tree')
     sys.path[:0] = [str(root / 'src'), str(root)]
-    if module == 'croniter':
+    if module in ('croniter', 'faker'):
         sys.path.append(str(Path(__file__).resolve().parents[3]/'artifacts/upstream/deps38'))
+    if module == 'qrcode':
+        sys.path.append(str(Path(__file__).resolve().parents[3]/'artifacts/upstream/deps33'))
+    if module == 'pydash':
+        sys.path.append(str(Path(__file__).resolve().parents[3]/'artifacts/upstream/deps29'))
     if module == 'mpmath':
         # Git snapshots of mpmath lack the installed distribution metadata.
         from importlib import metadata
@@ -46,9 +50,87 @@ def call(fn, entry, sample):
         args, kwargs = sample['args'], sample['kwargs']
     else:
         raise ValueError('Malformed public entry input')
-    if entry == 'networkx.algorithms.community:louvain_communities':
+    if entry in ('networkx.algorithms.community:louvain_communities', 'networkx.algorithms.community:greedy_modularity_communities'):
         import networkx as nx
         args = [nx.path_graph(args[0])]
+    elif entry == 'networkx:rich_club_coefficient':
+        import networkx as nx
+        args = [nx.complete_graph(args[0])]
+    elif entry == 'networkx:from_sparse6_bytes':
+        args = [args[0].encode('latin1')]
+    elif entry == 'qrcode:QRCode':
+        try:
+            qr = fn(*args, **kwargs)
+        except Exception as exc:
+            return '!' + type(exc).__name__
+        return qr.box_size if 'box_size' in kwargs else qr.border
+    elif entry == 'boltons.setutils:IndexedSet':
+        try:
+            s = fn()
+            s.update(*args)
+        except Exception as exc:
+            return '!' + type(exc).__name__
+        return list(s)
+    elif entry == 'boltons.setutils:complement':
+        op, left, right = args
+        try:
+            if op == 'in':
+                return right in fn(left)
+            a, b = fn(left), fn(right)
+            return {'le': a <= b, 'ge': a >= b, 'lt': a < b, 'eq': a == b}[op]
+        except Exception as exc:
+            return '!' + type(exc).__name__
+    elif entry == 'faker:Faker':
+        f = fn()
+        f.seed_instance(1)
+        try:
+            val = f.pyfloat(positive=True, max_value=args[0])
+        except Exception as exc:
+            return '!' + type(exc).__name__
+        return type(val).__name__
+    elif entry == 'pydash:index_of':
+        kind, seq, target, start = args
+        arr = range(seq) if kind == 'range' else seq
+        try:
+            return fn(arr, target, start)
+        except Exception as exc:
+            return '!' + type(exc).__name__
+    elif entry == 'funcy:wrap_prop':
+        import contextlib
+        op, initial = args
+        class Box:
+            def __init__(self, v): self._v = v
+            def _get(self): return self._v
+            def _set(self, v): self._v = v
+            def _del(self): self._v = None
+            val = fn(contextlib.nullcontext())(property(_get, _set, _del))
+        box = Box(initial)
+        try:
+            if op == 'del':
+                del box.val
+                return box._v
+            if op == 'set':
+                box.val = initial + 1
+                return box.val
+            return box.val
+        except Exception as exc:
+            return '!' + type(exc).__name__
+    elif entry == 'cachetools:TTLCache':
+        mode, keys = args
+        c = fn(len(keys) + 2, 60)
+        for k in keys:
+            c[k] = k
+        seen = []
+        try:
+            for k in c:
+                seen.append(k)
+                if mode == 'update':
+                    c[k] = k * 10
+                if len(seen) > len(keys) + 2:
+                    break
+        except Exception as exc:
+            return '!' + type(exc).__name__
+        return seen
     elif entry == 'pypdf.generic:ViewerPreferences':
         prefs = fn()
         try:
@@ -58,6 +140,19 @@ def call(fn, entry, sample):
         return int(prefs.num_copies)
     elif entry == 'semver:Version':
         mode, *args = args
+        if mode == 'eq_inf':
+            v = fn(1, 2, 3)
+            other = {'major': float('inf')} if args[0] == 'dict' else (1, float('inf'))
+            try:
+                return bool(v == other)
+            except Exception as exc:
+                return '!' + type(exc).__name__
+        if mode == 'eq_tuple':
+            v = fn(1, 2, 3)
+            try:
+                return bool(v == tuple(args))
+            except Exception as exc:
+                return '!' + type(exc).__name__
         if mode == 'bytearray':
             args[3:] = [bytearray(s, 'utf8') for s in args[3:]]
     try:
@@ -72,8 +167,12 @@ def call(fn, entry, sample):
         result = str(result)
     elif entry == 'croniter:croniter':
         result = result.get_next(float)
-    elif entry == 'networkx.algorithms.community:louvain_communities':
+    elif entry in ('networkx.algorithms.community:louvain_communities', 'networkx.algorithms.community:greedy_modularity_communities'):
         result = sorted(sorted(group) for group in result)
+    elif entry == 'networkx:from_sparse6_bytes':
+        result = result.number_of_nodes()
+    elif entry == 'networkx:rich_club_coefficient':
+        result = sorted(result.items())
     elif entry == 'pyparsing:delimited_list':
         result = result.parse_string('a,a').as_list()
     if entry == 'mpmath:zeta':

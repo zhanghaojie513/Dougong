@@ -1,0 +1,121 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "5b494fb56e603753a982e3f7e9ca0962ed79e864",
+    "contract": "negative-raises",
+    "reason": "QR code initialization must raise ValueError for a negative border width",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "a180020c760b532e8889f161d97d05647adfee8c",
+    "contract": "control",
+    "reason": "Updating an ordered set with multiple iterables should flatten elements from every iterable instead of inserting the iterables themselves",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "340af89ff1afaa9153bc8ecdce82a8c18d38e370",
+    "contract": "negative-raises",
+    "reason": "Generating a positive pyfloat must raise ValueError for a negative or zero max_value",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "8493b506d7bd8bc44f49104b0acc62574f669d90",
+    "contract": "control",
+    "reason": "Array element index lookup on a Python range from a nonzero starting position should return the matching position or -1 when absent",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "2122474e41f2b85500e1f9347d98c9efc15aba4e",
+    "contract": "negative-raises",
+    "reason": "Segmented prime generation in maths must raise ValueError for a negative, zero, or floating-point limit",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "2da8b5e048002a6bef7f608aafdaf5e6c35e8170",
+    "contract": "control",
+    "reason": "Deleting a context-wrapped property descriptor should invoke the underlying property deleter rather than raising AttributeError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "98f9aa699e600d960782dd9170c194e2560f11f7",
+    "contract": "negative-raises",
+    "reason": "QR code initialization must raise ValueError for a negative or zero box size",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "e142483178d6bfe522b54ec4b1ed59c7c48adf68",
+    "contract": "control",
+    "reason": "Iterating over a time-expiring cache while updating its entries should visit every key once without terminating early",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "51d7a1802f3bb6de581bc9662c26e86eb4b7efeb",
+    "contract": "negative-raises",
+    "reason": "Decoding sparse6 graph byte strings must raise ValueError for negative shifted byte values below ASCII 63",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "2555adfa259d560a3ef76b8ed3829f2eb45182a4",
+    "contract": "control",
+    "reason": "Comparing a semantic release against a tuple or mapping containing an infinite numeric component should return False instead of raising OverflowError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "bf130bfec4c4a708c11d7b7d9557788c489913fd",
+    "contract": "negative-raises",
+    "reason": "Normalized rich club calculation must raise ValueError for a negative or zero sample count",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "ec1ff9f6728f5f857402b294c218be731c62af5f",
+    "contract": "control",
+    "reason": "Comparing two inverted sets with subset or superset operators should evaluate containment without raising AttributeError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "5867cbae81ca5e95e1b624a197c8cd6ddcb3fef8",
+    "contract": "negative-raises",
+    "reason": "Modularity-maximizing community detection must raise ValueError for a negative or zero target community count",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "c290e10dc3638059958cf6a124d119333c2289de",
+    "contract": "control",
+    "reason": "Reverse grapheme iteration should keep Prepend characters attached to ASCII bases with extenders while separating them from DELETE controls",
+    "witnesses": []
+  }
+]

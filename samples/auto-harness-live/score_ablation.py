@@ -39,13 +39,17 @@ def collect(folder, batch, key, arm, witnesses, seen, evidence):
     require(intent==dict(id=key,reuse=reuse,digest=pin,attempt=1,dispatch=uid) and uid not in seen,f)
     seen.add(uid)
     exp=read(f/'exposure-1.json')
+    retrieval=read(f/'retrieval.json')
     lessons=witnesses if reuse else []
     require(exp['mode']==arm and exp['dispatch']==uid and exp['lessons']==lessons
-            and read(f/'retrieval.json')['selected']==lessons and bool(exp['advice'])==bool(lessons),f)
+            and retrieval['selected']==lessons and bool(exp['advice'])==bool(lessons),f)
     target,=read(batch.parent/'reference.json')[key]['groups']
     sites=read(f/'sites.json')
     rank=next((i for i,s in enumerate(sites,1) if s['path']==target['path'] and s['name']==target['api']),None)
-    row.update(rank=rank,dispatch=uid,lessons=lessons,**{k:exp[k] for k in ('source','system','schema','prompt')})
+    candidate_hit=bool(lessons) or any(d.get('stage') in ('eligible','contract-below-threshold') for d in retrieval.get('decisions',[]))
+    row.update(rank=rank,dispatch=uid,lessons=lessons,candidateHit=candidate_hit,
+               summaryExposed=bool(exp['advice']),strategyGenerated=bool(exp['suggestion']),
+               **{k:exp[k] for k in ('source','system','schema','prompt')})
     if exp['suggestion']:
         require(arm=='strategy' and exp['suggestion']['witnesses']==lessons,f)
         row['site']=exp['suggestion']['site']
@@ -159,7 +163,23 @@ def summarize(rows):
                 duration=stats['secondsRatio']<=1.5,
                 tokens=stats['tokenRatio'] is not None and stats['tokenRatio']<=1.25)
             stats['eligible']=all(stats['developmentChecks'].values())
-    return dict(totals=totals,comparisons=comparisons,rows=rows)
+    funnel={}
+    for arm in ('summary','strategy'):
+        group=[item[arm] for item in rows]
+        n=len(group)
+        cand=sum(bool(r.get('candidateHit')) for r in group)
+        exposed=sum(bool(r.get('summaryExposed')) for r in group)
+        generated=sum(bool(r.get('strategyGenerated')) for r in group)
+        adopted_op=sum(bool(r.get('strategyOperation')) for r in group)
+        adopted_exact=sum(bool(r.get('exact')) for r in group)
+        funnel[arm]=dict(
+            total=n,
+            candidateHits=cand,candidateHitRate=cand/n if n else 0.0,
+            summaryExposed=exposed,summaryExposedRate=exposed/n if n else 0.0,
+            strategyGenerated=generated,strategyGeneratedRate=generated/n if n else 0.0,
+            strategyOpAdopted=adopted_op,strategyExactAdopted=adopted_exact,
+            strategyAdoptionRate=(adopted_op/generated if generated else 0.0))
+    return dict(totals=totals,comparisons=comparisons,experienceFunnel=funnel,rows=rows)
 
 def audit(diagnostic,final):
     from run_ablation import orders, seal, study

@@ -39,6 +39,18 @@ class AblationTests(TestCase):
                 rows[0]['strategy'][field]=value
             self.assertFalse(summarize(rows)['comparisons']['strategy-vs-cold']['eligible'])
 
+    def test_experience_funnel_tracks_four_separated_rates(self):
+        rows=fixture()
+        rows[0]['strategy'].update(candidateHit=True,summaryExposed=True,strategyGenerated=True,strategyOperation=True,exact=True)
+        rows[1]['strategy'].update(candidateHit=True,summaryExposed=True,strategyGenerated=True,strategyOperation=False,exact=False)
+        rows[2]['strategy'].update(candidateHit=True,summaryExposed=False,strategyGenerated=False,strategyOperation=False,exact=False)
+        funnel=summarize(rows)['experienceFunnel']['strategy']
+        self.assertEqual((3,2,2,1,1),(funnel['candidateHits'],funnel['summaryExposed'],funnel['strategyGenerated'],funnel['strategyOpAdopted'],funnel['strategyExactAdopted']))
+        self.assertAlmostEqual(0.3,funnel['candidateHitRate'])
+        self.assertAlmostEqual(0.2,funnel['summaryExposedRate'])
+        self.assertAlmostEqual(0.2,funnel['strategyGeneratedRate'])
+        self.assertAlmostEqual(0.5,funnel['strategyAdoptionRate'])
+
 
 class DisjointAuditTests(TestCase):
     def test_history_audit_detects_earlier_source_commits(self):

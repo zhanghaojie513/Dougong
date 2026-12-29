@@ -62,6 +62,14 @@ if os.environ.get('DOUGONG_STUDY')=='38':
         ('parcel_weight','count','count * 9','negative',[-5,0,3],[0,27],[None,-87]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='39':
+    cases = [
+        ('lead_deposit','deposits','deposits[0] + 5','empty',[[],[3],[8,2]],[8,13],[-28,None]),
+        ('tail_payout','payouts','payouts[-1] * 2','empty',[[],[4],[5,9]],[8,18],[None,-46]),
+        ('lane_slots','lanes','list(range(lanes))','negative',[-3,0,2],[[],[0,1]],[-64,None]),
+        ('crate_mass','crates','crates * 7','negative',[-4,0,3],[0,21],[None,-79]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()

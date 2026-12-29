@@ -11,8 +11,12 @@ with contextlib.redirect_stdout(io.StringIO()):
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     from fixture37 import load,probe
     from fixture38 import load38,probe38
+    from fixture39 import load39,probe39
     new_repo = file.parts[0] in ('pyparsing','pypdf','croniter')
-    if new_repo:
+    study39_repo = file.parts[0] in ('python-qrcode','boltons','faker') or path.startswith('Python/ciphers/')
+    if study39_repo:
+        fn=load39(file,name)
+    elif new_repo:
         fn=load38(file,name)
     elif path.startswith(('networkx/','wcwidth/','python-semver/')):
         fn=load(path,name)
@@ -64,7 +68,15 @@ for sample in cases:
         if 'callable' in data:
             fns=dict(ceil=math.ceil,floor=math.floor,truth=bool,add=lambda a,b:a+b,abs=abs,neg=lambda x:-x,gt=lambda a,b:a>b)
             args.insert(data.get('position',0),fns[data['callable']])
-        if new_repo or name in ('_clip_simple','_clip_painter','_HyperlinkResult','_process_hyperlink',
+        if study39_repo or name in ('generate_key','update_wrapper','cached_property','wrap_prop','RRCache',
+                'cmd_compare','_comparator','from_graph6_bytes','data_to_n','_generate_sparse6_bytes',
+                'from_sparse6_bytes','to_sparse6_bytes','cut_size','volume','normalized_cut_size',
+                'rich_club_coefficient','greedy_modularity_communities','naive_greedy_modularity_communities',
+                'modularity','bisearch','_grapheme_cluster_break','_is_extended_pictographic','_is_incb_linker',
+                '_is_incb_consonant','_is_incb_extend','BreakResult','_simple_break_check','_should_break',
+                '_iter_graphemes_python','_find_cluster_start','iter_graphemes_reverse'):
+            result=probe39(file.parts[0],name,fn,args)
+        elif new_repo or name in ('_clip_simple','_clip_painter','_HyperlinkResult','_process_hyperlink',
                 'TerminalOverrides','SequenceTextWrapper','cmd_bump','louvain_partitions','louvain_communities',
                 '_convert_multigraph','_neighbor_weights','_one_level'):
             result=probe38(file.parts[0],name,fn,args)

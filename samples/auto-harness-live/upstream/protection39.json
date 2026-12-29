@@ -1,0 +1,93 @@
+{
+  "issue-1": {
+    "python-qrcode/qrcode/main.py@8:make": [["hello"], ["world"]],
+    "python-qrcode/qrcode/main.py@14:_check_box_size": [[4], [10]],
+    "python-qrcode/qrcode/main.py@20:_check_mask_pattern": [[0], [3]],
+    "python-qrcode/qrcode/main.py@31:QRCode": [[1], [4]]
+  },
+  "issue-2": {
+    "boltons/boltons/dictutils.py@86:OrderedMultiDict": [[[["a", 1], ["a", 2]]], [[["a", 3], ["b", 4]]]],
+    "boltons/boltons/dictutils.py@661:FastIterOrderedMultiDict": [[[["a", 1], ["a", 2]]], [[["a", 5], ["b", 6]]]],
+    "boltons/boltons/setutils.py@69:IndexedSet": [[[1, 2, 1]], [[3, 4, 3]]]
+  },
+  "issue-3": {
+    "faker/faker/providers/bank/__init__.py@14:Provider": [{"args": [1], "seed": 1}, {"args": [2], "seed": 2}],
+    "faker/faker/providers/color/color.py@132:RandomColor": [[1], [2]],
+    "faker/faker/providers/python/__init__.py@24:Provider": [[10], [50]]
+  },
+  "issue-4": {
+    "pydash/src/pydash/arrays.py@781:index_of": [[[1, 2, 3], 2], [[4, 5, 6], 6]],
+    "pydash/src/pydash/utilities.py@1033:range_": [[4], [1, 5]],
+    "pydash/src/pydash/utilities.py@1085:range_right": [[4], [1, 5]],
+    "pydash/src/pydash/utilities.py@1495:_maybe_list_index": [[2], ["[3]"]],
+    "pydash/src/pydash/utilities.py@1563:base_range": [[0, 4, 1, false], [1, 6, 2, false]]
+  },
+  "issue-5": {
+    "Python/ciphers/elgamal_key_generator.py@16:primitive_root": [{"args": [11], "seed": 1}, {"args": [23], "seed": 2}],
+    "Python/ciphers/elgamal_key_generator.py@27:generate_key": [{"args": [16], "seed": 1}, {"args": [20], "seed": 2}],
+    "Python/maths/primelib.py@44:is_prime": [[7], [12]],
+    "Python/maths/primelib.py@113:get_prime_numbers": [[10], [20]],
+    "Python/maths/primelib.py@425:get_prime": [[3], [6]]
+  },
+  "issue-6": {
+    "funcy/funcy/decorators.py@165:update_wrapper": [[1], [2]],
+    "funcy/funcy/objects.py@9:cached_property": [[4], [9]],
+    "funcy/funcy/objects.py@40:wrap_prop": [[5], [8]]
+  },
+  "issue-7": {
+    "python-qrcode/qrcode/image/base.py@1:BaseImage": [[2], [4]],
+    "python-qrcode/qrcode/image/pure.py@11:PymagingImage": [[2], [4]],
+    "python-qrcode/qrcode/main.py@8:make": [["abc"], ["xyz"]],
+    "python-qrcode/qrcode/main.py@14:_check_version": [[1], [5]],
+    "python-qrcode/qrcode/main.py@20:QRCode": [[1], [4]]
+  },
+  "issue-8": {
+    "cachetools/src/cachetools/__init__.py@386:RRCache": [[4], [8]],
+    "cachetools/src/cachetools/__init__.py@529:TTLCache": [[4, 60], [8, 60]],
+    "cachetools/src/cachetools/__init__.py@687:TLRUCache": [[4], [8]]
+  },
+  "issue-9": {
+    "networkx/networkx/readwrite/graph6.py@64:from_graph6_bytes": [["C~"], ["Dhc"]],
+    "networkx/networkx/readwrite/graph6.py@386:data_to_n": [[[5, 1, 2]], [[10, 3]]],
+    "networkx/networkx/readwrite/sparse6.py@22:_generate_sparse6_bytes": [[3], [4]],
+    "networkx/networkx/readwrite/sparse6.py@105:from_sparse6_bytes": [[":?`"], [":@"]],
+    "networkx/networkx/readwrite/sparse6.py@202:to_sparse6_bytes": [[3], [4]]
+  },
+  "issue-10": {
+    "python-semver/src/semver/_deprecated.py@91:compare": [["1.2.3", "1.2.4"], ["2.0.0", "1.0.0"]],
+    "python-semver/src/semver/cli.py@62:cmd_compare": [["1.2.3", "1.2.4"], ["2.0.0", "1.0.0"]],
+    "python-semver/src/semver/version.py@48:_comparator": [["1.2.3", "1.2.3"], ["1.2.3", "2.0.0"]]
+  },
+  "issue-11": {
+    "networkx/networkx/algorithms/cuts.py@23:cut_size": [[4], [5]],
+    "networkx/networkx/algorithms/cuts.py@86:volume": [[4], [5]],
+    "networkx/networkx/algorithms/cuts.py@129:normalized_cut_size": [[4], [5]],
+    "networkx/networkx/algorithms/richclub.py@14:rich_club_coefficient": [[4], [5]]
+  },
+  "issue-12": {
+    "boltons/boltons/setutils.py@68:IndexedSet": [[[1, 2]], [[3, 4]]],
+    "boltons/boltons/setutils.py@473:complement": [["ab"], ["cd"]],
+    "boltons/boltons/setutils.py@571:_norm_args_notimplemented": [[["a", "b"]], [["c"]]],
+    "boltons/boltons/setutils.py@582:_ComplementSet": [["ab"], ["cd"]],
+    "boltons/misc/linkify_changelog.py@12:sub_member_match": [["setutils.IndexedSet"], ["dictutils.OMD"]]
+  },
+  "issue-13": {
+    "networkx/networkx/algorithms/community/modularity_max.py@14:greedy_modularity_communities": [[4], [5]],
+    "networkx/networkx/algorithms/community/modularity_max.py@233:naive_greedy_modularity_communities": [[4], [5]],
+    "networkx/networkx/algorithms/community/quality.py@245:modularity": [[4], [5]]
+  },
+  "issue-14": {
+    "wcwidth/wcwidth/bisearch.py@6:bisearch": [[15], [25]],
+    "wcwidth/wcwidth/grapheme.py@71:_grapheme_cluster_break": [[65], [10]],
+    "wcwidth/wcwidth/grapheme.py@106:_is_extended_pictographic": [[128512], [65]],
+    "wcwidth/wcwidth/grapheme.py@112:_is_incb_linker": [[2381], [65]],
+    "wcwidth/wcwidth/grapheme.py@118:_is_incb_consonant": [[2325], [65]],
+    "wcwidth/wcwidth/grapheme.py@124:_is_incb_extend": [[2366], [65]],
+    "wcwidth/wcwidth/grapheme.py@129:BreakResult": [[true, 0], [false, 1]],
+    "wcwidth/wcwidth/grapheme.py@137:_simple_break_check": [["CR", "LF"], ["OTHER", "OTHER"]],
+    "wcwidth/wcwidth/grapheme.py@187:_should_break": [["OTHER", "OTHER", "ab", 1], ["CR", "LF", "\r\n", 1]],
+    "wcwidth/wcwidth/grapheme.py@245:_iter_graphemes_python": [["abc"], ["hi"]],
+    "wcwidth/wcwidth/grapheme.py@315:_find_cluster_start": [["abc", 2], ["\r\n", 2]],
+    "wcwidth/wcwidth/grapheme.py@392:iter_graphemes_reverse": [["abc"], ["hi"]]
+  }
+}
