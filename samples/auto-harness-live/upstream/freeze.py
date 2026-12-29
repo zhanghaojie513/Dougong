@@ -24,10 +24,10 @@ def group(repo,rev,api,args,after_api=None,public_api=None):
    for name in [path]+(["more_itertools/recipes.py","more_itertools/more.py","more_itertools/__init__.py"] if repo=="more-itertools" else [])+(["maths/abs.py"] if path=="maths/abs_min.py" else [])+(["geodesy/haversine_distance.py"] if "lamberts" in path else [])+(["audio_filters/iir_filter.py"] if "butterworth" in path else [])+(['maths/greatest_common_divisor.py'] if 'least_common_multiple' in path or path=='maths/carmichael_number.py' else []):
     file=folder/repo/name;file.parent.mkdir(exist_ok=True,parents=True)
     file.write_bytes(subprocess.check_output(['git','-C',r,'show',commit+':'+name]))
-   if repo in ('cachetools','networkx','funcy','mpmath','wcwidth','python-semver') and '/' in path:
+   if repo in ('cachetools','networkx','funcy','mpmath','wcwidth','python-semver','croniter','pyparsing','pypdf') and '/' in path:
     from io import BytesIO
     import tarfile
-    package={'cachetools':'src/cachetools','python-semver':'src/semver'}.get(repo,repo)
+    package={'croniter':'src/croniter','cachetools':'src/cachetools','python-semver':'src/semver'}.get(repo,repo)
     tree=subprocess.check_output(['git','-C',r,'archive',commit,package])
     with tarfile.open(fileobj=BytesIO(tree)) as archive:archive.extractall(folder/repo,filter='data')
    if repo in ('dates','ramda','underscore','toolz','humanize','stdnum','string-utils','pydash','w3lib'):

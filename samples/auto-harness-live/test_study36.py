@@ -25,7 +25,7 @@ class Study36Tests(TestCase):
     def test_source_binding_and_split_balance(self):
         self.assertEqual(14, len(self.cases))
         self.assertEqual(14, len({label['fix'] for label in self.labels}))
-        for i, ((problem, (_, rev, api, _)), label) in enumerate(zip(self.cases, self.labels, strict=True), 1):
+        for i, ((problem, (_, rev, api, _, *_)), label) in enumerate(zip(self.cases, self.labels, strict=True), 1):
             self.assertEqual(f'issue-{i}', label['id'])
             self.assertTrue(label['fix'].startswith(rev))
             self.assertNotRegex(problem, rf'(?i)\b{api}\b')
@@ -34,7 +34,7 @@ class Study36Tests(TestCase):
             self.assertEqual(contract if i % 2 else 'control', label['contract'])
 
     def test_smoke_is_independent_of_grading_inputs(self):
-        for ((_, (_, _, _, hidden)), smoke) in zip(self.cases, self.smoke, strict=True):
+        for ((_, (_, _, _, hidden, *_)), smoke) in zip(self.cases, self.smoke, strict=True):
             self.assertNotIn(smoke, hidden)
             self.assertGreaterEqual(len(hidden), 3)
 
@@ -50,3 +50,14 @@ class Study36Tests(TestCase):
 class Study37Tests(Study36Tests):
     study = 37
     empty_cases = {13}
+
+
+class Study38Tests(Study36Tests):
+    study = 38
+
+    def test_public_callables(self):
+        from upstream.public_check import split_entry
+        for problem, (_, _, _, _, after, public) in self.cases:
+            self.assertIsNone(after)
+            _, name = split_entry(public)
+            self.assertNotRegex(problem, rf'(?i)\b{name}\b')

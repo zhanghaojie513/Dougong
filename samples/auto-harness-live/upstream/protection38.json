@@ -1,0 +1,606 @@
+{
+  "issue-1": {
+    "wcwidth/wcwidth/_clip.py@36:_HyperlinkResult": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@75:_process_hyperlink": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@200:_clip_simple": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@391:_text_sizing_clip": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@719:clip": [
+      [
+        "abc",
+        0,
+        2
+      ],
+      [
+        "xyz",
+        1,
+        3
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@74:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ]
+  },
+  "issue-2": {
+    "wcwidth/wcwidth/_wcswidth.py@199:wcstwidth": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_wcwidth.py@115:wcwidth": [
+      [
+        "a"
+      ],
+      [
+        "\u754c"
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@73:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/align.py@10:ljust": [
+      [
+        "abc",
+        6
+      ],
+      [
+        "xyz",
+        7
+      ]
+    ],
+    "wcwidth/wcwidth/bisearch.py@6:bisearch": [
+      [
+        65,
+        [
+          [
+            60,
+            70
+          ]
+        ]
+      ],
+      [
+        32,
+        [
+          [
+            40,
+            50
+          ]
+        ]
+      ]
+    ]
+  },
+  "issue-3": {
+    "wcwidth/wcwidth/_clip.py@390:_text_sizing_clip": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@73:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/align.py@10:ljust": [
+      [
+        "abc",
+        6
+      ],
+      [
+        "xyz",
+        7
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@27:SequenceTextWrapper": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@533:wrap": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ]
+  },
+  "issue-4": {
+    "python-semver/src/semver/_deprecated.py@106:parse": [
+      [
+        "1.2.3"
+      ],
+      [
+        "2.3.4"
+      ]
+    ],
+    "python-semver/src/semver/_deprecated.py@229:format_version": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ]
+    ],
+    "python-semver/src/semver/version.py@93:Version": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  "issue-5": {
+    "croniter/src/croniter/croniter.py@250:CroniterBadTypeRangeError": [
+      [
+        "invalid"
+      ],
+      [
+        "unknown"
+      ]
+    ],
+    "croniter/src/croniter/croniter.py@254:CroniterBadCronError": [
+      [
+        "invalid"
+      ],
+      [
+        "unknown"
+      ]
+    ],
+    "croniter/src/croniter/croniter.py@274:croniter": [
+      [
+        1700000000
+      ],
+      [
+        1710000000
+      ]
+    ],
+    "croniter/src/croniter/croniter.py@1463:croniter_range": [
+      [
+        1700000000
+      ],
+      [
+        1710000000
+      ]
+    ],
+    "croniter/src/croniter/croniter.py@1542:HashExpander": [
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ]
+  },
+  "issue-6": {
+    "wcwidth/wcwidth/_constants.py@78:_merge_ranges": [
+      [
+        [
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            7
+          ]
+        ]
+      ]
+    ],
+    "wcwidth/wcwidth/_constants.py@96:TerminalOverrides": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "wcwidth/wcwidth/_constants.py@111:get_term_overrides": [
+      [
+        "kitty"
+      ],
+      [
+        "xterm"
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@74:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@27:SequenceTextWrapper": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@535:wrap": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ]
+  },
+  "issue-7": {
+    "Python/project_euler/problem_074/sol2.py@27:factorial": [
+      [
+        4
+      ],
+      [
+        6
+      ]
+    ],
+    "Python/project_euler/problem_074/sol2.py@62:factorial_sum": [
+      [
+        4
+      ],
+      [
+        6
+      ]
+    ],
+    "Python/project_euler/problem_074/sol2.py@84:solution": [
+      [
+        5,
+        500
+      ],
+      [
+        3,
+        100
+      ]
+    ]
+  },
+  "issue-8": {
+    "python-semver/src/semver/_deprecated.py@229:format_version": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ]
+    ],
+    "python-semver/src/semver/_deprecated.py@305:bump_prerelease": [
+      [
+        "1.2.3"
+      ],
+      [
+        "2.3.4"
+      ]
+    ],
+    "python-semver/src/semver/_deprecated.py@324:bump_build": [
+      [
+        "1.2.3"
+      ],
+      [
+        "2.3.4"
+      ]
+    ],
+    "python-semver/src/semver/version.py@93:Version": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  "issue-9": {
+    "pypdf/pypdf/_doc_common.py@105:DocumentInformation": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "pypdf/pypdf/_doc_common.py@265:PdfDocCommon": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "pypdf/pypdf/generic/_viewerpref.py@52:ViewerPreferences": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ]
+  },
+  "issue-10": {
+    "wcwidth/wcwidth/_clip.py@395:_text_sizing_clip": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@74:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/align.py@10:ljust": [
+      [
+        "abc",
+        6
+      ],
+      [
+        "xyz",
+        7
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@27:SequenceTextWrapper": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "wcwidth/wcwidth/textwrap.py@533:wrap": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ]
+  },
+  "issue-11": {
+    "pyparsing/pyparsing/helpers.py@13:delimited_list": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@446:ParseException": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@599:ParseResults": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@3786:CharsNotIn": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@5145:ZeroOrMore": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@5501:Combine": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@5645:Suppress": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "pyparsing/pyparsing_archive.py@5747:delimitedList": [
+      [
+        "x"
+      ],
+      [
+        "y"
+      ]
+    ]
+  },
+  "issue-12": {
+    "python-semver/src/semver/_deprecated.py@305:bump_prerelease": [
+      [
+        "1.2.3"
+      ],
+      [
+        "2.3.4"
+      ]
+    ],
+    "python-semver/src/semver/cli.py@21:cmd_bump": [
+      [
+        "1.2.3"
+      ],
+      [
+        "3.1.4"
+      ]
+    ]
+  },
+  "issue-13": {
+    "networkx/networkx/algorithms/community/louvain.py@15:louvain_communities": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "networkx/networkx/algorithms/community/louvain.py@125:louvain_partitions": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "networkx/networkx/algorithms/community/louvain.py@216:_one_level": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "networkx/networkx/algorithms/community/louvain.py@324:_neighbor_weights": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ],
+    "networkx/networkx/algorithms/community/louvain.py@361:_convert_multigraph": [
+      [
+        4
+      ],
+      [
+        5
+      ]
+    ]
+  },
+  "issue-14": {
+    "wcwidth/wcwidth/_clip.py@399:_text_sizing_clip": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@487:_clip_painter": [
+      [
+        "abc\bX"
+      ],
+      [
+        "def\rQ"
+      ]
+    ],
+    "wcwidth/wcwidth/_clip.py@753:clip": [
+      [
+        "abc",
+        0,
+        2
+      ],
+      [
+        "xyz",
+        1,
+        3
+      ]
+    ],
+    "wcwidth/wcwidth/_width.py@74:width": [
+      [
+        "abc"
+      ],
+      [
+        "defg"
+      ]
+    ],
+    "wcwidth/wcwidth/align.py@10:ljust": [
+      [
+        "abc",
+        6
+      ],
+      [
+        "xyz",
+        7
+      ]
+    ]
+  }
+}

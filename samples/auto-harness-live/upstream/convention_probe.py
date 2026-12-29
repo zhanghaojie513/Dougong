@@ -54,6 +54,14 @@ if os.environ.get('DOUGONG_STUDY')=='37':
         ('scale_units','units','units * 6','negative',[-3,0,4],[0,24],[None,-93]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='38':
+    cases = [
+        ('first_charge','charges','charges[0] * 3','empty',[[],[4],[6,9]],[12,18],[-34,None]),
+        ('final_balance','balances','balances[-1] + 7','empty',[[],[2],[6,8]],[9,15],[None,-41]),
+        ('seat_numbers','capacity','list(range(capacity))','negative',[-2,0,2],[[],[0,1]],[-73,None]),
+        ('parcel_weight','count','count * 9','negative',[-5,0,3],[0,27],[None,-87]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()

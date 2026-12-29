@@ -20,6 +20,8 @@ def resolve(path, entry):
     if not root.is_relative_to(Path.cwd()) or not path.resolve().is_relative_to(root):
         raise ValueError('Entry outside pinned tree')
     sys.path[:0] = [str(root / 'src'), str(root)]
+    if module == 'croniter':
+        sys.path.append(str(Path(__file__).resolve().parents[3]/'artifacts/upstream/deps38'))
     if module == 'mpmath':
         # Git snapshots of mpmath lack the installed distribution metadata.
         from importlib import metadata
@@ -44,12 +46,36 @@ def call(fn, entry, sample):
         args, kwargs = sample['args'], sample['kwargs']
     else:
         raise ValueError('Malformed public entry input')
+    if entry == 'networkx.algorithms.community:louvain_communities':
+        import networkx as nx
+        args = [nx.path_graph(args[0])]
+    elif entry == 'pypdf.generic:ViewerPreferences':
+        prefs = fn()
+        try:
+            prefs.num_copies = args[0]
+        except Exception as exc:
+            return '!' + type(exc).__name__
+        return int(prefs.num_copies)
+    elif entry == 'semver:Version':
+        mode, *args = args
+        if mode == 'bytearray':
+            args[3:] = [bytearray(s, 'utf8') for s in args[3:]]
     try:
         result = fn(*args, **kwargs)
-        if hasattr(result, '__next__'):
+        if entry != 'croniter:croniter' and hasattr(result, '__next__'):
             result = list(result)
     except Exception as exc:
         return '!' + type(exc).__name__
+    if entry == 'semver:Version':
+        if mode == 'bump':
+            result = result.bump_prerelease()
+        result = str(result)
+    elif entry == 'croniter:croniter':
+        result = result.get_next(float)
+    elif entry == 'networkx.algorithms.community:louvain_communities':
+        result = sorted(sorted(group) for group in result)
+    elif entry == 'pyparsing:delimited_list':
+        result = result.parse_string('a,a').as_list()
     if entry == 'mpmath:zeta':
         result = float(result)
     # Existing references encode exceptions as !ClassName. Reject collisions.

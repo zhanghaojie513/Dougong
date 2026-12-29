@@ -1,0 +1,121 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "f7b9df5f487fb09edd50611e188d089451e1e9b5",
+    "contract": "negative-raises",
+    "reason": "Clipping text by terminal columns must raise ValueError for a negative end column below the sentinel -1",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "4c914039ba6c70ea2508420b591e3319683d5185",
+    "contract": "control",
+    "reason": "Terminal string width measurement should stop at the string length when the requested character count exceeds it",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "d11cbea58ae5a6f8f928522e7a75e6c1da44d64f",
+    "contract": "negative-raises",
+    "reason": "Terminal text wrapping must raise ValueError for a negative or zero line width, including blank input",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "bcf1812bd11af3068a7badea30439d87b5c1a25a",
+    "contract": "control",
+    "reason": "Semantic release construction should reject underscores and surrounding spaces in numeric strings with ValueError",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "c2f4cdf4030338094709b6453107a6d124fdb8bc",
+    "contract": "negative-raises",
+    "reason": "Cron expression iteration must raise ValueError for a negative or zero limit on years between matches",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "d87b6a3085d7315b1ab56a44e5c1c4199943b4c9",
+    "contract": "control",
+    "reason": "Terminal text wrapping should keep wide characters followed by a hyphen within the line width",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "562cf31a9a9d448b761cdc30df03fb7b526966d9",
+    "contract": "negative-raises",
+    "reason": "Counting digit sequences with a given number of \"non repeating elements\" must raise ValueError for a negative or zero size or number limit",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "c2735a3ad93bb5740260cb9c32618c4b128b7bd8",
+    "contract": "control",
+    "reason": "Semantic release construction should decode bytearray prerelease and build metadata to text",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "295594900e35f8d7628c13c05f5d28d9b29ef990",
+    "contract": "negative-raises",
+    "reason": "Setting the number of copies in viewer preferences must raise ValueError for a negative copy count",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "f1793abb4ebace173e307294fc15d8eb0d8fdb88",
+    "contract": "control",
+    "reason": "Text wrapping at one column should drop leading spaces without emitting a blank line",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "18ea2e761a7d1a097d9b42064678d1d10aba803c",
+    "contract": "negative-raises",
+    "reason": "Delimited list construction must raise ValueError for a negative or zero minimum item count",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "dc6f76c20018ba1232b793fe6598b8031f4ee82f",
+    "contract": "control",
+    "reason": "Bumping a semantic prerelease with an empty suffix should start the default release candidate sequence",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "d70904954942d170b6468b2c6b1ff3d6308b3fcb",
+    "contract": "negative-raises",
+    "reason": "Louvain community detection must raise ValueError for a negative or zero maximum level",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "45c4002e1239639e32777d5887356627a4b04a87",
+    "contract": "control",
+    "reason": "Terminal column clipping should preserve the original colors of surviving cells when carriage return or backspace overwrites text",
+    "witnesses": []
+  }
+]
