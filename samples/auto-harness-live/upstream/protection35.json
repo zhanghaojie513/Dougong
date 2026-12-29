@@ -1,0 +1,374 @@
+{
+  "issue-1": {},
+  "issue-2": {
+    "boltons/boltons/statsutils.py@794:format_histogram_counts": [
+      [[[0, 2], [1, 4]], 40],
+      [[[1, 3], [2, 1]], 30]
+    ],
+    "boltons/boltons/strutils.py@558:bytes2human": [
+      [1024],
+      [1048576]
+    ],
+    "boltons/boltons/strutils.py@1299:human_readable_list": [
+      [["a", "b", "c"]],
+      [["x", "y"]]
+    ]
+  },
+  "issue-3": {
+    "pydash/src/pydash/arrays.py@1007:intersperse": [
+      [[1, 2, 3], 0],
+      [[4, 5], "-"]
+    ],
+    "pydash/src/pydash/arrays.py@2849:iterintersperse": [
+      [[1, 2], 0],
+      [[7, 8, 9], "-"]
+    ],
+    "pydash/src/pydash/strings.py@1538:slugify": [
+      ["Hello World"],
+      ["foo_bar baz"]
+    ],
+    "pydash/src/pydash/strings.py@96:JSRegExp": [
+      {
+        "args": ["/a/g"],
+        "find": "aa"
+      },
+      {
+        "args": ["/b/i"],
+        "find": "B"
+      }
+    ],
+    "pydash/src/pydash/strings.py@1443:separator_case": [
+      ["fooBar", "-"],
+      ["hello world", "_"]
+    ],
+    "pydash/src/pydash/strings.py@2234:words": [
+      ["blue sky"],
+      ["tea time"]
+    ],
+    "pydash/src/pydash/strings.py@2294:has_unicode_word": [
+      ["blue sky"],
+      ["tea time"]
+    ]
+  },
+  "issue-4": {
+    "pydash/src/pydash/predicates.py@350:in_range": [
+      [2, 1, 5],
+      [6, 1, 5]
+    ],
+    "pydash/src/pydash/predicates.py@482:is_boolean": [
+      [true],
+      [1]
+    ],
+    "pydash/src/pydash/predicates.py@1396:is_number": [
+      [3],
+      ["x"]
+    ],
+    "pydash/src/pydash/utilities.py@976:range_": [
+      [4],
+      [1, 5]
+    ],
+    "pydash/src/pydash/utilities.py@1470:base_range": [
+      [0, 4, 1],
+      [1, 5, 2]
+    ]
+  },
+  "issue-5": {
+    "Python/sorts/bucket_sort.py@30:bucket_sort": [
+      [[3, 1, 2]],
+      [[5, 2, 4, 1]]
+    ],
+    "Python/sorts/pigeon_sort.py@4:pigeon_sort": [
+      [[3, 1, 2]],
+      [[5, 2, 4, 1]]
+    ],
+    "Python/sorts/tim_sort.py@1:binary_search": [
+      [[1, 3, 5], 4, 0, 2],
+      [[2, 4, 6], 2, 0, 2]
+    ],
+    "Python/sorts/tim_sort.py@16:insertion_sort": [
+      [[3, 1, 2]],
+      [[5, 2, 4, 1]]
+    ],
+    "Python/sorts/tim_sort.py@27:merge": [
+      [[1, 3], [2, 4]],
+      [[2, 5], [1, 6]]
+    ],
+    "Python/sorts/tim_sort.py@40:tim_sort": [
+      [[3, 1, 2]],
+      [[5, 2, 4, 1]]
+    ]
+  },
+  "issue-6": {
+    "Python/maths/digital_root.py@15:digital_root": [
+      [123],
+      [9875]
+    ],
+    "Python/maths/special_numbers/harshad_numbers.py@8:int_to_base": [
+      [10, 2],
+      [255, 16]
+    ],
+    "Python/maths/special_numbers/harshad_numbers.py@56:sum_of_digits": [
+      [18, 10],
+      [21, 10]
+    ],
+    "Python/maths/special_numbers/harshad_numbers.py@89:harshad_numbers_in_base": [
+      [12, 10],
+      [8, 2]
+    ],
+    "Python/maths/sum_of_digits.py@1:sum_of_digits": [
+      [123],
+      [405]
+    ]
+  },
+  "issue-7": {
+    "toolz/toolz/itertoolz.py@628:partition": [
+      [2, [1, 2, 3, 4]],
+      [3, [1, 2, 3, 4, 5, 6]]
+    ],
+    "toolz/toolz/itertoolz.py@653:partition_all": [
+      [2, [1, 2, 3]],
+      [2, [4, 5, 6, 7]]
+    ],
+    "toolz/toolz/sandbox/core.py@98:unzip": [
+      [[[1, 2], [3, 4]]],
+      [[[7, 8], [9, 10]]]
+    ],
+    "toolz/toolz/sandbox/parallel.py@6:fold": [
+      {
+        "callable": "add",
+        "args": [[1, 2, 3, 4]]
+      },
+      {
+        "callable": "add",
+        "args": [[5, 6, 7]]
+      }
+    ]
+  },
+  "issue-8": {
+    "pydash/src/pydash/arrays.py@564:find_index": [
+      [[0, 1, 2]],
+      [[0, 0, 3]]
+    ],
+    "pydash/src/pydash/arrays.py@611:find_last_index": [
+      [[1, 2, 0]],
+      [[3, 0, 4]]
+    ],
+    "pydash/src/pydash/arrays.py@1052:last_index_of": [
+      [[1, 3, 3], 3],
+      [[1, 2, 4], 4]
+    ]
+  },
+  "issue-9": {
+    "keon/algorithms/math/pythagoras.py@17:pythagoras": [
+      [3, 4, "?"],
+      [6, "?", 10]
+    ],
+    "keon/algorithms/matrix/sudoku_validator.py@18:_is_square_board": [
+      [
+        [
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        ]
+      ],
+      [
+        [
+          [1, 2],
+          [3, 4]
+        ]
+      ]
+    ],
+    "keon/algorithms/matrix/sudoku_validator.py@22:valid_solution_hashtable": [
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+      ],
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 0, 3, 4, 8],
+          [1, 0, 0, 3, 4, 2, 5, 6, 0],
+          [8, 5, 9, 7, 6, 1, 0, 2, 0],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 0, 1, 5, 3, 7, 2, 1, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 0, 0, 4, 8, 1, 1, 7, 9]
+        ]
+      ]
+    ],
+    "keon/algorithms/matrix/sudoku_validator.py@54:valid_solution": [
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+      ],
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 0, 3, 4, 8],
+          [1, 0, 0, 3, 4, 2, 5, 6, 0],
+          [8, 5, 9, 7, 6, 1, 0, 2, 0],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 0, 1, 5, 3, 7, 2, 1, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 0, 0, 4, 8, 1, 1, 7, 9]
+        ]
+      ]
+    ],
+    "keon/algorithms/matrix/sudoku_validator.py@95:valid_solution_set": [
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+      ],
+      [
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 0, 3, 4, 8],
+          [1, 0, 0, 3, 4, 2, 5, 6, 0],
+          [8, 5, 9, 7, 6, 1, 0, 2, 0],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 0, 1, 5, 3, 7, 2, 1, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 0, 0, 4, 8, 1, 1, 7, 9]
+        ]
+      ]
+    ]
+  },
+  "issue-10": {
+    "pydash/src/pydash/arrays.py@505:fill": [
+      [[1, 2, 3], 0, 0, 2],
+      [[4, 5, 6], 9, 1, 3]
+    ],
+    "pydash/src/pydash/predicates.py@350:in_range": [
+      [2, 1, 4],
+      [5, 1, 4]
+    ],
+    "pydash/src/pydash/predicates.py@405:in_range_cmp": [
+      {
+        "args": [1, 4],
+        "call": [2]
+      },
+      {
+        "args": [1, 4],
+        "call": [5]
+      }
+    ],
+    "pydash/src/pydash/predicates.py@491:is_boolean": [
+      [true],
+      [1]
+    ],
+    "pydash/src/pydash/predicates.py@1405:is_number": [
+      [3],
+      ["x"]
+    ],
+    "pydash/src/pydash/strings.py@1293:replace": [
+      ["ax", "x", "z"],
+      ["bx", "b", "a"]
+    ]
+  },
+  "issue-11": {
+    "more-itertools/more_itertools/more.py@1085:split_when": [
+      {
+        "position": 1,
+        "callable": "gt",
+        "args": [[1, 2, 3, 2, 4]]
+      },
+      {
+        "position": 1,
+        "callable": "gt",
+        "args": [[3, 1, 5, 2]]
+      }
+    ],
+    "more-itertools/more_itertools/more.py@2413:set_partitions": [
+      [[1, 2], 1],
+      [[1, 2], 2]
+    ]
+  },
+  "issue-12": {
+    "pydash/src/pydash/arrays.py@571:find_index": [
+      [[0, 1, 2]],
+      [[0, 0, 3]]
+    ],
+    "pydash/src/pydash/arrays.py@1360:pull_at": [
+      [[1, 2, 3], 0],
+      [[4, 5, 6], 1]
+    ],
+    "pydash/src/pydash/arrays.py@1665:sorted_index_by": [
+      [[1, 3, 5], 4],
+      [[2, 4, 6], 3]
+    ]
+  },
+  "issue-13": {
+    "boltons/boltons/cacheutils.py@816:MinIDMap": [
+      {
+        "weak_ids": 2
+      },
+      {
+        "weak_ids": 3
+      }
+    ],
+    "boltons/boltons/mathutils.py@124:Bits": [
+      {
+        "args": [5, 4],
+        "attrs": ["val", "len"]
+      },
+      {
+        "args": [3, 3],
+        "attrs": ["val", "len"]
+      }
+    ],
+    "boltons/boltons/statsutils.py@804:format_histogram_counts": [
+      [[[0, 2], [1, 4]], 40],
+      [[[1, 3], [2, 1]], 30]
+    ]
+  },
+  "issue-14": {
+    "pydash/src/pydash/strings.py@1754:substr_left_end": [
+      ["abcdefcdg", "cd"],
+      ["hello world", "l"]
+    ],
+    "pydash/src/pydash/strings.py@1777:substr_right": [
+      ["abcdefcdg", "cd"],
+      ["hello", "he"]
+    ],
+    "pydash/src/pydash/strings.py@1800:substr_right_end": [
+      ["abcdefcdg", "cd"],
+      ["hello world", "o"]
+    ]
+  }
+}

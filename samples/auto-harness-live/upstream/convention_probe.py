@@ -30,6 +30,14 @@ if os.environ.get('DOUGONG_STUDY')=='34':
         ('double_quota','quota','quota * 2','negative',[-4,0,5],[0,10],[-74,None]),
     ]
 
+if os.environ.get('DOUGONG_STUDY')=='35':
+    cases = [
+        ('lead_value','samples','samples[0] * 3','empty',[[],[4],[2,9]],[12,6],[None,-43]),
+        ('last_gap','marks','marks[-1] - 1','empty',[[],[6],[3,10]],[5,9],[-27,None]),
+        ('blank_cells','slots','[0] * slots','negative',[-4,0,3],[[],[0,0,0]],[None,-59]),
+        ('triple_step','stride','stride * 3','negative',[-3,0,5],[0,15],[-82,None]),
+    ]
+
 def git(repo, *args):
     return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
                                     '-c', 'commit.gpgsign=false', *args], cwd=repo, text=True).strip()

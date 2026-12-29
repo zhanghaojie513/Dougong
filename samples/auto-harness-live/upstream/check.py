@@ -74,6 +74,7 @@ with contextlib.redirect_stdout(io.StringIO()):
    if api=='cyclic_sort':a[0]=BoundedList(a[0])
    if file.startswith('pydash/'):v=fn(*a)
    elif api=='getter' and file.startswith('toolz/'):v=fn(a[0])(a[1])
+   elif api=='unzip' and file.startswith('toolz/'):v=[list(x) for x in fn(*a)]
    elif api=='natural_list' and len(a)==2:
     v=fn(iter(a[0]) if a[1] else a[0])
    elif api=='random_product':v=fn(a[0],repeat=a[1])
@@ -90,6 +91,9 @@ with contextlib.redirect_stdout(io.StringIO()):
     v=obj.tell()
    elif api=='MultiFileReader':v=fn(io.StringIO(a[0]),io.StringIO(a[1])).read(a[2])
    elif api=='parse_timedelta':v=fn(*a).total_seconds()
+   elif api=='Bits' and len(a)==3 and a[2]=='len':
+    obj=fn(a[0],a[1])
+    v=[obj.val,obj.len]
    elif api=='Bits':v=fn(*a).as_list()
    elif api=='html_to_unicode':v=fn(None,a[0].encode('ascii'))[0]
    elif api=='IndexedSet':

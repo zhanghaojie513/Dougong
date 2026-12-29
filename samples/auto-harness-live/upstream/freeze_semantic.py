@@ -27,7 +27,7 @@ def enrich(d,smoke):
 
 if __name__=='__main__':
     number=sys.argv[1] if len(sys.argv)>1 else '25'
-    module=__import__('cases34') if number=='34' else {'25':cases25,'26':cases26,'27':cases27,'28':cases28,'29':cases29,'30':cases30,'31':cases31,'32':cases32,'33':cases33}[number]
+    module=__import__(f'cases{number}') if number in ('34','35') else {'25':cases25,'26':cases26,'27':cases27,'28':cases28,'29':cases29,'30':cases30,'31':cases31,'32':cases32,'33':cases33}[number]
     folder=freeze.root/('study-'+number)
     freeze.cases=module.cases
     freeze.freeze(folder)

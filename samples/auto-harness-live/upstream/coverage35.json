@@ -1,0 +1,118 @@
+[
+  {
+    "id": "issue-1",
+    "fix": "6b41d2f968bcaa2810d40c60d263a159f3fa9880",
+    "contract": "negative-raises",
+    "reason": "Rolling window average over a numeric list must raise ValueError for a negative window size",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-2",
+    "fix": "e4eb59ff791c58100c935e6a39400bead540137d",
+    "contract": "control",
+    "reason": "Human-readable byte size formatting should use the yottabyte unit when the byte count reaches one yottabyte",
+    "witnesses": []
+  },
+  {
+    "id": "issue-3",
+    "fix": "3d36c2d5355abf872679c8c304b102bef6416802",
+    "contract": "empty-list",
+    "reason": "Lazy separator insertion between items of an iterable must return [] for an empty iterable instead of leaking StopIteration",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-4",
+    "fix": "338c90e0984d2d60fae66d762ffdc64a0e0e30ee",
+    "contract": "control",
+    "reason": "Checking whether a number falls between start and end bounds should swap reversed bounds when start exceeds end",
+    "witnesses": []
+  },
+  {
+    "id": "issue-5",
+    "fix": "390feb0b23b4845a7ddfec7afd703aa053d1b224",
+    "contract": "empty-list",
+    "reason": "Pigeon sort must return [] for an empty array",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-6",
+    "fix": "026c307820ce3ba392c77e2fdbe2db0af966c5b6",
+    "contract": "control",
+    "reason": "Recursive decimal digit summing should recurse directly instead of calling the iterative helper",
+    "witnesses": []
+  },
+  {
+    "id": "issue-7",
+    "fix": "e90e362ed8f90b00cc8285682f8cdea51fe6f177",
+    "contract": "empty-list",
+    "reason": "Inverse sequence zipping into column iterators must return [] for an empty input sequence instead of raising StopIteration",
+    "witnesses": [
+      "6563afdde3e8d9cc576c5de5afd9e7011526275e"
+    ]
+  },
+  {
+    "id": "issue-8",
+    "fix": "fbab9f96fec7d4a22b54222d1e82605d082f7e51",
+    "contract": "control",
+    "reason": "Reverse lookup for the final matching position in a sequence must report index 0 when the only match is the first element",
+    "witnesses": []
+  },
+  {
+    "id": "issue-9",
+    "fix": "a3c9f6402f913f577327730409d06fde59949a0e",
+    "contract": "negative-raises",
+    "reason": "Right-triangle unknown side solver must raise ValueError when any given side length is negative",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-10",
+    "fix": "531825d188c430ce2fdaddcaa49d8fd9e95925b0",
+    "contract": "control",
+    "reason": "Replacing elements in an array slice range should leave the array unchanged when the start index exceeds the end index instead of growing the array",
+    "witnesses": []
+  },
+  {
+    "id": "issue-11",
+    "fix": "75a0100fda3eae41725d3ea19a2a775a20a4fb3a",
+    "contract": "negative-raises",
+    "reason": "Grouping elements into disjoint subsets must raise ValueError when the requested group count is negative",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-12",
+    "fix": "c9785ccca9ac3708a45217dc6a5640db72c5bbd1",
+    "contract": "control",
+    "reason": "Removing elements by multiple positions from an array should normalize negative indices before deletion so earlier removals do not shift later negative targets",
+    "witnesses": []
+  },
+  {
+    "id": "issue-13",
+    "fix": "59bd0fbc60352f5fe1ca96b758f363fb67729a66",
+    "contract": "negative-raises",
+    "reason": "Fixed-width bit containers must raise ValueError for a negative bit length",
+    "witnesses": [
+      "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+      "fbd55137fe47b44f55190c3714c75f1b21bf834d"
+    ]
+  },
+  {
+    "id": "issue-14",
+    "fix": "cf53b838f0f3b095dd75d7945e6c2df6f797f717",
+    "contract": "control",
+    "reason": "Extracting the substring after the last occurrence of a delimiter must return an empty string when the delimiter appears at the very end instead of returning the whole input",
+    "witnesses": []
+  }
+]
