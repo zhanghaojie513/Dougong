@@ -694,8 +694,10 @@ public sealed class RepositoryUpstream
             }
             else if(semantics!=null)
             {
+                var evidenceTarget=RepositoryReminder.Resolve(issue,sites,rows,stringRows,TargetDecision!);
+                TargetDecision=evidenceTarget.Decision;
                 Matches=semantics.RankSites(issue,history,sites,rows,TargetDecision?.Site,Decisions,
-                    TargetDecision?.Reason=="ranked-by-symptoms");
+                    TargetDecision?.Reason is "ranked-by-symptoms" or "operation-parameter" or "input-evidence",evidenceTarget.Advice);
                 // Independent witnesses for the exact same bound advice are not
                 // alternatives. Keep all receipts, expose only the strongest witness.
                 var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||
@@ -706,7 +708,7 @@ public sealed class RepositoryUpstream
                     evidence.Add(match.Commit);
                     var site=Matches[0].Site!;
                     Reminder=$"Related witnessed invariant for {site.Name} (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)])+"\n";
-                    if(RepositoryStrategy.Bind(match,issue,site,rows) is {} strategy)
+                    if(!Matches[0].AdvisoryOnly && !evidenceTarget.Retargeted && RepositoryStrategy.Bind(match,issue,site,rows) is {} strategy)
                         binding=new(site,strategy,[match.Commit],Reminder);
                 }
             }

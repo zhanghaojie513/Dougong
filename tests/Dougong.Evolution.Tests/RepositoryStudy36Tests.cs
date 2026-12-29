@@ -56,13 +56,14 @@ public sealed class RepositoryStudy36Tests
         var expected=new RepositoryRange("q.py",3,3,"        if limit < 0:\n            raise ValueError()\n        if limit:");
         Assert.Equal(expected,Assert.Single(view.Statements.Compile(Echo("if limit:"))));
         Assert.Equal(expected,Assert.Single(view.Statements.Compile(Request(view,"entry_guard",1,(0,"if limit < 0:"),(0,"raise ValueError()")))));
+        Assert.Equal(expected,Assert.Single(view.Statements.Compile(Request(view,"entry_guard",1,(0,"if limit < 0:"),(1,"raise ValueError()")))));
         Assert.Throws<InvalidDataException>(()=>view.Statements.Compile(Echo("if limit > 0:")));
     }
 
     [Theory]
     [InlineData(0,0,"return None")]
     [InlineData(2,0,"return None")]
-    [InlineData(1,1,"return None")]
+    [InlineData(1,2,"return None")]
     [InlineData(1,0,"pass")]
     [InlineData(1,0,"return None; print(2)")]
     public void GuardRejectsWrongTargetLayoutOrExit(int row,int depth,string code)

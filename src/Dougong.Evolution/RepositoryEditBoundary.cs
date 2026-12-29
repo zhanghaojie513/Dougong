@@ -11,7 +11,7 @@ internal static class RepositoryEditBoundary
     internal sealed record Resolution(SdkDeclarationScope[] Allowed, string Mode, string? SelectedName);
 
     private static readonly Regex ExplicitTargetPattern = new(
-        @"`([A-Za-z_]\w*)`|\b(?:def|function|class|method|fn)\s+([A-Za-z_]\w*)\b",
+        @"`([A-Za-z_]\w*)(?:\(\s*(?:[A-Za-z_*]\w*(?:\s*,\s*[A-Za-z_*]\w*)*)?\s*\))?`|(?i:\b(?:def|function|class|method|fn)\b)\s+([A-Za-z_]\w*)\b",
         RegexOptions.CultureInvariant);
     private static readonly Regex PyDeclStart = new(
         @"^(?:@|(?:async\s+)?(?:def|class)\b|if\s+__name__\s*==)",
@@ -181,11 +181,11 @@ internal static class RepositoryEditBoundary
 
         // Do not turn a preservation clause into edit authorization.
         var protectedSites = new HashSet<RepositoryUpstream.Site>();
-        issue = Regex.Replace(issue,
-            @"(?i)\b(?:without\s+(?:touching|changing|editing|modifying)|do\s+not\s+(?:touch|change|edit|modify)|preserv(?:e|ing)|leave\s+unchanged|(?:keep|leave)(?=\s+[^.;!?,\n]+?\s+(?:untouched|unchanged|intact)\b))\b[^.;!?,\n]*",
+        var preservationPattern = @"(?i)\b(?:without\s+(?:touching|changing|editing|modifying)|do\s+not\s+(?:touch|change|edit|modify)|preserv(?:e|ing)|leave\s+unchanged|(?:keep|leave)(?=\s+[^.;!?,\n]+?\s+(?:untouched|unchanged|intact)\b))\b[^.;!?,\n]*";
+        issue = Regex.Replace(issue, preservationPattern,
             clause =>
             {
-                var named = FindExplicitTargets(clause.Value, sites);
+                var named = FindExplicitTargets(clause.Value, sites, allowBareCall: false);
                 if (named.Length == 0) return clause.Value;
                 protectedSites.UnionWith(named);
                 return " ";
@@ -200,7 +200,7 @@ internal static class RepositoryEditBoundary
         if (sites.Length == 1)
             return new([ComputeSpan(sites[0], files[sites[0].Path])], "sole-site", sites[0].Name);
 
-        var explicitTargets = FindExplicitTargets(issue, sites);
+        var explicitTargets = FindExplicitTargets(Regex.Replace(issue, preservationPattern, " "), sites);
         if (explicitTargets.Length == 1)
         {
             var named = explicitTargets[0];
@@ -230,7 +230,7 @@ internal static class RepositoryEditBoundary
         return new(sites.Select(s=>ComputeSpan(s,files[s.Path])).ToArray(),"single-choice",decision.Site?.Name);
     }
 
-    private static RepositoryUpstream.Site[] FindExplicitTargets(string issue, RepositoryUpstream.Site[] sites)
+    internal static RepositoryUpstream.Site[] FindExplicitTargets(string issue, RepositoryUpstream.Site[] sites, bool allowBareCall = true)
     {
         var explicitlyQuoted = new HashSet<string>(StringComparer.Ordinal);
         // A standalone command names its entire object. A word inside a
@@ -247,7 +247,8 @@ internal static class RepositoryEditBoundary
         var matched = sites.Where(s =>
         {
             if (explicitlyQuoted.Contains(s.Name) ||
-                Regex.IsMatch(issue, @"\b"+Regex.Escape(s.Name)+@"\(\)"))
+                Regex.IsMatch(issue, @"\b"+Regex.Escape(s.Name)+@"\(\)") ||
+                (allowBareCall && Regex.IsMatch(issue, @"\b"+Regex.Escape(s.Name)+@"\(\s*(?!e?s\s*\))(?:[A-Za-z_*]\w*(?:\s*=\s*[\w.'""-]+)?(?:\s*,\s*[A-Za-z_*]\w*(?:\s*=\s*[\w.'""-]+)?)*)\s*\)")))
                 return true;
             // Require a distinctive identifier (snake_case or mixed case) to avoid matching ordinary English words.
             var isDistinctive = s.Name.Contains('_') ||

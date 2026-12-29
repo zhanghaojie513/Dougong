@@ -328,6 +328,60 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
         public bool Matched()=>Iterated.Count>0 && !TopFallthroughMatches;
     }
 
+    private static readonly Regex ClauseSplit=new(
+        @"[.;!?\n]|\b(?:but|whereas)\b|\binstead\b(?!\s+of\b)|\band\s+(?=(?:keep|leav|preserv|do\s+not|without)\w*\b)|,\s*(?=(?:keeping|leaving|preserving|without)\b)|(?<=\b(?:rais|throw|return)\w*\b[^.;!?\n]*)(?:\band\b|,)\s+(?=(?:must|should|shall|will|to)?\s*(?:rais|throw|return)\w*\b)",
+        RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+
+    private static readonly Regex DisqualifiedAction=new(
+        @"\b(?:never|not|avoid|stop|cease|no\s+longer|without|instead\s+of|don't|doesn't|shouldn't|mustn't|currently|presently|previously|already|wrongly|incorrectly|erroneously|mistakenly)\s+(?:(?:to|be)\s+)?(?:throw|rais|reject|return)\w*\b",
+        RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+
+    private static readonly Regex PresentBugDescription=new(
+        @"(?<!\b(?:must|should|shall|will|to)\s+)\b(?:raises|throws|rejects|returns)\b[^.;!?\n]*?(?:\binstead\s+of\b|,\s*\bbut\s+(?:should|must)\b)",
+        RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+
+    internal static bool IsNumericGuarded(string line,string arg)
+    {
+        var name=@"(?<!\.)\b"+Regex.Escape(arg)+@"\b";
+        var expr=$@"(?:int\(\s*{name}\s*\)|{name})";
+        return Regex.IsMatch(line,
+            $@"^[ \t]*(?:if|elif)\b[^:\n]*(?:(?:(?<=^[ \t]*(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*)){expr}\s*(?:<|<=|>|>=)\s*0(?![.\d])\b|(?:(?<=^[ \t]*(?:if|elif)\s+)|(?<=\b(?:and|or|not)\s+)|(?<=\(\s*))0(?![.\d])\s*(?:>|>=|<|<=)\s*{expr}(?!\s*[+\-*/%&|^]))");
+    }
+
+    internal string[] RequestedClauses(string problem)
+    {
+        bool Wants(string pattern)=>Regex.IsMatch(problem,pattern,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        // Mask the opposite domain locally. Its preservation clause must not veto
+        // a separately stated, affirmative requirement for this input domain.
+        problem=Regex.Replace(NormalizeCondition(problem),@"\b(?:not|never|non)[ -]+(?:negative|empty)\b",
+            "opposite-domain",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        var predicate=Kind=="empty"?@"\bempty\b":@"\bnegative\b";
+        if(!Wants(predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
+           Wants(@"\b(?:never|not|avoid) (?:throw|raise|reject|return)\b"))return [];
+        var effect=Effect.Split(' ')[1];
+        if(Effect.StartsWith("raise"))
+        {
+            if(!Wants(@"\b(?:raise|throw|reject)\w*\b[^.\n]*\b"+effect+@"\b"))return [];
+        }
+        else if(!Wants(@"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)"))return [];
+
+        // Strip sentences that merely report current buggy behavior ("raises X instead of returning Y" or "raises X, but should return Y").
+        var active=string.Join(". ",Regex.Split(problem,@"[.;!?\n]")
+            .Where(s=>!PresentBugDescription.IsMatch(s)));
+
+        // A condition and its required outcome must belong to the same clause,
+        // without crossing another raise/throw verb, another PascalCase exception, or a negated/current-behavior verb.
+        var action=Effect.StartsWith("raise")?@"\b(?:raise|throw|reject)\w*\b(?:(?!\b(?:raise|throw|reject)\w*\b|\bnot\b|(?-i:\b[A-Z]\w*(?:Error|Exception)\b))[^.;])*\b"+effect+@"\b":
+            @"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)";
+        return ClauseSplit.Split(active)
+            .Where(c=>Regex.IsMatch(c,predicate,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant) &&
+                Regex.IsMatch(c,action,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant) &&
+                !DisqualifiedAction.IsMatch(c))
+            .ToArray();
+    }
+
+    internal bool Requested(string problem)=>RequestedClauses(problem).Length>0;
+
     internal string? Bind(string problem,IReadOnlyList<string> source)
     {
         bool Wants(string pattern)=>Regex.IsMatch(problem,pattern,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
@@ -339,26 +393,7 @@ internal sealed record RepositoryInvariant(string Kind,string Effect)
                 return "Use strict less-than on the elements. For stable ordering, select the left item unless the right is strictly smaller.";
             return null;
         }
-        // Mask the opposite domain locally. Its preservation clause must not veto
-        // a separately stated, affirmative requirement for this input domain.
-        problem=Regex.Replace(NormalizeCondition(problem),@"\b(?:not|never|non)[ -]+(?:negative|empty)\b",
-            "opposite-domain",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
-        var predicate=Kind=="empty"?@"\bempty\b":@"\bnegative\b";
-        if(!Wants(predicate) || Wants(predicate+@"[^,.;!?\n]*?\b(?:is|are|be) (?:allowed|accepted|supported|permitted)\b") || Wants(@"\b(?:allow|accept|support|ignore|permit)\w* (?:an? )?"+predicate) ||
-           Wants(@"\b(?:never|not|avoid) (?:throw|raise|return)\b"))return null;
-        var effect=Effect.Split(' ')[1];
-        if(Effect.StartsWith("raise"))
-        {
-            if(!Wants(@"\b(?:raise|throw|reject)\w*\b[^.\n]*\b"+effect+@"\b"))return null;
-        }
-        else if(!Wants(@"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)"))return null;
-
-        // A condition and its required outcome must belong to the same clause.
-        var action=Effect.StartsWith("raise")?@"\b(?:raise|throw|reject)\w*\b[^.;]*\b"+effect+@"\b":
-            @"\breturn\w*\s+"+Regex.Escape(effect)+@"(?![\w\[]|\.\w)";
-        if(!Regex.Split(problem,@"[.;!?\n]|\b(?:but|whereas|instead)\b",RegexOptions.IgnoreCase)
-            .Any(c=>Regex.IsMatch(c,predicate,RegexOptions.IgnoreCase) &&
-                Regex.IsMatch(c,action,RegexOptions.IgnoreCase)))return null;
+        if(!Requested(problem))return null;
 
         // Track declaration scopes by indentation so nested helpers neither wipe
         // outer parameters nor leak inner parameters into the enclosing function.

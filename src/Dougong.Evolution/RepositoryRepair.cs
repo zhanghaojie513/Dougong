@@ -473,7 +473,7 @@ public sealed class RepositoryRepair
                 Each edit has op, target and lines. Use only an ID before |. Blank ID rows continue the previous statement and belong to it.
                 The host selects the entire statement. For adjacent statements use separate edits, one per ID. Never specify an end ID.
                 lines is an array of objects with integer depth and one complete unindented code line. The host owns indentation.
-                {(compiler!.GuardTargets.Length==0?"No entry_guard is available.":$"entry_guard only accepts these def IDs: {compiler.GuardTargets}. Never target the body. Use alone with two lines at depth 0: an if header and a return or raise. The host nests the exit and preserves the docstring. No comments, semicolons or backslashes.")}
+                {(compiler!.GuardTargets.Length==0?"No entry_guard is available.":$"entry_guard only accepts these def IDs: {compiler.GuardTargets}. Never target the body. Use alone with exactly two lines: an if header at depth 0 and a return or raise at depth 1. The host nests the exit and preserves the docstring. No comments, semicolons or backslashes.")}
                 For insert and replace start at depth 0. A child after a header uses parent depth + 1. Siblings share depth.
                 replace: give complete new statements. The original multiline expression including its closing bracket is replaced automatically. Keep each new expression on one line.
                 insert: new statements go BEFORE target. Do not repeat the anchor. For ordinary insert before a body statement use its own ID, with child lines at depth 1.

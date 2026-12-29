@@ -90,7 +90,7 @@ internal sealed class RepositoryStatementCompiler
                             (entries.Count==0?"":" For entry_guard choose a def ID from: "+GuardTargets)},
                         lines=new {type="array",maxItems=128,items=new {
                             type="object",properties=new {
-                                depth=new {type="integer",minimum=0,maximum=12,description="First line sets the base. Use 0 for siblings, 1 for children, 2 for grandchildren."},
+                                depth=new {type="integer",minimum=0,maximum=12,description=(entries.Count==0?"":"For entry_guard use [0,1] (legacy [0,0] accepted). ")+"First line sets the base. Use 0 for siblings, 1 for children, 2 for grandchildren."},
                                 code=new {type="string",minLength=1,maxLength=limits.Text,description="One complete line without indentation or newline."}
                             },required=new[]{"depth","code"},additionalProperties=false
                         }}
@@ -153,11 +153,12 @@ internal sealed class RepositoryStatementCompiler
                 if(submission.GetProperty("edits").GetArrayLength()!=1 || !entries.TryGetValue(target,out var body))
                     throw new InvalidDataException("Guard requires a visible function entry.");
                 var pair=Layout(edit.GetProperty("lines")).ToArray();
-                if(pair.Length!=2 || pair.Any(r=>r.Depth!=0 || r.Code!=r.Code.Trim() ||
+                if(pair.Length!=2 || pair[0].Depth!=0 || pair[1].Depth is not (0 or 1) ||
+                    pair.Any(r=> r.Code!=r.Code.Trim() ||
                     r.Code.IndexOfAny([';','#','\\'])>=0) ||
                     !Regex.IsMatch(pair[0].Code,@"^if +\S.*:$") ||
                     !Regex.IsMatch(pair[1].Code,@"^(?:raise|return)(?: +\S.*)?$"))
-                    throw new InvalidDataException("Expected a condition and an early exit at depth zero.");
+                    throw new InvalidDataException("Expected an if header at depth 0 and one early exit at depth 1 or 0.");
                 var guard=pair[0].Code+"\n"+units[target]+pair[1].Code;
                 if(!inserts.TryAdd(body.BodyId,guard))throw new InvalidDataException("Duplicate insertion.");
                 continue;
