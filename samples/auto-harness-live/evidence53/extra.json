@@ -1,0 +1,26 @@
+[
+  {
+    "base": "96476f744cff2714083a521f4830577af96ac263",
+    "line": 341,
+    "name": "ticker_outer_ratings",
+    "path": "finvizfinance/quote.py",
+    "repo": "lit26/finvizfinance",
+    "score": 30.0899,
+    "suite": [
+      "test/test_quote.py",
+      "test/conftest.py",
+      "test/test_calendar.py",
+      "test/test_crypto.py",
+      "test/test_earnings.py",
+      "test/test_forex.py",
+      "test/test_future.py",
+      "test/test_group.py",
+      "test/test_insider.py",
+      "test/test_live.py",
+      "test/test_news.py",
+      "test/test_screener.py",
+      "test/test_util.py"
+    ],
+    "title": "fix: parse outer ratings from redesigned quote page SSR island (#191)"
+  }
+]

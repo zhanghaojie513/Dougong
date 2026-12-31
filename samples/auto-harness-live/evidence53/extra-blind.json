@@ -1,0 +1,9 @@
+[
+  {
+    "base": "96476f744cff2714083a521f4830577af96ac263",
+    "fix": "71a1b2cfae85f7cb883c892c70129f37318632fd",
+    "tests": [
+      "test/test_quote.py"
+    ]
+  }
+]

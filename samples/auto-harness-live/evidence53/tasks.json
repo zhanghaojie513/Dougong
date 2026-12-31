@@ -1,0 +1,217 @@
+[
+  {
+    "attempts": [
+      [
+        "c2dfa12bde6bf8b097ad5bb369a0c71ae58a8386",
+        {
+          "attempts": 1,
+          "covered": 1,
+          "path": "tests/test_util.py",
+          "tests": 5
+        }
+      ]
+    ],
+    "base": "c2dfa12bde6bf8b097ad5bb369a0c71ae58a8386",
+    "line": 86,
+    "name": "iso_to_gregorian",
+    "path": "arrow/util.py",
+    "repo": "arrow-py/arrow",
+    "score": 20.1464,
+    "suite": [
+      "tests/test_util.py"
+    ],
+    "title": "fix: adding persian names of months and month-abbreviations and day-abbreviations in Gregorian calendar (#1172)"
+  },
+  {
+    "attempts": [
+      [
+        "4299cdf82e9b65bc52a85a53d6b62cf068db0723",
+        null
+      ],
+      [
+        "4a74682e0186b5f2d25906aa190cd639c705a958",
+        {
+          "attempts": 3,
+          "covered": 1,
+          "path": "tests/test_issue_478.py",
+          "tests": 2
+        }
+      ]
+    ],
+    "base": "4a74682e0186b5f2d25906aa190cd639c705a958",
+    "line": 420,
+    "name": "_run_wait",
+    "path": "tenacity/__init__.py",
+    "repo": "jd/tenacity",
+    "score": 11.6463,
+    "suite": [
+      "tests/test_issue_478.py"
+    ],
+    "title": "fix: only treat None and 0 as \"no wait\" (#741)"
+  },
+  {
+    "attempts": [
+      [
+        "e0ab7ec4cd29da51c1fae376bcfc8093ad998f66",
+        {
+          "attempts": 1,
+          "covered": 20,
+          "path": "tests/test_patch.py",
+          "tests": 104
+        }
+      ]
+    ],
+    "base": "e0ab7ec4cd29da51c1fae376bcfc8093ad998f66",
+    "line": 1397,
+    "name": "apply_patch_hunks",
+    "path": "dulwich/patch.py",
+    "repo": "jelmer/dulwich",
+    "score": 55.7165,
+    "suite": [
+      "tests/test_patch.py"
+    ],
+    "title": "Fix placement of zero-context insertion hunks in apply_patch_hunks"
+  },
+  {
+    "attempts": [
+      [
+        "4a382986bf6ea948d2bed9ac433d493019f3299e",
+        {
+          "attempts": 1,
+          "covered": 7,
+          "path": "tests/test_hooks.py",
+          "tests": 8
+        }
+      ]
+    ],
+    "base": "4a382986bf6ea948d2bed9ac433d493019f3299e",
+    "line": 357,
+    "name": "_get_rule_start_chars",
+    "path": "src/mistune/inline_parser.py",
+    "repo": "lepture/mistune",
+    "score": 27.0698,
+    "suite": [
+      "tests/test_hooks.py"
+    ],
+    "title": "fix: make inline rule start hints explicit"
+  },
+  {
+    "attempts": [
+      [
+        "36ff1f1695bfc908dbbac2124525f3863b17ccb9",
+        {
+          "attempts": 1,
+          "covered": 4,
+          "path": "h11/tests/test_receivebuffer.py",
+          "tests": 4
+        }
+      ]
+    ],
+    "base": "36ff1f1695bfc908dbbac2124525f3863b17ccb9",
+    "line": 90,
+    "name": "maybe_extract_until_next",
+    "path": "h11/_receivebuffer.py",
+    "repo": "python-hyper/h11",
+    "score": 44.9387,
+    "suite": [
+      "h11/tests/test_receivebuffer.py"
+    ],
+    "title": "Fixed PR remark - reworked maybe_extract_until_next"
+  },
+  {
+    "attempts": [
+      [
+        "4e5a9d3262e34d0746638ce7d5f799103a77fda7",
+        {
+          "attempts": 1,
+          "covered": 933,
+          "path": "tests/test_price_parsing.py",
+          "tests": 942
+        }
+      ]
+    ],
+    "base": "4e5a9d3262e34d0746638ce7d5f799103a77fda7",
+    "line": 159,
+    "name": "extract_price_text",
+    "path": "price_parser/parser.py",
+    "repo": "scrapinghub/price-parser",
+    "score": 5.1727,
+    "suite": [
+      "tests/test_price_parsing.py"
+    ],
+    "title": "Fix parsing price which contain non-breaking spaces"
+  },
+  {
+    "attempts": [
+      [
+        "27c1d4ec28c4da8e511a8f7dc918ff5c83ca9249",
+        null
+      ],
+      [
+        "2e95d89fb7b4eed9b5242df1a1d9e74c01721b76",
+        {
+          "attempts": 1,
+          "covered": 7,
+          "path": "tests/test_class_import.py",
+          "tests": 14
+        }
+      ]
+    ],
+    "base": "2e95d89fb7b4eed9b5242df1a1d9e74c01721b76",
+    "line": 390,
+    "name": "convert_to_timezone_naive",
+    "path": "freezegun/api.py",
+    "repo": "spulec/freezegun",
+    "score": 12.9062,
+    "suite": [
+      "tests/test_class_import.py"
+    ],
+    "title": "Fix inconsistencies in freezegun while running timezone locale"
+  },
+  {
+    "attempts": [
+      [
+        "63b0e42fcdef1d3ec5bb8f003e3d00f278367433",
+        {
+          "attempts": 1,
+          "covered": 13,
+          "path": "tinytag/tests/test_all.py",
+          "tests": 20
+        }
+      ]
+    ],
+    "base": "63b0e42fcdef1d3ec5bb8f003e3d00f278367433",
+    "line": 1117,
+    "name": "_parse_id3v2_header",
+    "path": "tinytag/tinytag.py",
+    "repo": "tinytag/tinytag",
+    "score": 25.951,
+    "suite": [
+      "tinytag/tests/test_all.py"
+    ],
+    "title": "ID3: Read ID3v2.3 extended header sizes correctly"
+  },
+  {
+    "attempts": [
+      [
+        "319ff0dda9563dacb274fae7ced33111e55cd127",
+        {
+          "attempts": 1,
+          "covered": 46,
+          "path": "pytimeparse/tests/testtimeparse.py",
+          "tests": 49
+        }
+      ]
+    ],
+    "base": "319ff0dda9563dacb274fae7ced33111e55cd127",
+    "line": 119,
+    "name": "timeparse",
+    "path": "pytimeparse/timeparse.py",
+    "repo": "wroberts/pytimeparse",
+    "score": 0.9117,
+    "suite": [
+      "pytimeparse/tests/testtimeparse.py"
+    ],
+    "title": "fix: reject stray pipe in sign by using [+-] character class"
+  }
+]

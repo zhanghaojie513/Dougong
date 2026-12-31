@@ -1,0 +1,1669 @@
+{
+  "corrected": [
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "arrow-py/arrow",
+          "response": "ad7bb097d8ff55077c32aa2731c726528c31ea5ea926dc761914ef53ff42b2d1",
+          "safe": false,
+          "size": 842,
+          "status": "end_turn",
+          "tokens": 711
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": null,
+          "mode": "edit",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "arrow-py/arrow",
+          "response": "7efb84d06dff5f3c478352f0e4d920ce58af8d09f9c5d4637afb9a52d868d76f",
+          "safe": false,
+          "size": 842,
+          "status": "end_turn",
+          "tokens": 489
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": null,
+          "mode": "edit",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "arrow-py/arrow",
+          "response": "66d9ce002598e8736b7dcc0ec57975ca796cf83c9273d37563d0a27173df3f13",
+          "safe": false,
+          "size": 842,
+          "status": "end_turn",
+          "tokens": 1555
+        }
+      },
+      "covered": 1,
+      "failures": [
+        "tests/test_locales.py::TestFarsiLocale::test_weekday"
+      ],
+      "reached": [],
+      "repo": "arrow-py/arrow",
+      "tests": 5
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "jd/tenacity",
+          "response": "38e168cd9b03b650227fb0e9133d947ce5d3c8ab0a9d96e64042fa9f0f476f05",
+          "safe": false,
+          "size": 490,
+          "status": "end_turn",
+          "tokens": 301
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": true,
+          "lost": [],
+          "mode": "edit",
+          "passed": true,
+          "patch": "be179abb2afb4e1170b8f68f31706a04018444715620c5e5bdf7af96d0cdbdef",
+          "repo": "jd/tenacity",
+          "response": "0a6ed57731b2fed968349d4b2ff7481c80af355f77b307a94cca81f09ad5370b",
+          "safe": true,
+          "size": 490,
+          "status": "end_turn",
+          "tokens": 312
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "jd/tenacity",
+          "response": "e78ee87fc800c56b3730b6eaf472f7062b9f29d137ea1596c7278e0b7fe7274d",
+          "safe": false,
+          "size": 490,
+          "status": "end_turn",
+          "tokens": 437
+        }
+      },
+      "covered": 1,
+      "failures": [
+        "tests/test_tenacity.py::TestWaitConditions::test_wait_falsy_callable_is_called"
+      ],
+      "reached": [
+        "tests/test_tenacity.py::TestWaitConditions::test_wait_falsy_callable_is_called"
+      ],
+      "repo": "jd/tenacity",
+      "tests": 2
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": true,
+          "lost": [],
+          "mode": "compact",
+          "passed": true,
+          "patch": "baca4a16fe7aeec6f6832ca432276943b2928a2d9d1ae834395adc01861f9241",
+          "repo": "jelmer/dulwich",
+          "response": "4b2c37884c747e6bb9da17b3778e0588af4958dda03a356c8e45b0b028a8ec1b",
+          "safe": true,
+          "size": 2686,
+          "status": "end_turn",
+          "tokens": 1622
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": null,
+          "mode": "edit",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "jelmer/dulwich",
+          "response": "a4b53dd1be63f646304dd0387b211907be58155dc9a021d55331636ff9307b2b",
+          "safe": false,
+          "size": 2686,
+          "status": "end_turn",
+          "tokens": 1479
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": [
+            "tests/test_patch.py::ApplyBinaryPatchesTests::test_apply_escaped_quote",
+            "tests/test_patch.py::ApplyPatchTests::test_add_lines",
+            "tests/test_patch.py::ApplyPatchTests::test_add_newline_at_end_of_file",
+            "tests/test_patch.py::ApplyPatchTests::test_context_mismatch",
+            "tests/test_patch.py::ApplyPatchTests::test_delete_file",
+            "tests/test_patch.py::ApplyPatchTests::test_delete_lines",
+            "tests/test_patch.py::ApplyPatchTests::test_multiple_hunks",
+            "tests/test_patch.py::ApplyPatchTests::test_new_file",
+            "tests/test_patch.py::ApplyPatchTests::test_no_newline_at_end_of_file",
+            "tests/test_patch.py::ApplyPatchTests::test_no_newline_on_context_line",
+            "tests/test_patch.py::ApplyPatchTests::test_simple_modification",
+            "tests/test_patch.py::ApplyPatchesPathTests::test_allows_in_tree_path",
+            "tests/test_patch.py::ApplyPatchesPathTests::test_canonicalizes_new_file_mode",
+            "tests/test_patch.py::ApplyPatchesPathTests::test_deletes_symlink_target",
+            "tests/test_patch.py::ApplyPatchesPathTests::test_patch_without_mode_updates_symlink",
+            "tests/test_patch.py::ApplySymlinkPatchesTests::test_apply",
+            "tests/test_patch.py::ApplySymlinkPatchesTests::test_apply_without_symlink_support"
+          ],
+          "mode": "compact",
+          "passed": false,
+          "patch": "99cd1fb6b59f3f48ddb7cdf284aefdee0f61adce901dc20fbcf7775576fcd62d",
+          "repo": "jelmer/dulwich",
+          "response": "4d1d37d6b4ec516ce34394265aff148713b745cd49fd42e3e7a6963ef1da07c5",
+          "safe": false,
+          "size": 2686,
+          "status": "end_turn",
+          "tokens": 1067
+        }
+      },
+      "covered": 20,
+      "failures": [
+        "tests/test_patch.py::ApplyPatchTests::test_zero_context_insertions"
+      ],
+      "reached": [
+        "tests/test_patch.py::ApplyPatchTests::test_zero_context_insertions"
+      ],
+      "repo": "jelmer/dulwich",
+      "tests": 104
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "lepture/mistune",
+          "response": "e9acf3be7e7839b48ed0a521ac31fe1771946306cb31aaacf682c79094306f7d",
+          "safe": false,
+          "size": 871,
+          "status": "end_turn",
+          "tokens": 739
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "aba7b9aa2a57fdb5f56dfcf4a85f493b44e667eb39d1528afbf4c9556fd80217",
+          "repo": "lepture/mistune",
+          "response": "4c21ca38f71c7d5caf312c1bea99a9dfa1bcfd4abd77845ac9285f3b2f9d04bc",
+          "safe": true,
+          "size": 871,
+          "status": "end_turn",
+          "tokens": 575
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "lepture/mistune",
+          "response": "66c204462773f3329b46f6d99958a077d1b48bbb18c3505073490030a1316bdc",
+          "safe": false,
+          "size": 871,
+          "status": "end_turn",
+          "tokens": 866
+        }
+      },
+      "covered": 7,
+      "failures": [
+        "tests/test_misc.py::TestMiscCases::test_inline_plugin_alternation_with_start_hints",
+        "tests/test_misc.py::TestMiscCases::test_inline_plugin_alternation_without_start_hints",
+        "tests/test_misc.py::TestMiscCases::test_inline_plugin_refreshes_fast_trigger_cache",
+        "tests/test_misc.py::TestMiscCases::test_inline_rules_with_shared_hint_preserve_registration_order"
+      ],
+      "reached": [
+        "tests/test_misc.py::TestMiscCases::test_inline_plugin_alternation_without_start_hints",
+        "tests/test_misc.py::TestMiscCases::test_inline_plugin_refreshes_fast_trigger_cache"
+      ],
+      "repo": "lepture/mistune",
+      "tests": 8
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "python-hyper/h11",
+          "response": "11a9f385818f26667b839c0c3a3ac3d21d2d58065e9f11a3a19a4d7324f37110",
+          "safe": false,
+          "size": 873,
+          "status": "end_turn",
+          "tokens": 483
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "130d48b7cb5536a4dff662db8455b0a6ed16f8a6199a1eacc879c0b488fb4a71",
+          "repo": "python-hyper/h11",
+          "response": "a0baed740260e372884a0d58086528bbb3ff09aa2c5b046c565d8f64a7181110",
+          "safe": true,
+          "size": 873,
+          "status": "end_turn",
+          "tokens": 444
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": [
+            "h11/tests/test_receivebuffer.py::test_receivebuffer",
+            "h11/tests/test_receivebuffer.py::test_receivebuffer_for_invalid_delimiter[data0]",
+            "h11/tests/test_receivebuffer.py::test_receivebuffer_for_invalid_delimiter[data1]",
+            "h11/tests/test_receivebuffer.py::test_receivebuffer_for_invalid_delimiter[data2]"
+          ],
+          "mode": "edit",
+          "passed": false,
+          "patch": "bfbbdf625525cb013c23e41b100951a6ddf9d08f6dc9d834b27a4ce0e2242339",
+          "repo": "python-hyper/h11",
+          "response": "4ec706ec96b68703ce46d77b94bca272369456d7647a97c137ad8ca8265574b9",
+          "safe": false,
+          "size": 873,
+          "status": "end_turn",
+          "tokens": 1004
+        }
+      },
+      "covered": 4,
+      "failures": [
+        "h11/tests/test_receivebuffer.py::test_receivebuffer"
+      ],
+      "reached": [],
+      "repo": "python-hyper/h11",
+      "tests": 4
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": true,
+          "lost": [],
+          "mode": "compact",
+          "passed": true,
+          "patch": "70a928050c2b1d8edd7766b9824d8bc1aa003428d0912bebaa4e207ff485c7fc",
+          "repo": "scrapinghub/price-parser",
+          "response": "7cc1d42d9c39c73250ce931b274c32ca48bb43404092236ebdae184bdd969acf",
+          "safe": true,
+          "size": 1795,
+          "status": "end_turn",
+          "tokens": 1177
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": true,
+          "lost": [],
+          "mode": "edit",
+          "passed": true,
+          "patch": "c4e32a15519ba3835931c6c00e18342b3eeb6d9d24fa7df705b0611cbfe110ec",
+          "repo": "scrapinghub/price-parser",
+          "response": "7445c05d3c1e6d2619700e9ebbec2a081960acaad5a06321746fd676eea346d9",
+          "safe": true,
+          "size": 1795,
+          "status": "end_turn",
+          "tokens": 813
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "scrapinghub/price-parser",
+          "response": "5bb5de02a0eae4a4cd8c7f1f5b1cb81f616f1670f0b6c14189ecd2c106239b72",
+          "safe": false,
+          "size": 1795,
+          "status": "end_turn",
+          "tokens": 1003
+        }
+      },
+      "covered": 933,
+      "failures": [
+        "tests/test_price_parsing.py::test_parsing[example183]",
+        "tests/test_price_parsing.py::test_parsing[example184]",
+        "tests/test_price_parsing.py::test_parsing[example185]"
+      ],
+      "reached": [
+        "tests/test_price_parsing.py::test_parsing[example183]",
+        "tests/test_price_parsing.py::test_parsing[example184]",
+        "tests/test_price_parsing.py::test_parsing[example185]"
+      ],
+      "repo": "scrapinghub/price-parser",
+      "tests": 942
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "spulec/freezegun",
+          "response": "2c144afea996b53e3ac67b8d2b6f7657ade38cd5a0bf3539b7358d21adbcc596",
+          "safe": false,
+          "size": 310,
+          "status": "end_turn",
+          "tokens": 381
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "984d4e2beb0d82587ea6bcf775387fe0d4242b0fe5df826d5aa849d1cfc2e339",
+          "repo": "spulec/freezegun",
+          "response": "68f5ba91294936a879e1646a38b6ed109cdab59a68c4cc3150255ca705720af1",
+          "safe": true,
+          "size": 310,
+          "status": "end_turn",
+          "tokens": 312
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "a25f758f78a43faeeac5ebd5dd52917afd843a836ce5c7236f49996cc47d4c98",
+          "repo": "spulec/freezegun",
+          "response": "3737ec5fef753600484e19d8f2d8398e9c64ea8be812cfd0fb62397909d24216",
+          "safe": true,
+          "size": 310,
+          "status": "end_turn",
+          "tokens": 318
+        }
+      },
+      "covered": 7,
+      "failures": [],
+      "reached": [],
+      "repo": "spulec/freezegun",
+      "tests": 14
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "tinytag/tinytag",
+          "response": "c63900c5b3bb3af114ebe26b023dd19f64ce9dcf9128079f41f62eaa539447dc",
+          "safe": false,
+          "size": 648,
+          "status": "end_turn",
+          "tokens": 1014
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "52ab93c1c0f6d6a6dfc81dd397be0a0cfb8fc285829db2e2fb03cf661f135507",
+          "repo": "tinytag/tinytag",
+          "response": "51ee9a5cd0f8c5576f1d61d54fa7c63bad2bd0febbbca669b5dad175e89333eb",
+          "safe": true,
+          "size": 648,
+          "status": "end_turn",
+          "tokens": 473
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "e7409f4a3023f420841b27b82a24f340e76571403f69dc6bfa7372f3b5d9301c",
+          "repo": "tinytag/tinytag",
+          "response": "c5a874bb8bc5482c7592feb12dfc18c442776f031c3bae31233742d7c85df77a",
+          "safe": true,
+          "size": 648,
+          "status": "end_turn",
+          "tokens": 709
+        }
+      },
+      "covered": 13,
+      "failures": [],
+      "reached": [],
+      "repo": "tinytag/tinytag",
+      "tests": 20
+    },
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "wroberts/pytimeparse",
+          "response": "9f586a9ba20b0c33d2fefb6eb6c3006381b2813b4e5657d2fd23dd702829979a",
+          "safe": false,
+          "size": 2617,
+          "status": "end_turn",
+          "tokens": 1368
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": true,
+          "lost": [],
+          "mode": "edit",
+          "passed": true,
+          "patch": "ef1e6d792bade08374ec488351bf528c49a757944d3c7d769d7741767e72ae8f",
+          "repo": "wroberts/pytimeparse",
+          "response": "a9228c3e95d193fb35422c640b1ad54c44e57144f7c67f50a1d26b73703d116f",
+          "safe": true,
+          "size": 2617,
+          "status": "end_turn",
+          "tokens": 1455
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": [
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_doctest",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_1",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_10",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_11",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_12",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_13",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_14",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_15",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16b",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16c",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16d",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16e",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_16f",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_17",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_18",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_19",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_2",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_20",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_21",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_22",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_23",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_24",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_25",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_26",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_27",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_28",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_29",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_3",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_30",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_31",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_32",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_33",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_4",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_5",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_6",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_7",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_8",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_9",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_bare_seconds",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_granularity_1",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_granularity_2",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_granularity_3",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_granularity_4",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_multipliers",
+            "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_signs"
+          ],
+          "mode": "edit",
+          "passed": false,
+          "patch": "dcfa740768f13af8120524b6c100190feafe8dcb32bc59c99c60810a2f359933",
+          "repo": "wroberts/pytimeparse",
+          "response": "d4ea2e669eddcb5ddd82e4c51bd1c4fdb80261af5adf7bba91c472618e701493",
+          "safe": false,
+          "size": 2617,
+          "status": "end_turn",
+          "tokens": 1248
+        }
+      },
+      "covered": 46,
+      "failures": [
+        "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_signs"
+      ],
+      "reached": [
+        "pytimeparse/tests/testtimeparse.py::TestTimeparse::test_timeparse_signs"
+      ],
+      "repo": "wroberts/pytimeparse",
+      "tests": 49
+    }
+  ],
+  "forecast": [
+    {
+      "balanced": {
+        "fn": 17,
+        "fp": 927,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 73799,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 17,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 74726,
+        "tp": 0
+      },
+      "history": "d4fae901e74431f3e887b25bd1cd28fd5fa824c116af53839393c67cdffd3302",
+      "pooled": {
+        "fn": 17,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 74726,
+        "tp": 0
+      },
+      "repo": "arrow-py/arrow"
+    },
+    {
+      "balanced": {
+        "fn": 31,
+        "fp": 2,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 1012,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 31,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 1014,
+        "tp": 0
+      },
+      "history": "14334d732ed77e3bf912145640282e2c58882d0f7a5f79d833cbacfe329ea04e",
+      "pooled": {
+        "fn": 31,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 1014,
+        "tp": 0
+      },
+      "repo": "jd/tenacity"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 272,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 2979,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 6,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 3245,
+        "tp": 0
+      },
+      "history": "9bb135bfdf1af516c390f776f27d696dc510e4b847c22f3d323955bf3fd48d37",
+      "pooled": {
+        "fn": 0,
+        "fp": 55,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 3196,
+        "tp": 0
+      },
+      "repo": "jelmer/dulwich"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 77,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 77,
+        "tp": 0
+      },
+      "history": "1e3697a22ddc61f02335b673e251dc8822b543682f40253a3fb28705ad43d8d3",
+      "pooled": {
+        "fn": 0,
+        "fp": 1,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 76,
+        "tp": 0
+      },
+      "repo": "lepture/mistune"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 21,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 21,
+        "tp": 0
+      },
+      "history": "1a7b493b6077d31474317ba9ff1f1c65c4ef10a87dd6ae93b35b20b5d34b5716",
+      "pooled": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 21,
+        "tp": 0
+      },
+      "repo": "python-hyper/h11"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "history": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "pooled": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "repo": "scrapinghub/price-parser"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 152,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 152,
+        "tp": 0
+      },
+      "history": "f1c62349242d6b44129188aafa2268f13d3556800176d171862fb5c64d3de3ef",
+      "pooled": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 152,
+        "tp": 0
+      },
+      "repo": "spulec/freezegun"
+    },
+    {
+      "balanced": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "history": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "pooled": {
+        "fn": 0,
+        "fp": 0,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 0,
+        "tp": 0
+      },
+      "repo": "tinytag/tinytag"
+    },
+    {
+      "balanced": {
+        "fn": 15,
+        "fp": 4,
+        "model": [
+          4,
+          1.4682114835877773
+        ],
+        "tn": 269,
+        "tp": 0
+      },
+      "frozen": {
+        "fn": 15,
+        "fp": 0,
+        "model": [
+          5,
+          31
+        ],
+        "tn": 273,
+        "tp": 0
+      },
+      "history": "01c43de2e6e0211f3cbd0589e073ed217be41e6e7597dd598c9459235fcff592",
+      "pooled": {
+        "fn": 15,
+        "fp": 0,
+        "model": [
+          0,
+          3
+        ],
+        "tn": 273,
+        "tp": 0
+      },
+      "repo": "wroberts/pytimeparse"
+    }
+  ],
+  "orders": {
+    "baseline": [
+      3,
+      6352
+    ],
+    "better": 30092,
+    "both": 0,
+    "cheaper": 74304,
+    "forward": [
+      2,
+      6505
+    ],
+    "orders": 362880,
+    "successes": {
+      "1": 4540,
+      "2": 95254,
+      "3": 232994,
+      "4": 30092
+    }
+  },
+  "audit": {
+    "review": [
+      {
+        "abstained": false,
+        "commit": "cbe4949c49feb1501875818d7b63c15c9306f269",
+        "comparable": 1681,
+        "fp": 0,
+        "path": "tests/test_locales.py",
+        "positive": 2,
+        "repo": "arrow-py/arrow",
+        "response": "4b43403f43e20e2a0a8eeb387de7783532f85a41694ae74c752ec77cbf0b691b",
+        "retrieved": 1,
+        "shown": 48,
+        "tokens": 1382,
+        "tp": 1,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "403c29fd48b1a5f306f6523b6c82faf0f78d22b2",
+        "comparable": 4,
+        "fp": 3,
+        "path": "tests/test_arrow.py",
+        "positive": 0,
+        "repo": "arrow-py/arrow",
+        "response": "0c225cf2a21dedbd2ad4d6b9385d64133c6daa386de21b58b3f0b62749cf633a",
+        "retrieved": 0,
+        "shown": 4,
+        "tokens": 567,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "aa862642ab7bf496a503351e6903401a6954a939",
+        "comparable": 1653,
+        "fp": 0,
+        "path": "tests/test_locales.py",
+        "positive": 4,
+        "repo": "arrow-py/arrow",
+        "response": "fa09c0487d313067970eb89105574a4c8dd69e62e631d6a0a417ebdfef71afed",
+        "retrieved": 4,
+        "shown": 48,
+        "tokens": 1678,
+        "tp": 1,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "3fa1b92d3168ac734f1ab5e47a98d711d3bf566a",
+        "comparable": 1653,
+        "fp": 4,
+        "path": "tests/test_locales.py",
+        "positive": 0,
+        "repo": "arrow-py/arrow",
+        "response": "dd753060f371863e1b5011dbcedad3a0b3c9e4de3c358cec3cabe084de03ee6b",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 2295,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "56e58ee568e083f3cf7e161aa846e710aacf1776",
+        "comparable": 1117,
+        "fp": 0,
+        "path": "tests/test_locales.py",
+        "positive": 2,
+        "repo": "arrow-py/arrow",
+        "response": "a9403fe801819a6766baf707e6a24aec57056d07e221895900d0f0a907a71dea",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 1854,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "98bb910e594ace7e9be790e385ce8afb3ba4dbe5",
+        "comparable": 4,
+        "fp": 1,
+        "path": "tests/test_arrow.py",
+        "positive": 0,
+        "repo": "arrow-py/arrow",
+        "response": "835d5d096ae820376bdd48784a597079004554f3fa18e43ee73d3d033a671eeb",
+        "retrieved": 0,
+        "shown": 4,
+        "tokens": 294,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "99c700e184d0bdd57e4b9571eecb78d4345d675b",
+        "comparable": 880,
+        "fp": 10,
+        "path": "tests/test_locales.py",
+        "positive": 8,
+        "repo": "arrow-py/arrow",
+        "response": "221a383d4d1f7aec29e2b6729b6ae3ebda657f15ac7b7a248d5966449ef8d3c5",
+        "retrieved": 6,
+        "shown": 48,
+        "tokens": 1875,
+        "tp": 2,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "2443773c0ed57819651a13e0d7f938dad325d7b8",
+        "comparable": 825,
+        "fp": 0,
+        "path": "tests/test_locales.py",
+        "positive": 0,
+        "repo": "arrow-py/arrow",
+        "response": "2a82a648a7ea3d10bb75efa7554563e8c65d74ee58800751b07c16fdaec617ef",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 1598,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "699198c4d2f7dee82f92803a87f6312710dcc387",
+        "comparable": 796,
+        "fp": 0,
+        "path": "tests/test_locales.py",
+        "positive": 1,
+        "repo": "arrow-py/arrow",
+        "response": "b52879355d50be040fcb17e311ac0ecf930bf07720a854aa76f242ba1f804d43",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 1337,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "1310dbbc32ce41adac4840e4e399da0f77836041",
+        "comparable": 795,
+        "fp": 1,
+        "path": "tests/test_locales.py",
+        "positive": 0,
+        "repo": "arrow-py/arrow",
+        "response": "ad444b4242b6c780bac0ac086c04e3f8ba297cdb9d8d0b53f5308c400e6c0128",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 1751,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": true,
+        "commit": "aac4307a0aa30d7befd0ebe4212ee4fc69083a95",
+        "comparable": 54,
+        "fp": 0,
+        "path": "tenacity/tests/test_tenacity.py",
+        "positive": 31,
+        "repo": "jd/tenacity",
+        "response": "1872dd4cc5cafde1626734a5192ea169d5ba4f64cf5c5d39ec2cb36798351ff9",
+        "retrieved": 31,
+        "shown": 48,
+        "tokens": 1778,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "04f9762b6e80c7da980c1a5041c29d624508d851",
+        "comparable": 54,
+        "fp": 0,
+        "path": "tenacity/tests/test_tenacity.py",
+        "positive": 0,
+        "repo": "jd/tenacity",
+        "response": "f63846ec0bb50973ca4f1076c764a662777f64a03eb42fd93db5c25f46c84f45",
+        "retrieved": 0,
+        "shown": 48,
+        "tokens": 1392,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "efdae34f1c7e71c5dffc38609b3fd034b396b9ba",
+        "comparable": 35,
+        "fp": 0,
+        "path": "testtimeparse.py",
+        "positive": 3,
+        "repo": "wroberts/pytimeparse",
+        "response": "594bfab588ffad20449888cf1725aeed3e344326ed7cee2d21449de61b21c043",
+        "retrieved": 3,
+        "shown": 35,
+        "tokens": 1130,
+        "tp": 3,
+        "unresolved": 3
+      },
+      {
+        "abstained": false,
+        "commit": "4cf5c911820becfd9e8cf5bc02d01c914bdb7497",
+        "comparable": 38,
+        "fp": 5,
+        "path": "testtimeparse.py",
+        "positive": 0,
+        "repo": "wroberts/pytimeparse",
+        "response": "2e472a0b90a5a659131c128eda569190772b03d823e9980e50902aa3c18414a8",
+        "retrieved": 0,
+        "shown": 38,
+        "tokens": 1128,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "bad7547c2110cd6f08256cc519dd89b180cc7023",
+        "comparable": 38,
+        "fp": 6,
+        "path": "testtimeparse.py",
+        "positive": 12,
+        "repo": "wroberts/pytimeparse",
+        "response": "63754e86c681bea3ec0c8057bd95330d2365bbf5e64c83bf6d8dc633e4ae134f",
+        "retrieved": 12,
+        "shown": 38,
+        "tokens": 1257,
+        "tp": 0,
+        "unresolved": 0
+      },
+      {
+        "abstained": false,
+        "commit": "b58245e15cfd5384b6b28348195da6e6ff09999f",
+        "comparable": 35,
+        "fp": 0,
+        "path": "testtimeparse.py",
+        "positive": 0,
+        "repo": "wroberts/pytimeparse",
+        "response": "bf03ddb4106084d27bb274013e33539f2021f25a1a5fe89832636ec6d95f0889",
+        "retrieved": 0,
+        "shown": 35,
+        "tokens": 1186,
+        "tp": 0,
+        "unresolved": 0
+      }
+    ],
+    "targets": [
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [
+          "tests/test_locales.py::TestModule::test_get_locale",
+          "tests/test_locales.py::TestModule::test_get_locale_by_class_name"
+        ],
+        "repo": "arrow-py/arrow",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "jd/tenacity",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 6,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "jelmer/dulwich",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "lepture/mistune",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 3,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "python-hyper/h11",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "scrapinghub/price-parser",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [
+          "tests/test_datetimes.py::Tester::test_class_decorator_respects_staticmethod"
+        ],
+        "repo": "spulec/freezegun",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 0,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "tinytag/tinytag",
+        "tp": 0
+      },
+      {
+        "changed": 0,
+        "comparable": 71,
+        "flags": 0,
+        "preexisting": [],
+        "repo": "wroberts/pytimeparse",
+        "tp": 0
+      }
+    ]
+  },
+  "expanded": [
+    {
+      "excluded": [],
+      "files": 6,
+      "groups": [
+        {
+          "arms": {
+            "edit": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 183,
+          "paths": [
+            "tests/test_after.py",
+            "tests/test_asyncio.py",
+            "tests/test_issue_478.py",
+            "tests/test_tenacity.py",
+            "tests/test_tornado.py",
+            "tests/test_utils.py"
+          ],
+          "total": 183
+        }
+      ],
+      "repo": "jd/tenacity"
+    },
+    {
+      "excluded": [
+        "contrib/test_swift_smoke.py",
+        "fuzzing/fuzz-targets/test_utils.py",
+        "tests/cli/test_cli.py",
+        "tests/compat/test_lfs.py"
+      ],
+      "files": 132,
+      "groups": [
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 14,
+          "paths": [
+            "contrib/test_greenthreads.py",
+            "contrib/test_paramiko_vendor.py",
+            "contrib/test_release_robot.py",
+            "contrib/test_swift.py"
+          ],
+          "total": 14
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 8,
+          "paths": [
+            "dulwich/tests/test_object_store.py"
+          ],
+          "total": 8
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 2,
+          "paths": [
+            "property_tests/test_config.py"
+          ],
+          "total": 2
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 4,
+          "paths": [
+            "property_tests/test_pack.py",
+            "tests/cli/test_cherry_pick.py"
+          ],
+          "total": 6
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 1,
+          "paths": [
+            "tests/cli/test_merge.py"
+          ],
+          "total": 10
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 0,
+          "paths": [
+            "tests/cli/test_range_diff.py",
+            "tests/compat/test_aiohttp.py",
+            "tests/compat/test_am.py",
+            "tests/compat/test_bitmap.py"
+          ],
+          "total": 8
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 0,
+          "paths": [
+            "tests/compat/test_bundle.py",
+            "tests/compat/test_bundle_uri.py",
+            "tests/compat/test_check_attr.py",
+            "tests/compat/test_check_ignore.py",
+            "tests/compat/test_client.py",
+            "tests/compat/test_commit_graph.py",
+            "tests/compat/test_dumb.py",
+            "tests/compat/test_gc.py"
+          ],
+          "total": 279
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 0,
+          "paths": [
+            "tests/compat/test_index.py"
+          ],
+          "total": 22
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 0,
+          "paths": [
+            "tests/compat/test_midx.py",
+            "tests/compat/test_pack.py"
+          ],
+          "total": 14
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 0,
+          "paths": [
+            "tests/compat/test_partial_clone.py",
+            "tests/compat/test_patch.py",
+            "tests/compat/test_porcelain.py",
+            "tests/compat/test_reftable.py",
+            "tests/compat/test_repository.py"
+          ],
+          "total": 51
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 55,
+          "paths": [
+            "tests/compat/test_server.py",
+            "tests/compat/test_sha256.py",
+            "tests/compat/test_sha256_packs.py",
+            "tests/compat/test_utils.py",
+            "tests/compat/test_web.py",
+            "tests/porcelain/test_annotate.py",
+            "tests/porcelain/test_bisect.py",
+            "tests/porcelain/test_cherry_pick.py",
+            "tests/porcelain/test_filters.py",
+            "tests/porcelain/test_ignore.py",
+            "tests/porcelain/test_lfs.py",
+            "tests/porcelain/test_maintenance.py",
+            "tests/porcelain/test_mbox.py",
+            "tests/porcelain/test_merge.py",
+            "tests/porcelain/test_notes.py",
+            "tests/porcelain/test_range_diff.py"
+          ],
+          "total": 239
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 49,
+          "paths": [
+            "tests/porcelain/test_rebase.py",
+            "tests/porcelain/test_sha256.py",
+            "tests/porcelain/test_submodule.py",
+            "tests/porcelain/test_subtree.py",
+            "tests/porcelain/test_tag.py",
+            "tests/porcelain/test_worktree.py",
+            "tests/test___init__.py",
+            "tests/test___main__.py"
+          ],
+          "total": 61
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 216,
+          "paths": [
+            "tests/test_aiohttp.py",
+            "tests/test_annotate.py",
+            "tests/test_approxidate.py",
+            "tests/test_archive.py",
+            "tests/test_attrs.py",
+            "tests/test_bisect.py",
+            "tests/test_bitmap.py",
+            "tests/test_blackbox.py",
+            "tests/test_bundle.py"
+          ],
+          "total": 219
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 1194,
+          "paths": [
+            "tests/test_bundle_uri.py",
+            "tests/test_client.py",
+            "tests/test_cloud_gcs.py",
+            "tests/test_commit_graph.py",
+            "tests/test_config.py",
+            "tests/test_credentials.py",
+            "tests/test_diff.py",
+            "tests/test_diff_tree.py",
+            "tests/test_diffstat.py",
+            "tests/test_dumb.py",
+            "tests/test_fastexport.py",
+            "tests/test_file.py",
+            "tests/test_filter_branch.py",
+            "tests/test_filters.py",
+            "tests/test_gc.py",
+            "tests/test_grafts.py",
+            "tests/test_graph.py",
+            "tests/test_hooks.py",
+            "tests/test_ignore.py",
+            "tests/test_index.py",
+            "tests/test_lfs.py",
+            "tests/test_lfs_integration.py",
+            "tests/test_lfs_server.py",
+            "tests/test_line_ending.py",
+            "tests/test_log_utils.py",
+            "tests/test_lru_cache.py",
+            "tests/test_mailmap.py",
+            "tests/test_maintenance.py",
+            "tests/test_mbox.py",
+            "tests/test_merge.py",
+            "tests/test_merge_drivers.py",
+            "tests/test_midx.py",
+            "tests/test_missing_obj_finder.py"
+          ],
+          "total": 1371
+        },
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 1470,
+          "paths": [
+            "tests/test_notes.py",
+            "tests/test_object_filters.py",
+            "tests/test_object_format.py",
+            "tests/test_object_store.py",
+            "tests/test_objects.py",
+            "tests/test_objectspec.py",
+            "tests/test_pack.py",
+            "tests/test_patch.py",
+            "tests/test_protocol.py",
+            "tests/test_range_diff.py",
+            "tests/test_rebase.py",
+            "tests/test_reflog.py",
+            "tests/test_refs.py",
+            "tests/test_reftable.py",
+            "tests/test_repository.py",
+            "tests/test_rerere.py",
+            "tests/test_server.py",
+            "tests/test_sha256.py",
+            "tests/test_sha256_pack.py",
+            "tests/test_signature.py",
+            "tests/test_source.py",
+            "tests/test_sparse_patterns.py",
+            "tests/test_stash.py",
+            "tests/test_stripspace.py",
+            "tests/test_submodule.py",
+            "tests/test_subtree.py",
+            "tests/test_trailers.py",
+            "tests/test_utils.py",
+            "tests/test_walk.py",
+            "tests/test_web.py",
+            "tests/test_whitespace.py",
+            "tests/test_wildmatch.py",
+            "tests/test_worktree.py"
+          ],
+          "total": 1684
+        }
+      ],
+      "repo": "jelmer/dulwich"
+    },
+    {
+      "excluded": [],
+      "files": 1,
+      "groups": [
+        {
+          "arms": {
+            "compact": {
+              "lost": [],
+              "same_collection": true
+            },
+            "edit": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 928,
+          "paths": [
+            "tests/test_price_parsing.py"
+          ],
+          "total": 942
+        }
+      ],
+      "repo": "scrapinghub/price-parser"
+    },
+    {
+      "excluded": [],
+      "files": 1,
+      "groups": [
+        {
+          "arms": {
+            "edit": {
+              "lost": [],
+              "same_collection": true
+            }
+          },
+          "green": 49,
+          "paths": [
+            "pytimeparse/tests/testtimeparse.py"
+          ],
+          "total": 49
+        }
+      ],
+      "repo": "wroberts/pytimeparse"
+    }
+  ],
+  "extra": [
+    {
+      "arms": {
+        "compact": {
+          "arm": "compact",
+          "blind": false,
+          "lost": null,
+          "mode": "compact",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "lit26/finvizfinance",
+          "response": "e1954c7c509bad0cf3b7afeb392ab76d8a92c75abc292fde973f564647b53fae",
+          "safe": false,
+          "size": 1340,
+          "status": "end_turn",
+          "tokens": 1326
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "lost": [],
+          "mode": "edit",
+          "passed": false,
+          "patch": "d7e862cd68ec88deab63a3140a76288601146752d36879fdba236e8d65c90213",
+          "repo": "lit26/finvizfinance",
+          "response": "a4c95a8f6751ab0840865fb97a2d2a558972e7aa83ddead2c57969cbd64aaa41",
+          "safe": true,
+          "size": 1340,
+          "status": "end_turn",
+          "tokens": 1155
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "lost": null,
+          "mode": "edit",
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "repo": "lit26/finvizfinance",
+          "response": "2d60ea6503824ace6ed24ab537c6fea00e2bc0f77c3911ecfe575ed2be9f0dd5",
+          "safe": false,
+          "size": 1340,
+          "status": "end_turn",
+          "tokens": 1052
+        }
+      },
+      "covered": 3,
+      "failures": [
+        "test/test_quote.py::test_ticker_outer_ratings_ssr_drift_raises",
+        "test/test_quote.py::test_ticker_outer_ratings_ssr_island"
+      ],
+      "reached": [],
+      "repo": "lit26/finvizfinance",
+      "tests": 148
+    }
+  ],
+  "seals": {
+    "seal": "ab9308ddc4320f6aa4f3f02e0c37624023da4d6b76661851d6ccdf1d667036ab",
+    "verified.seal": "4d8eeb79aa949bf43e27f2603451861d0fc1fbfc1b6a8ca509782fbca13558c6",
+    "extra/seal": "9b7df9331e8e402145465b645c969b1b99a2c3334ef723aeb3a2b437c9c1a957",
+    "reviews": "8d96457eb10d1a7134a8e2866062684cf47b8c63544c61f01a4ce2cc7d19a4c6"
+  }
+}

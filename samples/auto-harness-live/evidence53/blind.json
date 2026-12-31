@@ -1,0 +1,65 @@
+[
+  {
+    "base": "c2dfa12bde6bf8b097ad5bb369a0c71ae58a8386",
+    "fix": "016fb9eb9b3835bcd4efc69dc048a0436bd7bfec",
+    "tests": [
+      "tests/test_locales.py"
+    ]
+  },
+  {
+    "base": "4a74682e0186b5f2d25906aa190cd639c705a958",
+    "fix": "b6201eceedfc719e996dcbc3f6c17f21011fb236",
+    "tests": [
+      "tests/test_tenacity.py"
+    ]
+  },
+  {
+    "base": "e0ab7ec4cd29da51c1fae376bcfc8093ad998f66",
+    "fix": "4f912508d443443da7fe6237f42f6e16b990ec24",
+    "tests": [
+      "tests/test_patch.py"
+    ]
+  },
+  {
+    "base": "4a382986bf6ea948d2bed9ac433d493019f3299e",
+    "fix": "1cc26a3e14b2da5e910bd2ba3f55eae8bc0dfb9a",
+    "tests": [
+      "tests/test_misc.py"
+    ]
+  },
+  {
+    "base": "36ff1f1695bfc908dbbac2124525f3863b17ccb9",
+    "fix": "73706452866d5d6d3602325e29d35b23f18b5f32",
+    "tests": [
+      "h11/tests/test_receivebuffer.py"
+    ]
+  },
+  {
+    "base": "4e5a9d3262e34d0746638ce7d5f799103a77fda7",
+    "fix": "1ff98ac1cdda546fdec5bb6a770cd5199e7a4728",
+    "tests": [
+      "tests/test_price_parsing.py"
+    ]
+  },
+  {
+    "base": "2e95d89fb7b4eed9b5242df1a1d9e74c01721b76",
+    "fix": "6ea9b5d92e5f077c75ed6ebc9f7c10ac1484a5a3",
+    "tests": [
+      "tests/test_datetimes.py"
+    ]
+  },
+  {
+    "base": "63b0e42fcdef1d3ec5bb8f003e3d00f278367433",
+    "fix": "09fca3a36b14a3ec4a5c81b1c743fab2aed3b67a",
+    "tests": [
+      "tinytag/tests/test_all.py"
+    ]
+  },
+  {
+    "base": "319ff0dda9563dacb274fae7ced33111e55cd127",
+    "fix": "a9e844e72e54cb26476195d66efbee560e085322",
+    "tests": [
+      "pytimeparse/tests/testtimeparse.py"
+    ]
+  }
+]
