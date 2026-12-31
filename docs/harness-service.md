@@ -2,6 +2,30 @@
 
 从 Dougong.Evolution 0.2.0-alpha.7 起，宿主可以用 HarnessService 统一管理目标、评分、真实请求、开发集回放、验证、交付与回滚。需要 .NET 11。示例代码见 [Git 变更分类](../samples/auto-harness-live/ChangelogAcceptance.cs) 和 [工具导出](../samples/auto-harness-live/ServiceAcceptance.cs)。
 
+## 统一目标和反馈路由（源码版）
+
+在已配置模型、评测器、用量计量和独立交付目录的 AutoHarness 上使用以下入口。宿主登记可用能力和验收任务。模型只接收开发证据，不能选择验证命令、扩大工具权限或自行合并 PR。
+
+```csharp
+var runtime = new AutoHarness(store, model, evaluator, meter, deliveryDirectory);
+var goal = new HarnessGoal("quality-01", "Improve task completion and preserve existing behavior")
+{
+    BundleName = "application",
+    Examples = development,
+    ReservedExamples = reserved,
+    Source = HarnessSourceTarget.DotNet(trustedCheckout)
+};
+var result = await runtime.RunGoalAsync(goal, ct);
+```
+
+- 只给 BundleName 时执行 Expert。要求存在已激活基线。两组各需 2 至 16 个不同任务。省略 ReservedExamples 时按提示摘要排序平分 4 至 32 个样本。默认只交付候选。明确设置 Promotion 为 Automatic 才尝试按原修订激活。导出工具另需 ExportableTools 和运行宿主授权。Skill 创建要求原策略已经允许 skill。
+- 只给 Source 时执行 Meta。DotNet 从固定提交发现一个根解决方案和 tests 下 1 至 15 个项目，适用 Microsoft.Testing.Platform。先在原版运行，退出码 2 的项目作为开发失败，已通过项目作为回归保护。通过项目无法证明缺陷已完整修复。需要独立缺陷样例时用 HarnessSourceTarget 分别登记开发与保留检查，见[真实宿主](../samples/auto-harness-live/SelfEvolution.cs)。定位依据为失败信息中的源码路径和文件名对应符号，范围限 src 下至多六个 C# 文件。无定位时不生成。验证后可通过显式注入的 ISdkPatchDelivery 交付草稿。只对可信仓库使用，本地克隆不提供操作系统沙箱。
+- 同时登记两者时直接调用按顺序执行两条路径，交付相互独立，Verified 表示所请求的候选均通过验证。使用 `runtime.Observe(root, diagnoser, goal)` 得到已接入两条处理路径的调度器，调用 RunOnceAsync 或 RunLoopAsync 时按反馈聚类选择路径。应用未提供 Examples 时自动提取会话任务。普通 Agent 请求不会隐式调用付费模型优化或推送代码。
+- 目标 ID 在交付目录内唯一。重复调用读取已完成阶段，源代码固定在首次记录的提交。更换目标、版本或交付授权应使用新 ID。中断在外部调用与写回之间时仍需核对回执。相同保留证据不能反复用于调参。
+- 消费端调用 `await store.ImportPackageAsync(zipPath, trustedHash, ct)`，使用可信交付记录中的 SHA-256。SDK 检查版本、评测与包内容，导入后按宿主策略单独激活。摘要无法代替对发布者的信任。
+
+[第 60 批评测、受限条件及脱敏回执](auto-harness-history/study-60/README.md)
+
 ## 仓库回放入口（源码版）
 
 使用 `AutoHarness.ForRepository(store, optimizer, sandbox, meter, deliveryDirectory)` 创建实例，照常调用 `OptimizeAsync(plan)`。完成检查须包含 behavior，仓库评测器仅返回这一项。宿主实现 `IRepositorySandbox`，负责隔离执行、固定快照及测试树、追踪目标覆盖和生成编辑。模型只应接触允许公开的任务上下文。SDK 不自动执行工作目录里的任意代码。

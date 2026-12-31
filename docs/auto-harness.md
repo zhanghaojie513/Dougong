@@ -2,6 +2,10 @@
 
 最初参考 openJiuwen 的 Auto Harness，目标是提供宿主可选的评测驱动进化层：收集反馈与执行证据、识别问题、建立任务、生成候选、隔离评测、比较效果与成本，再按宿主策略激活或保留旧版。应用侧优先；SDK基座改进产出代码变更供测试和审阅。Darwin后来只用于补充Skill行为评测方法，不能替代整个目标。
 
+## 第 60 批 Dougong 自身优化
+
+[统一目标与会话入口](harness-service.md)已连接 Expert 扩展包、Meta 基座修复和独立验证。[真实回执](auto-harness-history/study-60/README.md)显示冻结的工作流在两个新增组件维持 4/4 通过，token 下降 44.7%。基座候选通过原版与候选双跑，已交付[草稿 PR #29](https://github.com/zhanghaojie513/Dougong/pull/29)。尚无多轮持续提高质量和收回学习成本的证据。
+
 ## 第 58 批应用入口与部分修复
 
 [10 仓对照](auto-harness-history/study-58/README.md)中，固定单函数和独立在线请求均通过 2 题，固定回执派发只通过 1 题。SDK 对第 57 批的部分修复在生成前弃权，对新 10 题也全部弃权。尚未证明能够可靠放行或降低成本。

@@ -8,7 +8,7 @@ public sealed record AutoHarnessResult(HarnessEvolutionResult Evaluation, IReadO
     string? Package, string? PackageHash, HarnessBundleActivation? Activation);
 
 /// <summary>Run development diagnosis, policy synthesis, independent validation and verified local delivery.</summary>
-public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer, IHarnessBundleEvaluator evaluator,
+public sealed partial class AutoHarness(HarnessBundleStore store, IChatClient optimizer, IHarnessBundleEvaluator evaluator,
     Func<UsageDetails,HarnessResourceUsage> meter, string deliveryDirectory)
 {
     /// <summary>Use repository replay as the evaluator for the normal optimization and delivery path.
@@ -34,7 +34,8 @@ public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer,
         if (original.Assets.Any(a=>a.Kind==HarnessAssetKind.ExecutionExtension))
             throw new InvalidOperationException("Use ExecutableHarnessCampaign for externally packaged binaries.");
         var history=new List<HarnessPlanningRecord>();
-        var planner=new AutonomousHarnessPlanner(optimizer,meter,plan.Currency,exportableTools?.ToArray()??[],history.Add);
+        var planner=new AutonomousHarnessPlanner(optimizer,meter,plan.Currency,exportableTools?.ToArray()??[],history.Add)
+            { Goal = plan.Goal };
         var engine=new HarnessEvolutionEngine(store,planner,evaluator);
         var result=await engine.RunAsync(plan with { Promotion=HarnessPromotionMode.CandidateOnly },ct);
         var dir=Path.Combine(Path.GetFullPath(deliveryDirectory),result.RunId);
@@ -48,6 +49,7 @@ public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer,
         var bundle=await store.ReadAsync(version,ct);
         var path=Path.Combine(dir,"harness.zip");
         var temp=path+".tmp";
+        string digest;
         try
         {
             using (var zip=ZipFile.Open(temp,ZipArchiveMode.Create))
@@ -61,16 +63,13 @@ public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer,
                 Write("evaluation.json",result);
                 Write("manifest.json",new { version,original=initial.Version,runId=result.RunId });
             }
-            using (var zip=ZipFile.OpenRead(temp))
-            {
-                using var entry=zip.GetEntry("bundle.json")!.Open();
-                if (await store.ImportAsync(JsonSerializer.Deserialize<HarnessBundle>(entry,HarnessBundleRules.Json)!,ct)!=version)
-                    throw new InvalidDataException("Package round-trip mismatch.");
-            }
+            digest = HarnessFiles.Hash(await File.ReadAllBytesAsync(temp, ct));
+            if (await store.ImportPackageAsync(temp, digest, ct) != version)
+                throw new InvalidDataException("Package round-trip mismatch.");
             File.Move(temp,path);
         }
         finally { File.Delete(temp); }
-        var hash=HarnessFiles.Hash(await File.ReadAllBytesAsync(path,ct));
+        var hash=digest;
         await HarnessFiles.Publish(Path.Combine(dir,"receipt.json"),new { version,hash,result.RunId },ct);
         HarnessBundleActivation? activation=null;
         if (plan.Promotion==HarnessPromotionMode.Automatic)

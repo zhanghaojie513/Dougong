@@ -84,6 +84,7 @@ public enum HarnessPromotionMode { Automatic, CandidateOnly }
 public sealed record HarnessEvolutionPlan(string BundleName, string EvaluationSetId, string EvaluatorId,
     IReadOnlyList<HarnessEvaluationTask> DevelopmentTasks, IReadOnlyList<HarnessEvaluationTask> ValidationTasks)
 {
+    public string? Goal { get; init; }
     /// <summary>Host-owned stable identities for individual holdout evidence; prevents reuse in partially overlapping sets within this store.</summary>
     public IReadOnlyList<string>? ValidationEvidenceIds { get; init; }
     /// <summary>Optional domain per task. Requires disjoint development and validation domains,

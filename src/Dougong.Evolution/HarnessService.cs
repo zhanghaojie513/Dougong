@@ -232,6 +232,7 @@ public sealed class HarnessService
         var set = Guid.NewGuid().ToString("N");
         var plan = new HarnessEvolutionPlan(Name, set, contract.Digest, dev, held)
         {
+            Goal = options.Goal,
             ValidationEvidenceIds = held.Select(t => t.Id).ToArray(),
             Repeats = 1,
             MaximumRounds = 1,

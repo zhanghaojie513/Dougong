@@ -11,11 +11,12 @@ public sealed class AutoHarnessTests : IDisposable
     public void Dispose()=>OwnedTestDirectory.Delete(root);
     private sealed class Client(string decision="{}",params string[] calls) : IChatClient
     {
-        public int Count;
+        public int Count, Plans;
         public string LastToolText = "";
         public List<string[]> Names { get; }=[];
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options=null,CancellationToken cancellationToken=default)
         {
+            Plans++;
             Assert.DoesNotContain("private-validation",messages.Last().Text);
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,decision)){Usage=new UsageDetails{TotalTokenCount=15}});
         }
@@ -224,5 +225,74 @@ public sealed class AutoHarnessTests : IDisposable
         Assert.Equal(initial,(await store.GetActiveAsync("application"))!.Version);
         Assert.Equal(live.Binding,(await store.BindSessionAsync("new","application")).Binding);
         Assert.Equal("Monitoring",(await Start().AdvanceAsync()).Stage);
+    }
+
+    [Fact]
+    public async Task Goal_reuses_completed_delivery_and_never_sends_reserved_examples()
+    {
+        var store = new HarnessBundleStore(root);
+        await store.ActivateAsync(await store.ImportAsync(HarnessBundleTests.Bundle("test")), 0, "original");
+        using var client = new Client("""{"diagnosis":"format","hypothesis":"guide","evidenceIds":["d1"],"systemInstruction":"Return JSON"}""");
+        AutoHarness Runtime() => new(store, client, new Eval(false), u => new(u.TotalTokenCount,0,"USD"), root);
+        var goal = new HarnessGoal("same", "Improve task quality")
+        {
+            BundleName = "application", Examples = [new("d1","one"),new("d2","two")],
+            ReservedExamples = [new("v1","private-validation-1"),new("v2","private-validation-2")]
+        };
+        var first = await Runtime().RunGoalAsync(goal);
+        Assert.Equal("Verified", first.Stage);
+        Assert.True(File.Exists(first.Expert!.Package));
+        var consumer = new HarnessBundleStore(Path.Combine(root, "consumer"));
+        await Assert.ThrowsAsync<InvalidDataException>(() => consumer.ImportPackageAsync(first.Expert.Package!, "wrong"));
+        Assert.Equal(first.Expert.Evaluation.Candidate, await consumer.ImportPackageAsync(first.Expert.Package!, first.Expert.PackageHash!));
+        Assert.Null(await consumer.GetActiveAsync("application"));
+        var calls = client.Plans;
+        Assert.True(calls > 0);
+        Assert.Equal(first.Expert.Evaluation, (await Runtime().RunGoalAsync(goal)).Expert!.Evaluation);
+        Assert.Equal(calls, client.Plans);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Runtime().RunGoalAsync(goal with { Description = "changed" }));
+    }
+
+    [Theory]
+    [InlineData(true, "Write clean output.", true)]
+    [InlineData(false, "Write clean output.", false)]
+    [InlineData(true, "Description\nname: other", false)]
+    public async Task New_skill_requires_authorized_tool_and_single_line_metadata(bool enabled, string description, bool valid)
+    {
+        using var client = new Client(JsonSerializer.Serialize(new { diagnosis="format", hypothesis="guide",
+            evidenceIds=new[]{"id"}, skillTarget="writer", skillBody="Return plain text.", skillDescription=description }));
+        var planner = new AutonomousHarnessPlanner(client,u=>new(u.TotalTokenCount,0,"USD"),"USD",[]);
+        var proposal = await planner.ProposeAsync(new(HarnessBundleTests.Bundle("test",tools:enabled ? ["skill"] : ["read"]),
+            [new("task","request","bad",[new("check",false,"id")],"id",false,null)]),default);
+        Assert.Equal(valid, proposal.RejectionRule == null);
+        Assert.Equal(valid, proposal.Bundle.Assets.Any(a=>a.Kind==HarnessAssetKind.Skill && a.Target=="writer"));
+    }
+
+    [Fact]
+    public void Meta_discovers_projects_localizes_sources_and_rejects_renamed_checks()
+    {
+        string[] paths = ["Root.slnx","tests/One/One.csproj","tests/Two/Two.csproj","src/App/Writer.cs",
+            "tests/Writer.cs","src/Tests/Writer.cs","src/App/Other.cs"];
+        var checks = AutoHarness.DotNetChecks(paths);
+        Assert.Equal(3, checks.Length);
+        AutoHarness.ValidateChecks(checks);
+        Assert.Throws<ArgumentException>(()=>AutoHarness.ValidateChecks([checks[1], checks[1] with {Name="reserved"}]));
+        Assert.Throws<ArgumentException>(()=>AutoHarness.ValidateChecks([checks[0] with {TimeoutSeconds=121}]));
+        Assert.Equal(["src/App/Writer.cs"], AutoHarness.Locate(paths, ["at App.Writer.Render()"]));
+        Assert.Empty(AutoHarness.Locate(paths, ["unrelated"]));
+    }
+
+    [Fact]
+    public void Verbatim_signal_requires_successful_unprojected_trace()
+    {
+        var hash = new string('A',64);
+        var trace = new HarnessRunTrace(2,[new("read","id",ToolCallOutcome.Succeeded,hash)],hash,hash,AgentRunOutcome.Completed,null);
+        bool Found(HarnessRunTrace run) => HarnessTraceDiagnosis.Analyze(new(HarnessBundleTests.Bundle("test",tools:["read"]),
+            [new("task","request","ok",[new("check",true,"id")],"id",true,null)
+                {ExecutionEvidence = JsonSerializer.SerializeToElement(new {trace=run})}],
+            HarnessOptimizationObjective.ResourceEfficiency)).Any(f => f.Signal=="verbatim-tool-output" && f.ToolId=="read");
+        Assert.True(Found(trace));
+        Assert.False(Found(trace with {ProjectedTool="read"}));
+        Assert.False(Found(trace with {NativeHash="different"}));
     }
 }

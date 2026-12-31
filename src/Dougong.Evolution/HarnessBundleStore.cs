@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,6 +15,36 @@ public sealed class HarnessBundleStore
         ArgumentException.ThrowIfNullOrWhiteSpace(root); _root = Path.GetFullPath(root);
         foreach (var d in new[] { "versions", "active", "sessions", "locks", "staging", "runs", "evaluations" }) Directory.CreateDirectory(Path.Combine(_root, d));
     }
+    /// <summary>Import a verified AutoHarness ZIP without activating it. Supply the hash from a trusted delivery receipt.</summary>
+    public async Task<HarnessBundleVersion> ImportPackageAsync(string path, string expectedHash, CancellationToken ct = default)
+    {
+        var bytes = await HarnessFiles.ReadBounded(path, 2 * 1024 * 1024, ct);
+        if (HarnessFiles.Hash(bytes) != expectedHash) throw new InvalidDataException("Package digest mismatch.");
+        using var archive = new ZipArchive(new MemoryStream(bytes, writable: false), ZipArchiveMode.Read);
+        if (archive.Entries.Count != 3) throw new InvalidDataException("Unexpected package entries.");
+        T Read<T>(string name)
+        {
+            var entry = archive.GetEntry(name) ?? throw new InvalidDataException("Missing " + name);
+            if (entry.Length is < 1 or > 1048576) throw new InvalidDataException("Invalid entry size.");
+            using var stream = entry.Open();
+            var payload = new byte[entry.Length];
+            stream.ReadExactly(payload);
+            if (stream.ReadByte() != -1) throw new InvalidDataException("Unexpected entry length.");
+            return JsonSerializer.Deserialize<T>(payload, HarnessBundleRules.Json) ?? throw new InvalidDataException(name);
+        }
+        var manifest = Read<PackageManifest>("manifest.json");
+        var result = Read<HarnessEvolutionResult>("evaluation.json");
+        var bundle = HarnessBundleRules.Freeze(Read<HarnessBundle>("bundle.json"));
+        var canonical = JsonSerializer.SerializeToUtf8Bytes(bundle, HarnessBundleRules.Json);
+        var version = new HarnessBundleVersion(bundle.Name, HarnessFiles.Hash(canonical), canonical.Length);
+        if (manifest.Version != version || result.Candidate != version || result.Original != manifest.Original ||
+            result.RunId != manifest.RunId || result.Outcome != HarnessEvolutionOutcome.ValidatedCandidate)
+            throw new InvalidDataException("Package evaluation mismatch.");
+        return await ImportAsync(bundle, ct);
+    }
+
+    private sealed record PackageManifest(HarnessBundleVersion Version, HarnessBundleVersion Original, string RunId);
+
     public async Task<HarnessBundleVersion> ImportAsync(HarnessBundle bundle, CancellationToken ct = default)
     {
         bundle = HarnessBundleRules.Freeze(bundle);

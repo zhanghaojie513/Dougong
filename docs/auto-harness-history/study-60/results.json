@@ -1,0 +1,605 @@
+{
+  "expert": {
+    "inventory01": {
+      "id": "7ab51d44b951432ba1565c8f61522710",
+      "total": 18657,
+      "original": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+      "trials": [
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 5.3176561
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 5.0137849
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 9.0073341
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 5.4855386
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 5.182506
+        },
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 4.4198535
+        }
+      ],
+      "planning": [
+        {
+          "tokens": 6304,
+          "rejected": "unsupported-diagnosis"
+        },
+        {
+          "tokens": 6069,
+          "rejected": "unsupported-diagnosis"
+        }
+      ]
+    },
+    "inventory02": {
+      "id": "05b625dae13446bc87ed37ab52ec4f6f",
+      "total": 13877,
+      "original": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+      "trials": [
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 6.0450459
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 4.7744963
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 6.9234424
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 9.9043598
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 11.1835977
+        },
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 4.268681
+        }
+      ],
+      "planning": [
+        {
+          "tokens": 3795,
+          "rejected": "unapproved-export"
+        },
+        {
+          "tokens": 3798,
+          "rejected": "unapproved-export"
+        }
+      ]
+    },
+    "inventory03-transfer": {
+      "id": "03a61c67996647afa276bb3352ef756f",
+      "total": 5523,
+      "original": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+      "trials": [
+        {
+          "task": "Dougong.Hosting",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 626,
+          "seconds": 4.9882944
+        },
+        {
+          "task": "Dougong.Kernel",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 1152,
+          "seconds": 5.0777284
+        },
+        {
+          "task": "Dougong.Hosting",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 492,
+          "seconds": 2.409267
+        },
+        {
+          "task": "Dougong.Kernel",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 489,
+          "seconds": 6.1848778
+        },
+        {
+          "task": "Dougong.Hosting",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 483,
+          "seconds": 3.3771163
+        },
+        {
+          "task": "Dougong.Kernel",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 503,
+          "seconds": 3.5304706
+        },
+        {
+          "task": "Dougong.Hosting",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 626,
+          "seconds": 6.665239
+        },
+        {
+          "task": "Dougong.Kernel",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "transfer",
+          "passed": true,
+          "tokens": 1152,
+          "seconds": 4.8521438
+        }
+      ],
+      "planning": [],
+      "package": "355BB5808273E80F0127C10EB217C21F91B1CAE420C496AF8272D801922D5DA2",
+      "candidate": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7"
+    },
+    "inventory03": {
+      "id": "8253ccaeea424f789c63f0fa4afc02dc",
+      "total": 35792,
+      "original": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+      "trials": [
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 9.0955088
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 5.9602855
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 4.8812897
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1142,
+          "seconds": 5.7087234
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 1136,
+          "seconds": 4.9535116
+        },
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "dev",
+          "passed": true,
+          "tokens": 864,
+          "seconds": 4.794842
+        },
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 514,
+          "seconds": 2.670327
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 483,
+          "seconds": 5.9589594
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 508,
+          "seconds": 2.8071585
+        },
+        {
+          "task": "Dougong.Cli",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 508,
+          "seconds": 10.6775126
+        },
+        {
+          "task": "Dougong.Agent",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 492,
+          "seconds": 7.2543132
+        },
+        {
+          "task": "Dougong.HostProtocol",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "dev",
+          "passed": true,
+          "tokens": 489,
+          "seconds": 6.2375087
+        },
+        {
+          "task": "Dougong.Acp",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 730,
+          "seconds": 3.386768
+        },
+        {
+          "task": "Dougong.Evolution",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 1176,
+          "seconds": 4.5892633
+        },
+        {
+          "task": "Dougong.Ai",
+          "repeat": 1,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 1172,
+          "seconds": 4.7714181
+        },
+        {
+          "task": "Dougong.Acp",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 519,
+          "seconds": 2.4991275
+        },
+        {
+          "task": "Dougong.Evolution",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 489,
+          "seconds": 2.5517792
+        },
+        {
+          "task": "Dougong.Ai",
+          "repeat": 1,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 489,
+          "seconds": 6.2101189
+        },
+        {
+          "task": "Dougong.Acp",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 489,
+          "seconds": 3.5406588
+        },
+        {
+          "task": "Dougong.Evolution",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 537,
+          "seconds": 5.7729954
+        },
+        {
+          "task": "Dougong.Ai",
+          "repeat": 2,
+          "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7",
+          "split": "held",
+          "passed": true,
+          "tokens": 529,
+          "seconds": 2.6679513
+        },
+        {
+          "task": "Dougong.Acp",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 730,
+          "seconds": 3.898308
+        },
+        {
+          "task": "Dougong.Evolution",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 1176,
+          "seconds": 5.2737665
+        },
+        {
+          "task": "Dougong.Ai",
+          "repeat": 2,
+          "version": "94CCC1ABB7167DAF471FB54EBFEDCD594D0B27A920A8C006F0177797CFA7AFAB",
+          "split": "held",
+          "passed": true,
+          "tokens": 1172,
+          "seconds": 6.8948938
+        }
+      ],
+      "planning": [
+        {
+          "tokens": 3836,
+          "rejected": null
+        },
+        {
+          "tokens": 6769,
+          "rejected": "unapproved-export"
+        },
+        {
+          "tokens": 6701,
+          "rejected": "unapproved-export"
+        }
+      ],
+      "package": "355BB5808273E80F0127C10EB217C21F91B1CAE420C496AF8272D801922D5DA2",
+      "candidate": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7"
+    }
+  },
+  "meta": {
+    "text01": {
+      "stage": "NotValidated",
+      "commit": "2d3a40aa33dff72dbbee5de910d8fd130366b15d",
+      "tokens": 9915,
+      "patch": "BC773B7DD81768FB61299448CF89E700250F8E964B3440DFD6B5B9F82045CDE9",
+      "checks": [
+        {
+          "phase": "baseline",
+          "name": "build",
+          "exitCode": 0,
+          "timedOut": false
+        },
+        {
+          "phase": "baseline",
+          "name": "public-text",
+          "exitCode": 1,
+          "timedOut": false,
+          "summary": "methods=3 cases=144 failures=1"
+        },
+        {
+          "phase": "baseline",
+          "name": "reserved",
+          "exitCode": 1,
+          "timedOut": false,
+          "summary": "methods=3 cases=288 failures=2"
+        },
+        {
+          "phase": "baseline",
+          "name": "suite",
+          "exitCode": 2,
+          "timedOut": false,
+          "counts": [
+            "[+196/x2/?0]",
+            "[+983/x0/?0]",
+            "[+196/x2/?0]",
+            "[+983/x0/?0]"
+          ]
+        }
+      ]
+    },
+    "text02": {
+      "stage": "Verified",
+      "commit": "2d3a40aa33dff72dbbee5de910d8fd130366b15d",
+      "tokens": 9062,
+      "patch": "73463A45D779AE01B3136F693FFEB5314E7019801CD4A6B95D3461597081B501",
+      "checks": [
+        {
+          "phase": "baseline",
+          "name": "build",
+          "exitCode": 0,
+          "timedOut": false
+        },
+        {
+          "phase": "baseline",
+          "name": "public-text",
+          "exitCode": 1,
+          "timedOut": false,
+          "summary": "methods=3 cases=144 failures=1"
+        },
+        {
+          "phase": "baseline",
+          "name": "reserved",
+          "exitCode": 1,
+          "timedOut": false,
+          "summary": "methods=3 cases=288 failures=2"
+        },
+        {
+          "phase": "baseline",
+          "name": "solution",
+          "exitCode": 0,
+          "timedOut": false
+        },
+        {
+          "phase": "baseline",
+          "name": "suite",
+          "exitCode": 0,
+          "timedOut": false,
+          "counts": [
+            "[+198/x0/?0]",
+            "[+983/x0/?0]",
+            "[+198/x0/?0]",
+            "[+983/x0/?0]"
+          ]
+        },
+        {
+          "phase": "candidate",
+          "name": "build",
+          "exitCode": 0,
+          "timedOut": false
+        },
+        {
+          "phase": "candidate",
+          "name": "public-text",
+          "exitCode": 0,
+          "timedOut": false,
+          "summary": "methods=3 cases=144 failures=0"
+        },
+        {
+          "phase": "candidate",
+          "name": "reserved",
+          "exitCode": 0,
+          "timedOut": false,
+          "summary": "methods=3 cases=288 failures=0"
+        },
+        {
+          "phase": "candidate",
+          "name": "solution",
+          "exitCode": 0,
+          "timedOut": false
+        },
+        {
+          "phase": "candidate",
+          "name": "suite",
+          "exitCode": 0,
+          "timedOut": false,
+          "counts": [
+            "[+198/x0/?0]",
+            "[+983/x0/?0]",
+            "[+983/x0/?0]",
+            "[+198/x0/?0]"
+          ]
+        }
+      ],
+      "draft": {
+        "url": "https://github.com/zhanghaojie513/Dougong/pull/29",
+        "sha": "aa29b4c8dd3f9ccb4c4472b90d28372ae8c42594",
+        "tree": "3feae817d413dc5fa486db7da65717eb847b9325",
+        "branch": "auto-harness/2d3a40aa33-73463a45d779",
+        "patchHash": "73463A45D779AE01B3136F693FFEB5314E7019801CD4A6B95D3461597081B501"
+      }
+    }
+  },
+  "consumer": {
+    "passed": true,
+    "tokens": 506,
+    "version": "92A678E7D0C66CF4AE5095453FEAC070CDFB7333F6F28906ABB8DD1B08112DA7"
+  }
+}

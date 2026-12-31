@@ -282,6 +282,49 @@ public sealed class MetaAndOrchestratorTests : IDisposable
         }
     }
 
+    private sealed class NoApplication : IHarnessBundleEvaluator
+    {
+        public Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest request, CancellationToken ct)
+            => throw new InvalidOperationException("Unexpected application dispatch.");
+    }
+
+    [Fact]
+    public async Task Observe_routes_feedback_to_source_without_a_manual_file_list()
+    {
+        await SetupSdkFixtureAsync();
+        Directory.CreateDirectory(Path.Combine(RepoDir, "src"));
+        File.Move(Path.Combine(RepoDir, "Value.cs"), Path.Combine(RepoDir, "src/Value.cs"));
+        await File.WriteAllTextAsync(Path.Combine(RepoDir, "Program.cs"),
+            "Console.WriteLine(nameof(Value)); return Value.Answer() == 2 ? 0 : 1;");
+        Assert.Equal(0, (await RunAsync(RepoDir, "git", "add", ".")).Code);
+        Assert.Equal(0, (await RunAsync(RepoDir, "git", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "source")).Code);
+        var first = await SessionAsync("goal-a", "First failure", "SDK build failed");
+        var second = await SessionAsync("goal-b", "Second failure", "Check failed");
+        await using (first.Store) using (first.Feedback)
+        await using (second.Store) using (second.Feedback)
+        {
+            using var model = new ScriptedToolClient([[Call("edit", "propose_edits", new
+            {
+                hypothesis = "Correct the value", evidenceIds = new[] { "regression" },
+                edits = new[] { new { path = "src/Value.cs", before = "Answer() => 1;", after = "Answer() => 2;" } }
+            })]]);
+            var runtime = new AutoHarness(new HarnessBundleStore(_root), model, new NoApplication(),
+                u => new(u.TotalTokenCount, 0, "USD"), _root);
+            var observer = runtime.Observe(_root, new EvidenceHarnessDiagnoser(), new("observe", "Repair regressions")
+            {
+                Source = new(RepoDir, PatchPlan("").Checks, [new("reserved", "dotnet", ["bin/Release/net11.0/Fixture.dll"], 1)])
+            });
+            AutoHarnessSessionSource[] sessions = [new(first.Store, first.Feedback), new(second.Store, second.Feedback)];
+            var policy = new AutoHarnessPolicy("observe-v1");
+            var outcome = Assert.Single((await observer.RunOnceAsync(sessions, policy)).Dispatched);
+            Assert.Equal(HarnessRoute.Sdk, outcome.Route);
+            Assert.True(outcome.Stage == "Verified", outcome.Reason);
+            Assert.True(File.Exists(Path.Combine(outcome.DeliveryLocation!, "candidate.diff")));
+            Assert.Equal("AlreadyProcessed", Assert.Single((await observer.RunOnceAsync(sessions, policy)).Dispatched).Stage);
+            Assert.Contains("=> 1;", await File.ReadAllTextAsync(Path.Combine(RepoDir,"src/Value.cs")));
+        }
+    }
+
     private sealed class DelegateDelivery(Func<MetaPullRequestDraft, Task<Uri?>> handler) : IMetaPatchDelivery
     {
         public Task<Uri?> DeliverAsync(MetaPullRequestDraft draft, CancellationToken ct) => handler(draft);
@@ -291,7 +334,8 @@ public sealed class MetaAndOrchestratorTests : IDisposable
     {
         private int _index;
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default) =>
-            throw new NotSupportedException();
+            Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, [..turns[_index++]]))
+                { Usage = new UsageDetails { TotalTokenCount = tokensPerCall } });
 
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
             IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken ct = default)

@@ -288,7 +288,7 @@ public sealed class SkillVersionStore
         ValidateName(metadata.Name);
         return metadata;
     }
-    private static void ValidateName(string name)
+    internal static void ValidateName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
         var reserved = name is "con" or "prn" or "aux" or "nul"

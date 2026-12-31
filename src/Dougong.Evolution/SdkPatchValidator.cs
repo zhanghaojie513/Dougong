@@ -307,6 +307,13 @@ public sealed class SdkPatchValidator
         return (await Command(destination, "git", ["diff", "--exit-code", "HEAD", "--"], 30, ct)).ExitCode == 0;
     }
 
+    internal static void ValidateCommands(SdkRepositoryCheck[] checks)
+    {
+        if (checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != checks.Length || checks.Any(c => c is null || !Regex.IsMatch(c.Name, "\\A[a-z0-9-]{1,64}\\z")
+            || string.IsNullOrWhiteSpace(c.Executable) || c.Executable.Length > 1024 || c.Arguments.Count > 64 || c.Arguments.Any(a => a is null || a.Length > 4096)
+            || c.TimeoutSeconds is < 1 or > 120 || c.BaselineExpectedExitCode is < 0 or > 255 || c.CandidateExpectedExitCode != 0)) throw new ArgumentException("Checks must be bounded host-owned commands; candidate checks must pass.");
+    }
+
     internal static SdkPatchValidationPlan Freeze(SdkPatchValidationPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan); SdkPatchRules.Commit(plan.BaseCommit); ArgumentException.ThrowIfNullOrWhiteSpace(plan.Repository);
@@ -336,9 +343,7 @@ public sealed class SdkPatchValidator
             return d;
         }).ToArray();
         var checks = plan.Checks.Concat(plan.PreflightChecks).Concat(plan.NonTargetChecks).Select(c => c with { Arguments = Array.AsReadOnly(c.Arguments.ToArray()) }).ToArray();
-        if (checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != checks.Length || checks.Any(c => c is null || !Regex.IsMatch(c.Name, "\\A[a-z0-9-]{1,64}\\z")
-            || string.IsNullOrWhiteSpace(c.Executable) || c.Executable.Length > 1024 || c.Arguments.Count > 64 || c.Arguments.Any(a => a is null || a.Length > 4096)
-            || c.TimeoutSeconds is < 1 or > 120 || c.BaselineExpectedExitCode is < 0 or > 255 || c.CandidateExpectedExitCode != 0)) throw new ArgumentException("Checks must be bounded host-owned commands; candidate checks must pass.");
+        ValidateCommands(checks);
         var preflightEnd = plan.Checks.Count + plan.PreflightChecks.Count;
         return plan with
         {

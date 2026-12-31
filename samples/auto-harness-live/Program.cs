@@ -14,6 +14,15 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if (args is ["self-import", var packagePath, var digest, var destination])
+{
+    var received = await new HarnessBundleStore(destination).ImportPackageAsync(packagePath, digest);
+    Console.WriteLine(JsonSerializer.Serialize(received));
+    return;
+}
+if (args is ["self-probe", "development" or "reserved"]) { Environment.ExitCode = SelfEvolution.Probe(args[1] == "reserved"); return; }
+if (args is ["self", "meta" or "expert" or "transfer", var goalId]) { await SelfEvolution.Run(repo.FullName,args[1],goalId); return; }
+if (args is ["self-deliver", _, _]) { await SelfEvolution.Deliver(repo.FullName,args[1],args[2]); return; }
 if(args is ["transfer58", "audit"]) { await Transfer57.Run(repo.FullName,false,false,true,"transfer58"); return; }
 if(args is ["transfer59", "single" or "graph" or "online" or "audit", ..] && args.Length <= 3)
 { await Transfer57.Run(repo.FullName, false, false, false, "transfer59", args[1], args.ElementAtOrDefault(2)); return; }
