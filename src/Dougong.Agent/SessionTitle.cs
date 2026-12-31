@@ -129,7 +129,7 @@ public static class SessionTitle
 
             lastWasSpace = false;
 
-            if (builder.Length + 1 > limit) { exhausted = false; break; }
+            if (builder.Length + 1 > limit || (char.IsHighSurrogate(ch) && builder.Length + 2 > limit)) { exhausted = false; break; }
             builder.Append(ch);
         }
 
