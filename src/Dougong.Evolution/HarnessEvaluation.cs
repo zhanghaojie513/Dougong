@@ -34,7 +34,12 @@ public sealed record HarnessTaskEvaluation(bool Completed, bool Passed, IReadOnl
 }
 public sealed record HarnessEvaluationTask(string Id, string Prompt);
 public sealed record HarnessEvaluationRequest(string RunId, string TrialId, HarnessEvaluationTask Task,
-    HarnessBundleVersion Version, HarnessBundle Bundle);
+    HarnessBundleVersion Version, HarnessBundle Bundle)
+{
+    /// <summary>Baseline provenance and call sites discovered by the repository evaluator.
+    /// Observation values and independently held-out test inputs are omitted.</summary>
+    public RepositoryGenerationEvidence? RepositoryEvidence { get; init; }
+}
 public interface IHarnessBundleEvaluator
 {
     Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest request, CancellationToken cancellationToken);

@@ -5,6 +5,8 @@ import os, sys, json, resource, math
 resource.setrlimit(resource.RLIMIT_CPU, (18, 20))
 cwd = os.getcwd() + "/"
 sys.path[:0] = [cwd, cwd + "src", cwd + "lib", sys.argv[1]]
+if application_deps := os.environ.get("TRACE_APPLICATION_DEPS"):
+    sys.path.insert(3, application_deps)
 import pytest
 from functools import lru_cache
 
@@ -32,6 +34,8 @@ def identity(code):
 
 
 def atom(v):
+    if v is None and os.environ.get("TRACE_APPLICATION_ENTRY"):
+        return "None"
     if (
         type(v) not in (str, int, bool, float, bytes)
         or (type(v) in (bytes, str) and len(v) > 128)
@@ -135,6 +139,31 @@ rc = pytest.main(
     ],
     plugins=[sys.modules[__name__]],
 )
+if entry := os.environ.get("TRACE_APPLICATION_ENTRY"):
+    import importlib
+    import runpy
+
+    sys.argv = [entry, "--help"]
+    module, _, function = entry.partition(":")
+    try:
+        spec = importlib.util.find_spec(module if function else module + ".__main__")
+        if spec is None or not spec.origin or not os.path.realpath(spec.origin).startswith(cwd):
+            raise ImportError("application entry outside parent snapshot")
+        if function:
+            command = importlib.import_module(module)
+            for name in function.split("."):
+                command = getattr(command, name)
+            app_status = command()
+        else:
+            runpy.run_module(module, run_name="__main__", alter_sys=True)
+            app_status = 0
+    except SystemExit as e:
+        app_status = e.code
+    except Exception as e:
+        app_status = type(e).__name__
+    app = {"application": app_status in (0, None)}
+else:
+    app = {}
 print(
     "RESULT51"
     + json.dumps(
@@ -143,6 +172,7 @@ print(
             tests=results,
             trace=origins,
             errors=errors,
+            **app,
             **(dict(sites=sites, failure_sites=failure_sites) if track_sites else {}),
         )
     )

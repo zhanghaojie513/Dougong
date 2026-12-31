@@ -1,4 +1,4 @@
-import textwrap, ast, json, sys, subprocess, tempfile, tarfile, io, os
+import textwrap, ast, json, sys, subprocess, tempfile, tarfile, io, os, re
 from pathlib import Path
 
 home = Path(__file__).resolve().parent
@@ -121,7 +121,10 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None, replacem
         exe = Path(sys.executable).resolve()
         worker = home / "worker.py"
         deps = root / ("expanded" if t.get("expanded") else "deps")
-        paths = [directory, exe.parent.parent, worker, deps]
+        dependency_dir = t.get("dependency_dir")
+        if dependency_dir:
+            check(re.fullmatch(r"venv/[a-f0-9]{40}", dependency_dir), "dependency directory")
+        paths = [directory, exe.parent.parent, worker, deps, *([root / dependency_dir] if dependency_dir else [])]
         scratch = directory / ".scratch"
         scratch.mkdir()
         profile = (
@@ -155,6 +158,8 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None, replacem
                 "TRACE_TEST_ORIGINS": "1" if origins else "",
                 "TRACE_PARTIAL": "1" if t.get("partial") else "",
                 "TRACE_PLAIN": "1" if t.get("plain_assertions") else "",
+                "TRACE_APPLICATION_ENTRY": t.get("application_entry", ""),
+                "TRACE_APPLICATION_DEPS": str(root / dependency_dir) if dependency_dir else "",
                 "TARGET_LINE": str(t.get("trace_line",0)),
                 "TMPDIR": str(scratch),
                 "HYPOTHESIS_STORAGE_DIRECTORY": str(scratch),

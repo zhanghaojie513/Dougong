@@ -21,12 +21,17 @@ public sealed record RepositoryTestReplay(string Snapshot, string TestTree, stri
     public RepositoryInvocation[] Calls { get; init; } = [];
     /// <summary>Host-extracted pre-edit expectations. Must remain frozen across every replay.</summary>
     public RepositoryAssertion[] Assertions { get; init; } = [];
+    /// <summary>Observed repository equalities with independently traced operands.</summary>
+    public RepositoryRelationObservation[] Relations { get; init; } = [];
 }
 public sealed record RepositoryAttempt(string? Change, HarnessResourceUsage Usage)
 {
     /// <summary>All members in the atomic edit. Required for a graph-aware sandbox.</summary>
     public string[] EditedMethods { get; init; } = [];
 }
+public sealed record RepositoryGenerationEvidence(string[] FailingTests, RepositoryInvocation[] TargetCalls,
+    string[] ReferenceFiles);
+
 public interface IRepositorySandbox
 {
     // Null selects the pristine tree. Each execution must start from a fresh isolated copy.
@@ -56,12 +61,16 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
             throw new InvalidDataException("Assertion lacks original coverage.");
         var edits = RepositoryCallEvidence.Edits(run.EditedMethods);
         if (change == null && edits.Length != 0) throw new InvalidDataException("Dirty baseline.");
-        return run with { EditedMethods = edits, Calls = RepositoryCallEvidence.Freeze(run.Calls, run.Events), Events = run.Events.OrderBy(e => e.Id, StringComparer.Ordinal).ToArray(), Assertions = assertions };
+        var calls = RepositoryCallEvidence.Freeze(run.Calls, run.Events);
+        return run with { EditedMethods = edits, Calls = calls, Events = run.Events.OrderBy(e => e.Id, StringComparer.Ordinal).ToArray(),
+            Assertions = assertions, Relations = RepositoryObservedRelations.Freeze(run with { Calls = calls }) };
     }
 
     private static bool Same(RepositoryTestReplay x, RepositoryTestReplay y) =>
-        x with { EditedMethods = y.EditedMethods, Calls = y.Calls, Events = y.Events, Assertions = y.Assertions } == y && x.Events.SequenceEqual(y.Events)
-        && x.EditedMethods.SequenceEqual(y.EditedMethods) && x.Calls.SequenceEqual(y.Calls) && RepositoryConstraints.Same(x.Assertions, y.Assertions);
+        x with { EditedMethods = y.EditedMethods, Calls = y.Calls, Events = y.Events, Assertions = y.Assertions,
+            Relations = y.Relations } == y && x.Events.SequenceEqual(y.Events)
+        && x.EditedMethods.SequenceEqual(y.EditedMethods) && x.Calls.SequenceEqual(y.Calls) &&
+        RepositoryConstraints.Same(x.Assertions, y.Assertions) && RepositoryObservedRelations.Same(x.Relations, y.Relations);
 
     public async Task<HarnessTaskEvaluation> EvaluateAsync(HarnessEvaluationRequest request, CancellationToken ct)
     {
@@ -72,12 +81,15 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
         var controls = before.Events.Where(e => e.Relation != null && e.Covered && e.Outcome == "passed")
             .GroupBy(e => e.Relation).Where(g => g.Count() >= 2).Select(g => g.Key).ToHashSet();
         var repeat = before.Assertions.Length == 0 && before.Calls.Length == 0 ? null : await Run(null);
+        var interventions = new Dictionary<string, RepositoryTestReplay?>();
         bool intervened = false;
         async Task<RepositoryTestReplay?> Suppress(string method)
         {
             if (sandbox is not IRepositoryInterventionSandbox probes) return null;
+            if (interventions.TryGetValue(method, out var cached)) return cached;
+            if (interventions.Count >= 5) return null;
             var first = await probes.SuppressAsync(request.Task, method, ct);
-            if (first == null) return null;
+            if (first == null) return interventions[method] = null;
             intervened = true;
             var a = Freeze(first, "suppress:" + method);
             var second = await probes.SuppressAsync(request.Task, method, ct);
@@ -87,9 +99,12 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
                     .SequenceEqual(before.Events.Select(e => (e.Id, e.Changed, e.Relation, e.Reactivated))) ||
                 !RepositoryConstraints.Same(a.Assertions, before.Assertions))
                 throw new InvalidDataException("Intervention changed the test contract.");
-            return a;
+            return interventions[method] = a;
         }
-        var flow = repeat != null && Same(before, repeat)
+        bool stable = repeat != null && Same(before, repeat);
+        var relations = stable && before.Relations.Length != 0
+            ? await RepositoryObservedRelations.DiscoverAsync(before, Suppress) : new RepositoryObservedRelations();
+        var flow = stable
             ? await RepositoryCallEvidence.DiscoverAsync(before, Suppress)
             : new RepositoryCallEvidence.Discovery([], []);
         var recoveredSites = flow.Targets.Select(c => c.Test).ToHashSet();
@@ -107,7 +122,8 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
         var targetIds = targets.Select(e => e.Id).ToHashSet();
         var guards = before.Events.Count(e => e.Outcome == "passed" && e.Covered && !e.Changed && e.Relation == null);
         var contract = HarnessFiles.Hash(JsonSerializer.SerializeToUtf8Bytes(new
-        { before, guards = flow.Guards.ToArray(), targets = flow.Targets.ToArray() }));
+        { before, guards = flow.Guards.ToArray(), targets = flow.Targets.ToArray(),
+            relationTargets = relations.Targets.Order(StringComparer.Ordinal).ToArray() }));
         HarnessTaskEvaluation Result(string reason, bool complete, HarnessResourceUsage usage)
         {
             bool passed = reason == "reproduced-repair";
@@ -116,7 +132,7 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
             {
                 RepositoryContract = contract,
                 ExecutionEvidence = JsonSerializer.SerializeToElement(
-                    new { failures = targets.Length, distinctSourceFailures = corroborated.Count, derived = targets.Count(e => e.Relation != null), guards, sensitive = flow.Guards.Select(c => c.Test).Distinct().Count(), crossFile = flow.Guards.Count(c => c.Caller != null), reactivated = recoveredSites.Count, supported = supported.Count, disputed = disputed.Count, reason })
+                    new { failures = targets.Length, distinctSourceFailures = corroborated.Count, derived = targets.Count(e => e.Relation != null), witnessed = relations.Targets.Count, guards, sensitive = flow.Guards.Select(c => c.Test).Distinct().Count(), crossFile = flow.Guards.Count(c => c.Caller != null), reactivated = recoveredSites.Count, supported = supported.Count, disputed = disputed.Count, reason })
             };
         }
         if (repeat != null && !Same(before, repeat))
@@ -126,19 +142,28 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
         if (disputed.Count != 0)
             return Result("conflicting-expectations", false, new(0, 0, currency));
         if (targets.Length == 0 || guards == 0 ||
-            recoveredSites.Count != 0 && before.Events.Any(e => e.Reactivated && e.Outcome == "failed" && !recoveredSites.Contains(e.Id)) ||
-            targets.Any(e => e.Reactivated && !recoveredSites.Contains(e.Id)) ||
+            recoveredSites.Count != 0 && before.Events.Any(e => e.Reactivated && e.Outcome == "failed" &&
+                !recoveredSites.Contains(e.Id) && !relations.Targets.Contains(e.Id)) ||
+            targets.Any(e => e.Reactivated && !recoveredSites.Contains(e.Id) && !relations.Targets.Contains(e.Id)) ||
             targets.Any(e => e.Relation != null && !controls.Contains(e.Relation)) ||
             repeat == null && !Same(before, await Run(null)))
             return Result("insufficient-reproduction", false, new(0, 0, currency));
-        if ((before.Calls.Length > 0 || sandbox is IRepositoryInterventionSandbox) && (!targetIds.IsSubsetOf(corroborated) ||
-            before.Events.Any(e => e.Outcome == "failed" && !targetIds.Contains(e.Id))))
+        var targetCalls = before.Calls.Where(c => targetIds.Contains(c.Test)).ToArray();
+        var trusted = corroborated.Concat(relations.Targets).ToHashSet();
+        if ((before.Calls.Length > 0 || sandbox is IRepositoryInterventionSandbox) &&
+            (!targetIds.IsSubsetOf(trusted) || RepositoryRepairScope.HasUnresolvedFailure(before, targetIds, targetCalls)))
             return Result("insufficient-independent-coverage", false, new(0, 0, currency));
-        var attempt = await sandbox.GenerateAsync(request, ct);
+        var attempt = await sandbox.GenerateAsync(request with
+        {
+            RepositoryEvidence = new(targets.Select(e => e.Id).ToArray(), [.. targetCalls],
+                relations.ReferenceFiles.Order(StringComparer.Ordinal).ToArray())
+        }, ct);
         if (string.IsNullOrWhiteSpace(attempt.Change)) return Result("invalid-edit", true, attempt.Usage);
         var edits = RepositoryCallEvidence.Edits(attempt.EditedMethods);
-        var targetCalls = before.Calls.Where(c => targetIds.Contains(c.Test)).ToArray();
+        if (edits.Select(RepositoryObservedRelations.FileOf).Any(relations.ReferenceFiles.Contains))
+            return Result("modified-reference", true, attempt.Usage);
         if (before.Calls.Length != 0 && !RepositoryCallEvidence.Reached(targetCalls, edits) ||
+            before.Relations.Any(r => relations.Targets.Contains(r.Test) && !r.SubjectPath.Any(edits.Contains)) ||
             flow.Targets.GroupBy(c => c.Test).Any(group => !group.Any(c =>
                 edits.Contains(c.Method) || c.Caller != null && edits.Contains(c.Caller))))
             return Result("unobserved-edit", true, attempt.Usage);
@@ -146,6 +171,7 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
         if (!Same(after, await Run(attempt.Change)) || !Same(before, await Run(null)) ||
             !edits.SequenceEqual(after.EditedMethods) ||
             !RepositoryConstraints.Same(before.Assertions, after.Assertions) ||
+            !RepositoryObservedRelations.Same(before.Relations, after.Relations, compareActual: false) ||
             before.Snapshot != after.Snapshot || before.TestTree != after.TestTree || before.Target != after.Target ||
             !before.Events.Select(e => (e.Id, e.Changed, e.Relation, e.Reactivated)).SequenceEqual(after.Events.Select(e => (e.Id, e.Changed, e.Relation, e.Reactivated))))
             return Result("unstable-or-changed-contract", false, attempt.Usage);
@@ -167,6 +193,8 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
                 return Result("regression", true, attempt.Usage);
             if (a.Outcome == "skipped" && a != b || a.Outcome == "failed" && b != a && b.Outcome != "passed")
                 drift = true;
+            if (before.Calls.Length != 0 && a.Outcome == "failed" && !targetIds.Contains(a.Id) && a != b)
+                drift = true;
         }
         if (drift) return Result("unexplained-drift", true, attempt.Usage);
         if (!fixedAll) return Result("unresolved", true, attempt.Usage);
@@ -175,6 +203,7 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
         {
             if (files.Length > 16 || sandbox is not IRepositoryFileReplay ablation)
                 return Result("unverified-coordination", false, attempt.Usage);
+            var losses = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             foreach (var path in files)
             {
                 var remaining = edits.Where(m => m.Split(':')[0] != path).ToArray();
@@ -186,11 +215,15 @@ public sealed class RepositoryEvidenceEvaluator(IRepositorySandbox sandbox, stri
                     return replay == null ? null : Freeze(replay, key);
                 }
                 var first = await Omit();
-                if (first == null || await Omit() is not { } second || !Same(first, second) ||
-                    !RepositoryRepairScope.Necessary(before, first, remaining, targetIds, omitted))
+                if (first == null || await Omit() is not { } second || !Same(first, second))
                     return Result("unverified-coordination", false, attempt.Usage);
+                var lost = RepositoryRepairScope.LostTargets(before, first, remaining, targetIds, omitted);
+                if (lost.Count == 0) return Result("unverified-coordination", false, attempt.Usage);
+                losses.Add(path, lost);
             }
             if (!Same(before, await Run(null))) return Result("intervention-drift", false, attempt.Usage);
+            if (!RepositoryRepairScope.Coordinated(before, after, losses))
+                return Result("unverified-coordination", false, attempt.Usage);
         }
         return Result("reproduced-repair", true, attempt.Usage);
     }

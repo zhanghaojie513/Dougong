@@ -1,0 +1,148 @@
+{
+  "screen": {
+    "candidates": 263,
+    "reasons": {
+      "clone": 14,
+      "eligible": 1,
+      "no eligible snapshot": 154,
+      "no entry": 94
+    },
+    "uniqueRepositories": 177,
+    "waves": [
+      {
+        "name": "selection",
+        "reasons": {
+          "clone": 4,
+          "no eligible snapshot": 14,
+          "no entry": 36
+        }
+      },
+      {
+        "name": "selection-2",
+        "reasons": {
+          "clone": 2,
+          "no eligible snapshot": 15,
+          "no entry": 25
+        }
+      },
+      {
+        "name": "selection-3",
+        "reasons": {}
+      },
+      {
+        "name": "selection-4",
+        "reasons": {
+          "clone": 3,
+          "no eligible snapshot": 1
+        }
+      },
+      {
+        "name": "recovery",
+        "reasons": {
+          "no eligible snapshot": 23
+        }
+      },
+      {
+        "name": "recovery-assertions",
+        "reasons": {
+          "no eligible snapshot": 24
+        }
+      },
+      {
+        "name": "selection-topics",
+        "reasons": {
+          "clone": 5,
+          "eligible": 1,
+          "no eligible snapshot": 42,
+          "no entry": 33
+        }
+      },
+      {
+        "name": "recovery-topics",
+        "reasons": {
+          "no eligible snapshot": 35
+        }
+      }
+    ]
+  },
+  "runs": [
+    {
+      "repo": "staticjinja/staticjinja",
+      "base": "70b3d1bf8a37de7603e0818490007e1641f933ce",
+      "tests": 24,
+      "gate": {
+        "ExecutionEvidence": {
+          "crossFile": 0,
+          "derived": 0,
+          "disputed": 0,
+          "distinctSourceFailures": 0,
+          "failures": 0,
+          "guards": 9,
+          "reactivated": 0,
+          "reason": "insufficient-reproduction",
+          "sensitive": 0,
+          "supported": 0,
+          "witnessed": 0
+        },
+        "Feedback": "insufficient-reproduction",
+        "Passed": false,
+        "Tokens": 0,
+        "id": "70b3d1bf8a37de7603e0818490007e1641f933ce"
+      },
+      "capture": {
+        "base": "70b3d1bf8a37de7603e0818490007e1641f933ce",
+        "seconds": 0.865
+      },
+      "score": {
+        "ablation": {},
+        "base": "70b3d1bf8a37de7603e0818490007e1641f933ce",
+        "repo": "staticjinja/staticjinja",
+        "results": {
+          "graph": false,
+          "online": false,
+          "paired": false,
+          "single": false
+        },
+        "withheldFailures": 1
+      },
+      "receipts": {
+        "graph": {
+          "arm": "graph",
+          "files": 0,
+          "input": 1478,
+          "mode": "graph",
+          "model": "glm-5.3-flash",
+          "output": 61,
+          "request": "95891f2c65ba1bec4d12abca5625ae24a5114da06e49c5b819ca296962eb55f2",
+          "response": "ebf43a8c1040a180ee29cd5ad62f9c6e5c3d509a4b5cf72e2ac87632e6dcb669",
+          "seconds": 4.0587027090004995,
+          "state": "invalid"
+        },
+        "single": {
+          "arm": "single",
+          "files": 1,
+          "input": 387,
+          "mode": "single",
+          "model": "glm-5.3-flash",
+          "output": 101,
+          "request": "1f35cb532264ff8ccca64a90f4895829eb63d6104f6350943ef5803a8c8a6372",
+          "response": "5b8e901dd818c2570c5469175fe3cb48948f3a7e9023557f3113577d6f777efc",
+          "seconds": 3.0917985000014596,
+          "state": "preserved"
+        },
+        "online": {
+          "files": 0,
+          "input": 0,
+          "output": 0,
+          "state": "insufficient-reproduction"
+        },
+        "paired": {
+          "files": 0,
+          "input": 0,
+          "output": 0,
+          "state": "insufficient-reproduction"
+        }
+      }
+    }
+  ]
+}
