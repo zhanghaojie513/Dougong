@@ -10,6 +10,14 @@
 
 [样例](../samples/auto-harness-live/Discovery55.cs)提供 Python 仓库桥接。[第 55 批](auto-harness-history/study-55/README.md)的旧调用配对在样例侧执行，SDK 核验回放事件，未内置通用跨语言定位器。
 
+### 跨文件调用与可逆干预（源码版）
+
+在同一仓库入口实现 `IRepositoryInterventionSandbox` 即可启用。宿主在每个 `RepositoryTestReplay.Calls` 记录本次实际进入的生产方法和跨文件直接调用，方法标识用仓库相对路径加冒号和限定名。原仓库预期失败的测试在生成前重新启用，标记 `Reactivated`，全程保持身份。断言失败使用 `AssertionError`。宿主应排除测试框架格式化失败时产生的调用。
+
+SDK 至多选 5 个方法，调用 `SuppressAsync` 在隔离副本中逐个干预，不可执行时返回 null。每次可用干预要独立重放两次，再恢复原版核验。只有原通过测试在同一方法和调用路径上稳定出现断言失败，才能支持相同路径上恢复的失败项。断言对实现敏感并不能证明期望值符合需求。
+
+启用调用记录后，`RepositoryAttempt.EditedMethods` 须声明整个原子修改中的方法。宿主在每次重放中独立测量实际修改清单并填写同名字段。每个被改方法必须在修改前后的目标测试中都出现。缺少清单、丢失敏感路径、改变测试契约或回滚失败均无法通过。旧宿主不提供调用记录时沿用原路径。SDK 负责判定，跨语言追踪、编辑和隔离仍由宿主执行。[第 57 批](auto-harness-history/study-57/README.md)保留一次只通过部分隐藏测试的条件修复。
+
 ### 原有断言与成本控制（源码版）
 
 仓库回放可以在 `RepositoryTestReplay.Assertions` 提供当前快照的原始断言。宿主需将精确输入、接收者状态和环境编码到 Input，Origins 包含共享夹具、数据和代码来源。由目标计算的期望还要包含 Target。无法判断来源时不要构造独立来源。原版失败项只能在断言确实是失败位置时绑定 Failure 指纹，后续重放保持原始断言不变。

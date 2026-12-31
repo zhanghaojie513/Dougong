@@ -1,0 +1,100 @@
+namespace Dougong.Evolution.Tests;
+
+public sealed class RepositoryCallEvidenceTests
+{
+    private const string Caller = "a.py:g";
+    private const string Method = "b.py:f";
+
+    private sealed class Runner(string fault) : IRepositoryInterventionSandbox
+    {
+        public int Generated, Controls, Originals;
+        private string[] Manifest => fault switch
+        {
+            "missing" => [],
+            "unknown" => [Method, "unknown.py:h"],
+            "extra" => [Method, "c.py:h"],
+            "unrelated" => ["c.py:h"],
+            _ => [Caller, Method]
+        };
+
+        public Task<RepositoryAttempt> GenerateAsync(HarnessEvaluationRequest request, CancellationToken ct)
+        {
+            Generated++;
+            return Task.FromResult(new RepositoryAttempt("patch", new(12, null, "USD")) { EditedMethods = Manifest });
+        }
+
+        private RepositoryTestReplay Make(string? change)
+        {
+            var guard = new RepositoryEvent("guard", "passed", "", true, false);
+            var issue = new RepositoryEvent("issue", "failed", "AssertionError", true, false) { Reactivated = true };
+            var edge = new RepositoryInvocation("guard", Method, Caller);
+            var trigger = new RepositoryInvocation("issue", Method, fault == "mismatch" ? "d.py:j" : Caller);
+            RepositoryInvocation[] calls = [edge, trigger, new("guard", Method), new("issue", Method), new("guard", "c.py:h")];
+            string[] edits = [];
+            if (change == "patch")
+            {
+                issue = issue with { Outcome = "passed", Failure = "" };
+                edits = fault == "partial" ? [Method] : Manifest;
+                if (fault == "lost") calls = calls[1..];
+            }
+            else if (change != null)
+            {
+                edits = [Method];
+                guard = guard with { Outcome = "failed", Failure = fault == "crash" ? "TypeError" : "AssertionError" };
+                if (fault == "flaky" && Controls == 2) calls = calls[1..];
+            }
+            else if (++Originals == 3 && fault == "dirty") calls = calls[1..];
+            return new("base", "tests", "graph", change ?? "", [guard, issue]) { Calls = calls, EditedMethods = edits };
+        }
+
+        public Task<RepositoryTestReplay> ReplayAsync(HarnessEvaluationTask task, string? change, CancellationToken ct)
+            => Task.FromResult(Make(change));
+
+        public Task<RepositoryTestReplay?> SuppressAsync(HarnessEvaluationTask task, string method, CancellationToken ct)
+        {
+            Assert.Equal(Method, method);
+            Controls++;
+            return Task.FromResult<RepositoryTestReplay?>(Make("suppress:" + method));
+        }
+    }
+
+    private static Task<HarnessTaskEvaluation> Run(Runner host) =>
+        new RepositoryEvidenceEvaluator(host).EvaluateAsync(new("run", "trial", new("job", "prompt"),
+            new("bundle", "hash", 1), new("bundle", [])), default);
+
+    [Fact]
+    public async Task AtomicCallerAndCalleeEditRequiresReversibleIntervention()
+    {
+        var host = new Runner("");
+        var result = await Run(host);
+        Assert.True(result.Passed);
+        Assert.Equal(2, host.Controls);
+        Assert.Equal(4, host.Originals);
+        Assert.Equal(1, host.Generated);
+    }
+
+    [Theory]
+    [InlineData("crash", 0)]
+    [InlineData("dirty", 0)]
+    [InlineData("mismatch", 0)]
+    [InlineData("missing", 1)]
+    [InlineData("partial", 1)]
+    [InlineData("unknown", 1)]
+    [InlineData("extra", 1)]
+    [InlineData("unrelated", 1)]
+    [InlineData("lost", 1)]
+    public async Task UnsupportedOrIncompleteReplayCannotEarnCredit(string fault, int generations)
+    {
+        var host = new Runner(fault);
+        Assert.False((await Run(host)).Passed);
+        Assert.Equal(generations, host.Generated);
+    }
+
+    [Fact]
+    public async Task DriftingInterventionCannotReachGenerator()
+    {
+        var host = new Runner("flaky");
+        await Assert.ThrowsAsync<InvalidDataException>(() => Run(host));
+        Assert.Equal(0, host.Generated);
+    }
+}

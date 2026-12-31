@@ -40,7 +40,7 @@ def src(t):
     return textwrap.dedent(indent_prefix(t, indent) + segment) if indent else segment
 
 
-def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
+def run(t, patch=None, blind=False, *, origins=False, extra_tests=None, replacements=None):
     for path in [t["path"], *(t["tests"] if blind else t["suite"])]:
         check(
             not Path(path).is_absolute()
@@ -98,6 +98,21 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
                 textwrap.indent(patch, indent_prefix(t, indent)).lstrip() if indent else patch
             )
             file.write_text(file.read_text().replace(old, replacement))
+        if replacements is not None:
+            check(not patch and 0 < len(replacements) <= 16, "edit set")
+            staged = []
+            for name, (original, revised) in replacements.items():
+                relative = Path(name)
+                check(not relative.is_absolute() and ".." not in relative.parts and
+                      relative.suffix == ".py" and "test" not in name and
+                      (not blind or name not in t["tests"]), "production file")
+                file = directory / relative
+                check(file.is_file() and file.read_bytes() == original and
+                      original != revised and len(revised) <= 2000000, "snapshot drift")
+                compile(revised, name, "exec")
+                staged.append((file, revised))
+            for file, revised in staged:
+                file.write_bytes(revised)
         if extra_tests is not None:
             check(not blind and len(t["suite"]) == 1 and t["suite"][0] != t["path"], "probe suite")
             with (directory / t["suite"][0]).open("a", encoding="utf8") as stream:
@@ -138,6 +153,7 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
                 "TZ": "UTC",
                 "PYTHONTZPATH": "",
                 "TRACE_TEST_ORIGINS": "1" if origins else "",
+                "TRACE_PLAIN": "1" if t.get("plain_assertions") else "",
                 "TARGET_LINE": str(t.get("trace_line",0)),
                 "TMPDIR": str(scratch),
                 "HYPOTHESIS_STORAGE_DIRECTORY": str(scratch),
