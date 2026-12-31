@@ -120,7 +120,7 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None, replacem
         (directory / "trace51.ini").write_text("[pytest]\n")
         exe = Path(sys.executable).resolve()
         worker = home / "worker.py"
-        deps = root / "deps"
+        deps = root / ("expanded" if t.get("expanded") else "deps")
         paths = [directory, exe.parent.parent, worker, deps]
         scratch = directory / ".scratch"
         scratch.mkdir()
@@ -153,6 +153,7 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None, replacem
                 "TZ": "UTC",
                 "PYTHONTZPATH": "",
                 "TRACE_TEST_ORIGINS": "1" if origins else "",
+                "TRACE_PARTIAL": "1" if t.get("partial") else "",
                 "TRACE_PLAIN": "1" if t.get("plain_assertions") else "",
                 "TARGET_LINE": str(t.get("trace_line",0)),
                 "TMPDIR": str(scratch),

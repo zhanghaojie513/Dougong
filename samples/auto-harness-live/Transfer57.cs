@@ -2,12 +2,12 @@ using System.Diagnostics;
 using System.Text.Json;
 using Dougong.Evolution;
 
-internal sealed class Transfer57(string root, string dir, Transfer57.Batch batch, bool live, bool delta, bool plain) : IRepositoryInterventionSandbox
+internal sealed class Transfer57(string root, string dir, Transfer57.Batch batch, bool live, bool delta, bool plain) : IRepositoryInterventionSandbox, IRepositoryFileReplay
 {
     public sealed record Observation(string Id, string Outcome, string Failure, bool Covered, bool Reactivated,
         string[] Methods, string[][] Edges);
     public sealed record Control(string Method, Observation[] First, Observation[] Second);
-    public sealed record Batch(string Snapshot, Observation[] Original, Observation[] Restored, Control[] Controls);
+    public sealed record Batch(string Snapshot, Observation[] Original, Observation[] Restored, Control[] Controls, RepositoryAssertion[]? Assertions = null);
     private readonly HashSet<string> seen = [];
     private Observation[][]? changed;
     private string[] edits = [];
@@ -20,7 +20,7 @@ internal sealed class Transfer57(string root, string dir, Transfer57.Batch batch
         var calls = rows.Where(r => r.Outcome != "skipped").SelectMany(r =>
             r.Methods.Select(m => new RepositoryInvocation(r.Id, m, null))
                 .Concat(r.Edges.Select(e => new RepositoryInvocation(r.Id, e[1], e[0])))).ToArray();
-        return new(batch.Snapshot, batch.Snapshot, "graph", change ?? "", events) { Calls = calls, EditedMethods = change == null ? [] : edits };
+        return new(batch.Snapshot, batch.Snapshot, "graph", change ?? "", events) { Calls = calls, Assertions = batch.Assertions ?? [], EditedMethods = change == null ? [] : edits };
     }
 
     public Task<RepositoryTestReplay?> SuppressAsync(HarnessEvaluationTask task, string method, CancellationToken ct)
@@ -34,6 +34,16 @@ internal sealed class Transfer57(string root, string dir, Transfer57.Batch batch
     {
         var rows = change == null ? changed?[2] ?? (++original <= 2 ? batch.Original : batch.Restored) : changed![index++];
         return Task.FromResult(Replay(rows, change));
+    }
+
+    public Task<RepositoryTestReplay?> WithoutFileAsync(HarnessEvaluationTask task, string change, string path, CancellationToken ct)
+    {
+        var file = Path.Combine(dir, "omitted");
+        if (!File.Exists(file)) return Task.FromResult<RepositoryTestReplay?>(null);
+        var frames = JsonSerializer.Deserialize<Dictionary<string, Observation[][]>>(File.ReadAllBytes(file))!;
+        var rows = frames[path][seen.Add("omit:" + path) ? 0 : 1];
+        return Task.FromResult<RepositoryTestReplay?>(Replay(rows, "omit:" + path + ":" + change) with
+        { EditedMethods = edits.Where(m => m.Split(':')[0] != path).ToArray() });
     }
 
     private async Task<JsonElement> GenerateLiveAsync(CancellationToken ct)
@@ -62,15 +72,15 @@ internal sealed class Transfer57(string root, string dir, Transfer57.Batch batch
         return new(r.GetProperty("response").GetString(), usage) { EditedMethods = edits };
     }
 
-    public static async Task Run(string root, bool live, bool delta, bool plain)
+    public static async Task Run(string root, bool live, bool delta, bool plain, string study = "transfer57")
     {
-        var jobs = JsonSerializer.Deserialize<JsonElement[]>(File.ReadAllBytes(Path.Combine(root, "samples/auto-harness-live/transfer57/tasks.json")))!;
+        var jobs = JsonSerializer.Deserialize<JsonElement[]>(File.ReadAllBytes(Path.Combine(root, "samples/auto-harness-live", study, study == "transfer58" ? "cohort.json" : "tasks.json")))!;
         var report = new List<object>();
         foreach (var job in jobs)
         {
             var id = job.GetProperty("base").GetString()!;
-            var dir = Path.Combine(root, "artifacts/transfer57/work", id);
-            var path = Path.Combine(dir, plain ? "plain" : "causal");
+            var dir = Path.Combine(root, "artifacts", study, "work", id);
+            var path = Path.Combine(dir, study == "transfer58" ? "audit" : plain ? "plain" : "causal");
             if (!File.Exists(path)) { report.Add(new { id, Feedback = "missing-stable-replay" }); continue; }
             var batch = JsonSerializer.Deserialize<Batch>(File.ReadAllBytes(path))!;
             if (batch.Snapshot != id) throw new InvalidDataException("Wrong replay");

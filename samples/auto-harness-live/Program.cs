@@ -14,6 +14,7 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["transfer58", "audit"]) { await Transfer57.Run(repo.FullName,false,false,true,"transfer58"); return; }
 if(args is ["transfer57", "live" or "audit" or "delta" or "plain"]) { await Transfer57.Run(repo.FullName,args[1]=="live",args[1] is "delta" or "plain",args[1]=="plain"); return; }
 if(args is ["preflight56"]) { await Preflight56.Run(); return; }
 if(args is ["transfer56",var memory56]) { await Transfer56.Run(memory56); return; }

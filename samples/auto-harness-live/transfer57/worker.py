@@ -15,7 +15,10 @@ values = {}
 errors = {}
 origins = {}
 inputs = {}
-current = None
+sites = {}
+failure_sites = {}
+direct = set()
+track_sites = bool(os.environ.get("TRACE_PLAIN"))
 
 
 @lru_cache(maxsize=30000)
@@ -56,6 +59,14 @@ def trace(frame, event, value):
         calls.add(name)
     caller = frame.f_back
     if caller:
+        if (
+            track_sites
+            and len(direct) < 2000
+            and caller.f_code.co_filename.startswith(cwd)
+        ):
+            relative = caller.f_code.co_filename[len(cwd) :]
+            if "test" in relative:
+                direct.add((relative, caller.f_lineno, name))
         parent = identity(caller.f_code)
         if parent and name != parent and len(edges) < 1600:
             edges.add((parent, name))
@@ -76,6 +87,7 @@ def pytest_runtest_call(item):
     edges = set()
     values = set()
     inputs.clear()
+    direct.clear()
     sys.setprofile(trace)
 
 
@@ -84,6 +96,13 @@ def pytest_runtest_makereport(item, call):
         return
     sys.setprofile(None)
     origins[item.nodeid] = [sorted(calls), sorted(edges), sorted(values)]
+    if track_sites:
+        sites[item.nodeid] = sorted(direct)
+        if call.excinfo:
+            last = call.excinfo.traceback[-1]
+            path = str(last.path)
+            if path.startswith(cwd):
+                failure_sites[item.nodeid] = [path[len(cwd) :], last.lineno + 1]
     if call.excinfo:
         errors[item.nodeid] = call.excinfo.typename
 
@@ -94,6 +113,8 @@ def pytest_runtest_logreport(report):
 
 
 flags = ["--runxfail"] if os.environ.get("TRACE_TEST_ORIGINS") else []
+if os.environ.get("TRACE_PARTIAL"):
+    flags.append("--continue-on-collection-errors")
 if os.environ.get("TRACE_PLAIN"):
     flags.append("--assert=plain")
 rc = pytest.main(
@@ -116,5 +137,13 @@ rc = pytest.main(
 )
 print(
     "RESULT51"
-    + json.dumps(dict(rc=int(rc), tests=results, trace=origins, errors=errors))
+    + json.dumps(
+        dict(
+            rc=int(rc),
+            tests=results,
+            trace=origins,
+            errors=errors,
+            **(dict(sites=sites, failure_sites=failure_sites) if track_sites else {}),
+        )
+    )
 )

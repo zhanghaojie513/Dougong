@@ -5,6 +5,8 @@ namespace Dougong.Evolution;
 /// the target itself. Expectations computed by the target must include its origin.</summary>
 public sealed record RepositoryAssertion(string Test, string Input, string Expected, string[] Origins)
 {
+    /// <summary>Exact production method called at this assertion site, when traced.</summary>
+    public string? Method { get; init; }
     /// <summary>Original failure fingerprint, only when this assertion was the failing site.</summary>
     public string? Failure { get; init; }
 }
@@ -16,12 +18,15 @@ public static class RepositoryConstraints
     {
         static bool Valid(string? s) => !string.IsNullOrWhiteSpace(s) && s.Length <= 512 && s == s.Trim();
         if (rows is null || rows.Length > 4096 || rows.Any(a => a is null || !Valid(a.Test) ||
-            !Valid(a.Input) || !Valid(a.Expected) || a.Failure != null && !Valid(a.Failure) || a.Origins is not {Length: > 0 and <= 32} ||
+            !Valid(a.Input) || !Valid(a.Expected) || a.Method != null && !Valid(a.Method) || a.Failure != null && !Valid(a.Failure) || a.Origins is not { Length: > 0 and <= 32 } ||
             a.Origins.Any(o => !Valid(o))) ||
             rows.DistinctBy(a => (a.Test, a.Input)).Count() != rows.Length)
             throw new InvalidDataException("Malformed repository assertions.");
-        return rows.Select(a => a with { Origins = a.Origins.Distinct(StringComparer.OrdinalIgnoreCase)
-                .Order(StringComparer.Ordinal).ToArray() })
+        return rows.Select(a => a with
+        {
+            Origins = a.Origins.Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.Ordinal).ToArray()
+        })
             .OrderBy(a => a.Test, StringComparer.Ordinal).ThenBy(a => a.Input, StringComparer.Ordinal).ToArray();
     }
 
@@ -36,11 +41,11 @@ public static class RepositoryConstraints
         ArgumentException.ThrowIfNullOrWhiteSpace(target);
         var rows = Freeze(first);
         var stable = Same(rows, Freeze(second));
-        var groups = rows.ToLookup(r => r.Input);
+        var groups = rows.ToLookup(r => (r.Method, r.Input));
         return rows.Select(row =>
         {
             var state = HarnessOldExpectation.Unknown;
-            var group = groups[row.Input];
+            var group = groups[(row.Method, row.Input)];
             if (stable && group.Count() is >= 3 and <= 128)
             {
                 var excluded = new HashSet<string>(row.Origins, StringComparer.OrdinalIgnoreCase) { target };

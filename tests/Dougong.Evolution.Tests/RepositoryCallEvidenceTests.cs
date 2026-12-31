@@ -5,9 +5,9 @@ public sealed class RepositoryCallEvidenceTests
     private const string Caller = "a.py:g";
     private const string Method = "b.py:f";
 
-    private sealed class Runner(string fault) : IRepositoryInterventionSandbox
+    private sealed class Runner(string fault) : IRepositoryInterventionSandbox, IRepositoryFileReplay
     {
-        public int Generated, Controls, Originals;
+        public int Generated, Controls, Originals, Omissions;
         private string[] Manifest => fault switch
         {
             "missing" => [],
@@ -26,7 +26,7 @@ public sealed class RepositoryCallEvidenceTests
         private RepositoryTestReplay Make(string? change)
         {
             var guard = new RepositoryEvent("guard", "passed", "", true, false);
-            var issue = new RepositoryEvent("issue", "failed", "AssertionError", true, false) { Reactivated = true };
+            var issue = new RepositoryEvent("issue", "failed", "AssertionError", true, false) { Reactivated = fault != "ordinary" };
             var edge = new RepositoryInvocation("guard", Method, Caller);
             var trigger = new RepositoryInvocation("issue", Method, fault == "mismatch" ? "d.py:j" : Caller);
             RepositoryInvocation[] calls = [edge, trigger, new("guard", Method), new("issue", Method), new("guard", "c.py:h")];
@@ -44,7 +44,37 @@ public sealed class RepositoryCallEvidenceTests
                 if (fault == "flaky" && Controls == 2) calls = calls[1..];
             }
             else if (++Originals == 3 && fault == "dirty") calls = calls[1..];
-            return new("base", "tests", "graph", change ?? "", [guard, issue]) { Calls = calls, EditedMethods = edits };
+            var sibling = issue with { Id = "other" };
+            if (fault == "partial-fix" && change == "patch")
+                sibling = sibling with { Outcome = "failed", Failure = "AssertionError" };
+            calls = [.. calls, trigger with { Test = "other" }];
+            RepositoryAssertion first = new("issue", "input1", "x", ["fixture"]) { Failure = "AssertionError", Method = fault == "wrong-site" ? Caller : Method };
+            RepositoryAssertion other = new("other", fault == "duplicate" ? "input1" : "input2", "y",
+                [fault == "shared" ? "FIXTURE" : "example"])
+            { Failure = "AssertionError", Method = Method };
+            return new("base", "tests", "graph", change ?? "", [guard, issue, sibling])
+            {
+                Calls = calls,
+                EditedMethods = edits,
+                Assertions = fault == "absent" ? [] : [first, other]
+            };
+        }
+
+        public Task<RepositoryTestReplay?> WithoutFileAsync(HarnessEvaluationTask task, string change, string path, CancellationToken ct)
+        {
+            Omissions++;
+            var partial = Make("omit:" + path + ":" + change);
+            var events = partial.Events;
+            events[0] = events[0] with { Outcome = "passed", Failure = "" };
+            if (fault == "redundant" && path == "b.py")
+                events = events.Select(e => e with { Outcome = "passed", Failure = "" }).ToArray();
+            if (fault == "crashing-omission") events[1] = events[1] with { Failure = "TypeError" };
+            return Task.FromResult<RepositoryTestReplay?>(partial with
+            {
+                Events = events,
+                EditedMethods = [path == "a.py" ? Method : Caller],
+                TestTree = fault == "changed-omission" ? "drift" : "tests"
+            });
         }
 
         public Task<RepositoryTestReplay> ReplayAsync(HarnessEvaluationTask task, string? change, CancellationToken ct)
@@ -69,8 +99,17 @@ public sealed class RepositoryCallEvidenceTests
         var result = await Run(host);
         Assert.True(result.Passed);
         Assert.Equal(2, host.Controls);
-        Assert.Equal(4, host.Originals);
+        Assert.Equal(5, host.Originals);
+        Assert.Equal(4, host.Omissions);
         Assert.Equal(1, host.Generated);
+    }
+
+    [Fact]
+    public async Task OrdinaryOldFailuresAreDiscoveredWithoutChangedFlags()
+    {
+        var host = new Runner("ordinary");
+        Assert.True((await Run(host)).Passed);
+        Assert.Equal(4, host.Omissions);
     }
 
     [Theory]
@@ -83,6 +122,14 @@ public sealed class RepositoryCallEvidenceTests
     [InlineData("extra", 1)]
     [InlineData("unrelated", 1)]
     [InlineData("lost", 1)]
+    [InlineData("absent", 0)]
+    [InlineData("wrong-site", 0)]
+    [InlineData("duplicate", 0)]
+    [InlineData("shared", 0)]
+    [InlineData("partial-fix", 1)]
+    [InlineData("redundant", 1)]
+    [InlineData("crashing-omission", 1)]
+    [InlineData("changed-omission", 1)]
     public async Task UnsupportedOrIncompleteReplayCannotEarnCredit(string fault, int generations)
     {
         var host = new Runner(fault);
