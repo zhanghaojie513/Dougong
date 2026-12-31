@@ -28,9 +28,16 @@ def fragment(t):
     return ast.get_source_segment(raw, f), f.col_offset
 
 
+def indent_prefix(t, indent):
+    if not indent or "line" not in t:
+        return " " * indent
+    line = git(t, "show", t["base"] + ":" + t["path"]).decode().split("\n")[t["line"]-1]
+    return line[:indent]
+
+
 def src(t):
     segment, indent = fragment(t)
-    return textwrap.dedent(" " * indent + segment) if indent else segment
+    return textwrap.dedent(indent_prefix(t, indent) + segment) if indent else segment
 
 
 def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
@@ -88,7 +95,7 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
                 "invalid patch",
             )
             replacement = (
-                textwrap.indent(patch, " " * indent).lstrip() if indent else patch
+                textwrap.indent(patch, indent_prefix(t, indent)).lstrip() if indent else patch
             )
             file.write_text(file.read_text().replace(old, replacement))
         if extra_tests is not None:
@@ -131,6 +138,7 @@ def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
                 "TZ": "UTC",
                 "PYTHONTZPATH": "",
                 "TRACE_TEST_ORIGINS": "1" if origins else "",
+                "TARGET_LINE": str(t.get("trace_line",0)),
                 "TMPDIR": str(scratch),
                 "HYPOTHESIS_STORAGE_DIRECTORY": str(scratch),
                 "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",

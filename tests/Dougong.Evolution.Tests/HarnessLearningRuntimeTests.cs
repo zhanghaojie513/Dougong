@@ -55,6 +55,18 @@ public sealed class HarnessLearningRuntimeTests : IDisposable
     }
 
     [Fact]
+    public async Task CheapFailuresDoNotWinTheExperiment()
+    {
+        var runtime = new HarnessLearningRuntime(root);
+        await runtime.RecordAsync(new("a","one","empty",HarnessEvidenceState.Unknown,null,1,0,1000));
+        await runtime.RecordAsync(new("b","two","valid",HarnessEvidenceState.Preserved,null,80,0,100));
+        Assert.Equal("valid",await runtime.SelectExperimentAsync("other",["empty","valid"]));
+        await runtime.RecordAsync(new("c","three","empty",HarnessEvidenceState.Preserved,null,60,25,100));
+        Assert.Equal("valid",await runtime.SelectExperimentAsync("other",["empty","valid"]));
+        Assert.Empty(await runtime.AdviseAsync("other"));
+    }
+
+    [Fact]
     public async Task ConcurrentWritersAndMissingUsage()
     {
         var runtime = new HarnessLearningRuntime(root);

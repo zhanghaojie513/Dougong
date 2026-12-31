@@ -23,6 +23,34 @@ public sealed class HarnessEvolutionTests : IDisposable
     private HarnessEvolutionEngine Engine(Func<HarnessEvaluationRequest, CancellationToken, Task<HarnessTaskEvaluation>>? eval = null,
         Func<HarnessOptimizationRequest, HarnessOptimizationProposal>? optimizer = null) => new(Store, new Optimize(optimizer ?? Proposal),
             new Eval(eval ?? ((r, _) => Task.FromResult(Evaluation(Candidate(r) || r.Task.Id.StartsWith('v'))))));
+    private sealed class NoGainHost : IRepositorySandbox
+    {
+        public Task<RepositoryAttempt> GenerateAsync(HarnessEvaluationRequest request,CancellationToken ct) =>
+            Task.FromResult(new RepositoryAttempt("edit",new(50,0.001m,"USD")));
+
+        public Task<RepositoryTestReplay> ReplayAsync(HarnessEvaluationTask task,string? change,CancellationToken ct) =>
+            Task.FromResult(new RepositoryTestReplay("tree","tests",task.Id,change ?? "",
+                [new("old","passed","",true,false), new("issue","failed","assert",true,true)]));
+    }
+
+    [Fact]
+    public async Task RepositoryLossStopsFurtherPaidProposals()
+    {
+        await Store.ActivateAsync(await Store.ImportAsync(HarnessBundleTests.Bundle("old",["behavior"])),0,"initial");
+        int calls = 0;
+        var optimizer = new Optimize(request =>
+        {
+            calls++;
+            return Proposal(request) with { Bundle = HarnessBundleTests.Bundle("new" + calls,["behavior"]) };
+        });
+        var engine = new HarnessEvolutionEngine(Store,optimizer,new RepositoryEvidenceEvaluator(new NoGainHost()));
+        var result = await engine.RunAsync(Plan with { MaximumRounds = 3 });
+        Assert.Equal(HarnessEvolutionOutcome.NoImprovement,result.Outcome);
+        Assert.Equal(1,calls);
+        Assert.Equal(210,result.KnownTokens);
+        Assert.Equal(4,result.TaskExecutions);
+    }
+
     [Fact]
     public async Task Real_bundle_evolution_keeps_holdout_out_of_optimizer_and_activates_atomically()
     {

@@ -266,6 +266,16 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
                 rounds.Add(new(n, candidate, kept, proposal.Hypothesis, kept ? "Quality gain with behavioral/cost/time/token gates passed" : detail));
                 attempts.Add(new(n, candidateBundle, kept, detail, Array.AsReadOnly(candidateResults.Select(Observation).ToArray())));
                 if (kept) { best = candidate; bestBundle = candidateBundle; baseline = candidateResults; rejected = 0; }
+                // A repository round with no demonstrated gain has already spent the equivalent
+                // of another baseline batch. Do not compound that loss on the same failures.
+                else if (baseline.All(t => t.Result.RepositoryContract != null) &&
+                    receipt.OriginalTokens is > 0 && receipt.CandidateTokens is { } used &&
+                    receipt.LearningTokens is { } planning && (decimal)used + planning >= receipt.OriginalTokens.Value &&
+                    !candidateResults.Any(t => t.Result.Passed && !baseline.Any(b => b.TaskId == t.TaskId && b.Result.Passed)))
+                {
+                    await Journal("repository-exploration-exhausted");
+                    break;
+                }
                 else if (++rejected >= 2) break;
                 await Journal("round-finished");
             }

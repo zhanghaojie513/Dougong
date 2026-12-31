@@ -111,7 +111,7 @@ public sealed class HarnessLearningRuntime
             r.State is HarnessEvidenceState.Regressed or HarnessEvidenceState.Contradicted);
 
     /// <summary>Exploratory dispatch only. Sample each available format once, then minimize
-    /// paid tokens per input unit. Preservation is not a positive repair reward.</summary>
+    /// paid tokens per retained input unit. Failed edits stay in the numerator. Preservation is not a positive repair reward.</summary>
     public async Task<string> SelectExperimentAsync(string family, string[] formats, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(family);
@@ -128,8 +128,10 @@ public sealed class HarnessLearningRuntime
             if (attempts.Length == 0) return -1m;
             if (attempts.Any(r => r.CandidateTokens == null || r.LearningTokens == null || r.InputUnits <= 0))
                 return decimal.MaxValue;
-            return attempts.Sum(r => (decimal)r.CandidateTokens!.Value + r.LearningTokens!.Value)
-                / attempts.Sum(r => (decimal)r.InputUnits);
+            var retained = attempts.Where(r => r.State is HarnessEvidenceState.Preserved or
+                HarnessEvidenceState.Repaired or HarnessEvidenceState.Corroborated).Sum(r => (decimal)r.InputUnits);
+            return retained == 0 ? decimal.MaxValue :
+                attempts.Sum(r => (decimal)r.CandidateTokens!.Value + r.LearningTokens!.Value) / retained;
         }).First();
     }
 
