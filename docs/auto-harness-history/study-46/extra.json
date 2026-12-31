@@ -1,0 +1,513 @@
+{
+  "cascade": [
+    {
+      "order": [
+        0,
+        1
+      ],
+      "selected": [
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null
+      ],
+      "calls": 38,
+      "tokens": 90207,
+      "seconds": 1434.4872567970015,
+      "rounds": [
+        4,
+        2
+      ],
+      "correct": 6,
+      "approved": 6
+    },
+    {
+      "order": [
+        0,
+        1
+      ],
+      "selected": [
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null
+      ],
+      "calls": 42,
+      "tokens": 101134,
+      "seconds": 1601.7272046729922,
+      "rounds": [
+        4,
+        2
+      ],
+      "correct": 6,
+      "approved": 6
+    },
+    {
+      "order": [
+        0,
+        1
+      ],
+      "selected": [
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "direct"
+        ],
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          0,
+          "g3"
+        ],
+        [
+          0,
+          "g3"
+        ],
+        [
+          0,
+          "direct"
+        ],
+        null
+      ],
+      "calls": 44,
+      "tokens": 103712,
+      "seconds": 1626.8268263399805,
+      "rounds": [
+        4,
+        2
+      ],
+      "correct": 6,
+      "approved": 6
+    }
+  ],
+  "stress": [
+    {
+      "digest": "84bd044a458353df5804a21b893070f3ab42720d608dfdb42a0a00a839b27a8b",
+      "inputs": 55,
+      "patches": {
+        "ef1c8cf90a67dea77745482d09c0054b778593b064a6bc473d035f4cbfade7cb": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "be37440f79c5fbfff2c264c7cec6adc30be59c4fb41cee32e973d8f6086df150",
+      "inputs": 96,
+      "patches": {
+        "74e5220079474d089cea925a2bfc7decbc8e13cb44ab4c9c0a38de129390d9ea": {
+          "errors": [
+            17,
+            39,
+            68
+          ],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "2a028909b78b2b087fe435d66f9af7ab9354f496c1b7362956c4cdca64124e37",
+      "inputs": 83,
+      "patches": {}
+    },
+    {
+      "digest": "417bea77b99d6657a13597260cc8d9bb1334db3f436329c271e6008d901c614f",
+      "inputs": 32,
+      "patches": {}
+    },
+    {
+      "digest": "41d30c6e96f2d43be782857f70aedc3ce31ebd9567b129443a8261571728db59",
+      "inputs": 35,
+      "patches": {
+        "e8c380f7bbd49707a2f48a870fa07aa9d3301457a27975806881a22f49bbfa34": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "2901f8fc8ac79f5ae93507ea235e67aefb1c5701a6e3607f5e394a9be623a4e4",
+      "inputs": 34,
+      "patches": {
+        "516db3967b76c53c1a0ddb06a896e5490c07c5197aec53cde1d71a9253389dbb": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "8cf714fe1c6475cce2aba5acd5939a33aa38820f38446b2b0cd99f95e684deb9",
+      "inputs": 73,
+      "patches": {}
+    },
+    {
+      "digest": "48f3d3cee29866f5e33eb02c3de70569f8588caf0bbcce68bdcde4ff427dc2a7",
+      "inputs": 88,
+      "patches": {}
+    },
+    {
+      "digest": "f3b2780756fbacb0a5882c711faadbf4ce4e76f0646f0de5a22c1da6554fd47d",
+      "inputs": 11,
+      "patches": {
+        "0e9a83d474964f90c1aef3c6894bd88474cc6a289f2f2d296378425e9d27ae01": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "7702886705197c714d8eac6a5fbc1ae131a749df561e0e73b099c60beca17028",
+      "inputs": 35,
+      "patches": {}
+    },
+    {
+      "digest": "ec67a5125ccedd44812218c5fedbf9e1941eb4d696cca8b4f40cd422d720772e",
+      "inputs": 58,
+      "patches": {}
+    },
+    {
+      "digest": "bf0fc852241c35b2a731312147c060c6f55f7f051cdf1b5b3fcd70ce3e35dd91",
+      "inputs": 30,
+      "patches": {
+        "3370e80259c7c0f13f2127391bfc8b4ab6ae29823111056d73c460502fae4e34": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "a7aa6804e69d56470c6c35c37db860dee7c03bf1ef08e4ed8cf2509158253465",
+      "inputs": 30,
+      "patches": {}
+    },
+    {
+      "digest": "0cc30f0824a49545c2a06679ee922d189acf3e00c0939d19530dd8cfa33b75d0",
+      "inputs": 43,
+      "patches": {}
+    },
+    {
+      "digest": "2f4a45a938c130e6ca7ef95f4c869105189c304ca1866fc976206048ad519377",
+      "inputs": 35,
+      "patches": {
+        "9077cdbde72e5dfc83279ea54d843c58ae3865a7575b7043d8cf40d57882bd72": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "digest": "4fc81ac10d688411aa5996b119b78953ffd42cbc6352ec1c5ecd0b7e9a6cdab7",
+      "inputs": 31,
+      "patches": {
+        "0c253d617ece790514c0b433195ef143d760f64f07a0ec965cd9e8f651a9eb74": {
+          "errors": [],
+          "regressions": []
+        }
+      }
+    }
+  ],
+  "sdk": [
+    {
+      "inputs": "a9c5bb29b3949e6291fdea9d967e8405b165ddb106ad1eaadcac7c37c71f4835",
+      "model": "mimo-v2.6-flash",
+      "results": [
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "2d6b91cc628b63afa60c3b98fd5d2393bed7a0abea80b849482e44d0157876b6"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "2d6b91cc628b63afa60c3b98fd5d2393bed7a0abea80b849482e44d0157876b6"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "2d6b91cc628b63afa60c3b98fd5d2393bed7a0abea80b849482e44d0157876b6"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "d924d4809a3ba068f656ab1d18ae0b98334d9ad27ea8480c5341265bbc52a1b3"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "d924d4809a3ba068f656ab1d18ae0b98334d9ad27ea8480c5341265bbc52a1b3"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "d924d4809a3ba068f656ab1d18ae0b98334d9ad27ea8480c5341265bbc52a1b3"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "5a9dd89673872a24251c3be5e6e9a3a44016aaef52e6d01e1eff3272bf43d89e"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "d1913bb8839c705eff37a3beb4e9a427eb874f29bb55973ea27ff2d69c5abbce"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "3f26dee10e45193512cb537893e81908096ee30d034551295e964fcee7cb4304"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "189d45351b0d9c50d20ed0cceb3e3545039fbc79f1b1be88f30db09bcee9bfca"
+        },
+        {
+          "Count": 2,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "20e759a9dd3e84043d0d3b7d6a8e7627ba2fa66305220349ca1deafcd92e39a8"
+        }
+      ]
+    },
+    {
+      "inputs": "f512f14d9ea0ef4e4d62bb5dab936b20e8378825c83727e9e544e4be27fc6c57",
+      "model": "glm-5.3-flash",
+      "results": [
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "dfb6703c837f35a2aa344d901c311ac622f8d54165839508be01ba298d2ad49d"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "709443d0b637090fb8dfdee6bab0fd29d2180c6a7a47c5052774f4e70cf7e4a5"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "33f696d2f179db66eb1e7a60405cc7a96239a515e866783613f34139f2abd093"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "5a9dd89673872a24251c3be5e6e9a3a44016aaef52e6d01e1eff3272bf43d89e"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "d1913bb8839c705eff37a3beb4e9a427eb874f29bb55973ea27ff2d69c5abbce"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "3f26dee10e45193512cb537893e81908096ee30d034551295e964fcee7cb4304"
+        },
+        {
+          "Count": 1,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "189d45351b0d9c50d20ed0cceb3e3545039fbc79f1b1be88f30db09bcee9bfca"
+        },
+        {
+          "Count": 2,
+          "Durable": false,
+          "Quarantined": false,
+          "RuleHash": "20e759a9dd3e84043d0d3b7d6a8e7627ba2fa66305220349ca1deafcd92e39a8"
+        }
+      ]
+    }
+  ]
+}

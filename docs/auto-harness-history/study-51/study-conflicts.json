@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "un33k/python-slugify",
+    "arm": "edit",
+    "targets": 1,
+    "passed": 1,
+    "parentRegressions": 1,
+    "overlap": 0,
+    "newBlindFailures": 1
+  },
+  {
+    "repo": "un33k/python-slugify",
+    "arm": "adaptive",
+    "targets": 1,
+    "passed": 1,
+    "parentRegressions": 3,
+    "overlap": 0,
+    "newBlindFailures": 3
+  }
+]

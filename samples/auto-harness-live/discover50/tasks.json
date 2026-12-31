@@ -1,0 +1,86 @@
+[
+  {
+    "repo": "pallets-eco/flask-admin",
+    "base": "ee4f459448120b78588b176b59b4b03e8295d2cb",
+    "path": "flask_admin/contrib/pymongo/tools.py",
+    "name": "parse_like_term",
+    "issue": "fix substring typo"
+  },
+  {
+    "repo": "pypa/packaging",
+    "base": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+    "path": "src/packaging/tags.py",
+    "name": "_is_threaded_cpython",
+    "issue": "fix: free-threaded wheel tags when a generic ABI comes first (#1555)"
+  },
+  {
+    "repo": "openstack/python-swiftclient",
+    "base": "b1539d9c0feaaf26783e7cab3962219e036994ba",
+    "path": "swiftclient/service.py",
+    "name": "split_headers",
+    "issue": "Strip leading/trailing whitespace from headers"
+  },
+  {
+    "repo": "frappe/frappe",
+    "base": "41e7a8c12a7d963de57c36afa7a9aeabf13bbbce",
+    "path": "frappe/utils/print_utils.py",
+    "name": "convert_uom",
+    "issue": "fix(print): convert inch lengths in convert_uom"
+  },
+  {
+    "repo": "lincolnloop/python-qrcode",
+    "base": "5d4fa6f06634bf24592c99e25e2ead5acecf95e3",
+    "path": "qrcode/image/styles/colormasks.py",
+    "name": "_is_rgba",
+    "issue": "Keep images with only opaque colours RGB"
+  },
+  {
+    "repo": "reclosedev/requests-cache",
+    "base": "df3d27c521099db53183e73bee365cb8a1d0cdde",
+    "path": "requests_cache/policy/directives.py",
+    "name": "_split_kv_directive",
+    "issue": "Accept quoted Cache-Control values, use the first repeated directive, and treat an invalid max-age as expired"
+  },
+  {
+    "repo": "beancount/beancount",
+    "base": "9c055c666ab28851e3b014f45b94e2a964abaaa7",
+    "path": "src/python/beancount/core/amount.py",
+    "name": "D",
+    "issue": "Fixed a bug with the fancy constructor of Decimal objects, whereby zero constants would get their precision normalized inadvertently."
+  },
+  {
+    "repo": "ansible/awx",
+    "base": "14808cb99b54147f08ab37dc822c78ca94adbefc",
+    "path": "awx/main/tasks/receptor.py",
+    "name": "_convert_args_to_cli",
+    "issue": "Bugfix: adjust incorrectly passed keywords with exclude-strings argument (#15721)"
+  },
+  {
+    "repo": "scrapy/scrapy",
+    "base": "0a4a92e84334770a3aca3a3c44985cb08692535c",
+    "path": "scrapy/utils/misc.py",
+    "name": "rel_has_nofollow",
+    "issue": "Fix rel_has_nofollow to be case-insensitive per HTML spec (#7632)"
+  },
+  {
+    "repo": "python-babel/babel",
+    "base": "2a4b78446f6553957d6181b9baad3ba2ecf4a2cc",
+    "path": "babel/numbers.py",
+    "name": "get_decimal_precision",
+    "issue": "Support for formatting NaN, Infinity (#955)"
+  },
+  {
+    "repo": "jazzband/django-taggit",
+    "base": "4b0d0dc455a19ca1fefe4d1b06a7a9b0d9366629",
+    "path": "taggit/utils.py",
+    "name": "edit_string_for_tags",
+    "issue": "quote multiword tags so they round-trip"
+  },
+  {
+    "repo": "gpodder/gpodder",
+    "base": "fc98f3f95f81e3ac38f9a7c03d9610e416368b84",
+    "path": "src/gpodder/util.py",
+    "name": "is_absolute_url",
+    "issue": "fix 1190 ERROR: Could not create save_dir on windows"
+  }
+]

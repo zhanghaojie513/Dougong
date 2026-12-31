@@ -1,0 +1,83 @@
+[
+  {
+    "repo": "dateutil/dateutil",
+    "arm": "whole",
+    "targets": 13,
+    "passed": 6,
+    "parentRegressions": 11,
+    "overlap": 0,
+    "newBlindFailures": 112
+  },
+  {
+    "repo": "dateutil/dateutil",
+    "arm": "edit",
+    "targets": 13,
+    "passed": 6,
+    "parentRegressions": 11,
+    "overlap": 0,
+    "newBlindFailures": 112
+  },
+  {
+    "repo": "dateutil/dateutil",
+    "arm": "adaptive",
+    "targets": 13,
+    "passed": 6,
+    "parentRegressions": 11,
+    "overlap": 0,
+    "newBlindFailures": 112
+  },
+  {
+    "repo": "python-hyper/hyperlink",
+    "arm": "whole",
+    "targets": 1,
+    "passed": 0,
+    "parentRegressions": 1,
+    "overlap": 1,
+    "newBlindFailures": 0
+  },
+  {
+    "repo": "python-hyper/hyperlink",
+    "arm": "edit",
+    "targets": 1,
+    "passed": 0,
+    "parentRegressions": 1,
+    "overlap": 1,
+    "newBlindFailures": 0
+  },
+  {
+    "repo": "python-hyper/hyperlink",
+    "arm": "adaptive",
+    "targets": 1,
+    "passed": 0,
+    "parentRegressions": 1,
+    "overlap": 1,
+    "newBlindFailures": 0
+  },
+  {
+    "repo": "quantopian/empyrical",
+    "arm": "whole",
+    "targets": 18,
+    "passed": 18,
+    "parentRegressions": 17,
+    "overlap": 17,
+    "newBlindFailures": 0
+  },
+  {
+    "repo": "quantopian/empyrical",
+    "arm": "edit",
+    "targets": 18,
+    "passed": 2,
+    "parentRegressions": 19,
+    "overlap": 17,
+    "newBlindFailures": 2
+  },
+  {
+    "repo": "quantopian/empyrical",
+    "arm": "adaptive",
+    "targets": 18,
+    "passed": 18,
+    "parentRegressions": 17,
+    "overlap": 17,
+    "newBlindFailures": 0
+  }
+]

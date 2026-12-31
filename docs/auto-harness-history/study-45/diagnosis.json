@@ -1,0 +1,76 @@
+{
+  "agreed": 69,
+  "incorrect": 7,
+  "retained": [
+    {
+      "index": 0,
+      "correct": true
+    },
+    {
+      "index": 1,
+      "correct": false
+    },
+    {
+      "index": 3,
+      "correct": true
+    },
+    {
+      "index": 5,
+      "correct": true
+    }
+  ],
+  "comparison": {
+    "plain": {
+      "provisional": 11,
+      "wrong": 2,
+      "withheld": 13,
+      "withheldCorrect": 9,
+      "draftInclusive": 18,
+      "repeats": [
+        10,
+        8
+      ],
+      "gains": 2,
+      "losses": 0
+    },
+    "g1": {
+      "provisional": 9,
+      "wrong": 1,
+      "withheld": 15,
+      "withheldCorrect": 9,
+      "draftInclusive": 17,
+      "repeats": [
+        10,
+        7
+      ],
+      "gains": 1,
+      "losses": 0
+    },
+    "g2": {
+      "provisional": 10,
+      "wrong": 1,
+      "withheld": 14,
+      "withheldCorrect": 9,
+      "draftInclusive": 18,
+      "repeats": [
+        10,
+        8
+      ],
+      "gains": 2,
+      "losses": 0
+    },
+    "g3": {
+      "provisional": 10,
+      "wrong": 0,
+      "withheld": 14,
+      "withheldCorrect": 9,
+      "draftInclusive": 19,
+      "repeats": [
+        10,
+        9
+      ],
+      "gains": 3,
+      "losses": 0
+    }
+  }
+}

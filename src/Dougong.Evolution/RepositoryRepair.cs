@@ -25,6 +25,7 @@ public sealed record RepositoryRepairTask(string Id,string Problem,Dictionary<st
     public string[] SingleLineAnchors { get; init; } = [];
     /// <summary>Opt into a host-pinned project convention. Scoped evidence is excluded from global retrieval.</summary>
     public string? ConventionScope {get;init;}
+    public RepositoryCoverage? Coverage {get;init;}
     public bool SymptomOnly { get; init; }
     public bool Upstream { get; init; }
     public bool Discover { get; init; }
@@ -33,6 +34,7 @@ public sealed record RepositoryRepairTask(string Id,string Problem,Dictionary<st
 }
 public sealed record RepositoryRepairBatch(RepositoryRepairTask[] Tasks,RepositoryLesson[] Experience)
 {
+    public RepositoryPolicy? Policy {get;init;}
     public RepositorySemanticIndex? Semantics {get;init;}
 }
 public sealed record RepositoryRange(string Path,int Start,int End,string Text);
@@ -41,11 +43,25 @@ public sealed record RepositoryRepairRun(string Id,bool Reuse,string[] Lessons,l
 
 /// <summary>Host selects the local repository, revision, source scope, and trusted check executables.
 /// A model may return only replacements in displayed ranges. No check output enters model context.</summary>
-public sealed class RepositoryRepair
+public sealed partial class RepositoryRepair
 {
     private readonly RepositoryRepairBatch batch;
     public string Digest {get;}
     public bool UsesSymptomSearch(string id)=>batch.Tasks.Single(t=>t.Id==id).SymptomOnly;
+    /// <summary>Optional host-approved minimum output allowance. Does not enlarge the edit payload.</summary>
+    public int? OutputTokenFloor { get; init; }
+
+    /// <summary>Optional minimum for an already permitted retry after truncation.
+    /// Does not add attempts or override a first-only evaluation.</summary>
+    public int? TruncationRetryTokenFloor { get; init; }
+
+    internal static int OutputLimit(int initial, int? floor, int? retryFloor, bool truncated)
+    {
+        if (floor is <= 0 or > 3000000 || retryFloor is <= 0 or > 3000000)
+            throw new InvalidDataException("Invalid output allowance.");
+        return Math.Max(initial, Math.Max(floor ?? 0, truncated ? retryFloor ?? 0 : 0));
+    }
+
     private readonly bool strategyEnabled;
     public RepositoryRepair(ReadOnlySpan<byte> manifest,string approvedSha256):this(manifest,approvedSha256,true){}
     public RepositoryRepair(ReadOnlySpan<byte> manifest,string approvedSha256,bool strategyEnabled)
@@ -55,7 +71,7 @@ public sealed class RepositoryRepair
         if(manifest.Length is 0 or >4194304 || approvedSha256!=Digest)throw new InvalidDataException("Repository manifest drift.");
         batch=JsonSerializer.Deserialize<RepositoryRepairBatch>(manifest,new JsonSerializerOptions{AllowDuplicateProperties=false,
             UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow})??throw new InvalidDataException();
-        if(batch.Tasks is not {Length:>=1 and <=128} || batch.Experience is not {Length:>=1 and <=64})
+        if(batch.Tasks is not {Length:>=1 and <=128} || batch.Experience is not {Length:<=64} || batch.Experience.Length==0 && batch.Tasks.Any(t=>!t.SymptomOnly))
             throw new InvalidDataException("Invalid cohort.");
         batch.Semantics?.Validate(batch.Tasks.Select(t=>t.Problem).Concat(batch.Experience.Select(h=>h.Summary)));
         if(batch.Experience.Select(h=>h.ConventionScope).Concat(batch.Tasks.Select(t=>t.ConventionScope))
@@ -64,6 +80,13 @@ public sealed class RepositoryRepair
             batch.Experience.Any(h=>h.ConventionScope!=null) && batch.Tasks.Any(t=>!t.SymptomOnly))
             throw new InvalidDataException("Invalid convention scope.");
         var keys=new HashSet<string>();
+        if(batch.Policy is {} policy)
+        {
+            policy.Validate();
+            if(batch.Experience.Length!=0 || batch.Semantics!=null || batch.Tasks.Any(t=>!t.SymptomOnly || t.ConventionScope!=null))
+                throw new InvalidDataException("Experimental policies require an isolated symptom cohort.");
+            foreach(var commit in policy.Commits)keys.Add(commit.ToLowerInvariant());
+        }
         foreach(var row in batch.Experience)
         {
             SdkPatchRules.Commit(row.Commit);
@@ -75,6 +98,8 @@ public sealed class RepositoryRepair
         foreach(var t in batch.Tasks)
         {
             SdkPatchRules.Commit(t.Plan.BaseCommit);
+            if(t.Coverage!=null && !t.SymptomOnly)throw new InvalidDataException("Coverage requires symptom mode.");
+            t.Coverage?.Validate(t.Plan.BaseCommit);
             if(t.SymptomOnly && !t.Upstream)throw new InvalidDataException("Symptom search requires upstream mode.");
             if(!Regex.IsMatch(t.Id,@"\A[a-z][a-z0-9-]{0,62}\z") || !keys.Add(t.Id) || !keys.Add(t.Plan.BaseCommit.ToLowerInvariant()) ||
                !Path.IsPathFullyQualified(t.Plan.Repository) || !Directory.Exists(t.Plan.Repository) ||
@@ -198,7 +223,7 @@ public sealed class RepositoryRepair
         RepositoryCallGraph.Edge[] direct=[];
         RepositorySymptoms.Hit[] ranked=[];
         var sites=task.SymptomOnly
-            ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(plan.Repository,plan.BaseCommit,ct),task.Problem,out edges,out direct,out ranked)
+            ? RepositorySymptoms.Locate(await SdkPatchValidator.SymptomIndex(plan.Repository,plan.BaseCommit,ct,task.Coverage!=null || RepositoryPresence.Requested(task.Problem)),task.Problem,out edges,out direct,out ranked,task.Coverage)
             : RepositoryUpstream.Locate(await SdkPatchValidator.ProductionIndex(plan.Repository,plan.BaseCommit,ct),task.Problem);
         var js=sites.Where(s=>s.Path.EndsWith(".js",StringComparison.Ordinal)).Select(s=>s.Path).Distinct().ToArray();
         if(js.Length>0)
@@ -249,7 +274,7 @@ public sealed class RepositoryRepair
         foreach(var (reuse,offer) in new[]{(false,false),(true,false),(true,strategyEnabled)})
         {
             var view=new RepositoryUpstream(sites,source.Files,task.Problem,reuse?HistoryFor(task):[],true,
-                reuse?batch.Semantics:null,edges,task.ConventionScope,offer,ranked);
+                reuse?batch.Semantics:null,edges,task.ConventionScope,offer,ranked,reuse?batch.Policy:null);
             baseline??=view.Budget;
             if(baseline!=view.Budget)throw new InvalidDataException("Unequal paired budgets.");
             // Exercise the actual wire schema and expansion locally. No patch or validation is dispatched.
@@ -294,6 +319,81 @@ public sealed class RepositoryRepair
         return (selected,advice);
     }
 
+    /// <summary>
+    /// Read a first-attempt symptom repair from the trusted host's RunAsync root.
+    /// Requires a single behavior check returning a JSON boolean vector (exit 10
+    /// before repair, 0 afterwards). The returned candidate retains its original
+    /// scope and needs host approval before inclusion in a different batch.
+    /// </summary>
+    public RepositoryLesson LearnFromColdRun(string id,string root)
+    {
+        var task=batch.Tasks.Single(t=>t.Id==id);
+        if(!task.SymptomOnly || task.Plan.Checks is not [{Name:"behavior",BaselineExpectedExitCode:10,CandidateExpectedExitCode:0}])
+            throw new InvalidDataException("Expected a symptom task with differential behavior checks.");
+        var folder=Path.GetFullPath(Path.Combine(root,Digest,id,"baseline"));
+        var json=new JsonSerializerOptions(JsonSerializerDefaults.Web){AllowDuplicateProperties=false};
+        JsonElement Read(string name)=>JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(Path.Combine(folder,name)),json);
+        var run=Read("run.json");
+        var receipt=run.Deserialize<RepositoryRepairRun>(json)??throw new InvalidDataException();
+        var validation=receipt.Validation;
+        if(receipt.Id!=id || receipt.Reuse || receipt.Lessons.Length!=0 || receipt.Bills is not [>0] ||
+           validation.Outcome!=SdkPatchValidationOutcome.ReviewReady || !validation.ImprovementObserved ||
+           validation.BaseCommit!=task.Plan.BaseCommit || !Guid.TryParseExact(validation.Id,"N",out _) ||
+           validation.Checks.Count!=2 || validation.Protection.Count!=2*task.Plan.NonTargetChecks.Count)
+            throw new InvalidDataException("Incomplete cold repair evidence.");
+        var intent=Read("intent-1.json");
+        var request=Read("request-1.json");
+        var dispatch=intent.GetProperty("dispatch").GetString();
+        if(intent.GetProperty("digest").GetString()!=Digest || intent.GetProperty("id").GetString()!=id ||
+           intent.GetProperty("reuse").GetBoolean() || intent.GetProperty("attempt").GetInt32()!=1 ||
+           !Guid.TryParseExact(dispatch,"N",out _) || request.GetProperty("dispatch").GetString()!=dispatch ||
+           Read("application-1.json").GetProperty("dispatch").GetString()!=dispatch ||
+           request.GetProperty("id").GetString()!=id || request.GetProperty("reuse").GetBoolean() ||
+           !request.GetProperty("firstOnly").GetBoolean() || !request.GetProperty("coordinated").GetBoolean() ||
+           request.GetProperty("usage").GetProperty("tokens").GetInt64()!=receipt.Bills[0] ||
+           request.GetProperty("usage").GetProperty("currency").GetString()=="PROBE")
+            throw new InvalidDataException("Invalid dispatch evidence.");
+        var dir=Path.Combine(folder,validation.Id);
+        var plan=Read(Path.Combine(dir,"plan.json"));
+        var approved=JsonSerializer.SerializeToElement(task.Plan,json);
+        foreach(var field in new[]{"repository","baseCommit","checks","nonTargetChecks","preflightChecks"})
+            if(!JsonElement.DeepEquals(approved.GetProperty(field),plan.GetProperty("plan").GetProperty(field)))
+                throw new InvalidDataException("Check plan drift.");
+        if(!JsonElement.DeepEquals(run.GetProperty("validation"),Read(Path.Combine(dir,"result.json"))) ||
+           plan.GetProperty("patchHash").GetString()!=validation.PatchHash)
+            throw new InvalidDataException("Validation evidence drift.");
+        var patch=File.ReadAllBytes(Path.Combine(dir,"candidate.diff"));
+        if(patch.Length is 0 or >16384 || HarnessFiles.Hash(patch)!=validation.PatchHash)
+            throw new InvalidDataException("Unverified change.");
+
+        JsonElement Check(SdkRepositoryCheckResult? r,string phase,string name,int status)
+        {
+            if((r!=null && (r.Phase!=phase || r.Name!=name || r.TimedOut || r.ExitCode!=status)) ||
+               !Regex.IsMatch(name,@"\A[A-Za-z0-9_.-]+\z"))throw new InvalidDataException("Check receipt mismatch.");
+            var log=Read(Path.Combine(dir,phase+"-"+name+".json"));
+            if(log.GetProperty("timedOut").GetBoolean() || log.GetProperty("truncated").GetBoolean() ||
+               log.GetProperty("exitCode").GetInt32()!=status)throw new InvalidDataException("Incomplete check log.");
+            return log;
+        }
+        bool[] Bits(int index,string phase,int status)
+        {
+            var log=Check(validation.Checks[index],phase,"behavior",status);
+            return JsonSerializer.Deserialize<bool[]>(log.GetProperty("output").GetString()!)??throw new InvalidDataException();
+        }
+        var before=Bits(0,"baseline",10);
+        var after=Bits(1,"candidate",0);
+        if(before.Length is <2 or >128 || before.Length!=after.Length || !before.Any(b=>b) ||
+           before.All(b=>b) || !after.All(b=>b))throw new InvalidDataException("No verified improvement.");
+        foreach(var check in task.Plan.PreflightChecks)
+            Check(null,"preflight",check.Name,0);
+        var cursor=0;
+        foreach(var phase in new[]{"baseline-nontarget","candidate-nontarget"})
+            foreach(var control in task.Plan.NonTargetChecks)
+                Check(validation.Protection[cursor++],phase,control.Name,0);
+        return new(validation.BaseCommit,task.Problem,Encoding.UTF8.GetString(patch),before,after)
+            {ConventionScope=task.ConventionScope};
+    }
+
     private RepositoryLesson[] HistoryFor(RepositoryRepairTask task)=>
         batch.Experience.Where(h=>h.ConventionScope==task.ConventionScope).ToArray();
 
@@ -303,6 +403,7 @@ public sealed class RepositoryRepair
     {
         if(coordinated && (!firstOnly || boundary || flow || scoped || binding || normalize))throw new InvalidDataException("Independent coordination requires raw first submissions.");
         if((boundary && flow) || (boundary || flow) && !(firstOnly && reuse && scoped && binding && normalize))throw new InvalidDataException("Structured repair requires scoped first submission.");
+        _=OutputLimit(8192,OutputTokenFloor,TruncationRetryTokenFloor,false);
         var t=batch.Tasks.Single(x=>x.Id==id);
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(420));
@@ -356,7 +457,7 @@ public sealed class RepositoryRepair
         var shown=new Dictionary<string,HashSet<int>>();
         stage="projection";
         var history=reuse?HistoryFor(t):[];
-        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges,t.ConventionScope,strategyEnabled,ranked);
+        var upstream=sites==null?null:new RepositoryUpstream(sites,source.Files,t.Problem,history,t.SymptomOnly,reuse?batch.Semantics:null,edges,t.ConventionScope,strategyEnabled,ranked,reuse?batch.Policy:null);
         if(t.SymptomOnly)await HarnessFiles.Publish(Path.Combine(dir,"retrieval.json"),new {edges,target=upstream!.TargetDecision,model=reuse?batch.Semantics?.Model:null,matches=upstream!.Matches,decisions=upstream.Decisions,selected=upstream.Evidence},token);
         if(upstream!=null)shown=upstream.Shown;
         else foreach (var (path,code) in source.Files)
@@ -502,15 +603,19 @@ public sealed class RepositoryRepair
             "close_both finalizes and closes preserving primary failure; detach_handle releases a resource without clearing a replacement.");
         var bills=new List<long>();
         var json=new JsonSerializerOptions{PropertyNameCaseInsensitive=true};
+        var initialLimit=options.MaxOutputTokens!.Value;
+        var truncated=false;
         for(int attempt=1;attempt<=(firstOnly?1:3);attempt++)
         {
             token.ThrowIfCancellationRequested();
             var dispatch=Guid.NewGuid().ToString("N");
             stage="intent";
             var budget=t.SymptomOnly?upstream!.Budget:null;
-            if(bills.Sum()+options.MaxOutputTokens>3000000)throw new InvalidDataException("Insufficient campaign budget.");
+            var requestedOutputTokens=OutputLimit(initialLimit,OutputTokenFloor,TruncationRetryTokenFloor,truncated);
+            options.MaxOutputTokens=requestedOutputTokens;
+            if(bills.Sum()+requestedOutputTokens>3000000)throw new InvalidDataException("Insufficient campaign budget.");
             await HarnessFiles.Publish(Path.Combine(dir,$"intent-{attempt}.json"),
-                new {id,reuse,digest=Digest,attempt,dispatch},token);
+                new {id,reuse,digest=Digest,attempt,dispatch,requestedOutputTokens},token);
             currentAttempt=attempt;
             if(compiler!=null)
             {
@@ -547,7 +652,7 @@ public sealed class RepositoryRepair
             bills.Add(usage.Tokens.Value);
             var calls=response.Messages.SelectMany(m=>m.Contents).OfType<FunctionCallContent>().ToArray();
             stage="response";
-            await HarnessFiles.Publish(Path.Combine(dir,$"request-{attempt}.json"),new {id,reuse,lessons,usage,dispatch,protocol=compiler==null?"legacy":"units-v3",budget,outputTokens=response.Usage?.OutputTokenCount,modelSeconds,declared,firstOnly,boundary,flow,coordinated,boundGroup=plan?.BoundGroup,
+            await HarnessFiles.Publish(Path.Combine(dir,$"request-{attempt}.json"),new {id,reuse,lessons,usage,dispatch,requestedOutputTokens,protocol=compiler==null?"legacy":"units-v3",budget,outputTokens=response.Usage?.OutputTokenCount,modelSeconds,declared,firstOnly,boundary,flow,coordinated,boundGroup=plan?.BoundGroup,
                 argumentStatus=calls.Select(c=>c.Exception!=null?"malformed":c.Arguments==null?"missing":"decoded"),
                 edits=calls.Select(c=>c.Arguments),finish=response.FinishReason?.Value},CancellationToken.None);
             if(bills.Sum()>3000000)throw new InvalidDataException("Campaign budget exceeded.");
@@ -556,7 +661,10 @@ public sealed class RepositoryRepair
             try
             {
                 if(response.FinishReason==ChatFinishReason.Length)
-                    throw new InvalidDataException("Output limit reached before a complete submission.");
+                {
+                    truncated=true;
+                    throw new InvalidDataException("Output limit reached. Regenerate one compact, complete submission.");
+                }
                 if(calls is not [{Name:"submit_fix",Arguments:not null,Exception:null}])
                     throw new InvalidDataException("Expected one complete submit_fix call.");
                 var obj=JsonSerializer.SerializeToElement(calls[0].Arguments);

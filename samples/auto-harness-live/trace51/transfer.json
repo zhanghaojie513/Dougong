@@ -1,0 +1,72 @@
+[
+  {
+    "base": "208f5872937a3578058736708318b712aff29d6a",
+    "fix": "99f6653c0152ee1f7f91b30d764a67d407407938",
+    "name": "_post_epoch_days_before_year",
+    "path": "src/dateutil/tz/_tzfile.py",
+    "repo": "dateutil/dateutil",
+    "suite": [
+      "tests/test_tz.py"
+    ],
+    "tests": [
+      "tests/test_tzfile.py"
+    ],
+    "title": "Fix the dates of day-of-year rules in TZ strings"
+  },
+  {
+    "base": "041c06e75ec84300ac5ed4a0909d200c627b64ca",
+    "fix": "e5852a8d4df2fc78b1539b92ce39e9a440bd5c72",
+    "name": "_textcheck",
+    "path": "hyperlink/_url.py",
+    "repo": "python-hyper/hyperlink",
+    "suite": [
+      "hyperlink/test/test_url.py"
+    ],
+    "tests": [
+      "hyperlink/test/test_url.py"
+    ],
+    "title": "revert exception message for parameters expecting strings on Python 3, fixes #10"
+  },
+  {
+    "base": "30e7f76a383b7ddba23f564f96871261d6f8800e",
+    "fix": "d48b59be391f9f9bfb41dd62db07e46519d08bfe",
+    "name": "make_default_short_help",
+    "path": "src/click/utils.py",
+    "repo": "pallets/click",
+    "suite": [
+      "tests/test_basic.py"
+    ],
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "title": "fix make_default_short_help max_length, refactor"
+  },
+  {
+    "base": "15d09a3bbc20372cd87e48f17f7c9381c8220a0f",
+    "fix": "9ae170a936df39f42a6ddf8eb2c27026e20bea7e",
+    "name": "percent_encode",
+    "path": "httpx/_urlparse.py",
+    "repo": "encode/httpx",
+    "suite": [
+      "tests/models/test_url.py"
+    ],
+    "tests": [
+      "tests/test_urlparse.py"
+    ],
+    "title": "Fix optional percent encoding behaviour. (#2671)"
+  },
+  {
+    "base": "9331f57c0224a801896aa563092750f8f4ec6c49",
+    "fix": "086c116bc944a91e89e41ddfc9828b7c7e326525",
+    "name": "_roll_ndarray",
+    "path": "empyrical/utils.py",
+    "repo": "quantopian/empyrical",
+    "suite": [
+      "empyrical/tests/test_stats.py"
+    ],
+    "tests": [
+      "empyrical/tests/test_stats.py"
+    ],
+    "title": "correct tests, then fix roll funcs."
+  }
+]

@@ -1,0 +1,4020 @@
+{
+  "model": "glm-5.3-flash",
+  "seal": "015a0a00d61773dddbd3b6b8562277a7c077e0024e480da0b0c6feebbfdd316e",
+  "plans": [
+    {
+      "generation": 1,
+      "seen": 4,
+      "bill": {
+        "key": "plan-1",
+        "dispatch": "8d08c75829c94879bdfcf298f06b52d4",
+        "tokens": 637,
+        "seconds": 3.3772740829881513,
+        "response": "5c1a20352cd2ae93fda9a3cf2e725c228b988e85fc4695a2557d7be04178ec4e",
+        "error": null
+      },
+      "invalid": 0,
+      "candidates": [
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "-lines",
+              "-bytes"
+            ]
+          },
+          "digest": "9CEAE99A2BBC2BA00268C705A03245CFF2836D5A05A86A68AFE8AD7FB464D263",
+          "choices": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-lines",
+              "-hunks"
+            ]
+          },
+          "digest": "C2CCD8C90716DFCEADC8EFB0EAFAC3B6676F2C15D33D121498523FE75A33A0A7",
+          "choices": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+both",
+              "+repro",
+              "-lines",
+              "+order",
+              "-bytes"
+            ]
+          },
+          "digest": "F0B58EB921B81BDCAF2B7E0B518D3DF61D2B760EAA01438D6FF251630D604F1B",
+          "choices": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "winner": {
+        "program": {
+          "forms": [
+            "original",
+            "drop",
+            "merge"
+          ],
+          "rank": [
+            "+repro",
+            "+control",
+            "-lines",
+            "-bytes"
+          ]
+        },
+        "digest": "9CEAE99A2BBC2BA00268C705A03245CFF2836D5A05A86A68AFE8AD7FB464D263",
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "generation": 2,
+      "seen": 8,
+      "bill": {
+        "key": "plan-2",
+        "dispatch": "4c899d294950409e813899d6a44d9ebe",
+        "tokens": 1112,
+        "seconds": 3.1443938330048695,
+        "response": "7cba988db067c02bac50f3c01e1f8317e83f1a518710e8e21d8ede11f12bf158",
+        "error": null
+      },
+      "invalid": 0,
+      "candidates": [
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "-lines",
+              "-bytes"
+            ]
+          },
+          "digest": "9CEAE99A2BBC2BA00268C705A03245CFF2836D5A05A86A68AFE8AD7FB464D263",
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "-lines",
+              "-bytes"
+            ]
+          },
+          "digest": "CDA82025CB9DACB709AE4CB60728F713BECD6A972593DEA7BB6736E93C793EE2",
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-bytes"
+            ]
+          },
+          "digest": "A6EFE186A52BD83A4470B85440FAC542DCD1D6DD8B6DB9D7ECD95294B3AFEA8A",
+          "choices": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "merge",
+              "drop"
+            ],
+            "rank": [
+              "+both",
+              "-lines",
+              "-bytes",
+              "+control"
+            ]
+          },
+          "digest": "F73EF9AC6E19C1619F74AEB6B4BBFFA1B8A34C56EC76668289CABE7B1B84F9E7",
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        }
+      ],
+      "winner": {
+        "program": {
+          "forms": [
+            "original",
+            "merge"
+          ],
+          "rank": [
+            "+repro",
+            "+control",
+            "+both",
+            "-bytes"
+          ]
+        },
+        "digest": "A6EFE186A52BD83A4470B85440FAC542DCD1D6DD8B6DB9D7ECD95294B3AFEA8A",
+        "choices": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "generation": 3,
+      "seen": 12,
+      "bill": {
+        "key": "plan-3",
+        "dispatch": "b95975085a9c470b81c9a3e32f8d659a",
+        "tokens": 1753,
+        "seconds": 4.455930374999298,
+        "response": "bdb90cf465b1e5110982efc91a682bf43bd2a482377d542279741fa096657c1f",
+        "error": null
+      },
+      "invalid": 0,
+      "candidates": [
+        {
+          "program": {
+            "forms": [
+              "original",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-bytes"
+            ]
+          },
+          "digest": "A6EFE186A52BD83A4470B85440FAC542DCD1D6DD8B6DB9D7ECD95294B3AFEA8A",
+          "choices": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-lines",
+              "-bytes"
+            ]
+          },
+          "digest": "6A62A10BB562A9B59BF7D7826CCFE7ECFDC062F6F9E60B3EA0B7B03E8406AD71",
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            3,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-hunks",
+              "-lines",
+              "-bytes"
+            ]
+          },
+          "digest": "62E8E97C3C5A8B6976C1CEB8E58FB1BD1F7D72B56022650B28FB7F2AE43FB037",
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            3,
+            0
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "program": {
+            "forms": [
+              "original",
+              "drop",
+              "merge"
+            ],
+            "rank": [
+              "+repro",
+              "+control",
+              "+both",
+              "-bytes",
+              "-lines",
+              "+order"
+            ]
+          },
+          "digest": "1D86BC076BEBDB6B91B61A66034E2F8C65CA0530A3C63C3180F4336C5034AF33",
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            7,
+            1
+          ],
+          "marks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "winner": {
+        "program": {
+          "forms": [
+            "original",
+            "merge"
+          ],
+          "rank": [
+            "+repro",
+            "+control",
+            "+both",
+            "-bytes"
+          ]
+        },
+        "digest": "A6EFE186A52BD83A4470B85440FAC542DCD1D6DD8B6DB9D7ECD95294B3AFEA8A",
+        "choices": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "public": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g1": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g2": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g3": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "public": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g1": {
+        "choices": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g2": {
+        "choices": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g3": {
+        "choices": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "public": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "g1": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "g2": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "g3": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "public": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g1": {
+        "choices": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g2": {
+        "choices": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "g3": {
+        "choices": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "marks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "public": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g1": {
+        "choices": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g2": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "g3": {
+        "choices": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "cold": {
+        "choices": [
+          0,
+          0,
+          -1,
+          0
+        ],
+        "marks": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "public": {
+        "choices": [
+          0,
+          0,
+          -1,
+          0
+        ],
+        "marks": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "g1": {
+        "choices": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "marks": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "g2": {
+        "choices": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "marks": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "g3": {
+        "choices": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "marks": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "verdict": {
+    "totals": {
+      "cold": 14,
+      "public": 14,
+      "g1": 14,
+      "g2": 14,
+      "g3": 14
+    },
+    "tests": {
+      "cold": {
+        "wins": 1,
+        "losses": 1,
+        "ties": 10,
+        "p": 0.75,
+        "sustained": false
+      },
+      "public": {
+        "wins": 1,
+        "losses": 1,
+        "ties": 10,
+        "p": 0.75,
+        "sustained": false
+      },
+      "g1": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 12,
+        "p": 1.0,
+        "sustained": false
+      },
+      "g2": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 12,
+        "p": 1.0,
+        "sustained": false
+      }
+    },
+    "costs": {
+      "tokens": {
+        "cold": 31498,
+        "public": 63927,
+        "g3": 98828
+      },
+      "seconds": {
+        "cold": 161.3713887060294,
+        "public": 294.08640020700113,
+        "g3": 408.86226970897405
+      }
+    },
+    "knownTokens": 98828,
+    "metered": 74,
+    "efficient": false,
+    "eligible": false
+  },
+  "trials": [
+    {
+      "repo": "sindresorhus/array-move",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-00-0",
+          "dispatch": "433cf460b77c46d989d6b1b5226c4548",
+          "tokens": 453,
+          "seconds": 3.755703083006665,
+          "response": "3c9473bf07d55886f0029751990980108dee5dba3735ae3ac1d4f53a22e6ddc9",
+          "error": null
+        },
+        {
+          "key": "r0-00-1",
+          "dispatch": "215b48292d744fa4b85135283980b18c",
+          "tokens": 450,
+          "seconds": 3.166608958999859,
+          "response": "550108c032a8ed93305627759c185657b4132f7236e4a2602eeebde533cd97ad",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 4,
+            "Bytes": 125,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "b2521d2196370d48a72ec9e8c9f174ece47084c5dfeb2f15095b76db818f19c3",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 11,
+            "Bytes": 153,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "f7b76d9e66b015c8a8031faacdb2808a2fa70fb67583953bf2fa8df291948cc9",
+          "bits": null
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/escape-goat",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-01-0",
+          "dispatch": "27a32bf90a3145bba9c12668986a68ca",
+          "tokens": 584,
+          "seconds": 2.7268610000028275,
+          "response": "a1431d263020be1f8278d5e3a1ccafcefbdfcbddd0bb52daec89c092d381d63d",
+          "error": null
+        },
+        {
+          "key": "r0-01-1",
+          "dispatch": "e6c93f96464142a98c3881a5ca330c0d",
+          "tokens": 587,
+          "seconds": 3.8121644579950953,
+          "response": "af2468c7aee78f9d2d9de912c9b3bc078a5905ea6f041686f050efd65ab51b65",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 27,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "e963c05053adf4f814b93c0baf16eae9cdf5f526891dc015c5c6944365df4613",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 27,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "e963c05053adf4f814b93c0baf16eae9cdf5f526891dc015c5c6944365df4613",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "lukeed/mri",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-02-0",
+          "dispatch": "b3622677ae6f45dca23377f13c06bddd",
+          "tokens": 2196,
+          "seconds": 6.790978167002322,
+          "response": "9379e17a37f8d15eae5b7ad158d61321060fa6b0f70f2200780b01be101661f4",
+          "error": null
+        },
+        {
+          "key": "r0-02-1",
+          "dispatch": "96912f84dfe946c3b75af262b55f8a81",
+          "tokens": 2021,
+          "seconds": 2.979376333998516,
+          "response": "ddbabd1a9d5df16f725e317ba34ff45b39c22376986caed7e28eaaa3393c5a4c",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 67,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "3db8e821bc03824421f76f74c17ef1db50f01206a817c2523043765b12700b83",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 5,
+            "Bytes": 153,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "918a60ae9dfdab9854829e0bd4b943d3e6ade756c7b5e712923b44cf8ca7b869",
+          "bits": null
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/vary",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-03-0",
+          "dispatch": "a1b959edcbc04d21ad182286e6916c4a",
+          "tokens": 1242,
+          "seconds": 4.265855916994042,
+          "response": "fde56f42bceb3be4146282327ee883958283545ab79cccf73825722832881d7a",
+          "error": null
+        },
+        {
+          "key": "r0-03-1",
+          "dispatch": "03e6fec1f6824f7ab89f7442242c607a",
+          "tokens": 1231,
+          "seconds": 3.6384855000069365,
+          "response": "d6e84c1769affd85586a971922b960cb7ad15bc4ea04b1f28355b16dd794cbbe",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 4,
+            "Bytes": 156,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "79d78634551547d341edaee6fd03b54fc55ad58b4efdeb62c91540e140565e4f",
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 5,
+            "Bytes": 114,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "962d648bff73267fa1c741cfe27804bb4fdf452d290e935b67e1cddf2b92511e",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "lukeed/dequal",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-04-0",
+          "dispatch": "02476b86d207488c8bf4854eda14b8c7",
+          "tokens": 622,
+          "seconds": 3.1305998750030994,
+          "response": "ac032c6cc309bcd13188a49f2966e80278b01cb565b513a3d4f0dd5d748396b6",
+          "error": null
+        },
+        {
+          "key": "r0-04-1",
+          "dispatch": "e8caa117f7ca4e4ba586101bca24f917",
+          "tokens": 1525,
+          "seconds": 14.386657750001177,
+          "response": "fef636fc6ae452b3baea60d98781be4585abfeda4fcdd4337e3c729f503994bc",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        "unchanged"
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 131,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "c21b91469ffbcd029487c51ffe398d5341e059b68c1454bc2dc526237a89e5df",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/parse-ms",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-05-0",
+          "dispatch": "907714a2719d47abb597010a890e92ac",
+          "tokens": 502,
+          "seconds": 3.2046261670038803,
+          "response": "06d32a233fb4ea106a661d8622d932bf958ca39d89605c64ca551672d564bee0",
+          "error": null
+        },
+        {
+          "key": "r0-05-1",
+          "dispatch": "4598b62f006042f5bccc38bf1274c49d",
+          "tokens": 535,
+          "seconds": 3.250067000000854,
+          "response": "c70347369822b40a8eac02eea1be01b5db6a99137c98cf2a2159b220c7c1f2cc",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 7,
+            "Bytes": 212,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "20e28ee037d80a4f2e0b0662fe1b5327c7c63eae0b3e91f7e6a5e73651a160ea",
+          "bits": null
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 9,
+            "Bytes": 300,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "bbe37428ae6b50bb14d1751cbf4a6f05dbe398c009918f2b99177e490328f3bc",
+          "bits": null
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/forwarded",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-06-0",
+          "dispatch": "5628ec801a4b432aad5cd41d6f0286a8",
+          "tokens": 591,
+          "seconds": 3.0202838339901064,
+          "response": "a6ced71b805cdc86e31e2ee6cf8bcba9b90505025a3d972e23404eed16278fd2",
+          "error": null
+        },
+        {
+          "key": "r0-06-1",
+          "dispatch": "9400cbdf5a234f37966bf0c107f8810c",
+          "tokens": 627,
+          "seconds": 2.834848583996063,
+          "response": "bd269d632c17355226b25a5bb9d8261aca957b6520ac0ff69844575271640bfe",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 88,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "4ca286a2681338e86377dfcbfad8728d6a8a95b54478bc1bc6a4489405cc5cc2",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 6,
+            "Bytes": 155,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "cccecd1572bac486a4087665025b99e5e1756ad451a1edcbda06fba54cb3fd86",
+          "bits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 4,
+            "Bytes": 91,
+            "Order": 2
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "3133eae23be9aee48b0463bffca3a92b558af505f85bd932f7d344feb1f83d4d",
+          "bits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 64,
+            "Order": 3
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "d24d553d3b8c22b19f8c3f082ec3ccaf4e768589684989b321a1ffd2ca398813",
+          "bits": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "effect": [
+            0,
+            1,
+            -1,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/decamelize",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-07-0",
+          "dispatch": "3aa74d0ecc0346f188c79823d4103953",
+          "tokens": 1077,
+          "seconds": 3.021587625000393,
+          "response": "3f9a2f93cf0888d4db206862edac6afc28e7a20bfc7f48c8f2274fffe37245cd",
+          "error": null
+        },
+        {
+          "key": "r0-07-1",
+          "dispatch": "436875464037496580a8ac0aef691e5d",
+          "tokens": 1395,
+          "seconds": 5.859910583007149,
+          "response": "8defd5a72dbb4e51805314c9e677cb2fe53974ed302154e457dc16def1c1ffff",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 55,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "2a66a4615441a47d56e8b3bb9871c0488a06c8a3939ac7d6fb727927a23d32de",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 3,
+            "Lines": 9,
+            "Bytes": 343,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "43617000d0e6e215d85299b06250b559df3819502c930cf035fe4cdb4a0b5bc8",
+          "bits": null
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 8,
+            "Bytes": 244,
+            "Order": 2
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "c99d7ca56f62bc79e11faf9e14d99939fdecbb5e13ce8adaedce87dd0e6f44ec",
+          "bits": null
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 5,
+            "Bytes": 211,
+            "Order": 3
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "3e8b9cafe287ffccb2dc2fed6a53bcaa94297892d27a0ed5520f8253c4df970b",
+          "bits": null
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 5,
+            "Bytes": 231,
+            "Order": 4
+          },
+          "origin": 1,
+          "removed": 2,
+          "patch": "d4ded529fb3a6f8bf3410892904bab648b7693101edbe6e68e2e99571d6201aa",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "lukeed/flattie",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-08-0",
+          "dispatch": "95726c8b837e49cb9940f8f9070de4ee",
+          "tokens": 464,
+          "seconds": 2.29249287499988,
+          "response": "5ac682c94274a13127258e90a6386281f90b62d0a88155e81bea82c93eda1f94",
+          "error": null
+        },
+        {
+          "key": "r0-08-1",
+          "dispatch": "fec548b5f1724e4c928996c77d2971e1",
+          "tokens": 498,
+          "seconds": 3.2336026249977294,
+          "response": "7fbf25d5563f86c78dbc8617e183e8dc267600c26af5fee56bbf483f13135b3f",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 25,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "188ee0c49dba902a7badfb31409ecfc09cf5a8b9a894bbed91a06ece9ae60aaa",
+          "bits": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 4,
+            "Bytes": 101,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "c4cddbdd4a01c5020ae5c3cb395934a0aa3d687c5e30a28f2d6d3c970d6d5816",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/range-parser",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-09-0",
+          "dispatch": "27c45367e60f4008bc98f06d1ba51f65",
+          "tokens": 2060,
+          "seconds": 8.841532291990006,
+          "response": "293cf0f5f1e6a14a9304cf8b67c91358d9db6977defb2f08d6d0efabadbc4703",
+          "error": null
+        },
+        {
+          "key": "r0-09-1",
+          "dispatch": "db8c28482daa476386a6fc45a6efeda3",
+          "tokens": 1968,
+          "seconds": 6.300411582997185,
+          "response": "362fcfb8dd0c86a9240b8915797faf4a25e13100e1ac821f6d03e7aa64589220",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 13,
+            "Bytes": 277,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "5e9fa41283b2de7e5b0b496b395cd79f8b8ba5565b8e25204964594de1cd2518",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 7,
+            "Bytes": 165,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "4ff8b2e5e786a958a3cd2564d1bb520369c283d62b7642a67a202da5e583c18d",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "alexei/sprintf.js",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-10-0",
+          "dispatch": "d9611df6f2124a7497a44f9979db1f98",
+          "tokens": 3159,
+          "seconds": 4.207604333001655,
+          "response": "6fa8a31dd9f0f947f533eadcfe4d20cd0cc08f2e9c36a9842114db3034a82445",
+          "error": null
+        },
+        {
+          "key": "r0-10-1",
+          "dispatch": "31a07d31c1474fd1a9c06ae8ebbc9ebb",
+          "tokens": 3147,
+          "seconds": 3.1317935419938294,
+          "response": "ef8aa47c865fd2a671c539d2a5f1902bf58606e09d51976068b0ccfe3d211906",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 3,
+            "Lines": 3,
+            "Bytes": 225,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "32b22ee89293b7b81b17ba006759ece0d92b7a3b4e30382c47d788dfd2481dec",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 3,
+            "Lines": 3,
+            "Bytes": 225,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "32b22ee89293b7b81b17ba006759ece0d92b7a3b4e30382c47d788dfd2481dec",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 2
+          },
+          "origin": 0,
+          "removed": 0,
+          "patch": "76dc2fbad02346c71a8fa572913c3349c0b4ed96454c9e606d4d8cfa77ec5044",
+          "bits": [
+            false,
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "effect": [
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 3
+          },
+          "origin": 0,
+          "removed": 1,
+          "patch": "0cfd95d640645d7b81f4d83356b952d7400022dd959c8c9699569e4251ee7da8",
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "effect": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 4
+          },
+          "origin": 0,
+          "removed": 2,
+          "patch": "bd36cdb72d05866aacebf1fb58b61cb641670a93c16bac108ccf125c89deb116",
+          "bits": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 5
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "76dc2fbad02346c71a8fa572913c3349c0b4ed96454c9e606d4d8cfa77ec5044",
+          "bits": [
+            false,
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "effect": [
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 6
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "0cfd95d640645d7b81f4d83356b952d7400022dd959c8c9699569e4251ee7da8",
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "effect": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 150,
+            "Order": 7
+          },
+          "origin": 1,
+          "removed": 2,
+          "patch": "bd36cdb72d05866aacebf1fb58b61cb641670a93c16bac108ccf125c89deb116",
+          "bits": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/detect-indent",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-11-0",
+          "dispatch": "93f10d4b85284c989aed7e471bc2fa0c",
+          "tokens": 2228,
+          "seconds": 2.959572041989304,
+          "response": "5f599d13c625e995a90e373ff3c0b97b60a1d0637a3cce07baa73fadefcc09c6",
+          "error": null
+        },
+        {
+          "key": "r0-11-1",
+          "dispatch": "b6687dea5431472ba7adf6981de004ff",
+          "tokens": 2237,
+          "seconds": 2.986647083002026,
+          "response": "accf0d6a45f4b865dcc4189732fa31342d488d5149ef338d023a2c12d515fbbd",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 45,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "dd5b0aa288a38736b9691894844c827186164d3922165f467a695ab286cff5e6",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 45,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "dd5b0aa288a38736b9691894844c827186164d3922165f467a695ab286cff5e6",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "vercel/ms",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-12-0",
+          "dispatch": "4faa9be37e0847bbb2375377b8b3975e",
+          "tokens": 1820,
+          "seconds": 2.9896007500065025,
+          "response": "cb36a80a87b093eb1867183311ac626e2b432f145d2cc629ba58b124d03f5501",
+          "error": null
+        },
+        {
+          "key": "r0-12-1",
+          "dispatch": "a6179ffe36f4480f8b59f42909dbb79f",
+          "tokens": 1804,
+          "seconds": 2.9888021249935264,
+          "response": "a38d354bdb62b262cd24dd0a12391ef87b8eb26c47f4094aabc16029e10b068f",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 150,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "4928da1ce4ea89e42aca5ccf1d557bb1daa650caf750fa2beddfd80cb5b5d6de",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 145,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "4fd1f435a8cbd7b167ef477a338a4c80dbe6bfc7d69efc5291c9e94389b460b1",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "lukeed/regexparam",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-13-0",
+          "dispatch": "0cf01680aa6e44c38ec165cf36230367",
+          "tokens": 842,
+          "seconds": 3.4795258750091307,
+          "response": "2f649693c51b069209119cfb47887e3491c9f322e8c25e091f8772a01edf4e2b",
+          "error": null
+        },
+        {
+          "key": "r0-13-1",
+          "dispatch": "dc422f27d4cf45b19de4c25276762d55",
+          "tokens": 801,
+          "seconds": 3.11697608299437,
+          "response": "7f94a34ea092c2f44a6d5835ca336eac9281662edd0122390d0ea691a74e0233",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 3,
+            "Bytes": 95,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "ccc17e7dacf67f41b54a9116ec27c13ce49f2fcf61ee41352e4832a5d7bb0489",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 3,
+            "Bytes": 106,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "2dc0cf90f707b9ac63b5be7daa25ad27db9561c5b327dd56df0551b042ce58fb",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "epoberezkin/fast-deep-equal",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-14-0",
+          "dispatch": "3f0ff71352394daaad86e273be7d94e1",
+          "tokens": 889,
+          "seconds": 6.05105729099887,
+          "response": "d0e528700428e5e6c8d89d05c83985a94c941456059290457816fe1bfa1d98c3",
+          "error": null
+        },
+        {
+          "key": "r0-14-1",
+          "dispatch": "0a1b9dff75944d8a9e981d568fd09da8",
+          "tokens": 788,
+          "seconds": 3.103167167006177,
+          "response": "462568e88fe01846c2f5474b0c52d438f3066c4045b56c435a06ecdf087ea8fd",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 39,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "4bbf7c6eaa6ca22c1c734cdb55a6651952c4b78a2a2cd44fe7af500cdbc7078c",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 66,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "3f6c9d4cdff392e9e986af4319f644a1ea329f79171b5b34b1683380d6b6d330",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/camelcase",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-15-0",
+          "dispatch": "f1fc2fcbe0c9447396698f697d64c6e1",
+          "tokens": 3383,
+          "seconds": 2.4602231250028126,
+          "response": "3f6588d27f37d50ceee0316752353c6027b3fc0ffddae3845e0206f0793394c1",
+          "error": null
+        },
+        {
+          "key": "r0-15-1",
+          "dispatch": "fe0e39a5f66a49779c9922f23f51d767",
+          "tokens": 3412,
+          "seconds": 3.086274957997375,
+          "response": "674d6b4ac298a9795dcad6a5a661a51d5885c8b45db6eeb47c0b1f39d89f79e6",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 52,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "259748db4c3bdcb2caba9d9baeecc8ef4a0187ae8de80d14b4b4a09e9d825561",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 99,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "c811cbac82816179018e15bf6579d9b0b1dfe1338d403313ccb101dc7acd3775",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 47,
+            "Order": 2
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "ffeb6f079085a9a59bc1b858673f0fd764d5c7ea57242397c3f5fc0f64512882",
+          "bits": [
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "effect": [
+            -1,
+            0,
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 52,
+            "Order": 3
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "259748db4c3bdcb2caba9d9baeecc8ef4a0187ae8de80d14b4b4a09e9d825561",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/round-to",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-16-0",
+          "dispatch": "02dca67cc188404e967fe26f814e3c24",
+          "tokens": 915,
+          "seconds": 6.631843208000646,
+          "response": "e230d7260f22d4cdc2b25ba48817798cc5049a96a0fe8ffca645a8b77bf0619e",
+          "error": null
+        },
+        {
+          "key": "r0-16-1",
+          "dispatch": "93326cce167f479992413242bfaba723",
+          "tokens": 640,
+          "seconds": 3.0832194999966305,
+          "response": "2d2501fb4b478eec9ce7ebe2c7de4ce34691a5250a74672be245287579f30569",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 43,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "7c8a6138328c4cd59938dd9510f8ab39e2eb29105792f7450b8d445e6945f5a4",
+          "bits": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 3,
+            "Bytes": 68,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "8bd20f48b9ce27fc1d06abf6c1f3fa83f26b0000e8920ad47f833b583c0b8337",
+          "bits": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jonschlinkert/is-extglob",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-17-0",
+          "dispatch": "f1b8124af87940bb9b45f458790712d3",
+          "tokens": 398,
+          "seconds": 3.1551920409983722,
+          "response": "fe756399c06a5a2aa9f0eff2217dabd60a7a95b5c3531ba4964fb16e7897023e",
+          "error": null
+        },
+        {
+          "key": "r0-17-1",
+          "dispatch": "81262560571a4d11b529e1bbb5414aea",
+          "tokens": 400,
+          "seconds": 4.208855459000915,
+          "response": "989fbb5a8805ac059fd3711667b6d6eb5298f753215db68800172efa5a8686b2",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 38,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "21cae9ab9741652b8eb2b8e511a26c552b3c9556a3524c324f96c11fcc07eded",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 38,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "21cae9ab9741652b8eb2b8e511a26c552b3c9556a3524c324f96c11fcc07eded",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/fresh",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-18-0",
+          "dispatch": "9ad02bcdbf1a4fca950fc1eff3dcabe0",
+          "tokens": 991,
+          "seconds": 2.5527644590038108,
+          "response": "18d9496131a538123723d4225cb3f7f66ff844d2625dc849c1776500d83c9bf1",
+          "error": null
+        },
+        {
+          "key": "r0-18-1",
+          "dispatch": "49577f5a9a8c48bbb7ec95a470c98e1f",
+          "tokens": 986,
+          "seconds": 2.582716208009515,
+          "response": "19c0f41ca31b87a62f2968df1d716c3bd06d18143a0b51939603b9f3951b1ac9",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 166,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "76365cd6678c11c5b7675e1854a21ffa0356745e62a0bd1dc546430249c2c5b8",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 164,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "aed90ba7f8cb0386dbc42d2d1a032d079fc497b86d26f57e555aa750163aa2b1",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/indent-string",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-19-0",
+          "dispatch": "9a773bdccd3848e09ac006134b8cb7cd",
+          "tokens": null,
+          "seconds": 29.963318583002547,
+          "response": "af9b873650e17fe59c8198ac1bd134ca6d5a2a476f2133e852551f41767dd558",
+          "error": "CalledProcessError"
+        },
+        {
+          "key": "r0-19-1",
+          "dispatch": "3dea6f25314d4d739280c7f975052891",
+          "tokens": 1803,
+          "seconds": 15.671298792003654,
+          "response": "d0e88a6268d309729e308a18ffb26e7ff72d0f89186315a1f3749b91dad05c32",
+          "error": null
+        }
+      ],
+      "invalid": [
+        "count",
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 85,
+            "Order": 0
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "cc96a33fed2629586dbce5ef85d06ddcddc9718ac234435465e5fafbdb451717",
+          "bits": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/pretty-bytes",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-20-0",
+          "dispatch": "d7ff1eaaff894b2bb320563ac6969961",
+          "tokens": 2539,
+          "seconds": 11.644809916004306,
+          "response": "8b5a3a5a4659061b7e730622cf086c3fb7d1b058f3c9d09177a6d2dc54772ce7",
+          "error": null
+        },
+        {
+          "key": "r0-20-1",
+          "dispatch": "60a9e3b4199e45efb1d00bb294746ae1",
+          "tokens": 2281,
+          "seconds": 7.232267707993742,
+          "response": "e9296b8f9afbb14b077bf96774ec5fa4fc03e8a46ed59c3769dc4708632cd1d6",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 133,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "f577c1541d08be6379de57538aa8e05dd337fb474b2fa764b31998343938b206",
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 100,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "93c304b36d2fd325530b59c9751bb9261206dbda0ddbc4b1fd1fdda4baa311a6",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/filename-reserved-regex",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-21-0",
+          "dispatch": "9735a8f78c654fdb83bf23c856f22ec7",
+          "tokens": 411,
+          "seconds": 2.7341890419920674,
+          "response": "59790320387cf651e81969b5e94a203fe0b1f6548a78d1037821c09d69e7f5b6",
+          "error": null
+        },
+        {
+          "key": "r0-21-1",
+          "dispatch": "50ff4e01023148feb2215a3f567e9c3e",
+          "tokens": 494,
+          "seconds": 4.106674499998917,
+          "response": "d2b310092bd3dbd8b37e01da442bd6f788992d9cf31fb86210e8e1762fac9097",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 83,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "e6123fb21ee718dce4a2a1b7a7cd70db851b94a930481c21d61e6c58d25bfb1b",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 92,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "c859a23d7e21fbe8ad8e2f70da9d0ccb0b1ef1467b8292bea931405a57e854f0",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/negotiator",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-22-0",
+          "dispatch": "f5181dab7e004be58eb270a8dbe60661",
+          "tokens": 2769,
+          "seconds": 6.968543041002704,
+          "response": "7fae9ffa3446469f530e9be1ef75458c35761069eaec570164e772802c3a5c86",
+          "error": null
+        },
+        {
+          "key": "r0-22-1",
+          "dispatch": "5cef617fbf304f3e8882d7940df1755d",
+          "tokens": 2640,
+          "seconds": 3.680264124996029,
+          "response": "7f34d581309af0e09b9c641e93ace77f69f7deac46da61668e3bbc5033d17bf9",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 6,
+            "Bytes": 282,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "71c492a1b09f1931e2dd9b8e3622b26e6fbc00cc5cf66c78c1db569f21d57a8b",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 4,
+            "Lines": 10,
+            "Bytes": 270,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "0577c16af49f5b7be77891cde583362b9c9a74c626adb2e53595441b04022324",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 3,
+            "Lines": 8,
+            "Bytes": 235,
+            "Order": 2
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "df9f83dd5453d59ce84f344ec705fd3dda9c9881aad365fdef119f3299f006f0",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 3,
+            "Lines": 8,
+            "Bytes": 227,
+            "Order": 3
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "4d7369e89fcaf63dcfa11bc4b7bdc2b68044a95b0953fb29dfc9a03de3a5823b",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 3,
+            "Lines": 8,
+            "Bytes": 246,
+            "Order": 4
+          },
+          "origin": 1,
+          "removed": 2,
+          "patch": "3c2d9b4ee480c0b920b2eb18b90e35452cc09510f14300c214ec8e8dd548caa8",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 3,
+            "Lines": 6,
+            "Bytes": 102,
+            "Order": 5
+          },
+          "origin": 1,
+          "removed": 3,
+          "patch": "e86685b9f3353ab4664e14b0a4df423469ff7b0f17e007f4d8f326c490d5abfb",
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/escape-string-regexp",
+      "repeat": 0,
+      "bills": [
+        {
+          "key": "r0-23-0",
+          "dispatch": "bc93ba8a4f6f4869baebf8b9721ec987",
+          "tokens": 320,
+          "seconds": 2.8293534580006963,
+          "response": "08f0f2c4d385cae2212e5fa3e9510ea803267d53868977b8163dfdb4017deeab",
+          "error": null
+        },
+        {
+          "key": "r0-23-1",
+          "dispatch": "4e364da8b9c346ac8f1112a7c4f9c939",
+          "tokens": 324,
+          "seconds": 2.641894125001272,
+          "response": "ec1e0096b4c3d28ae6e7e7f310d433f2001ef810158c2ac9b37ab1f0b68a1064",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 51,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "48b8be4119e6f09b8942c490397fc047da012e0cc223d75a76363856af68fce4",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 52,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "3dfa0ba6ad8330944f5df101f59b189e26d93e34ae7deee63b02480c9a2864fc",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "vercel/ms",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-12-0",
+          "dispatch": "33f01c11f463460b9ca0aac4c6a36095",
+          "tokens": 1885,
+          "seconds": 6.587833458004752,
+          "response": "76ac13debbb0e3a97e5b618438f8a00237f4163c332bec15aef3b828a4ff5fed",
+          "error": null
+        },
+        {
+          "key": "r1-12-1",
+          "dispatch": "8e66731e43044be1989df62ff9e672be",
+          "tokens": 1831,
+          "seconds": 5.294393999996828,
+          "response": "c9017bf5c884c37862d20b5c5f12b35a1fcd019d9d668c77d022319480bd815a",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 149,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "3c3ac72a9041890445708c86233ba3c24eca0aebc935f7ebd0d1c088d92e3d84",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 150,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "4928da1ce4ea89e42aca5ccf1d557bb1daa650caf750fa2beddfd80cb5b5d6de",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "lukeed/regexparam",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-13-0",
+          "dispatch": "0cd3ef5b2cc848819478624ec2254ef1",
+          "tokens": 799,
+          "seconds": 4.469642291995115,
+          "response": "f46d4f26351b61733ac51da40e0e629aa62f4359a580292f64e4d255c1172cad",
+          "error": null
+        },
+        {
+          "key": "r1-13-1",
+          "dispatch": "32619ee5f81f468fb7526cfb367ebd7b",
+          "tokens": 830,
+          "seconds": 5.7145805829932215,
+          "response": "306d436281b47764162014c13efd3c585e3a3393e850e11bfcdab02b03f9350c",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 57,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "732688a649e37c73fcea40f33086f8df059070d2e528854c0b6e5eb0d8b031bc",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 53,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "a04d67b1bd0423b99d59d27032e55820acc6babe4595eddade6f312e6dfa1f3e",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "epoberezkin/fast-deep-equal",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-14-0",
+          "dispatch": "f0cda4ed686e4bcab690a445bebf6e6d",
+          "tokens": 778,
+          "seconds": 5.942001917006564,
+          "response": "9523134d87d3dcaedfdd9f6c7027e16d9e7dfa038c4823372fe0ab62b479d1f7",
+          "error": null
+        },
+        {
+          "key": "r1-14-1",
+          "dispatch": "4d0b96e4b8704647b36f8c54f4308e31",
+          "tokens": 784,
+          "seconds": 6.2239127089997055,
+          "response": "bf219e645be62f9037aea00fa218a0389b7c36c1f3ded1dadc9d7e1f74b171ce",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 73,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "4d5c4d167355f6cc11f5672f9bed4ca13f9458e8a7c4d6714ab219142048cc5e",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 66,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "4bbf7c6eaa6ca22c1c734cdb55a6651952c4b78a2a2cd44fe7af500cdbc7078c",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/camelcase",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-15-0",
+          "dispatch": "d0e4f445a100428bb75505b91828d5eb",
+          "tokens": 3414,
+          "seconds": 7.214396041003056,
+          "response": "18332d16fe2ba3be9477a7ccc2be81b1726aa4a968ea2a04046c6a5642b6c0d3",
+          "error": null
+        },
+        {
+          "key": "r1-15-1",
+          "dispatch": "c1c9caca28a349fd8adcc08c1f2b561f",
+          "tokens": 3444,
+          "seconds": 7.016386249990319,
+          "response": "6e5e88bb520dc3da6f8f64cbcdb09d6452bb0e69b4c3d9f0ba775140b42e358c",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 2,
+            "Bytes": 44,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "4893c13a17f5f9358a64e08132eb4f52caa3d354f3a445879f273718e3672888",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 3,
+            "Lines": 3,
+            "Bytes": 134,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "9a521e88d2a4eaf252c8d05018818ebcb5f85adf685af98607e969e58fed33b6",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 82,
+            "Order": 2
+          },
+          "origin": 1,
+          "removed": 0,
+          "patch": "1e122bf8ec360b044442cd06e80b7e1bd5d9dce0393dcc20aa3dae7b783d6c8a",
+          "bits": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "effect": [
+            0,
+            -1,
+            0,
+            -1,
+            -1
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 1,
+            "Control": 0,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 125,
+            "Order": 3
+          },
+          "origin": 1,
+          "removed": 1,
+          "patch": "70fcbeb875e7f9aff532bf742efb6cf47d2c993d580722ecf4e41c60397caa47",
+          "bits": [
+            true,
+            false,
+            true,
+            true,
+            false
+          ],
+          "effect": [
+            0,
+            -1,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "features": {
+            "Form": "drop",
+            "Repro": 0,
+            "Control": 1,
+            "Hunks": 2,
+            "Lines": 2,
+            "Bytes": 61,
+            "Order": 4
+          },
+          "origin": 1,
+          "removed": 2,
+          "patch": "f28c29b8a389a3e5942e196e13c5cd26af009fc3ba1fe25b554d583eff8e9ff6",
+          "bits": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "effect": [
+            -1,
+            0,
+            -1,
+            -1,
+            0
+          ]
+        },
+        {
+          "features": {
+            "Form": "merge",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 4,
+            "Lines": 5,
+            "Bytes": 178,
+            "Order": 5
+          },
+          "origin": null,
+          "removed": null,
+          "patch": "8f58a8232c573de09cf3b52710bdc7674279eb870a815eeca5b45d4474edd550",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/round-to",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-16-0",
+          "dispatch": "ce4737826f1e4f13beb3f9f9670738c1",
+          "tokens": 678,
+          "seconds": 5.747288999991724,
+          "response": "bc23e748aa6ef4660b0fe094fc01cc591042bf7355a375a1de22d0cd4de0a8ab",
+          "error": null
+        },
+        {
+          "key": "r1-16-1",
+          "dispatch": "3dad9ba7645248d2831788dbce852de1",
+          "tokens": 754,
+          "seconds": 5.784525249997387,
+          "response": "1827db76661274a6457f9c9d0c527e5e46f58f59a213e7ddc27b026bbcc86d5e",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 3,
+            "Bytes": 68,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "8bd20f48b9ce27fc1d06abf6c1f3fa83f26b0000e8920ad47f833b583c0b8337",
+          "bits": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 70,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "5177153a44c88dcdd4bb704af6a6b7058da20bf7dd0dfd11408254b1326ff13a",
+          "bits": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jonschlinkert/is-extglob",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-17-0",
+          "dispatch": "db77cb14f8e0406dbabe9e3ddcf389f4",
+          "tokens": 363,
+          "seconds": 6.861009917003685,
+          "response": "68c5d0d4596d862750d95700fd2ff791203d3b33645cf6eef8b8eaacc9f89506",
+          "error": null
+        },
+        {
+          "key": "r1-17-1",
+          "dispatch": "dd21e7f5aece4d5aaac745c7a934744e",
+          "tokens": 435,
+          "seconds": 5.244108083003084,
+          "response": "99cc71c207b01cbbb7bc9179350dd0b81e1f2dc54dac51c5fbbc847d9cb8d247",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 37,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "77db898ac8f5fb8a025322ec15392496fc6eaf4c44aeb56d6b3dd6957a96bf75",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 38,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "21cae9ab9741652b8eb2b8e511a26c552b3c9556a3524c324f96c11fcc07eded",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/fresh",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-18-0",
+          "dispatch": "e8860d6cabb74bb6b71d71ab3d43a8ce",
+          "tokens": 969,
+          "seconds": 4.373574249999365,
+          "response": "a82587504c34609d787f39ff597a174aa5a88aebc89faf2939b4b16ef37440ed",
+          "error": null
+        },
+        {
+          "key": "r1-18-1",
+          "dispatch": "d2e58e5ebdd349cdb94d73502d66dbb3",
+          "tokens": 986,
+          "seconds": 6.600296874996275,
+          "response": "4e22ba0eec7f839f0a9afc1feee57e2083ef541ce0cacf222364e375839f6fe1",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 97,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "d96b15a59044f5d76cb13563ebc56f25df8f36edf72b0d0f15a71e520fa4344d",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 164,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "aed90ba7f8cb0386dbc42d2d1a032d079fc497b86d26f57e555aa750163aa2b1",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/indent-string",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-19-0",
+          "dispatch": "a4fd89f7a7c54f299a3c20bee80b0cb7",
+          "tokens": 1817,
+          "seconds": 17.081965459001367,
+          "response": "35d349ca988b57896ee52f5c149c83191aacc9afaaffdddb56020e22045e3ccc",
+          "error": null
+        },
+        {
+          "key": "r1-19-1",
+          "dispatch": "d630e0bc7c3c4e5880c675a16b2f22b4",
+          "tokens": 1509,
+          "seconds": 17.87567016700632,
+          "response": "9f78f64aca65569ee76260da0b5c655693583f5abbabe65d1f210675df0429cf",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 66,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "728cc9965cd082cf457507d82767a7da48a5c67453b81acd4e4384ff7b29cc92",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 14,
+            "Bytes": 531,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "903878699e1497388b7bef9e0dc2b5e53f76aba86c597fab352d573e6876d2b9",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/pretty-bytes",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-20-0",
+          "dispatch": "c4d90dfffa0940efbd957a6fd3be8e25",
+          "tokens": 2168,
+          "seconds": 6.446022417003405,
+          "response": "ee3f5d6fd0ebcde5e4c2a19e158062186a556c09c647e1f61b5e11e21eea7bae",
+          "error": null
+        },
+        {
+          "key": "r1-20-1",
+          "dispatch": "c2a06ff2412041469a9a04890c22b676",
+          "tokens": 2218,
+          "seconds": 6.063155124997138,
+          "response": "ab7be5e5c3bc8130511f1dfa1e6444599e34c63763d1ba75b7f940cf7097eb56",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 5,
+            "Bytes": 242,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "a9cde1f40c63497480d857f38c77c5b9955ef0a653712856ef28d694708ed618",
+          "bits": null
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 0,
+            "Control": 0,
+            "Hunks": 1,
+            "Lines": 9,
+            "Bytes": 309,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "27fa8a8a32cd928ed532be6120607a39480c28677001977ef8e8af58847f3d43",
+          "bits": null
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/filename-reserved-regex",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-21-0",
+          "dispatch": "0dd7cbbc74084f20b2a99f463fe4c86a",
+          "tokens": 551,
+          "seconds": 5.77911283299909,
+          "response": "ceb007c252583b0984c27f22641d3f6b05649c419172c2a8ff074a5b5f81deba",
+          "error": null
+        },
+        {
+          "key": "r1-21-1",
+          "dispatch": "5a3fec9f3a1a409c892f19cdfa14bc71",
+          "tokens": 414,
+          "seconds": 5.269302125001559,
+          "response": "6bdb1824a95d56fcf4c87ea486c04f225c8620c6857e47b2b35e09453390e529",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 94,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "dc4040681fa6fcf0b459bcc91a72a05256631f038aa71f096532aad3dbf3ddbc",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 93,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "d70f13fdc0ff4c4b97f9b84cf8e640894b08c4bd7b693f9489bedddb7f226bf7",
+          "bits": [
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "jshttp/negotiator",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-22-0",
+          "dispatch": "d0e783b4842d47e9a3a6811806ceb736",
+          "tokens": 2478,
+          "seconds": 4.595343875000253,
+          "response": "093ad8ed50578f9ce3e76571a88a4d535491fee1756eec465a5019b9d9c2745f",
+          "error": null
+        },
+        {
+          "key": "r1-22-1",
+          "dispatch": "e20128680b6b41d1a44fdf43f7489675",
+          "tokens": 2528,
+          "seconds": 3.4106973750022007,
+          "response": "addf907ef90b4479f05d99afb2f0b5a9412fadead052f7f83a75b70c35b12c44",
+          "error": null
+        }
+      ],
+      "invalid": [
+        "unchanged",
+        "shape"
+      ],
+      "options": []
+    },
+    {
+      "repo": "sindresorhus/escape-string-regexp",
+      "repeat": 1,
+      "bills": [
+        {
+          "key": "r1-23-0",
+          "dispatch": "cd562cbba254415cb3fc032ee9eafbd6",
+          "tokens": 321,
+          "seconds": 4.812776457998552,
+          "response": "c21fce27e49097840e451891cc6c011fe493cade666d01bfdab4914a85c67332",
+          "error": null
+        },
+        {
+          "key": "r1-23-1",
+          "dispatch": "6da487341a8c46cfa50ad20e5ccd885c",
+          "tokens": 323,
+          "seconds": 2.7155722089955816,
+          "response": "fc2cee69b784fc7606b3256c9ef3bb572b7bc6a36b686a0054f793e8f5419fb0",
+          "error": null
+        }
+      ],
+      "invalid": [
+        null,
+        null
+      ],
+      "options": [
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 52,
+            "Order": 0
+          },
+          "origin": 0,
+          "removed": null,
+          "patch": "3dfa0ba6ad8330944f5df101f59b189e26d93e34ae7deee63b02480c9a2864fc",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "features": {
+            "Form": "original",
+            "Repro": 1,
+            "Control": 1,
+            "Hunks": 1,
+            "Lines": 1,
+            "Bytes": 51,
+            "Order": 1
+          },
+          "origin": 1,
+          "removed": null,
+          "patch": "48b8be4119e6f09b8942c490397fc047da012e0cc223d75a76363856af68fce4",
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    }
+  ]
+}

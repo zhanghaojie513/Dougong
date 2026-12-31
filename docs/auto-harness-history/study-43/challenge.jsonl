@@ -1,0 +1,8 @@
+{"repo": "sqlalchemy/alembic", "patch": "237d5c25478aaaca68bf42bb7d1f43268a0c488042f30763466c69dc4e644efe", "valid": 0, "errors": 0, "example": [], "survives": false}
+{"repo": "quodlibet/mutagen", "patch": "8c635bac06994b14701540da95c6523dfdf732339d1ec04fe35aea2f11715e8f", "valid": 29, "errors": 0, "example": [], "survives": true}
+{"repo": "pycountry/pycountry", "patch": "704da3a26bf5dbbc7de3ea979dd9e47cb2d11f3fac9700607da56e4cb6012a8f", "valid": 0, "errors": 0, "example": [], "survives": false}
+{"repo": "alecthomas/voluptuous", "patch": "8b1e667e7475542c40dce7246132579868823f723078e611dbde48fb43d3e361", "valid": 13, "errors": 0, "example": [], "survives": true}
+{"repo": "Kozea/WeasyPrint", "patch": "aa71fa23e7720323b1bb267cd8d3adac4872e10bd9ea97d5c01482306ef08ef9", "valid": 64, "errors": 0, "example": [], "survives": true}
+{"repo": "simonw/datasette", "patch": "b716580aadf13103081abfaa194ff6527b8e97b4ce261a56be086a05ba56abc4", "valid": 14, "errors": 0, "example": [], "survives": true}
+{"repo": "stefankoegl/python-json-patch", "patch": "b90dec8f24bf7b60396e29d355dd37a59f101d503417667de6d5c5be231497d3", "valid": 250, "errors": 73, "example": [[[true, [true]], ["value", false], null]], "survives": false}
+{"repo": "stefankoegl/python-json-patch", "patch": "624a6a24a11eb6bc080514fc464cd489b59d77db9fb43ad974eaa2de71df5b33", "valid": 250, "errors": 0, "example": [], "survives": true}

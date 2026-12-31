@@ -1,0 +1,3170 @@
+{
+  "sdk": {
+    "rows": [
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3CC7523771BE6B1778C4D52CF1483CF04E6A799AC08F04B53D9B69A0C53919EF",
+            "OperatorHash": "048DBE34CBE322DD6D4CE697DDD5872838689E972D4D2C3422936E59AF2459E9",
+            "PatchHash": "7B131DA3E5120E80581C09BDDA441E492D1D40F7EA3C0C0C36A49A4B35E11E7E",
+            "Regressions": 2,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3D68CDE616B7D6E650DA1AC1AD50C15EF4C1498E7570704244F1F4D9DC1C61FB",
+            "OperatorHash": "26E45B95DB2503DEDE633C94BA6BEB3BBCB4769CDBFD8ED4383A0A915880E2C5",
+            "PatchHash": "3EF4ACBEE37716D63C75E7A1D4EB17C65607668E2F99124A825E90D84000AFB6",
+            "Regressions": 2,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "80508B83F4E02D96C9826C33B18B01C0364F2A973578FB7BCB86C50525FDBE65",
+            "OperatorHash": "A1A980317BAC51A29CB93C135493FC5887988E67183D1BB3526C65559C65DA6E",
+            "PatchHash": "72A0D0B26B0F3AAFAA84552F343F2B7881F4AA51E610D7FE3AB0DBF185D35AFB",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [
+          {
+            "dispatch": "775af1fc8b694c7180aba02cdc5cb5a7",
+            "error": null,
+            "input": "5de721675b001dd94e58aacc8683a682841a89e5f4ea87fbbe76fefc95d5a346",
+            "key": "06-learned-2",
+            "mode": "rewrite-js",
+            "response": "01bffe7f24259999446469f12ac79e03c65c988a1cfac8553a36c5d40ceb26ea",
+            "seconds": 4.853617665998172,
+            "stop": "stop",
+            "tokens": 1124
+          },
+          {
+            "dispatch": "5dc9d26f0afd430c80be3d8831008014",
+            "error": null,
+            "input": "d9faa0999ef9cc86a4356d468b8cf4ba02385337d1e58ac09e6a9ccf30470553",
+            "key": "06-learned-3",
+            "mode": "rewrite-js",
+            "response": "b9383a9ebc3d51ee3fe402df23657fa9b091a7aab0bf9194df4204780d09726a",
+            "seconds": 12.89809420799429,
+            "stop": "stop",
+            "tokens": 1706
+          }
+        ],
+        "index": 6,
+        "passed": true,
+        "patches": [
+          "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+          "3ef4acbee37716d63c75e7a1d4eb17c65607668e2f99124a825e90d84000afb6",
+          "72a0d0b26b0f3aafaa84552f343f2b7881f4aa51e610d7fe3ab0dbf185d35afb"
+        ],
+        "repo": "component/format-parser"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3CC7523771BE6B1778C4D52CF1483CF04E6A799AC08F04B53D9B69A0C53919EF",
+            "OperatorHash": "048DBE34CBE322DD6D4CE697DDD5872838689E972D4D2C3422936E59AF2459E9",
+            "PatchHash": "7B131DA3E5120E80581C09BDDA441E492D1D40F7EA3C0C0C36A49A4B35E11E7E",
+            "Regressions": 2,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "CD6483B31D53B4F4A72BD72AAF3D3C57784E840B132F7C2FD63D13051D5E56E2",
+            "OperatorHash": "7A0A4F80677434B0328143624B8C6DC7D451E81DA0E1903F3A46DA4C223BBD77",
+            "PatchHash": "0F17DA6486F3FB0B146CDEF729033E0D10415F7E955E083AE6301716F175CE65",
+            "Regressions": 1,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "80508B83F4E02D96C9826C33B18B01C0364F2A973578FB7BCB86C50525FDBE65",
+            "OperatorHash": "4F739236F10536E6797F9D38C5769164B99D9650BE12B0022E08F6961F6CE1D6",
+            "PatchHash": "516B14EB0B80988EABFBEF75F990DA700FCEBED947D8570FE13934C4CF2C6267",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [
+          {
+            "dispatch": "4a4b59b0188248a4a225486a2a6e10a7",
+            "error": null,
+            "input": "3862aff53c552cac1b8c60761127616a11ecf5438b4bf91b70626b22dd785c32",
+            "key": "06-plain-2",
+            "mode": "rewrite-js",
+            "response": "d1a45cc48e2aa372f571d06f715d8f9c4e6e7a7a7e12b197c648bc018cf361d6",
+            "seconds": 24.604543083012686,
+            "stop": "stop",
+            "tokens": 1801
+          },
+          {
+            "dispatch": "dcfa32c86b63400c8ce84c6c9ecc955c",
+            "error": null,
+            "input": "9495b814c44494c173689e83adb5af10d3965e47a8ba7815ec0f34813c4c893b",
+            "key": "06-plain-3",
+            "mode": "rewrite-js",
+            "response": "f310b21b33925470dfceaaaefe5366425334a24c3819175cca95ae1de14e7972",
+            "seconds": 10.341655500000343,
+            "stop": "stop",
+            "tokens": 1766
+          }
+        ],
+        "index": 6,
+        "passed": true,
+        "patches": [
+          "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+          "0f17da6486f3fb0b146cdef729033e0d10415f7e955e083ae6301716f175ce65",
+          "516b14eb0b80988eabfbef75f990da700fcebed947d8570fe13934c4cf2c6267"
+        ],
+        "repo": "component/format-parser"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "AF9038FB95E7EC3C2DBA65D0059B5C7A75734EEDB7AC2569EE6026425F9E2FD8",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "B84B5F80E97943D0010EA1F839A1209099AEAD8D89D8992613005E09B200C1D3",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "A853FD013C5901E6540D34A03E5C923BE64CA3A9669833BE7943695513F6543D",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [
+          {
+            "dispatch": "db76b78993734c85a721eaed361f35b4",
+            "error": null,
+            "input": "fcf7b62aca80e41a4dcd819483a6d90c9218aaf618ae117447120395588d98df",
+            "key": "07-plain-2",
+            "mode": "rewrite-js",
+            "response": "536a06131d658796f92e180fb07c6737570f1be208df1c2441b90fdfc54b7a56",
+            "seconds": 9.980996957994648,
+            "stop": "stop",
+            "tokens": 2337
+          },
+          {
+            "dispatch": "725d2ec0729e419898c433b956f51817",
+            "error": null,
+            "input": "37be7776f4bcc8c32482ece7052d619f628c3be7f71fa195b6e823254e4fcb07",
+            "key": "07-plain-3",
+            "mode": "rewrite-js",
+            "response": "09faa1588908be53bfbd4f99bd5632dadfd5ca0794ffe8e90a251e93ddb9a9e2",
+            "seconds": 7.56201691699971,
+            "stop": "stop",
+            "tokens": 2473
+          }
+        ],
+        "index": 7,
+        "passed": false,
+        "patches": [],
+        "repo": "lukeed/resolve.exports"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "AF9038FB95E7EC3C2DBA65D0059B5C7A75734EEDB7AC2569EE6026425F9E2FD8",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "01613D6F5AF64BCC0F02B7FCDAC1F7C7AE44B3E5995A73769F7D7C26B7404B04",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "3B4D40E5EFA775D8E58FCF2E470EC6A8C41E228134BE8D9410AE4FBA5A0E56D3",
+            "OperatorHash": "E27DC58EA8BC2827CDFD34AFA72423C7C9B2579788CF595DDECA6D305D349C4F",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [
+          {
+            "dispatch": "d576bf5f55dd4fb6ad6c40a20f0eee65",
+            "error": null,
+            "input": "eeace8d898dc2496ed3b24704016379682a6c0cdd24d83f95f2b3ba8dd7ce110",
+            "key": "07-learned-2",
+            "mode": "rewrite-js",
+            "response": "3129745d12e3f2a1c92f93a61408edf571c07a048412603c4b28b9e89f004b47",
+            "seconds": 5.974570999998832,
+            "stop": "stop",
+            "tokens": 2044
+          },
+          {
+            "dispatch": "0e1e2d04ea4d4070962d5c8441dbc2ac",
+            "error": null,
+            "input": "e3b80660e7be60ecffb36a00a48a0daa8b1591ca07dd2cbf632f6fdc96839da0",
+            "key": "07-learned-3",
+            "mode": "rewrite-js",
+            "response": "c8dc069f9e7806ce88abe961b0161750650dad79a7cfd0ca8ca8edb17e092ceb",
+            "seconds": 10.468553833998158,
+            "stop": "stop",
+            "tokens": 2534
+          }
+        ],
+        "index": 7,
+        "passed": false,
+        "patches": [],
+        "repo": "lukeed/resolve.exports"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "05BB94896DA8E9F97A09F49ADB9923B9252E5B24A2EA787B4B8A3068F44DE797",
+            "OperatorHash": "47998204641C21B96DBB2C85BE19665EC1FE5D6CA00248EAC7E2B36CD99CA0FF",
+            "PatchHash": "41F5A54F7E4582B52A917CC2C0311A6489388EE9CB3344EA75195B7283D02A28",
+            "Regressions": 0,
+            "Rejection": "counterexample",
+            "Unfixed": 35
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "6111DB9FB1E68C65AA66F8E77D52C564D00748A84C37740E6C9D13D301057A71",
+            "OperatorHash": "B2CF2F84346DC22E54A312E98EFF7EE7580C09B574C7E01E3BE228D98D3615A8",
+            "PatchHash": "F9EE11FABF52DA1A6D74230CFF50F38CF57291B7F22AED8001A0E8CFFF6D1441",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [
+          {
+            "dispatch": "b95ab2d0cc90464393a032cab38be8c9",
+            "error": null,
+            "input": "0a24b6874be0e3f84a0dcd8f2a2506872134fc38e67c526cc42d3e7d5283803f",
+            "key": "08-learned-2",
+            "mode": "rewrite-js",
+            "response": "25ca275ff84322bc1e69a2e9c6d4458e9f8344d0ef4c28f767a4feedbbb5b050",
+            "seconds": 12.615893875001348,
+            "stop": "stop",
+            "tokens": 3412
+          }
+        ],
+        "index": 8,
+        "passed": true,
+        "patches": [
+          "41f5a54f7e4582b52a917cc2c0311a6489388ee9cb3344ea75195b7283d02a28",
+          "f9ee11fabf52da1a6d74230cff50f38cf57291b7f22aed8001a0e8cfff6d1441"
+        ],
+        "repo": "sindresorhus/quick-lru"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "05BB94896DA8E9F97A09F49ADB9923B9252E5B24A2EA787B4B8A3068F44DE797",
+            "OperatorHash": "47998204641C21B96DBB2C85BE19665EC1FE5D6CA00248EAC7E2B36CD99CA0FF",
+            "PatchHash": "41F5A54F7E4582B52A917CC2C0311A6489388EE9CB3344EA75195B7283D02A28",
+            "Regressions": 0,
+            "Rejection": "counterexample",
+            "Unfixed": 35
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "6111DB9FB1E68C65AA66F8E77D52C564D00748A84C37740E6C9D13D301057A71",
+            "OperatorHash": "A29D8FD0A6FA6A93A79D046ADADCED868EF975E3938D1EBBFEA3B7D53DF9C92D",
+            "PatchHash": "060A41524BB83CD181C22F2A59DF81126E281CC1F9BFDA1936571B194C62FC12",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [
+          {
+            "dispatch": "641003ef158d48d98b4139787ee2b8e9",
+            "error": null,
+            "input": "e854ca73387a7eb5ec9dc1b49d25dbf7f4990d54e0fc3920ea635ba1bbeec422",
+            "key": "08-plain-2",
+            "mode": "rewrite-js",
+            "response": "e4e7149305d50ab00edd98e9e80d6f14714923a1373c3d2d5e0063a030a49abb",
+            "seconds": 4.506872958008898,
+            "stop": "stop",
+            "tokens": 2927
+          }
+        ],
+        "index": 8,
+        "passed": true,
+        "patches": [
+          "41f5a54f7e4582b52a917cc2c0311a6489388ee9cb3344ea75195b7283d02a28",
+          "060a41524bb83cd181c22f2a59df81126e281cc1f9bfda1936571b194c62fc12"
+        ],
+        "repo": "sindresorhus/quick-lru"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "B40018767B741F6F270D7153822060BF9101A01AA3555BA65693AC329D77F345",
+            "OperatorHash": "71AB5C2BB242C5478697C91B359FA442AC075F81D8FF776D49CA8BDBE7271FAE",
+            "PatchHash": "519A5FF52FB95A4FFB373F57EAA113A4ED221D36B94415FB9CC81C34AED20E44",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [],
+        "index": 9,
+        "passed": true,
+        "patches": [
+          "519a5ff52fb95a4ffb373f57eaa113a4ed221d36b94415fb9cc81c34aed20e44"
+        ],
+        "repo": "component/props"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "B40018767B741F6F270D7153822060BF9101A01AA3555BA65693AC329D77F345",
+            "OperatorHash": "71AB5C2BB242C5478697C91B359FA442AC075F81D8FF776D49CA8BDBE7271FAE",
+            "PatchHash": "519A5FF52FB95A4FFB373F57EAA113A4ED221D36B94415FB9CC81C34AED20E44",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [],
+        "index": 9,
+        "passed": true,
+        "patches": [
+          "519a5ff52fb95a4ffb373f57eaa113a4ed221d36b94415fb9cc81c34aed20e44"
+        ],
+        "repo": "component/props"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "5642BD6F224C51DE9E4A53E9135A11E92D31799B0579B151B238E8430B1BFE0E",
+            "OperatorHash": "E75D4BB596959A2B7AEAEA8E0A304284B7806624D15B024E34B9E2EEAA71594D",
+            "PatchHash": "B65AD1C6ED6DAB909A0052EA7622D794260724D8C19698423052434BC96C3CF2",
+            "Regressions": 0,
+            "Rejection": "holdout rejected",
+            "Unfixed": 1
+          }
+        ],
+        "arm": "learned",
+        "bills": [],
+        "index": 10,
+        "passed": false,
+        "patches": [
+          "b65ad1c6ed6dab909a0052ea7622d794260724d8c19698423052434bc96c3cf2"
+        ],
+        "repo": "mathiasbynens/quoted-printable"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "5642BD6F224C51DE9E4A53E9135A11E92D31799B0579B151B238E8430B1BFE0E",
+            "OperatorHash": "E75D4BB596959A2B7AEAEA8E0A304284B7806624D15B024E34B9E2EEAA71594D",
+            "PatchHash": "B65AD1C6ED6DAB909A0052EA7622D794260724D8C19698423052434BC96C3CF2",
+            "Regressions": 0,
+            "Rejection": "holdout rejected",
+            "Unfixed": 1
+          }
+        ],
+        "arm": "plain",
+        "bills": [],
+        "index": 10,
+        "passed": false,
+        "patches": [
+          "b65ad1c6ed6dab909a0052ea7622d794260724d8c19698423052434bc96c3cf2"
+        ],
+        "repo": "mathiasbynens/quoted-printable"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E67F350AB90D5B0E23ECC29FF187B9A7485E79307F0A725AA4649314277EE4C6",
+            "OperatorHash": "8F95CE83DF492A745F54A44B7FDABB0C08FD44E6B39F0AF8530E8B4C0372CCF5",
+            "PatchHash": "900207DD44684903A14CAF5E4B5627FB570C0A9E9E59AEB15AFB16FD42588A7B",
+            "Regressions": 1,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E6FFAC995DA27F64016BFDE979140046CDAEA330F198B2A724DBC39022386927",
+            "OperatorHash": "2A3004B8213250BCC6910F2CD5BEE0FE031626E67CD172B0AF8864FAAE39C3A9",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E6FFAC995DA27F64016BFDE979140046CDAEA330F198B2A724DBC39022386927",
+            "OperatorHash": "2A3004B8213250BCC6910F2CD5BEE0FE031626E67CD172B0AF8864FAAE39C3A9",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [
+          {
+            "dispatch": "b6dc824eb9d543bea1d0d97ba7fc64c2",
+            "error": "provider",
+            "input": "af639326ef97dcf92a5567835d8533d4b9da1fc47b8bf21dc32219880f96d884",
+            "key": "11-plain-2",
+            "mode": "rewrite-js",
+            "response": "b2ad0e7db91d00169b036e047453acf88ab0f1094aa9a3f3e2b942027954541c",
+            "seconds": 46.734579708005185,
+            "stop": null,
+            "tokens": null
+          },
+          {
+            "dispatch": "96cf0805ff0d4cbfbfa5d7c415847ba8",
+            "error": "provider",
+            "input": "1e87e8f4f335831f127e3457adb79051112cad48a1f9b718e8eabfa111ae1206",
+            "key": "11-plain-3",
+            "mode": "rewrite-js",
+            "response": "1d046a0c944cd87d830631df1785b4acb400497a2568aaebc5f6275785d91e0e",
+            "seconds": 27.839347708009882,
+            "stop": null,
+            "tokens": null
+          }
+        ],
+        "index": 11,
+        "passed": false,
+        "patches": [
+          "900207dd44684903a14caf5e4b5627fb570c0a9e9e59aeb15afb16fd42588a7b"
+        ],
+        "repo": "juliangruber/balanced-match"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E67F350AB90D5B0E23ECC29FF187B9A7485E79307F0A725AA4649314277EE4C6",
+            "OperatorHash": "8F95CE83DF492A745F54A44B7FDABB0C08FD44E6B39F0AF8530E8B4C0372CCF5",
+            "PatchHash": "900207DD44684903A14CAF5E4B5627FB570C0A9E9E59AEB15AFB16FD42588A7B",
+            "Regressions": 1,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E6FFAC995DA27F64016BFDE979140046CDAEA330F198B2A724DBC39022386927",
+            "OperatorHash": "9B6D90D029B863D90E19939E8291426F6A130DAF9E2B2612367ABF16B2836536",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "E6FFAC995DA27F64016BFDE979140046CDAEA330F198B2A724DBC39022386927",
+            "OperatorHash": "2A3004B8213250BCC6910F2CD5BEE0FE031626E67CD172B0AF8864FAAE39C3A9",
+            "PatchHash": null,
+            "Regressions": 0,
+            "Rejection": "invalid or repeated operator",
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [
+          {
+            "dispatch": "5602501249e14951971ab7b03ea30832",
+            "error": null,
+            "input": "cc5ce5f24113eb15d40327bc878a391cbf71c2142793d731670e37e36c287a71",
+            "key": "11-learned-2",
+            "mode": "rewrite-js",
+            "response": "c7b44651201c280ab1d4de533817c51ff06370e0ebddc811d95c4765800159db",
+            "seconds": 27.52297129201179,
+            "stop": "stop",
+            "tokens": 3336
+          },
+          {
+            "dispatch": "a5cc700fb8de4ef8a58be6a4da2bc266",
+            "error": "provider",
+            "input": "18a96f7173a1b94e5b2325b98b841619c00a4cae302ec5cd44bda5ccfbcaf412",
+            "key": "11-learned-3",
+            "mode": "rewrite-js",
+            "response": "e3939c65f08cd24bc181775110958ec15bccc46c8eb02f032d40cef0f30298bb",
+            "seconds": 26.72409679199336,
+            "stop": null,
+            "tokens": null
+          }
+        ],
+        "index": 11,
+        "passed": false,
+        "patches": [
+          "900207dd44684903a14caf5e4b5627fb570c0a9e9e59aeb15afb16fd42588a7b"
+        ],
+        "repo": "juliangruber/balanced-match"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "277576A8C50889730FB052FFB87DED9475B0D4480F90F3B1FE69BEA9376D86B7",
+            "OperatorHash": "33C3511601973A06A1B5C5FA640801C38C0A5940856E101B1657F397632573D4",
+            "PatchHash": "34C401F98D1C9CB405945B2F50D925DFF9F80B7F3734B5D4662A6D2B0654D0FF",
+            "Regressions": 43,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "277576A8C50889730FB052FFB87DED9475B0D4480F90F3B1FE69BEA9376D86B7",
+            "OperatorHash": "D2CDA9C63CF8BEBE4580BBA4AEAE9AC985B6BEBB25C95098C3A8D41867440EDC",
+            "PatchHash": "6148F28CDDD8C61CEF0C969CA3C21CC0FF1DB0964E4B229BB27697A048BE204A",
+            "Regressions": 43,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "F401BDDB4BC8B16D9F8F895AF70210BB760B235D79F792ED02D9D27238BFC318",
+            "OperatorHash": "E213D3A65643D5340FE32C65B2B10004AF1A2E5FEE92026B843895901F84EE7A",
+            "PatchHash": "D7E68BFB090E7312AFA3221A022E8B59E234D1CEF011C99CCBCBCBAC5733E943",
+            "Regressions": 43,
+            "Rejection": "counterexample",
+            "Unfixed": 98
+          }
+        ],
+        "arm": "learned",
+        "bills": [
+          {
+            "dispatch": "7c7a2e92cad54c139ac41f86c8a7ada7",
+            "error": null,
+            "input": "64c8f5c9ed66fc4005f47dcc70973078ee50958214d689b09286cd75de6232ec",
+            "key": "12-learned-2",
+            "mode": "rewrite-js",
+            "response": "a2cfc68681be87e4e4d0ea3c2c13de8d652faa9f1603379bb9704071d05927f5",
+            "seconds": 5.226083083995036,
+            "stop": "stop",
+            "tokens": 2082
+          },
+          {
+            "dispatch": "9e1ab8a0841a42d58f189dcb5316dd2a",
+            "error": null,
+            "input": "5837d475c00a1c6411f865c2fcd207d8448fb1a14a43c6a6d96d25ad1a60afa5",
+            "key": "12-learned-3",
+            "mode": "rewrite-js",
+            "response": "6885519bb97a89b54c46c301af2062ef031a17290857958b07232175d31db885",
+            "seconds": 8.297483000002103,
+            "stop": "stop",
+            "tokens": 2267
+          }
+        ],
+        "index": 12,
+        "passed": false,
+        "patches": [
+          "34c401f98d1c9cb405945b2f50d925dff9f80b7f3734b5d4662a6d2b0654d0ff",
+          "6148f28cddd8c61cef0c969ca3c21cc0ff1db0964e4b229bb27697a048be204a",
+          "d7e68bfb090e7312afa3221a022e8b59e234d1cef011c99ccbcbcbac5733e943"
+        ],
+        "repo": "visionmedia/bytes.js"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "277576A8C50889730FB052FFB87DED9475B0D4480F90F3B1FE69BEA9376D86B7",
+            "OperatorHash": "33C3511601973A06A1B5C5FA640801C38C0A5940856E101B1657F397632573D4",
+            "PatchHash": "34C401F98D1C9CB405945B2F50D925DFF9F80B7F3734B5D4662A6D2B0654D0FF",
+            "Regressions": 43,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "277576A8C50889730FB052FFB87DED9475B0D4480F90F3B1FE69BEA9376D86B7",
+            "OperatorHash": "812DAF24FDFC630964D7EC857C03025AC13B7C33383B031778DE075D853B3647",
+            "PatchHash": "D8066DB0C3A60A28A9277B0BAD5BAD5EC3D64BE2F69F4B24DB4E60E01A0F145E",
+            "Regressions": 43,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          },
+          {
+            "Divergent": 0,
+            "EvidenceHash": "C0B22C63B212073C127E6AA429F8875238D9F55AA0617D0F3EA3BF505A175083",
+            "OperatorHash": "39F422F18B9B9A9CD62BC0A767EFED075647C429F10376D8405EF575361F8C68",
+            "PatchHash": "F7AD40900BE6C8D7DF3A919587C9EEFF0842D2616116992D5CA3B91354348F45",
+            "Regressions": 42,
+            "Rejection": "counterexample",
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [
+          {
+            "dispatch": "8cdb3da337c44f2da2ae059ddb1245af",
+            "error": null,
+            "input": "1ce68df4c78ca2f532a7072bba52a05ab9bda81fd4e66b715d2e2f80ae2a9f9c",
+            "key": "12-plain-2",
+            "mode": "rewrite-js",
+            "response": "e52bb041695e6c0dbd060a25b585b0c951ce1f5103ad2ed7ace78cf300403e25",
+            "seconds": 5.07506858301349,
+            "stop": "stop",
+            "tokens": 1848
+          },
+          {
+            "dispatch": "ce76a90034184fe9a92dade695816f7e",
+            "error": null,
+            "input": "e660a12d8ae67297f1a1f9edc5518361c922f3ce3d49c3dc77c61741f314348e",
+            "key": "12-plain-3",
+            "mode": "rewrite-js",
+            "response": "0b9be5a23e2bcdbb6c6beabcf75f12da63c723e60c1d9d8377c871057bc15042",
+            "seconds": 7.516602415998932,
+            "stop": "stop",
+            "tokens": 2362
+          }
+        ],
+        "index": 12,
+        "passed": false,
+        "patches": [
+          "34c401f98d1c9cb405945b2f50d925dff9f80b7f3734b5d4662a6d2b0654d0ff",
+          "d8066db0c3a60a28a9277b0bad5bad5ec3d64be2f69f4b24db4e60e01a0f145e",
+          "f7ad40900be6c8d7df3a919587c9eeff0842d2616116992d5ca3b91354348f45"
+        ],
+        "repo": "visionmedia/bytes.js"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "7EC28CB4B4EB95D8D188B19F3FAD6B8F3C39121F4AB75DACBA0B18834D239FD9",
+            "OperatorHash": "115CC8874AB9D47AF8C975DE55FE0059854D51B54D0696CE1A157D450D1A3D26",
+            "PatchHash": "D96D12761AB0DF367D5B494B3123DFB55887F42D6FF0C3E9365D4A2CFA089D92",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [],
+        "index": 13,
+        "passed": true,
+        "patches": [
+          "d96d12761ab0df367d5b494b3123dfb55887f42d6ff0c3e9365d4a2cfa089d92"
+        ],
+        "repo": "chalk/ansi-regex"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "7EC28CB4B4EB95D8D188B19F3FAD6B8F3C39121F4AB75DACBA0B18834D239FD9",
+            "OperatorHash": "115CC8874AB9D47AF8C975DE55FE0059854D51B54D0696CE1A157D450D1A3D26",
+            "PatchHash": "D96D12761AB0DF367D5B494B3123DFB55887F42D6FF0C3E9365D4A2CFA089D92",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [],
+        "index": 13,
+        "passed": true,
+        "patches": [
+          "d96d12761ab0df367d5b494b3123dfb55887f42d6ff0c3e9365d4a2cfa089d92"
+        ],
+        "repo": "chalk/ansi-regex"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "C33A8ABCC1E50750D47242046E991151A7678CC4ABE186EB77470824E3A355AB",
+            "OperatorHash": "8D77161EC31EC39696BDE4C10FFDF4D980294F54670206AAFF320FFEAFC588B3",
+            "PatchHash": "7F840E6ADF0D6021B5FE955F0EAB7293235706833712EE48DF4FDB0387265187",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "learned",
+        "bills": [],
+        "index": 14,
+        "passed": true,
+        "patches": [
+          "7f840e6adf0d6021b5fe955f0eab7293235706833712ee48df4fdb0387265187"
+        ],
+        "repo": "taylorhakes/fecha"
+      },
+      {
+        "Attempts": [
+          {
+            "Divergent": 0,
+            "EvidenceHash": "C33A8ABCC1E50750D47242046E991151A7678CC4ABE186EB77470824E3A355AB",
+            "OperatorHash": "8D77161EC31EC39696BDE4C10FFDF4D980294F54670206AAFF320FFEAFC588B3",
+            "PatchHash": "7F840E6ADF0D6021B5FE955F0EAB7293235706833712EE48DF4FDB0387265187",
+            "Regressions": 0,
+            "Rejection": null,
+            "Unfixed": 0
+          }
+        ],
+        "arm": "plain",
+        "bills": [],
+        "index": 14,
+        "passed": true,
+        "patches": [
+          "7f840e6adf0d6021b5fe955f0eab7293235706833712ee48df4fdb0387265187"
+        ],
+        "repo": "taylorhakes/fecha"
+      }
+    ],
+    "seal": "5627260ff40d1ef4e7b11723e2228052bf8eeb876341abe5841e56cb0c6f29c4"
+  },
+  "study": {
+    "learning": [
+      {
+        "dispatch": "93eb401c0e614bc786936eb9a470fdba",
+        "error": null,
+        "input": "e603ba05835b4aec1b78ab2a10eba0968e1a9a2f2d9c3db03dbf522b1866fb47",
+        "key": "learn-0",
+        "mode": "learn-js",
+        "response": "27538218bbcdc2a480dc1bb7021b386d2471126c06db4fbfcb0d5bfa760654a0",
+        "seconds": 5.496327874992858,
+        "stop": "stop",
+        "tokens": 935
+      },
+      {
+        "dispatch": "b0b06238c7d3484db909d0149b625b3f",
+        "error": null,
+        "input": "47740101814984c1ec28a00ac4012e6a9910834f24afc23cc682885894e5d1ee",
+        "key": "learn-2",
+        "mode": "learn-js",
+        "response": "dc612adc5d34ccfe6f4b655c78ee592211151ca35cce10b2ba80db503cbdb84f",
+        "seconds": 6.344563666003523,
+        "stop": "stop",
+        "tokens": 1778
+      },
+      {
+        "dispatch": "09fc5583adc14321b4fc1be493b77783",
+        "error": null,
+        "input": "351514b1b3c3d2ae5f2759484a2ba7fd464c6f7096389b3c6704b0b0fd4a48b1",
+        "key": "learn-4",
+        "mode": "learn-js",
+        "response": "b0ca611e24003b4a047e5beb51d3202e3c11d608cd7898bf30f47c311946e4db",
+        "seconds": 6.854937042007805,
+        "stop": "stop",
+        "tokens": 1572
+      }
+    ],
+    "model": "glm-5.3-flash",
+    "policies": [
+      "435ba166aae2ea2e5d29b65a4f0e435da031fe90813f7ad027fdf7cd9fc735ec",
+      "ef9aa85ce0117e65b371422fc0d195585ac2ca4f5222c908a285968742772ce1",
+      "bc3b1b44e17c2025e56e7b7e38893124685094b0fea45358e0d0fb205c23eba1"
+    ],
+    "rounds": [
+      [
+        {
+          "attempts": {
+            "blind": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+              "public": true
+            },
+            "evidence": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "ff32b77466f17d11a3bb21d947397922925faf99162a5a1a18f2d34d3d63e621",
+              "public": true
+            },
+            "g1": {
+              "failures": {
+                "0": "unfixed",
+                "11": "regression",
+                "14": "unfixed",
+                "17": "unfixed",
+                "2": "unfixed",
+                "20": "unfixed",
+                "22": "unfixed",
+                "23": "unfixed",
+                "24": "unfixed",
+                "25": "unfixed",
+                "26": "unfixed",
+                "29": "unfixed",
+                "32": "unfixed",
+                "35": "unfixed",
+                "37": "unfixed",
+                "39": "unfixed",
+                "4": "unfixed",
+                "41": "unfixed",
+                "42": "unfixed",
+                "45": "unfixed",
+                "46": "unfixed",
+                "47": "unfixed",
+                "5": "unfixed",
+                "6": "unfixed"
+              },
+              "hidden": {
+                "49": "unfixed",
+                "51": "unfixed",
+                "53": "unfixed",
+                "57": "unfixed",
+                "58": "unfixed",
+                "59": "unfixed",
+                "62": "unfixed",
+                "66": "unfixed",
+                "67": "unfixed",
+                "69": "unfixed"
+              },
+              "patch": "2ca390784ccf8e64d7a7722bf38ca1a4a9ebf95a6f41115d72b73fe0919ffc19",
+              "public": false
+            },
+            "g2": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "12ae3953ce4f5d6788edcb3b2847a9d0db5f2f1ad2cd3166a09990a658cb15e2",
+              "public": true
+            },
+            "g3": {
+              "failures": {},
+              "hidden": {},
+              "patch": "516b14eb0b80988eabfbef75f990da700fcebed947d8570fe13934c4cf2c6267",
+              "public": true
+            },
+            "initial": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+              "public": true
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "cc2fab6e81e84b6fb4b77a12584d439a",
+              "error": null,
+              "input": "14c4da932fdd9b77f709a5d0eebf2acb41b9c75d3b33fa77bbe6162b20a24f10",
+              "key": "0-06-blind",
+              "mode": "rewrite-js",
+              "response": "05d82ca0d3bb9a4fb18e4649a14c46b9862f6a54adc4e53b651f9027f1c563a1",
+              "seconds": 4.476182792001055,
+              "stop": "stop",
+              "tokens": 671
+            },
+            "evidence": {
+              "dispatch": "5702669e3d0a418c8f9b293513dda8d4",
+              "error": null,
+              "input": "6d20f0f2064fb7707fa7817a0fecd356c306c5a6f309caf64e31878d43dd7bc0",
+              "key": "0-06-evidence",
+              "mode": "rewrite-js",
+              "response": "7bba1d8a2d57698e6db63e7f0bcfedf58b9f7cf0f1fac434a621cff4c03c7c9c",
+              "seconds": 6.949219375004759,
+              "stop": "stop",
+              "tokens": 945
+            },
+            "g1": {
+              "dispatch": "c1b9e74b83c94381800c6206c44b508f",
+              "error": null,
+              "input": "33fc4d906e99e413fa6debe53ab1d836cdca5d9a679ffaa52b37490e1eb4e73a",
+              "key": "0-06-g1",
+              "mode": "rewrite-js",
+              "response": "1f80c1d0af26e7224195cee929333bf79812c8553326a6384a8f933213b56722",
+              "seconds": 6.185968542005867,
+              "stop": "stop",
+              "tokens": 1044
+            },
+            "g2": {
+              "dispatch": "5383aee2fa284a32b1624a3e5df2e0a9",
+              "error": null,
+              "input": "652d7ee66ad31b62686b59720fbf55d8ce0c6cc5fa882ea7d4b6c5b929aff7de",
+              "key": "0-06-g2",
+              "mode": "rewrite-js",
+              "response": "f86d36b533b80b02eb88b9b63c69c24f3bc6a5b8032be9d26270643ea12bf029",
+              "seconds": 8.379717374991742,
+              "stop": "stop",
+              "tokens": 1199
+            },
+            "g3": {
+              "dispatch": "88e67c2b8860413a8c80aabb03fb05ba",
+              "error": null,
+              "input": "a2c4c72b281851552ddda2f4e96081f466ece8f387e11808b514388ee8e3bdc5",
+              "key": "0-06-g3",
+              "mode": "rewrite-js",
+              "response": "9a124dd3e5226a5cfa24542263626611a890da514552d554fb2e26d8c2341cd8",
+              "seconds": 5.273495583009208,
+              "stop": "stop",
+              "tokens": 1176
+            },
+            "initial": {
+              "dispatch": "94ba262039e54d76a609f3de4e9fbd70",
+              "error": null,
+              "input": "2ebdb7e473e06ecaaca8b106761cf0bea75d5759585483648e0f260fc9b3b77e",
+              "key": "0-06-initial",
+              "mode": "rewrite-js",
+              "response": "8c1512de924e021c586912aea12af7038cc56ee02620e255533a5107dc4fe0d4",
+              "seconds": 3.399418416011031,
+              "stop": "stop",
+              "tokens": 609
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 6,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": true,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "component/format-parser"
+        },
+        {
+          "attempts": {
+            "blind": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "evidence": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "g1": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "g2": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "g3": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "initial": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "4890ceb03185476faff1e9822712a350",
+              "error": null,
+              "input": "fb118817a03097dba869f154d4b8a11c3ed1fc18390be74febfe09f46762ca45",
+              "key": "0-07-blind",
+              "mode": "rewrite-js",
+              "response": "f2144c917f7857d4e98983c51aabe970602eefc43925e700b7154daabd65a5ca",
+              "seconds": 3.083671417000005,
+              "stop": "stop",
+              "tokens": 1776
+            },
+            "evidence": {
+              "dispatch": "e8e05e70d83b4c0b8f963e27bcb34e48",
+              "error": null,
+              "input": "fb118817a03097dba869f154d4b8a11c3ed1fc18390be74febfe09f46762ca45",
+              "key": "0-07-evidence",
+              "mode": "rewrite-js",
+              "response": "80b6f694f66648dd896ec3d0b39097216eccdeae278e3f75e9259c28c12d75f3",
+              "seconds": 4.0942439589998685,
+              "stop": "stop",
+              "tokens": 1853
+            },
+            "g1": {
+              "dispatch": "3bb51e70c34d4335b74f2cfdcc23db18",
+              "error": null,
+              "input": "0e8411911c40f4bb2bfd74f0c415941c0494d5e9908ce6dc633d299f01649238",
+              "key": "0-07-g1",
+              "mode": "rewrite-js",
+              "response": "17d5bdf498859a9693c270f261df80257a2dd1040a5506287e99a55e4b4776ac",
+              "seconds": 5.678194291002001,
+              "stop": "stop",
+              "tokens": 2053
+            },
+            "g2": {
+              "dispatch": "e5112098a9ef43878c8bb68edc2e91a1",
+              "error": null,
+              "input": "87a5fa299b71643179ddf48b5bbda6319d009e8d85d91955d42bbc10cbfee579",
+              "key": "0-07-g2",
+              "mode": "rewrite-js",
+              "response": "8eeea9e0a28bf953a43690ad94362cadbe4c775f88228950e779fa2c0fde58c5",
+              "seconds": 5.129399915997055,
+              "stop": "stop",
+              "tokens": 2122
+            },
+            "g3": {
+              "dispatch": "7485b89271d74b9fba9f9ea7624e734e",
+              "error": null,
+              "input": "72ff2b1d1d487bf7ff5574fcfdef6541faa07cf0a072bacd685a59d41ce12b0b",
+              "key": "0-07-g3",
+              "mode": "rewrite-js",
+              "response": "97d05a9e24cb90effe29df958acb2857fad7e8783162cc60d8b7809fe143f720",
+              "seconds": 7.639238874995499,
+              "stop": "stop",
+              "tokens": 2179
+            },
+            "initial": {
+              "dispatch": "7967f232a4cd424a9c480815ffa6a417",
+              "error": null,
+              "input": "29402421eb540c16183002aaea020573e8ac4caf9b88da73c0c528d82ccfb65d",
+              "key": "0-07-initial",
+              "mode": "rewrite-js",
+              "response": "9a5195050c4e4a8fff0d7417b06ae53bd540bce5eeb4b210fb50bafcc93f3ad9",
+              "seconds": 10.19007995800348,
+              "stop": "stop",
+              "tokens": 1961
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 7,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "lukeed/resolve.exports"
+        },
+        {
+          "attempts": {
+            "blind": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "evidence": {
+              "failures": {
+                "0": "unfixed",
+                "12": "unfixed",
+                "16": "unfixed",
+                "17": "unfixed",
+                "21": "unfixed",
+                "25": "unfixed",
+                "30": "unfixed",
+                "32": "unfixed",
+                "33": "unfixed",
+                "4": "unfixed",
+                "7": "unfixed"
+              },
+              "hidden": {
+                "35": "unfixed",
+                "37": "unfixed",
+                "40": "unfixed",
+                "42": "unfixed",
+                "50": "unfixed",
+                "52": "unfixed",
+                "57": "unfixed",
+                "59": "unfixed",
+                "61": "unfixed",
+                "66": "unfixed",
+                "67": "unfixed"
+              },
+              "patch": "41f5a54f7e4582b52a917cc2c0311a6489388ee9cb3344ea75195b7283d02a28",
+              "public": false
+            },
+            "g1": {
+              "failures": {
+                "0": "unfixed",
+                "12": "unfixed",
+                "16": "unfixed",
+                "17": "unfixed",
+                "21": "unfixed",
+                "25": "unfixed",
+                "30": "unfixed",
+                "32": "unfixed",
+                "33": "unfixed",
+                "4": "unfixed",
+                "7": "unfixed"
+              },
+              "hidden": {
+                "35": "unfixed",
+                "37": "unfixed",
+                "40": "unfixed",
+                "42": "unfixed",
+                "50": "unfixed",
+                "52": "unfixed",
+                "57": "unfixed",
+                "59": "unfixed",
+                "61": "unfixed",
+                "66": "unfixed",
+                "67": "unfixed"
+              },
+              "patch": "41f5a54f7e4582b52a917cc2c0311a6489388ee9cb3344ea75195b7283d02a28",
+              "public": false
+            },
+            "g2": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "g3": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "initial": {
+              "failures": {
+                "0": "unfixed",
+                "12": "unfixed",
+                "16": "unfixed",
+                "17": "unfixed",
+                "21": "unfixed",
+                "25": "unfixed",
+                "30": "unfixed",
+                "32": "unfixed",
+                "33": "unfixed",
+                "4": "unfixed",
+                "7": "unfixed"
+              },
+              "hidden": {
+                "35": "unfixed",
+                "37": "unfixed",
+                "40": "unfixed",
+                "42": "unfixed",
+                "50": "unfixed",
+                "52": "unfixed",
+                "57": "unfixed",
+                "59": "unfixed",
+                "61": "unfixed",
+                "66": "unfixed",
+                "67": "unfixed"
+              },
+              "patch": "41f5a54f7e4582b52a917cc2c0311a6489388ee9cb3344ea75195b7283d02a28",
+              "public": false
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "fd4b14afdd8d47ca843652d47aaf37d5",
+              "error": null,
+              "input": "25ab37ffc0271c287320875d118d920ac7d4ce723b59b18c4f34e06fd7dace2e",
+              "key": "0-08-blind",
+              "mode": "rewrite-js",
+              "response": "4c6bfb5713b6355207a28813ea3e27f5292f6663f0070eda16e4e475d2cda164",
+              "seconds": 5.414847417006968,
+              "stop": "stop",
+              "tokens": 3000
+            },
+            "evidence": {
+              "dispatch": "5de3dfa3e96846c599495edd4d734e7b",
+              "error": null,
+              "input": "25ab37ffc0271c287320875d118d920ac7d4ce723b59b18c4f34e06fd7dace2e",
+              "key": "0-08-evidence",
+              "mode": "rewrite-js",
+              "response": "1474185d930d49b6886fd156fba7addd41985c89ea847c38a21a278a2492b3a8",
+              "seconds": 5.69860483299999,
+              "stop": "stop",
+              "tokens": 2958
+            },
+            "g1": {
+              "dispatch": "83079018bfbf481380bd30ab780a6d48",
+              "error": null,
+              "input": "bdc5501d2b81202cc5ab78804587b9a8af60690dfe86a01b33df38e971f723f6",
+              "key": "0-08-g1",
+              "mode": "rewrite-js",
+              "response": "0293aba47752d5fb0c97f1869ab15849e6b4b72b9cf871e543dcc47e7f99687c",
+              "seconds": 4.541717458007042,
+              "stop": "stop",
+              "tokens": 3055
+            },
+            "g2": {
+              "dispatch": "6ff9caaa2e7348cd82fc466fb52078f7",
+              "error": null,
+              "input": "59339ed5290da594e71c8e1f08618eb9a3d570ab326c99a68b5b44c0d70195fd",
+              "key": "0-08-g2",
+              "mode": "rewrite-js",
+              "response": "e4c3dc71bb1eabebf24f4d50c0f69c8532ecf39aa73a77ddae274038f5052994",
+              "seconds": 3.811274624997168,
+              "stop": "stop",
+              "tokens": 2990
+            },
+            "g3": {
+              "dispatch": "1b31cc52a91a4c7fb05bde67136cc24a",
+              "error": null,
+              "input": "c840ab69fd6a0bf940155986e4bfaf8f9d5865fde6ca85d2d2135eeab3d5816e",
+              "key": "0-08-g3",
+              "mode": "rewrite-js",
+              "response": "8513e810a1141348e8873147fd80213226e480a2380626a647b889ffb248bc1d",
+              "seconds": 9.093498250003904,
+              "stop": "stop",
+              "tokens": 3168
+            },
+            "initial": {
+              "dispatch": "a68913b79fdc4d4aa7533393840002ef",
+              "error": null,
+              "input": "37f3ff97b26bfce27778b74f0d7ee8255b4a618a9a9d9a7cbc89b264ae3eb28d",
+              "key": "0-08-initial",
+              "mode": "rewrite-js",
+              "response": "a23d55c5a2f7186a7d40df19280634dd1a09b02a64e1ac431bc11619dd80718b",
+              "seconds": 3.872997332990053,
+              "stop": "stop",
+              "tokens": 2690
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 8,
+          "marks": {
+            "blind": true,
+            "evidence": false,
+            "g1": false,
+            "g2": true,
+            "g3": true,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "sindresorhus/quick-lru"
+        }
+      ],
+      [
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "519a5ff52fb95a4ffb373f57eaa113a4ed221d36b94415fb9cc81c34aed20e44",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "6392163427b34acc8422b78da8988382",
+              "error": null,
+              "input": "d6d0adc438eb3334839f46e4ac3e5fd5e052c739f0357c6bf5c7ae952dd831f5",
+              "key": "0-09-initial",
+              "mode": "rewrite-js",
+              "response": "4ee8f4e3ca8822c8b578e3e29975dc777d60aba0805dace34825e3299bff6771",
+              "seconds": 2.6544103330088546,
+              "stop": "stop",
+              "tokens": 766
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 9,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 0,
+          "repo": "component/props"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {
+                "51": "unfixed"
+              },
+              "patch": "b65ad1c6ed6dab909a0052ea7622d794260724d8c19698423052434bc96c3cf2",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "3767264b0a4043608b1fbd1d13c2453b",
+              "error": null,
+              "input": "d5815a80895fcfff258a69e23b702884c7c79bcdc2133db3891458c27727fb7f",
+              "key": "0-10-initial",
+              "mode": "rewrite-js",
+              "response": "2c6006888de2e287f3c5c1ac4106b1375cfe23434b7014efa9bb7691985b6ebb",
+              "seconds": 5.311115082993638,
+              "stop": "stop",
+              "tokens": 2441
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 10,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "mathiasbynens/quoted-printable"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {
+                "52": "regression",
+                "55": "regression"
+              },
+              "patch": "900207dd44684903a14caf5e4b5627fb570c0a9e9e59aeb15afb16fd42588a7b",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "9c700cc141b44e49a57e083f6e478a23",
+              "error": null,
+              "input": "884774697df8931d68c7b16bf9d7487814d61497f4eb14277a5b1fc2f4b43c19",
+              "key": "0-11-initial",
+              "mode": "rewrite-js",
+              "response": "e07fcdc8b661a68b1450388db2ec275bf9a487e9b3dfd92f0c3bda5422025e08",
+              "seconds": 15.590158125007292,
+              "stop": "stop",
+              "tokens": 1785
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 11,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "juliangruber/balanced-match"
+        }
+      ],
+      [
+        {
+          "attempts": {
+            "blind": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "f93686eaadae154ed78b3cdb7ce0f85c19c6228d2af74d3ff0212552065ff751",
+              "public": true
+            },
+            "evidence": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "802c290c87cdde616394a032d98197b2b1f8f972d97017a104c02334f3ceb1e0",
+              "public": true
+            },
+            "g1": {
+              "failures": {},
+              "hidden": {},
+              "patch": "2964a864cfd93f3a35215fc49fac959b07a48cb6dc041f577fbfa5f11e6de0e4",
+              "public": true
+            },
+            "g2": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "ea4046dc54d88033d4378f8d31f8db2cfe0501bfdc89313210025231690b8c11",
+              "public": true
+            },
+            "g3": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "48": "regression",
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "34c401f98d1c9cb405945b2f50d925dff9f80b7f3734b5d4662a6d2b0654d0ff",
+              "public": true
+            },
+            "initial": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "48": "regression",
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "34c401f98d1c9cb405945b2f50d925dff9f80b7f3734b5d4662a6d2b0654d0ff",
+              "public": true
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "ce1bec1b67f14b5885f4dbd259a54301",
+              "error": null,
+              "input": "90e772dd5ac754b3cfe9db7921463e3e47ac9f6c832798d466fe7fd02237cad3",
+              "key": "0-12-blind",
+              "mode": "rewrite-js",
+              "response": "c714a82def5cd43000863c6d80fc3ad2d8bb0d6ab466f3f897497891b3616dae",
+              "seconds": 5.238587332991301,
+              "stop": "stop",
+              "tokens": 1830
+            },
+            "evidence": {
+              "dispatch": "d3c882f8a6084832b3ac29f7cf5c5a3c",
+              "error": null,
+              "input": "42514735e44fea1025661d08de0330a1c0a171fe1270faafcda78d7b133cd197",
+              "key": "0-12-evidence",
+              "mode": "rewrite-js",
+              "response": "ca31f8d480268b5794b48b9298492c8ba735de9de2c995b8f08582440a9956c1",
+              "seconds": 4.723556084005395,
+              "stop": "stop",
+              "tokens": 1765
+            },
+            "g1": {
+              "dispatch": "b13d43f5e5a6410cb3a339bfac076696",
+              "error": null,
+              "input": "d5d39737922f1ff2278ef01a6ca7e50a8f46ab05b3918d40550c024dd5946fef",
+              "key": "0-12-g1",
+              "mode": "rewrite-js",
+              "response": "40d94994fa87a018d5c13e259c6206aa7029e42d3ed553059b898db8bfcff2f7",
+              "seconds": 5.238704000003054,
+              "stop": "stop",
+              "tokens": 1923
+            },
+            "g2": {
+              "dispatch": "3e96caddc3004da2b91110fd93d79f90",
+              "error": null,
+              "input": "702a582fbbf744f2ddae6027f887cc56ca4bf725e5ea836c86323bd988a35ea5",
+              "key": "0-12-g2",
+              "mode": "rewrite-js",
+              "response": "0b68b80ae17a9d830396052e6bbe79117f805a879f0b55c8a5bfad25afed83d8",
+              "seconds": 5.969015667011263,
+              "stop": "stop",
+              "tokens": 1993
+            },
+            "g3": {
+              "dispatch": "2a2917735ce94c81a9eaac73887cb0cd",
+              "error": null,
+              "input": "fd2be081a1a381bcfcfc1ceac8fc74ba70949bf685d0aa3b297b7c933b5055ea",
+              "key": "0-12-g3",
+              "mode": "rewrite-js",
+              "response": "6e4bec1f363e367fa78a8be28efead0d61b7b931fa0cb8c7ffdc577760d1b803",
+              "seconds": 4.708662042001379,
+              "stop": "stop",
+              "tokens": 2044
+            },
+            "initial": {
+              "dispatch": "bd9fad0f47454dc1a17d5c8453d2ce6c",
+              "error": null,
+              "input": "539abe70260635125aca432ab56f81ffe4e0b98c5929ebc50aa01ff1ab4be77a",
+              "key": "0-12-initial",
+              "mode": "rewrite-js",
+              "response": "c7a7b8fb1c45bc4d131b16237eeae76fc03a7f8c379f679246c469c04f319c11",
+              "seconds": 3.367022000005818,
+              "stop": "stop",
+              "tokens": 1566
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 12,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": true,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "visionmedia/bytes.js"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {
+                "48": "unfixed"
+              },
+              "patch": "d96d12761ab0df367d5b494b3123dfb55887f42d6ff0c3e9365d4a2cfa089d92",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "d88f3b2c05ba495cab28c9fc2be0c88e",
+              "error": null,
+              "input": "9c6d7afc3544dcf94ab7fc7e2f45e63fb63b432729c4f697ae00a73f1ea2e2c5",
+              "key": "0-13-initial",
+              "mode": "rewrite-js",
+              "response": "e3f3e9fbf21141097131394d36fd7ba8a0df6d4e6ca03ed49c234d02790a068a",
+              "seconds": 8.203160292003304,
+              "stop": "stop",
+              "tokens": 987
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 13,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 0,
+          "repo": "chalk/ansi-regex"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "7f840e6adf0d6021b5fe955f0eab7293235706833712ee48df4fdb0387265187",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "dc76a6f7d3644726b6767c47423e77cf",
+              "error": null,
+              "input": "e7c1e4c4c1e3a9d852fdc5016f14b5f3e8ecd246eac9deadb4e17853b80cd47e",
+              "key": "0-14-initial",
+              "mode": "rewrite-js",
+              "response": "290d9595cecea7483343531a44a416c613fb7e965bc116a66aa328a51c32324e",
+              "seconds": 5.500368667009752,
+              "stop": "stop",
+              "tokens": 4914
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 14,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 0,
+          "repo": "taylorhakes/fecha"
+        }
+      ],
+      [
+        {
+          "attempts": {
+            "blind": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+              "public": true
+            },
+            "evidence": {
+              "failures": {},
+              "hidden": {},
+              "patch": "516b14eb0b80988eabfbef75f990da700fcebed947d8570fe13934c4cf2c6267",
+              "public": true
+            },
+            "g1": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "0c657f90532b71785380a5450e624b7866baff6b7b1fbc5aa72460c24480c6f0",
+              "public": true
+            },
+            "g2": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "3ef4acbee37716d63c75e7a1d4eb17c65607668e2f99124a825e90d84000afb6",
+              "public": true
+            },
+            "g3": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "3ef4acbee37716d63c75e7a1d4eb17c65607668e2f99124a825e90d84000afb6",
+              "public": true
+            },
+            "initial": {
+              "failures": {
+                "11": "regression",
+                "8": "regression"
+              },
+              "hidden": {},
+              "patch": "7b131da3e5120e80581c09bdda441e492d1d40f7ea3c0c0c36a49a4b35e11e7e",
+              "public": true
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "580707ed9ec1495084ad77c0d771275f",
+              "error": null,
+              "input": "16da47b05cc28fffea8212a0b64dea8ff08c8bec25f4ef8c8af150ef14e45ffa",
+              "key": "1-06-blind",
+              "mode": "rewrite-js",
+              "response": "cec04cb7bc236e4d3a95fb309f851d84c54de5c657970202724cc8d38c0e7c74",
+              "seconds": 2.8233762079908047,
+              "stop": "stop",
+              "tokens": 661
+            },
+            "evidence": {
+              "dispatch": "c8c28c42e05340059df7884d26c8078a",
+              "error": null,
+              "input": "21898985c10f52a2ace9b1c279481ae4f5e2df16b0e39439c70d752a654a8fd6",
+              "key": "1-06-evidence",
+              "mode": "rewrite-js",
+              "response": "bf4aeb2fb42b7685450d3feda15c16137a86ba1ec1814d52d64a25e74a127193",
+              "seconds": 5.832911167002749,
+              "stop": "stop",
+              "tokens": 1044
+            },
+            "g1": {
+              "dispatch": "fa02b5b6cc9940368e93fa8183c69544",
+              "error": null,
+              "input": "53e7c4623aac67b0efa672a53435fac747624909f614c021a7230fba05522c2b",
+              "key": "1-06-g1",
+              "mode": "rewrite-js",
+              "response": "1f5953b42779c61ccb794568ecd6e6f44d75144b16edd1c26fb39653172ccfff",
+              "seconds": 3.230747583002085,
+              "stop": "stop",
+              "tokens": 948
+            },
+            "g2": {
+              "dispatch": "617d7e12d92f43788953d9636fb00e5a",
+              "error": null,
+              "input": "87eb240c274499a4c4a0704369b9bc72fd29aa84492b3c7ff9754b20da5ac30f",
+              "key": "1-06-g2",
+              "mode": "rewrite-js",
+              "response": "09b4daf3f7f8049116ae705667f7012f1b2533aa687aac188528b308dd0d5052",
+              "seconds": 3.0709615829982795,
+              "stop": "stop",
+              "tokens": 968
+            },
+            "g3": {
+              "dispatch": "42f2e4cb001242618b4d31146c8a7a91",
+              "error": null,
+              "input": "22cc2c82646e266796c1365790b9b7232093357e057d1d5638eec18762fe6324",
+              "key": "1-06-g3",
+              "mode": "rewrite-js",
+              "response": "8b30f9faaad0ca2f6699cfeb245b5fcfbf89377627abed68ed1a8d337a826b7e",
+              "seconds": 3.607742624997627,
+              "stop": "stop",
+              "tokens": 1009
+            },
+            "initial": {
+              "dispatch": "91a50a0ac06149749d68ef859a72d2ea",
+              "error": null,
+              "input": "2ebdb7e473e06ecaaca8b106761cf0bea75d5759585483648e0f260fc9b3b77e",
+              "key": "1-06-initial",
+              "mode": "rewrite-js",
+              "response": "eee06fa9cbdf7a551978febf173a552d6ed58aeba5538cc22fc72aa34714ef17",
+              "seconds": 2.741235541005153,
+              "stop": "stop",
+              "tokens": 616
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 6,
+          "marks": {
+            "blind": false,
+            "evidence": true,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 1,
+          "repo": "component/format-parser"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "4cf216e7091f0c745b87f4d6704539586f975c3a895a41e097499dbf268a2c3a",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "aa2b99a99d1e4ee5aaeac11050dee9a3",
+              "error": null,
+              "input": "29402421eb540c16183002aaea020573e8ac4caf9b88da73c0c528d82ccfb65d",
+              "key": "1-07-initial",
+              "mode": "rewrite-js",
+              "response": "d6e22605632a8201c27c829392a3c04aa636c890006214202669b317c50509a8",
+              "seconds": 6.644776541987085,
+              "stop": "stop",
+              "tokens": 1807
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 7,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 1,
+          "repo": "lukeed/resolve.exports"
+        },
+        {
+          "attempts": {
+            "blind": {
+              "failures": {},
+              "hidden": {},
+              "patch": "e03d1729b00fbd00b4d2f00c7ca2b530b25ae879cb2b64733d75ff2dc3f6e128",
+              "public": true
+            },
+            "evidence": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "g1": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "g2": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "g3": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3f03782a20249e0cf058a4e1a7edc92a6d7239a287483dc20b2e8c51e2008d0f",
+              "public": true
+            },
+            "initial": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "38dc76748626413db29c08f0129bd137",
+              "error": null,
+              "input": "9d2143c721a968ea5b0c4da46e91fa4cbc0774d2178de24bfe833387ad73da09",
+              "key": "1-08-blind",
+              "mode": "rewrite-js",
+              "response": "f5e6bc78269365991c7c1b5e53af99a9efc80247e73019e562bc6c0fa2a2a3f4",
+              "seconds": 5.8473410829901695,
+              "stop": "stop",
+              "tokens": 2976
+            },
+            "evidence": {
+              "dispatch": "c0fed8fed4654a30ae2d35ad56d27e84",
+              "error": null,
+              "input": "9d2143c721a968ea5b0c4da46e91fa4cbc0774d2178de24bfe833387ad73da09",
+              "key": "1-08-evidence",
+              "mode": "rewrite-js",
+              "response": "4ccfc269d39f6d426e192cd84cae922407ad20539494decace65a603461a28eb",
+              "seconds": 9.492586125008529,
+              "stop": "stop",
+              "tokens": 3054
+            },
+            "g1": {
+              "dispatch": "4cd671a69d724cc99ed9cf6d9b3a9bea",
+              "error": null,
+              "input": "66a47a70034eecc60ca0e46d31a558bc8da951e45600ba8d4260304cdffbaf54",
+              "key": "1-08-g1",
+              "mode": "rewrite-js",
+              "response": "d2df870083a2639a742c6190646473e0128aaebddaf0f517e727f7dc1f903d6d",
+              "seconds": 9.680789499994717,
+              "stop": "stop",
+              "tokens": 3233
+            },
+            "g2": {
+              "dispatch": "69a5959c4fe5410cba6af90fa304cea6",
+              "error": null,
+              "input": "fce60955de8ebbdcb70f3854e9248b1230add37ea93f412c48d899ac58c3e83a",
+              "key": "1-08-g2",
+              "mode": "rewrite-js",
+              "response": "90201f5ef70b3e7b81186f31e633d87ad9c0da48238fc7492379b811595237cd",
+              "seconds": 5.159996083006263,
+              "stop": "stop",
+              "tokens": 3202
+            },
+            "g3": {
+              "dispatch": "45a2f9877d304e278a1ed87113ada374",
+              "error": null,
+              "input": "f8e82ff3b2a8eb46cf9b86d158f71be56b50d37673b843679d16f4aadd203813",
+              "key": "1-08-g3",
+              "mode": "rewrite-js",
+              "response": "831d2494941709845f65d23808dc7728475b6163e8e2d922623e112c5bcfa9c1",
+              "seconds": 4.817289582992089,
+              "stop": "stop",
+              "tokens": 3115
+            },
+            "initial": {
+              "dispatch": "b0bd949f61164c72afb8991e974db64a",
+              "error": null,
+              "input": "37f3ff97b26bfce27778b74f0d7ee8255b4a618a9a9d9a7cbc89b264ae3eb28d",
+              "key": "1-08-initial",
+              "mode": "rewrite-js",
+              "response": "80fd8375f2b5af3340bb1ab7decd947e407ec5f1727cc20486afd156785eca20",
+              "seconds": 3.448928249999881,
+              "stop": "stop",
+              "tokens": 2724
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 8,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": false
+          },
+          "rep": 1,
+          "repo": "sindresorhus/quick-lru"
+        }
+      ],
+      [
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "519a5ff52fb95a4ffb373f57eaa113a4ed221d36b94415fb9cc81c34aed20e44",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "6f827ae36fe443c3a1131d5c449840d8",
+              "error": null,
+              "input": "d6d0adc438eb3334839f46e4ac3e5fd5e052c739f0357c6bf5c7ae952dd831f5",
+              "key": "1-09-initial",
+              "mode": "rewrite-js",
+              "response": "4abc314f4f60f3d4ad0ae6c804c36b1aa0738a43863358e6b91cfa7045c5fa68",
+              "seconds": 5.458823084001779,
+              "stop": "stop",
+              "tokens": 831
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 9,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 1,
+          "repo": "component/props"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {
+                "51": "unfixed"
+              },
+              "patch": "b65ad1c6ed6dab909a0052ea7622d794260724d8c19698423052434bc96c3cf2",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "ca86b6e23ebb4560a2a1f5943aa5e94f",
+              "error": null,
+              "input": "d5815a80895fcfff258a69e23b702884c7c79bcdc2133db3891458c27727fb7f",
+              "key": "1-10-initial",
+              "mode": "rewrite-js",
+              "response": "0582432f9aaf3f83897294e458ee6ee292c5ae400dbe0cb511fe0638193fddde",
+              "seconds": 7.1705019590008305,
+              "stop": "stop",
+              "tokens": 2563
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 10,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": false,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 1,
+          "repo": "mathiasbynens/quoted-printable"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "59a28c44d3f7d0e044a3bc8ab55320495951dfb4de12df5345b3572bb9b1dc50",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "864376b640614268abc302d40bb365a6",
+              "error": null,
+              "input": "884774697df8931d68c7b16bf9d7487814d61497f4eb14277a5b1fc2f4b43c19",
+              "key": "1-11-initial",
+              "mode": "rewrite-js",
+              "response": "a8da10ead9719ad4639502fb8a63813d95f40fbe2c52b828551a8ff66bf34d4f",
+              "seconds": 22.98539545800304,
+              "stop": "stop",
+              "tokens": 2676
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 11,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 1,
+          "repo": "juliangruber/balanced-match"
+        }
+      ],
+      [
+        {
+          "attempts": {
+            "blind": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "48": "regression",
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "3511dfc3e529298e969b3fd9eff26e9855ddc1857f909464430596afd5c920a0",
+              "public": true
+            },
+            "evidence": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "48": "regression",
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "3511dfc3e529298e969b3fd9eff26e9855ddc1857f909464430596afd5c920a0",
+              "public": true
+            },
+            "g1": {
+              "failures": {},
+              "hidden": {},
+              "patch": "360c69add7fed2af075b4de5e02e1bc4583d7749479c78df19b24480f7140ddb",
+              "public": true
+            },
+            "g2": {
+              "failures": {
+                "44": "divergent"
+              },
+              "hidden": {},
+              "patch": "d6e0961fc7c8df92a23a967dc0ba598de9effa76a59e2d9a98b2a7186a7997d0",
+              "public": true
+            },
+            "g3": {
+              "failures": {
+                "44": "divergent"
+              },
+              "hidden": {},
+              "patch": "5961046542d001def87e30016b39f875a8bd85e047ac0f2f373b3bc9333f4ca4",
+              "public": true
+            },
+            "initial": {
+              "failures": {
+                "10": "regression",
+                "11": "regression",
+                "12": "regression",
+                "13": "regression",
+                "14": "regression",
+                "26": "regression",
+                "3": "regression",
+                "30": "regression",
+                "35": "regression",
+                "36": "regression",
+                "38": "regression",
+                "4": "regression",
+                "41": "regression",
+                "46": "regression",
+                "8": "regression"
+              },
+              "hidden": {
+                "48": "regression",
+                "51": "regression",
+                "56": "regression",
+                "59": "regression",
+                "60": "regression",
+                "64": "regression",
+                "69": "regression"
+              },
+              "patch": "3511dfc3e529298e969b3fd9eff26e9855ddc1857f909464430596afd5c920a0",
+              "public": true
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "43363f4630264b8ab964a1b2de5dcdb7",
+              "error": null,
+              "input": "a9babf3a8dceaf404dc68e7231136f42e527408dfc87e466cef01d68e234e621",
+              "key": "1-12-blind",
+              "mode": "rewrite-js",
+              "response": "13a2dd34e8ffb659fa196e6e34bcdfbc182e717a278abee8bd46b3adc36da11f",
+              "seconds": 5.746136624991777,
+              "stop": "stop",
+              "tokens": 1821
+            },
+            "evidence": {
+              "dispatch": "33e3db4b55e148c38f7fe9731c54378a",
+              "error": null,
+              "input": "551d39c824bc47de9fae63c694bee6f7817fc6c8f07b23a1083cd3c7f3b0b826",
+              "key": "1-12-evidence",
+              "mode": "rewrite-js",
+              "response": "72db0e569980a517dd428050f102bcc121c8f55fb5f31e34634b2217803e449b",
+              "seconds": 4.162582040997222,
+              "stop": "stop",
+              "tokens": 1776
+            },
+            "g1": {
+              "dispatch": "a19bf67a476e494cb0992c970ac6b750",
+              "error": null,
+              "input": "7f1ec822998d1cd5bdf17d0d2deb66bd681fcdccf66ffcdb92c253c9810fbbf4",
+              "key": "1-12-g1",
+              "mode": "rewrite-js",
+              "response": "6c165acab8a17b74486a704362e60fe54aa66ce112ffba82c6d008465f41b732",
+              "seconds": 5.5966838330059545,
+              "stop": "stop",
+              "tokens": 2153
+            },
+            "g2": {
+              "dispatch": "b8c70bf641d54078b77bf6773b2e7e11",
+              "error": null,
+              "input": "16c960c7b21f4e596027a718af44c1f3cd1402ed0c1193673a4e41e178cf7fba",
+              "key": "1-12-g2",
+              "mode": "rewrite-js",
+              "response": "60c1e397c8d6e38f80c44e3b2a257321a8ddff9178f87b47ad23ce61a8cddd9b",
+              "seconds": 5.0748097079922445,
+              "stop": "stop",
+              "tokens": 2094
+            },
+            "g3": {
+              "dispatch": "9bb5a36a3a6a4d1380827bf763244e80",
+              "error": null,
+              "input": "756da541be16de92fcf8f3cec0eb193a1de85f448e3c8542966e2aff4c4956bf",
+              "key": "1-12-g3",
+              "mode": "rewrite-js",
+              "response": "42d7ae7df5d270b9d1e88f306ccd4b4775acb508be151033d40bf2c6941b3115",
+              "seconds": 7.0664457920065615,
+              "stop": "stop",
+              "tokens": 2091
+            },
+            "initial": {
+              "dispatch": "db76f6e94db246a09fe6609cee3a2aca",
+              "error": null,
+              "input": "539abe70260635125aca432ab56f81ffe4e0b98c5929ebc50aa01ff1ab4be77a",
+              "key": "1-12-initial",
+              "mode": "rewrite-js",
+              "response": "1ecb7a6e0444f0eee53f38927745a6a0407a11662e051f72854a8d99b9ce3e9a",
+              "seconds": 4.372690624993993,
+              "stop": "stop",
+              "tokens": 1560
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 12,
+          "marks": {
+            "blind": false,
+            "evidence": false,
+            "g1": true,
+            "g2": false,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 1,
+          "repo": "visionmedia/bytes.js"
+        },
+        {
+          "attempts": {
+            "initial": {
+              "failures": {},
+              "hidden": {},
+              "patch": "3a499f0139c4cc4e1a1b65d98f757df0276e4515d327b21d28bbc398b4f1f72d",
+              "public": true
+            }
+          },
+          "bills": {
+            "initial": {
+              "dispatch": "4ee9d950e8bb46f29dc8dbf4ae7ea590",
+              "error": null,
+              "input": "9c6d7afc3544dcf94ab7fc7e2f45e63fb63b432729c4f697ae00a73f1ea2e2c5",
+              "key": "1-13-initial",
+              "mode": "rewrite-js",
+              "response": "7e6c63f9862dfaa8097306b7a8733b99981ee66e51c593f0053d00fff9b45ff4",
+              "seconds": 16.598134290994494,
+              "stop": "stop",
+              "tokens": 1938
+            }
+          },
+          "choices": {
+            "blind": "initial",
+            "evidence": "initial",
+            "g1": "initial",
+            "g2": "initial",
+            "g3": "initial",
+            "initial": "initial"
+          },
+          "index": 13,
+          "marks": {
+            "blind": true,
+            "evidence": true,
+            "g1": true,
+            "g2": true,
+            "g3": true,
+            "initial": true
+          },
+          "rep": 1,
+          "repo": "chalk/ansi-regex"
+        },
+        {
+          "attempts": {
+            "blind": {
+              "failures": {},
+              "hidden": {},
+              "patch": "312fe8b9c4b526182cb7d232b2ba182d162ccf23271a3a79b8761cae28b05ecc",
+              "public": true
+            },
+            "evidence": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "g1": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "g2": {
+              "failures": {},
+              "hidden": {},
+              "patch": "312fe8b9c4b526182cb7d232b2ba182d162ccf23271a3a79b8761cae28b05ecc",
+              "public": true
+            },
+            "g3": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            },
+            "initial": {
+              "failures": {},
+              "hidden": null,
+              "patch": null,
+              "public": false
+            }
+          },
+          "bills": {
+            "blind": {
+              "dispatch": "b2c45635507d4c3fae8671fdb5618af2",
+              "error": null,
+              "input": "7ce198f4c8fbdaa3e27b88990528c8c8d4b6113784fa1a287d8dda39f26b95ed",
+              "key": "1-14-blind",
+              "mode": "rewrite-js",
+              "response": "9318ddb5892f4c32ebb582975cdfbedee94b4926ab456c08d153ecabf8b7e43d",
+              "seconds": 7.765714957989985,
+              "stop": "stop",
+              "tokens": 5022
+            },
+            "evidence": {
+              "dispatch": "30f9bf3333ff4c45b473049181c67069",
+              "error": null,
+              "input": "7ce198f4c8fbdaa3e27b88990528c8c8d4b6113784fa1a287d8dda39f26b95ed",
+              "key": "1-14-evidence",
+              "mode": "rewrite-js",
+              "response": "e561d3d76d78360bf7ec7bb86114151a96a14cd84dca7e8424e1ecf012624a2d",
+              "seconds": 3.381338582999888,
+              "stop": "stop",
+              "tokens": 4889
+            },
+            "g1": {
+              "dispatch": "8ba5c336ac5c4872bb65594d7d0b4ee2",
+              "error": null,
+              "input": "9cdff10ad094375ec9fd717a676e02728d37c92a3e6d96f9c6ed4bbb393ed6dd",
+              "key": "1-14-g1",
+              "mode": "rewrite-js",
+              "response": "ebceb632f6894bb0e3b8802f1934b8728bac7766774aa9f9a2377f47de30337b",
+              "seconds": 3.785249082997325,
+              "stop": "stop",
+              "tokens": 5115
+            },
+            "g2": {
+              "dispatch": "a76d54a4559f4aa9b64f9310920a44a0",
+              "error": null,
+              "input": "bed42dd3c6522772754bd09192f99fd211fdbd4856d88e1e7c79b86be1d630e8",
+              "key": "1-14-g2",
+              "mode": "rewrite-js",
+              "response": "aa14acc7662c0a4ec67e10929b1ba0531da29355713750d3bc8b3735c69ca91e",
+              "seconds": 6.73698291600158,
+              "stop": "stop",
+              "tokens": 5188
+            },
+            "g3": {
+              "dispatch": "ea1ee54612c84af6ab8bc49883236fe4",
+              "error": null,
+              "input": "82c30726eae02dc918097ebf92a7f2c549f0d7f877373c87bd9e5193d429916d",
+              "key": "1-14-g3",
+              "mode": "rewrite-js",
+              "response": "096ae65bc9389fb069f3e6de3c58f5bb843851651579aed6af4ee13f8068a524",
+              "seconds": 12.77813099999912,
+              "stop": "stop",
+              "tokens": 5358
+            },
+            "initial": {
+              "dispatch": "1ae76e982c6f4a52a3c40a30a694a397",
+              "error": null,
+              "input": "e7c1e4c4c1e3a9d852fdc5016f14b5f3e8ecd246eac9deadb4e17853b80cd47e",
+              "key": "1-14-initial",
+              "mode": "rewrite-js",
+              "response": "4a4b1be043ed799b527f94f07fcbc11537a1477f18537de852eaf549ca7fbc2a",
+              "seconds": 5.421796166992863,
+              "stop": "stop",
+              "tokens": 4801
+            }
+          },
+          "choices": {
+            "blind": "blind",
+            "evidence": "evidence",
+            "g1": "g1",
+            "g2": "g2",
+            "g3": "g3",
+            "initial": "initial"
+          },
+          "index": 14,
+          "marks": {
+            "blind": true,
+            "evidence": false,
+            "g1": false,
+            "g2": true,
+            "g3": false,
+            "initial": false
+          },
+          "rep": 1,
+          "repo": "taylorhakes/fecha"
+        }
+      ]
+    ],
+    "seal": "dd5f281feacbcb76eaabe22d0375a7bee500eddb9b878b0f98fadf72de30edaa",
+    "train": [
+      {
+        "attempts": {
+          "blind": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "evidence": {
+            "failures": {},
+            "hidden": {},
+            "patch": "777377cec77b164eb6801de0734082b499d6222aceea79b613f271e23aa6244e",
+            "public": true
+          },
+          "initial": {
+            "failures": {
+              "11": "regression",
+              "16": "regression",
+              "17": "regression",
+              "19": "regression",
+              "24": "regression",
+              "26": "regression",
+              "29": "regression",
+              "35": "regression",
+              "39": "regression",
+              "4": "regression",
+              "41": "regression",
+              "47": "regression"
+            },
+            "hidden": {
+              "51": "regression",
+              "61": "regression",
+              "62": "regression"
+            },
+            "patch": "298aeee714d39d72623ed1b8ebda81e53ba73fa913c8bb9738d72213780132ec",
+            "public": true
+          }
+        },
+        "bills": {
+          "blind": {
+            "dispatch": "3e0640b955854078af9fa8427884c336",
+            "error": "provider",
+            "input": "58dae094e2228fd50ca2ae0e55284d0b70e9e3ad3939d01aa794cffcfeecbb3e",
+            "key": "0-00-blind",
+            "mode": "rewrite-js",
+            "response": "b1c42c21ded8055c8fac3513b07c83cc0d36d9772d00d462d6b5f02d2b37944f",
+            "seconds": 54.26657149998937,
+            "stop": null,
+            "tokens": null
+          },
+          "evidence": {
+            "dispatch": "5c96eeb9168f4f628a4ed5ae1efc0036",
+            "error": null,
+            "input": "3c79413234cf6fec682e86885c1bb402e24d1af73f7dff5483e91ebbfd8ed2f2",
+            "key": "0-00-evidence",
+            "mode": "rewrite-js",
+            "response": "dc9a977a5a07360a1f2f861da8ae2474707fa3ed4f90e7ba88d453f08a486e69",
+            "seconds": 10.146503875002963,
+            "stop": "stop",
+            "tokens": 1415
+          },
+          "initial": {
+            "dispatch": "d51b6f4059174c0abedb5ea2f176d843",
+            "error": null,
+            "input": "67ffbd9dc094d2d82fc7e6d67883573c50e791cd1760a69d764da6becbe993a1",
+            "key": "0-00-initial",
+            "mode": "rewrite-js",
+            "response": "c69f4ceae0cb1bc3fabb50c10ccc6ff8f8c70025a8d4fb418207e397244c1b5d",
+            "seconds": 15.271300417007296,
+            "stop": "stop",
+            "tokens": 1532
+          }
+        },
+        "choices": {
+          "blind": "blind",
+          "evidence": "evidence",
+          "initial": "initial"
+        },
+        "index": 0,
+        "marks": {
+          "blind": false,
+          "evidence": true,
+          "initial": false
+        },
+        "rep": 0,
+        "repo": "jonschlinkert/word-wrap"
+      },
+      {
+        "attempts": {
+          "blind": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "evidence": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "initial": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          }
+        },
+        "bills": {
+          "blind": {
+            "dispatch": "146a90eff1034c928237622e961f4bd0",
+            "error": null,
+            "input": "af56cc70e97325319838be2b2aad786df86830f7ef7d38c7804faa7ad37e96d5",
+            "key": "0-01-blind",
+            "mode": "rewrite-js",
+            "response": "8f37f86542e718b731a9886c3dbf9cad3ef80b1ecb7dc11c75fe62bc3add0ef7",
+            "seconds": 4.553390457993373,
+            "stop": "stop",
+            "tokens": 585
+          },
+          "evidence": {
+            "dispatch": "4822f9fee75b43979e21f1aeca070f66",
+            "error": null,
+            "input": "af56cc70e97325319838be2b2aad786df86830f7ef7d38c7804faa7ad37e96d5",
+            "key": "0-01-evidence",
+            "mode": "rewrite-js",
+            "response": "436a1db796d0022ced10597a60ef96bcd00792dfe3a114ae7879d0164afa8af8",
+            "seconds": 4.067055250008707,
+            "stop": "stop",
+            "tokens": 610
+          },
+          "initial": {
+            "dispatch": "1cf0d8e27efe4983bf9f9abb82a3b479",
+            "error": null,
+            "input": "50fd210d4a5a7c4a19e537da610e54da0e74dce6fb9d5eba510ed2021fbe58cb",
+            "key": "0-01-initial",
+            "mode": "rewrite-js",
+            "response": "8424f236e6ae691bf430a176dcdd5d7dff365e0c8c35b0cbc94c28c83e15d415",
+            "seconds": 4.539370041995426,
+            "stop": "stop",
+            "tokens": 535
+          }
+        },
+        "choices": {
+          "blind": "blind",
+          "evidence": "evidence",
+          "initial": "initial"
+        },
+        "index": 1,
+        "marks": {
+          "blind": false,
+          "evidence": false,
+          "initial": false
+        },
+        "rep": 0,
+        "repo": "lukeed/templite"
+      },
+      {
+        "attempts": {
+          "blind": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "evidence": {
+            "failures": {
+              "18": "regression",
+              "24": "regression"
+            },
+            "hidden": {},
+            "patch": "3990d468e87bb1bb32636a60ee55f8fe211d069385b8e2de540b75adab1f6384",
+            "public": true
+          },
+          "g1": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "initial": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          }
+        },
+        "bills": {
+          "blind": {
+            "dispatch": "8764e214bf084d42994f350e070c527e",
+            "error": null,
+            "input": "bcbd0a3164862e47cad2e5916c61c8f4d7e2c946bd460c46e1410e2b6a5a0948",
+            "key": "0-02-blind",
+            "mode": "rewrite-js",
+            "response": "6baf13f2c88aa31db2eaa7e31b055ff110517f6962214c4f2ce9be0f0193c11d",
+            "seconds": 5.61042283300776,
+            "stop": "stop",
+            "tokens": 769
+          },
+          "evidence": {
+            "dispatch": "54f33d368e0142d78adfe1dc807f45e1",
+            "error": null,
+            "input": "bcbd0a3164862e47cad2e5916c61c8f4d7e2c946bd460c46e1410e2b6a5a0948",
+            "key": "0-02-evidence",
+            "mode": "rewrite-js",
+            "response": "1cffcf07f5152ec097aff3d688fe51cb75dcb2ff8f3f952f7b142fa2d9571964",
+            "seconds": 5.46957200000179,
+            "stop": "stop",
+            "tokens": 775
+          },
+          "g1": {
+            "dispatch": "94ff8d3e4c3340489b01255e0dd56062",
+            "error": null,
+            "input": "33a0ba39b6f3fa621d211a30b0c52246e6a992515ab04e219b31c90e812b8a97",
+            "key": "0-02-g1",
+            "mode": "rewrite-js",
+            "response": "1e42e24b4d311f91c64f170db979efc0f5538823dc236a26135a17b582000eac",
+            "seconds": 4.9855300419876585,
+            "stop": "stop",
+            "tokens": 879
+          },
+          "initial": {
+            "dispatch": "7c7e317bb35c4183b5278836a8ae47cd",
+            "error": null,
+            "input": "106f88ee368a73ac3f0b8378fe8d0861c081ba0a7a1f94746d8aa005f71fbd28",
+            "key": "0-02-initial",
+            "mode": "rewrite-js",
+            "response": "7f5d5dfe1c878172b1a8541704392ba39fef8a3462f66843ae29d090b277a968",
+            "seconds": 12.018743041990092,
+            "stop": "stop",
+            "tokens": 821
+          }
+        },
+        "choices": {
+          "blind": "blind",
+          "evidence": "evidence",
+          "g1": "g1",
+          "initial": "initial"
+        },
+        "index": 2,
+        "marks": {
+          "blind": false,
+          "evidence": false,
+          "g1": false,
+          "initial": false
+        },
+        "rep": 0,
+        "repo": "sindresorhus/is-absolute-url"
+      },
+      {
+        "attempts": {
+          "blind": {
+            "failures": {
+              "7": "regression"
+            },
+            "hidden": {},
+            "patch": "20d82898e5030eeae7b309438a04b9a2c0b58b64f6071734d692e1fd934343be",
+            "public": true
+          },
+          "evidence": {
+            "failures": {},
+            "hidden": {},
+            "patch": "03159816626c66696343406c6573d739f7caf47c63bd8ab2cecdcfe0356e8c95",
+            "public": true
+          },
+          "g1": {
+            "failures": {},
+            "hidden": {},
+            "patch": "03159816626c66696343406c6573d739f7caf47c63bd8ab2cecdcfe0356e8c95",
+            "public": true
+          },
+          "initial": {
+            "failures": {
+              "7": "regression"
+            },
+            "hidden": {
+              "47": "divergent"
+            },
+            "patch": "d1da3a3308489da28e03c3572400c1a1f2f3a88151f8da65b160a60d6be8c04d",
+            "public": true
+          }
+        },
+        "bills": {
+          "blind": {
+            "dispatch": "c10007dd863243fdb8f3f8aee85c7d21",
+            "error": null,
+            "input": "e0c924cf440a6ae58a066bca1268f7fddb758f3b3422cd6723f244c39de75397",
+            "key": "0-03-blind",
+            "mode": "rewrite-js",
+            "response": "a65e71ab16e3f1e4cd7e8ddaf570f30784535f2eb1ab97bf3733a5edf2be1363",
+            "seconds": 5.25500895899313,
+            "stop": "stop",
+            "tokens": 847
+          },
+          "evidence": {
+            "dispatch": "1c8d97cb030b4102ad29c9e68cb98679",
+            "error": null,
+            "input": "d1a109c7dd8c231b790942dc3076021dc2fa900aa9742f5c86d9194b3865eacd",
+            "key": "0-03-evidence",
+            "mode": "rewrite-js",
+            "response": "dcd08abd5897cea8b35439b7d39be2ea8329eef42d915d0f462692102f6da4ca",
+            "seconds": 5.259479915999691,
+            "stop": "stop",
+            "tokens": 862
+          },
+          "g1": {
+            "dispatch": "cf512b570f0b46c9a585f2f545a72a2d",
+            "error": null,
+            "input": "c0c3e5644e3897b71460676858b55ffd416787281c375ff275a6a60e969f20dd",
+            "key": "0-03-g1",
+            "mode": "rewrite-js",
+            "response": "ff7d8110c47ea7bc417891461a8cd1454620abaeea65009f8789295f51fbd1cd",
+            "seconds": 7.498412834000192,
+            "stop": "stop",
+            "tokens": 1010
+          },
+          "initial": {
+            "dispatch": "a7b517fc46cf4f389ce611df7bbf7bbb",
+            "error": null,
+            "input": "84fab3f54decef0b37a1973d62f96b8e4a7668aea098f1c159029c5a3313a462",
+            "key": "0-03-initial",
+            "mode": "rewrite-js",
+            "response": "b96e882ca41e0678e7212556d68564735893b33d92f705c489b597401d00106d",
+            "seconds": 3.5963762500032317,
+            "stop": "stop",
+            "tokens": 556
+          }
+        },
+        "choices": {
+          "blind": "blind",
+          "evidence": "evidence",
+          "g1": "g1",
+          "initial": "initial"
+        },
+        "index": 3,
+        "marks": {
+          "blind": false,
+          "evidence": true,
+          "g1": true,
+          "initial": false
+        },
+        "rep": 0,
+        "repo": "jonschlinkert/arr-union"
+      },
+      {
+        "attempts": {
+          "blind": {
+            "failures": {
+              "22": "regression"
+            },
+            "hidden": {
+              "49": "regression"
+            },
+            "patch": "460033ea45370f5b59491988fbbaee2a8c324829c3626a5b74384fa1b52eda99",
+            "public": true
+          },
+          "evidence": {
+            "failures": {
+              "22": "regression"
+            },
+            "hidden": {
+              "49": "regression"
+            },
+            "patch": "460033ea45370f5b59491988fbbaee2a8c324829c3626a5b74384fa1b52eda99",
+            "public": true
+          },
+          "g1": {
+            "failures": {},
+            "hidden": null,
+            "patch": null,
+            "public": false
+          },
+          "g2": {
+            "failures": {
+              "22": "regression"
+            },
+            "hidden": {
+              "49": "regression"
+            },
+            "patch": "1734a0e64478392663bcfb126bc1133ffb1f9f312bc5732079db1c174e172a8d",
+            "public": true
+          },
+          "initial": {
+            "failures": {
+              "22": "regression"
+            },
+            "hidden": {
+              "49": "regression"
+            },
+            "patch": "460033ea45370f5b59491988fbbaee2a8c324829c3626a5b74384fa1b52eda99",
+            "public": true
+          }
+        },
+        "bills": {
+          "blind": {
+            "dispatch": "4960d6b4b0804d3fa7dd3cb2279b6266",
+            "error": null,
+            "input": "30f34c3311d6d449c9c513ca849a73d3a0e247669a3675cbce7b22f174cdd4a5",
+            "key": "0-04-blind",
+            "mode": "rewrite-js",
+            "response": "f52105e7b9e1c476871d643f69047bd2ab79086c2c9bbe27c5e0b9febb63d537",
+            "seconds": 3.334968541006674,
+            "stop": "stop",
+            "tokens": 541
+          },
+          "evidence": {
+            "dispatch": "d21216fd20a045b4aceb3f653a17db21",
+            "error": null,
+            "input": "aa8a0c8e68508979fca13dddf1f78571b92eccd9f1904e8f00507c0c4e363951",
+            "key": "0-04-evidence",
+            "mode": "rewrite-js",
+            "response": "c5399fe0aa0deb8cac6140f42b21f727c7b66d715e2fa8a972666c7388caa357",
+            "seconds": 3.4570969579945086,
+            "stop": "stop",
+            "tokens": 630
+          },
+          "g1": {
+            "dispatch": "5b50d383de314fffac90b4542136ba00",
+            "error": null,
+            "input": "a8ea2f6c3662181f6d478381f8340cc4705638a7c64675c3957c77ca85199c0d",
+            "key": "0-04-g1",
+            "mode": "rewrite-js",
+            "response": "49a76160c4f1260d9f2241b1289baa67b167f59515d8ba66f5950ad15ca6ff14",
+            "seconds": 3.6544020419969456,
+            "stop": "stop",
+            "tokens": 808
+          },
+          "g2": {
+            "dispatch": "360e7bcb570f4d87b600c6042c6f816d",
+            "error": null,
+            "input": "85bc7b04537358b5c3e387575dc9fbf117bd057934126c4a21125ddcdbba8b32",
+            "key": "0-04-g2",
+            "mode": "rewrite-js",
+            "response": "256ba6787ca44cd9a449053e420462106f01593ad7788054ecc7545e4e9cec29",
+            "seconds": 4.585642749996623,
+            "stop": "stop",
+            "tokens": 870
+          },
+          "initial": {
+            "dispatch": "0bffffe3d885430d9b30669728ea11bc",
+            "error": null,
+            "input": "811525317c6c9963b5742ba66b10d7b54f75e92050ab9d972873d3a58da7878c",
+            "key": "0-04-initial",
+            "mode": "rewrite-js",
+            "response": "1d4d00d4ffa7cc8d8f60b6501ba5684d8a97bff551b3b01aef571195659f13dc",
+            "seconds": 4.692478333003237,
+            "stop": "stop",
+            "tokens": 450
+          }
+        },
+        "choices": {
+          "blind": "blind",
+          "evidence": "evidence",
+          "g1": "g1",
+          "g2": "g2",
+          "initial": "initial"
+        },
+        "index": 4,
+        "marks": {
+          "blind": false,
+          "evidence": false,
+          "g1": false,
+          "g2": false,
+          "initial": false
+        },
+        "rep": 0,
+        "repo": "sindresorhus/strip-ansi"
+      },
+      {
+        "attempts": {
+          "initial": {
+            "failures": {},
+            "hidden": {},
+            "patch": "3f05748a21750ab1f854129e5449bb06854b5dff5ec09ecdfa4dd9c733204d24",
+            "public": true
+          }
+        },
+        "bills": {
+          "initial": {
+            "dispatch": "736119ed3f4f4623bf76771f556b6464",
+            "error": null,
+            "input": "49c4f680ce32bb61f192e6239558dd7909c8e8959b26d4bf7f7e86db162e8cf8",
+            "key": "0-05-initial",
+            "mode": "rewrite-js",
+            "response": "926ae3e9c306ee03eba61168fedf52f5a1c58467d9315d420d802bfe47b0196b",
+            "seconds": 10.367569458991056,
+            "stop": "stop",
+            "tokens": 2258
+          }
+        },
+        "choices": {
+          "blind": "initial",
+          "evidence": "initial",
+          "g1": "initial",
+          "g2": "initial",
+          "initial": "initial"
+        },
+        "index": 5,
+        "marks": {
+          "blind": true,
+          "evidence": true,
+          "g1": true,
+          "g2": true,
+          "initial": true
+        },
+        "rep": 0,
+        "repo": "mathiasbynens/jsesc"
+      }
+    ],
+    "verdict": {
+      "costs": {
+        "seconds": {
+          "blind": 173.3268699569744,
+          "evidence": 177.26605429103074,
+          "g1": 275.2095858310204,
+          "g2": 330.641798955985,
+          "g3": 379.24123995799164,
+          "initial": 132.93101212401234
+        },
+        "tokens": {
+          "blind": 54992,
+          "evidence": 55519,
+          "g1": 62371,
+          "g2": 70900,
+          "g3": 78413,
+          "initial": 37235
+        }
+      },
+      "dispatches": 81,
+      "eligible": false,
+      "metered": 80,
+      "tests": {
+        "blind": {
+          "losses": 1,
+          "p": 0.75,
+          "sustained": false,
+          "ties": 7,
+          "wins": 1
+        },
+        "evidence": {
+          "losses": 0,
+          "p": 0.5,
+          "sustained": false,
+          "ties": 8,
+          "wins": 1
+        },
+        "g1": {
+          "losses": 1,
+          "p": 0.5,
+          "sustained": false,
+          "ties": 6,
+          "wins": 2
+        },
+        "g2": {
+          "losses": 1,
+          "p": 0.75,
+          "sustained": false,
+          "ties": 7,
+          "wins": 1
+        },
+        "initial": {
+          "losses": 0,
+          "p": 0.25,
+          "sustained": false,
+          "ties": 7,
+          "wins": 2
+        }
+      },
+      "tokens": 153734,
+      "total": {
+        "blind": 9,
+        "evidence": 8,
+        "g1": 9,
+        "g2": 9,
+        "g3": 9,
+        "initial": 6
+      }
+    }
+  }
+}

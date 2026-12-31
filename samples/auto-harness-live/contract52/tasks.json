@@ -1,0 +1,149 @@
+[
+  {
+    "base": "5267ce1cec70cbccf4d1396d4b9b87b2664c08a3",
+    "fix": "64492d2bb0fa971375cd6d77032f51e2daad1a51",
+    "line": 269,
+    "name": "to_currency",
+    "path": "num2words/base.py",
+    "repo": "savoirfairelinux/num2words",
+    "suite": [
+      "tests/test_am.py",
+      "tests/test_en.py",
+      "tests/test_en_ng.py",
+      "tests/test_hu.py",
+      "tests/test_nl.py"
+    ],
+    "tests": [
+      "tests/test_am.py",
+      "tests/test_en.py",
+      "tests/test_en_ng.py",
+      "tests/test_hu.py",
+      "tests/test_nl.py"
+    ],
+    "title": "Zero cents bug (fix for test cases in original PR) (#610)"
+  },
+  {
+    "base": "b93327e53dfdffd8d94267f762ce5c94427a70a9",
+    "fix": "b3cf3e8745a134e4e723d88edcefe7a587229206",
+    "line": 7,
+    "name": "_validate_cron_component",
+    "path": "src/validators/cron.py",
+    "repo": "python-validators/validators",
+    "suite": [
+      "tests/test_cron.py"
+    ],
+    "tests": [
+      "tests/test_cron.py"
+    ],
+    "title": "cron: accept a step over a range (e.g. 1-5/2) and in list items"
+  },
+  {
+    "base": "a8de06e16d3b3bbf7fdb2f176e1e5153ca3f98a0",
+    "fix": "0c4902f3f7aafa8c2e63a375ec307c210842f543",
+    "line": 89,
+    "name": "_stripws_parenthesis",
+    "path": "sqlparse/filters/others.py",
+    "repo": "andialbrecht/sqlparse",
+    "suite": [
+      "tests/test_format.py"
+    ],
+    "tests": [
+      "tests/test_format.py"
+    ],
+    "title": "Descend into subgroups when removing whitespace (fixes #782)."
+  },
+  {
+    "base": "262a247d2d99a47a520cdb2d46adb90df88b4326",
+    "fix": "0f7b9735eef7222e4619bcba20953d4a60b0f9df",
+    "line": 2597,
+    "name": "_plequal",
+    "path": "inflect/__init__.py",
+    "repo": "jaraco/inflect",
+    "suite": [
+      "tests/test_pwd.py"
+    ],
+    "tests": [
+      "tests/test_pwd.py"
+    ],
+    "title": "fix: don't leave the engine in classical mode after a compare query"
+  },
+  {
+    "base": "65f3a753e0aa4cdc2e0c706852caf9e5cf5be371",
+    "fix": "fd24cf6b4dbde6b25ed79f8188d64f98e63b0cf7",
+    "line": 1577,
+    "name": "_compute_widths",
+    "path": "src/prettytable/prettytable.py",
+    "repo": "prettytable/prettytable",
+    "suite": [
+      "tests/test_prettytable.py"
+    ],
+    "tests": [
+      "tests/test_prettytable.py"
+    ],
+    "title": "Fix for narrow left and right-aligned, add tests"
+  },
+  {
+    "base": "5b3092bae41b2f6cd7540aba467d9e033022af78",
+    "fix": "c6270e3702ff500d95db3d61d99d65e2d46ac1dc",
+    "line": 184,
+    "name": "_pep_440_key",
+    "path": "distlib/version.py",
+    "repo": "pypa/distlib",
+    "suite": [
+      "tests/test_version.py"
+    ],
+    "tests": [
+      "tests/test_version.py"
+    ],
+    "title": "Fix NormalizedVersion gaps found by comparison with packaging (#271)"
+  },
+  {
+    "base": "6e29fba282e68631034dd2722a413b4e35276584",
+    "fix": "1631ba318346c1081a447e4fc31611b2ed3a900c",
+    "line": 155,
+    "name": "characters",
+    "path": "xmltodict.py",
+    "repo": "martinblech/xmltodict",
+    "suite": [
+      "tests/test_xmltodict.py"
+    ],
+    "tests": [
+      "tests/test_xmltodict.py"
+    ],
+    "title": "fix(streaming): avoid ancestor data accumulation"
+  },
+  {
+    "base": "9d7fac1d04ee7940d641cab27810a404dffa7399",
+    "fix": "3462db1f4eb983ee001497719ed381b1b613a855",
+    "line": 65,
+    "name": "get_variable_days",
+    "path": "workalendar/asia/japan.py",
+    "repo": "workalendar/workalendar",
+    "suite": [
+      "workalendar/tests/test_asia.py"
+    ],
+    "tests": [
+      "workalendar/tests/test_asia.py"
+    ],
+    "title": "Fixed Japan \"Sports Day\" label depending on the year"
+  },
+  {
+    "base": "629df40312cb31349f5ea7ce046de02c8b9c2449",
+    "fix": "a8aaee0fbe7f13b076839212aefa5d601da1515d",
+    "line": 148,
+    "name": "__init__",
+    "path": "src/icalendar/prop/dt/period.py",
+    "repo": "collective/icalendar",
+    "suite": [
+      "src/icalendar/tests/prop/test_vPeriod.py",
+      "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py",
+      "src/icalendar/tests/test_issue_1633.py"
+    ],
+    "tests": [
+      "src/icalendar/tests/prop/test_vPeriod.py",
+      "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py",
+      "src/icalendar/tests/test_issue_1633.py"
+    ],
+    "title": "fix(prop): reject a zero-length period (#2103)"
+  }
+]

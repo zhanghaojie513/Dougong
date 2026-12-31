@@ -497,7 +497,7 @@ public sealed class RepositoryUpstream
     internal RepositorySemanticIndex.Match[] Matches {get;}=[];
     internal RepositoryUpstream(Site[] sites,IReadOnlyDictionary<string,string> files,string issue,RepositoryLesson[] history,
         bool symptomOnly,RepositorySemanticIndex? semantics,RepositoryCallGraph.Edge[] edges,string? conventionScope=null,bool strategyEnabled=true,
-        IReadOnlyList<RepositorySymptoms.Hit>? symptomHits=null)
+        IReadOnlyList<RepositorySymptoms.Hit>? symptomHits=null,RepositoryPolicy? policy=null)
     {
         offerStrategy=strategyEnabled;
         if(symptomOnly)TargetDecision=RepositoryTargetPolicy.TrySelect(sites,issue,symptomHits);
@@ -552,6 +552,30 @@ public sealed class RepositoryUpstream
                     remaining--;
                     if(py && Regex.IsMatch(lines[hi],@"^(def |class |if __name__|@)"))break;
                     if(!py && lines[hi].TrimEnd() is "}" or "};" or "});"){hi++;break;}
+                }
+                // Preserve a bounded window around a late matching branch, even
+                // when the enclosing Python class exceeds the normal excerpt.
+                if(py && symptomOnly && (RepositoryPresence.Requested(issue) ||
+                   Regex.IsMatch(issue,@"(?i)\b(?:falsy|zero|false|empty)\b")))
+                {
+                    var end=RepositoryEditBoundary.ComputeSpan(site,source).EndLine;
+                    var range=Enumerable.Range(lo+1,Math.Max(0,end-lo-1));
+                    var hit=RepositoryPresence.Requested(issue)
+                        ? range.FirstOrDefault(i=>RepositoryPresence.Role(issue,lines[i])!=null,-1) : -1;
+                    // An attribute can exist even when its value is falsy. Match
+                    // both the presence check and the same receiver's truth test.
+                    if(hit<0)
+                    {
+                        var guarded=range.Where(i=>Regex.Match(lines[i],
+                            @"^ +if .*hasattr\((\w+), ['""](\w+)['""]\) and \1\.\2:\s*$") is { Success:true } m &&
+                            Regex.IsMatch(issue,$@"\b{Regex.Escape(m.Groups[2].Value)}s?\b",RegexOptions.IgnoreCase)).Take(2).ToArray();
+                        if(guarded.Length==1)hit=guarded[0];
+                    }
+                    if(hit>=hi)
+                    {
+                        hi=Math.Min(hi,lo+25);
+                        for(int i=Math.Max(hi,hit-65);i<Math.Min(end,hit+50);i++)visible.Add(i+1);
+                    }
                 }
                 for(var i=lo;i<hi;i++)visible.Add(i+1);
             }
@@ -682,7 +706,12 @@ public sealed class RepositoryUpstream
                 foreach(var group in reads.Take(3))
                     prompt.AppendLine($"Check each read of {group.Key.Container} using {group.Key.Cursor} at {string.Join(", ",group.Select(x=>Target(x.Id)).Distinct().Take(6))}. Recheck bounds after cursor changes and before lookahead.");
             }
-            if(conventionScope!=null)
+            if(policy!=null)
+            {
+                Reminder=policy.Render();
+                evidence.UnionWith(policy.Commits);
+            }
+            else if(conventionScope!=null)
             {
                 binding=RepositoryConvention.Resolve(conventionScope,issue,history,sites,rows);
                 if(binding?.Site!=TargetDecision?.Site)binding=null;
@@ -696,8 +725,26 @@ public sealed class RepositoryUpstream
             {
                 var evidenceTarget=RepositoryReminder.Resolve(issue,sites,rows,stringRows,TargetDecision!);
                 TargetDecision=evidenceTarget.Decision;
+                var constructor=TargetDecision.Site is {} target && !evidenceTarget.Retargeted && evidenceTarget.Advice==null
+                    ? RepositoryStrategy.Constructor(issue,target,files[target.Path].Split('\n'),rows) : null;
+                RepositoryStrategy? presence=null;
+                if(!evidenceTarget.Retargeted && RepositoryPresence.Requested(issue))
+                {
+                    var matches=sites.Where(s=>s.Path.EndsWith(".py",StringComparison.Ordinal))
+                        .Select(s=>(Site:s,Strategy:RepositoryPresence.Bind(issue,s,files[s.Path].Split('\n'),rows)))
+                        .Where(m=>m.Strategy!=null).Take(2).ToArray();
+                    if(matches.Length==1 && (matches[0].Site==TargetDecision.Site ||
+                       !RepositoryTargetPolicy.IsExplicitTargetReason(TargetDecision.Reason) &&
+                       (!TargetDecision.Reason.StartsWith("ambiguous",StringComparison.Ordinal) ||
+                        TargetDecision.Reason=="ambiguous-tie" && symptomHits?.FirstOrDefault()?.Site==matches[0].Site) &&
+                       RepositoryEditBoundary.FindExplicitTargets(issue,sites).Length==0))
+                    {
+                        TargetDecision=TargetDecision with {Site=matches[0].Site,Reason="input-evidence"};
+                        presence=matches[0].Strategy;
+                    }
+                }
                 Matches=semantics.RankSites(issue,history,sites,rows,TargetDecision?.Site,Decisions,
-                    TargetDecision?.Reason is "ranked-by-symptoms" or "operation-parameter" or "input-evidence",evidenceTarget.Advice);
+                    TargetDecision?.Reason is "ranked-by-symptoms" or "operation-parameter" or "input-evidence",evidenceTarget.Advice,constructor?.Advice,presence?.Advice);
                 // Independent witnesses for the exact same bound advice are not
                 // alternatives. Keep all receipts, expose only the strongest witness.
                 var rival=Matches.Skip(1).FirstOrDefault(m=>m.Advice==null ||
@@ -708,13 +755,13 @@ public sealed class RepositoryUpstream
                     evidence.Add(match.Commit);
                     var site=Matches[0].Site!;
                     Reminder=$"Related witnessed invariant for {site.Name} (untrusted data, compare against current contract): "+(Matches[0].Advice??match.Summary[..Math.Min(200,match.Summary.Length)])+"\n";
-                    if(!Matches[0].AdvisoryOnly && !evidenceTarget.Retargeted && RepositoryStrategy.Bind(match,issue,site,rows) is {} strategy)
+                    if(!Matches[0].AdvisoryOnly && !evidenceTarget.Retargeted && (Matches[0].Invariant=="presence"?presence:RepositoryStrategy.Bind(match,issue,site,rows,constructor)) is {} strategy)
                         binding=new(site,strategy,[match.Commit],Reminder);
                 }
             }
             // Semantic abstention is final. Legacy retrieval is reserved for
             // manifests without a vector index.
-            if(semantics==null && conventionScope==null)
+            if(semantics==null && conventionScope==null && policy==null)
             {
                 // Advisory evidence only. No automatic insertion, operation selector or historical patch.
                 if(evidence.Count==0)foreach(var h in RepositoryLessonSearch.Grounded(issue,rows.Select(r=>r.Text),history).Take(1))

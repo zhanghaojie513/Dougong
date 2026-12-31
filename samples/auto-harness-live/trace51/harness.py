@@ -1,0 +1,143 @@
+import textwrap, ast, json, sys, subprocess, tempfile, tarfile, io, os
+from pathlib import Path
+
+home = Path(__file__).resolve().parent
+root = home.parents[2] / "artifacts/transfer51"
+sys.path.insert(0, str(home.parent / "business47"))
+from common47 import pin, read, encode, check, candidate, digest
+
+sys.path.pop(0)
+
+
+def git(t, *args):
+    return subprocess.check_output(
+        ["git", "-C", root / "repos" / t["repo"].replace("/", "--"), *args]
+    )
+
+
+def fragment(t):
+    raw = git(t, "show", t["base"] + ":" + t["path"]).decode()
+    (f,) = [
+        f
+        for f in ast.walk(ast.parse(raw))
+        if isinstance(f, ast.FunctionDef)
+        and f.name == t["name"]
+        and f.lineno == t.get("line", f.lineno)
+        and ("line" in t or f.col_offset == 0)
+    ]
+    return ast.get_source_segment(raw, f), f.col_offset
+
+
+def src(t):
+    segment, indent = fragment(t)
+    return textwrap.dedent(" " * indent + segment) if indent else segment
+
+
+def run(t, patch=None, blind=False, *, origins=False):
+    for path in [t["path"], *(t["tests"] if blind else t["suite"])]:
+        check(
+            not Path(path).is_absolute()
+            and ".." not in Path(path).parts
+            and path.endswith(".py")
+            and not path.startswith("-"),
+            "path",
+        )
+    if blind:
+        check(all("test" in p and p != t["path"] for p in t["tests"]), "tests only")
+        check(
+            git(t, "rev-parse", t["fix"] + "^").decode().strip() == t["base"], "parent"
+        )
+    with tempfile.TemporaryDirectory(dir=root) as d:
+        directory = Path(d).resolve()
+        with tarfile.open(fileobj=io.BytesIO(git(t, "archive", t["base"]))) as tar:
+            tar.extractall(
+                directory,
+                members=[m for m in tar if m.isfile() and m.size < 2000000],
+                filter="data",
+            )
+        # Materialize only missing setuptools_scm version metadata in a git archive.
+        config = directory / "pyproject.toml"
+        if "line" in t and config.is_file():
+            import tomllib
+
+            scm = (
+                tomllib.loads(config.read_text())
+                .get("tool", {})
+                .get("setuptools_scm", {})
+            )
+            target = scm.get("write_to")
+            if (
+                target
+                and Path(target).name == "version.py"
+                and ".." not in Path(target).parts
+                and not Path(target).is_absolute()
+            ):
+                metadata = directory / target
+                if metadata.parent.is_dir() and not metadata.exists():
+                    metadata.write_text('version = __version__ = "0+archive"\n')
+        if blind:
+            for path in t["tests"]:
+                file = directory / path
+                file.parent.mkdir(exist_ok=True, parents=True)
+                file.write_bytes(git(t, "show", t["fix"] + ":" + path))
+        if patch:
+            file = directory / t["path"]
+            old, indent = fragment(t)
+            check(
+                candidate(src(t), patch) and file.read_text().count(old) == 1,
+                "invalid patch",
+            )
+            replacement = (
+                textwrap.indent(patch, " " * indent).lstrip() if indent else patch
+            )
+            file.write_text(file.read_text().replace(old, replacement))
+        (directory / "trace51.ini").write_text("[pytest]\n")
+        exe = Path(sys.executable).resolve()
+        worker = home / "worker.py"
+        deps = root / "deps"
+        paths = [directory, exe.parent.parent, worker, deps]
+        scratch = directory / ".scratch"
+        scratch.mkdir()
+        profile = (
+            "(version 1)(allow default)(deny process-fork)(deny network*)(deny file-write*)(allow file-write* (subpath "
+            + json.dumps(str(scratch))
+            + '))(deny file-read-data (subpath "/Users")(subpath "/Volumes")(subpath "/private/var"))(allow file-read-data '
+            + "".join("(subpath " + json.dumps(str(p)) + ")" for p in paths)
+            + ")"
+        )
+        tests = t["tests"] if blind else t["suite"]
+        result = subprocess.run(
+            [
+                "/usr/bin/sandbox-exec",
+                "-p",
+                profile,
+                exe,
+                "-ISB",
+                worker,
+                deps,
+                t["path"],
+                t["name"],
+                *tests,
+            ],
+            cwd=d,
+            env={
+                "OPENBLAS_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+                "HOME": "/var/empty",
+                "TZ": "UTC",
+                "PYTHONTZPATH": "",
+                "TRACE_TEST_ORIGINS": "1" if origins else "",
+                "TMPDIR": str(scratch),
+                "HYPOTHESIS_STORAGE_DIRECTORY": str(scratch),
+                "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            },
+            timeout=35,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        out = result.stdout.decode(errors="replace")
+        if os.getenv("TRACE_DEBUG"):
+            print(out[-1200:])
+        r = json.loads(out.rpartition("RESULT51")[2])
+        check(r["rc"] in (0, 1) and r["tests"], "test execution")
+        return r

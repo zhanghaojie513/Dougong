@@ -1,0 +1,235 @@
+{
+  "model": "glm-5.3-flash",
+  "seal": "7f6aec3921ae851ffb9bb5cbb2b7152a010a91df21c29e9630c7b4d07b8e87e0",
+  "learning": {
+    "c": {
+      "passed": 3,
+      "n": 4,
+      "scored": 4,
+      "tokens": 16765,
+      "metered": 4,
+      "seconds": 28.4227
+    }
+  },
+  "feedback": {
+    "c": {
+      "passed": 1,
+      "n": 4,
+      "scored": 2,
+      "tokens": 36347,
+      "metered": 4,
+      "seconds": 230.4092
+    },
+    "f": {
+      "passed": 1,
+      "n": 4,
+      "scored": 1,
+      "tokens": 37533,
+      "metered": 4,
+      "seconds": 148.9217
+    }
+  },
+  "rounds": [
+    {
+      "a": {
+        "passed": 2,
+        "n": 4,
+        "scored": 2,
+        "tokens": 25521,
+        "metered": 4,
+        "seconds": 42.8967
+      },
+      "c": {
+        "passed": 3,
+        "n": 4,
+        "scored": 3,
+        "tokens": 25676,
+        "metered": 4,
+        "seconds": 52.4679
+      },
+      "f": {
+        "passed": 4,
+        "n": 4,
+        "scored": 4,
+        "tokens": 25129,
+        "metered": 4,
+        "seconds": 23.4216
+      }
+    },
+    {
+      "c": {
+        "passed": 1,
+        "n": 4,
+        "scored": 1,
+        "tokens": 24014,
+        "metered": 4,
+        "seconds": 44.2324
+      },
+      "f": {
+        "passed": 2,
+        "n": 4,
+        "scored": 2,
+        "tokens": 30044,
+        "metered": 4,
+        "seconds": 97.0329
+      },
+      "a": {
+        "passed": 2,
+        "n": 4,
+        "scored": 2,
+        "tokens": 24582,
+        "metered": 4,
+        "seconds": 40.941
+      }
+    },
+    {
+      "f": {
+        "passed": 4,
+        "n": 4,
+        "scored": 4,
+        "tokens": 25155,
+        "metered": 4,
+        "seconds": 29.6119
+      },
+      "c": {
+        "passed": 3,
+        "n": 4,
+        "scored": 3,
+        "tokens": 24397,
+        "metered": 4,
+        "seconds": 27.6971
+      },
+      "a": {
+        "passed": 4,
+        "n": 4,
+        "scored": 4,
+        "tokens": 25952,
+        "metered": 4,
+        "seconds": 32.1621
+      }
+    },
+    {
+      "a": {
+        "passed": 2,
+        "n": 4,
+        "scored": 2,
+        "tokens": 24375,
+        "metered": 4,
+        "seconds": 36.3177
+      },
+      "f": {
+        "passed": 1,
+        "n": 4,
+        "scored": 1,
+        "tokens": 24114,
+        "metered": 4,
+        "seconds": 35.0841
+      },
+      "c": {
+        "passed": 2,
+        "n": 4,
+        "scored": 2,
+        "tokens": 13767,
+        "metered": 3,
+        "seconds": 160.2384
+      }
+    }
+  ],
+  "planners": [
+    {
+      "policy": {
+        "Advice": "Repair checklist (inferred from passing trials): - Identify the minimal failing branch/assignment, replace only that block; keep surrounding logic intact. - Add an early guard for the degenerate/empty input case, returning the simplest valid result; then continue with normal-case handling unchanged. - Coerce configuration/string inputs to the expected type (e.g., numeric) at the storage point; countercheck existing numeric values are not altered. - Prefer tolerant parsing: split key/value on a single separator; when absent, default to empty value; skip blank/trailing fragments; preserve quoting/case rules; countercheck quoted values survive untouched. - When old logic conflicts, delete the superseded lines rather than layering conditions. - Counterchecks: re-run empty, single-item, and normal multiline cases; verify no null-policy/control behavior changed; confirm failures come from wrong logic, not tool or transport rejection, before revising edits.",
+        "Commits": [
+          "f5132deee6e921c4cfafacf762af6be66c26d516",
+          "f31a7cd9ca7dbf6685eae2f4dc0d4298387e8a19",
+          "f940ce89787bcf31612858e40f96484aa7eb2054"
+        ],
+        "EvidenceHash": "3D571CA6C07DEA2987694AB722C3E1F05A787A7107A24A5FBE16CA89B5D0F4BA",
+        "Parent": null
+      },
+      "usage": {
+        "Tokens": 1121,
+        "Cost": null,
+        "Currency": "PLAN"
+      },
+      "digest": "45B39FCC2A723C58E6469DBB7DF18C828EB36BB6070B4DD1A090027BE6AF4296",
+      "seconds": 6.32080912499805,
+      "input": "ba1147da43e71edee753419ee349c760e7c233b0b5f2ccbfe01c86c4e01a940b"
+    },
+    {
+      "policy": {
+        "Advice": "Updated repair checklist: - Replace the minimal failing block only; keep surrounding logic; check target type before branching. - Hook/duck-type special cases: detect capability first, then fall back to strict class check; both orders passed. - Numeric/formatting fixes: changing magnitude thresholds broke regressions twice \u2014 do not widen thresholds; instead branch only on the exact new condition and countercheck old-range outputs unchanged. - Prefer a single self-contained replacement line over insert+replace pairs; insertions at existing targets were rejected (incompatible insertion). If splitting, place helpers at an insertion point that accepts them. - Separator parsing: split once, preserve embedded separators, keep numeric casts and multi-key handling. - Counterchecks: rerun empty/single/normal cases, confirm control (null-policy) behavior unchanged, verify failures are wrong logic not tool rejection; ignore transport/output-limit errors when diagnosing.",
+        "Commits": [
+          "f5132deee6e921c4cfafacf762af6be66c26d516",
+          "f31a7cd9ca7dbf6685eae2f4dc0d4298387e8a19",
+          "f940ce89787bcf31612858e40f96484aa7eb2054",
+          "b5291646cbabf945069db07c34b08fb1f623134d",
+          "b7182160951c52ff2e2a8b96754009e0ff8f73b0",
+          "ec83c1d274c5ba2fbc1d5f6f87e71d7437ce57de",
+          "0fca71bdcd141a5651a74a4863fe179926783896"
+        ],
+        "EvidenceHash": "61522721C2CFD52BD4D26424F0CDB3BC76C10EE4B26A6A0B378CF68B6D0A5E1E",
+        "Parent": "45B39FCC2A723C58E6469DBB7DF18C828EB36BB6070B4DD1A090027BE6AF4296"
+      },
+      "usage": {
+        "Tokens": 3200,
+        "Cost": null,
+        "Currency": "PLAN"
+      },
+      "digest": "087C1BA33A8C144AEF680659D27D8799B7EA322F75600B1D428F811369F21970",
+      "seconds": 4.546277832996566,
+      "input": "e50167b425d452897275306c1326b6a63641351f2989747872316e8d692f6e55"
+    }
+  ],
+  "verdict": {
+    "total": {
+      "a": {
+        "passed": 10,
+        "n": 16,
+        "scored": 10,
+        "tokens": 100430,
+        "metered": 16,
+        "seconds": 152.3175
+      },
+      "c": {
+        "passed": 9,
+        "n": 16,
+        "scored": 9,
+        "tokens": 87854,
+        "metered": 15,
+        "seconds": 284.6358
+      },
+      "f": {
+        "passed": 11,
+        "n": 16,
+        "scored": 11,
+        "tokens": 104442,
+        "metered": 16,
+        "seconds": 185.1504
+      }
+    },
+    "training": {
+      "complete": true,
+      "tokens": 94966,
+      "seconds": 418.6206869579946
+    },
+    "comparisons": {
+      "c": {
+        "wins": 2,
+        "losses": 1,
+        "ties": 5,
+        "p": 0.5,
+        "sustained": false
+      },
+      "f": {
+        "wins": 1,
+        "losses": 3,
+        "ties": 4,
+        "p": 0.9375,
+        "sustained": false
+      }
+    },
+    "efficient": false,
+    "eligible": false
+  }
+}

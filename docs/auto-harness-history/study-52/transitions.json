@@ -1,0 +1,52 @@
+[
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_am.py::Num2WordsAMTest::test_to_currency",
+    "transition": "replaced"
+  },
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_en.py::Num2WordsENTest::test_to_currency",
+    "transition": "replaced"
+  },
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_en_ng.py::Num2WordsENNGTest::test_to_currency",
+    "transition": "replaced"
+  },
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_hu.py::Num2WordsHUTest::test_to_currency",
+    "transition": "replaced"
+  },
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_nl.py::Num2WordsNLTest::test_to_currency_eur",
+    "transition": "replaced"
+  },
+  {
+    "repo": "savoirfairelinux/num2words",
+    "test": "tests/test_nl.py::Num2WordsNLTest::test_to_currency_usd",
+    "transition": "replaced"
+  },
+  {
+    "repo": "pypa/distlib",
+    "test": "tests/test_version.py::VersionTestCase::test_comparison_pep440",
+    "transition": "other"
+  },
+  {
+    "repo": "workalendar/workalendar",
+    "test": "workalendar/tests/test_asia.py::JapanTest::test_year_2020",
+    "transition": "extended"
+  },
+  {
+    "repo": "workalendar/workalendar",
+    "test": "workalendar/tests/test_asia.py::JapanTest::test_year_2021",
+    "transition": "extended"
+  },
+  {
+    "repo": "collective/icalendar",
+    "test": "src/icalendar/tests/test_issue_1633.py::test_an_end_date_before_the_start_is_rejected",
+    "transition": "other"
+  }
+]

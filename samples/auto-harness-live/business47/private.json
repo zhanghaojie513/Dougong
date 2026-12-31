@@ -1,0 +1,287 @@
+[
+  {
+    "repo": "apache/superset",
+    "commit": "a7cfda2ee52ebaa6fa35d48d804be8d10801323f",
+    "inputs": [
+      [
+        {
+          "native_filter_configuration": null
+        }
+      ],
+      [
+        {
+          "native_filter_configuration": [
+            {
+              "targets": []
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "native_filter_configuration": [
+            {
+              "targets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      [
+        {}
+      ],
+      [
+        {
+          "native_filter_configuration": [
+            {
+              "targets": null
+            },
+            {
+              "targets": [
+                {
+                  "datasetUuid": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "paperless-ngx/paperless-ngx",
+    "commit": "c2cfaaf8af92ab7af2098c452c1e140562262bd4",
+    "inputs": [
+      [
+        {},
+        "foo"
+      ],
+      [
+        {},
+        "foo",
+        "x"
+      ],
+      [
+        {
+          "z": {
+            "value": null
+          }
+        },
+        "z",
+        "x"
+      ],
+      [
+        {
+          "a": {
+            "value": ""
+          }
+        },
+        "a",
+        "abc"
+      ],
+      [
+        {
+          "b": {
+            "value": "1"
+          }
+        },
+        "b"
+      ]
+    ]
+  },
+  {
+    "repo": "gpodder/gpodder",
+    "commit": "2659333380f8da1b969c104d16d499f1779729a8",
+    "inputs": [
+      [
+        86400
+      ],
+      [
+        172820
+      ],
+      [
+        100
+      ],
+      [
+        0
+      ],
+      [
+        3661
+      ],
+      [
+        360000
+      ]
+    ]
+  },
+  {
+    "repo": "pypa/warehouse",
+    "commit": "e80c58c1caf03b78c40537a0bf656651917f8d3e",
+    "inputs": [
+      [
+        {
+          "a": {
+            "action": "confirm_malware"
+          }
+        },
+        1
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        {},
+        1
+      ],
+      [
+        {
+          "a": {
+            "action": "verdict_not_malware"
+          }
+        },
+        1
+      ],
+      [
+        {
+          "x": {
+            "action": "remove_release"
+          }
+        },
+        3
+      ]
+    ]
+  },
+  {
+    "repo": "openfoodfacts/openfoodfacts-python",
+    "commit": "12472127b8db41beba1d204d1224378b93e013cb",
+    "inputs": [
+      [
+        "org-a/01234567890123"
+      ],
+      [
+        "09876543210987"
+      ],
+      [
+        "5001234567890"
+      ],
+      [
+        "123"
+      ],
+      [
+        "a"
+      ],
+      [
+        "org-a/5001234567890"
+      ]
+    ]
+  },
+  {
+    "repo": "ActivityWatch/aw-server",
+    "commit": "c15f24e47fff32cdb859279cf4eab029568dcce9",
+    "inputs": [
+      [
+        "\\ud800"
+      ],
+      [
+        "\\udc00"
+      ],
+      [
+        "a\\ud83d\\ude01"
+      ],
+      [
+        "\\u0061"
+      ],
+      [
+        "\ud83d\ude00"
+      ],
+      [
+        "\\ud800\\udc02"
+      ]
+    ]
+  },
+  {
+    "repo": "beetbox/beets",
+    "commit": "cc63a4e9b91cad4a9c59bfbc9569b2e0241cc54e",
+    "inputs": [
+      [
+        "????-02-03"
+      ],
+      [
+        "1990"
+      ],
+      [
+        "2000-03-21"
+      ],
+      [
+        "2012-??-31"
+      ],
+      [
+        ""
+      ],
+      [
+        "1999-12-??"
+      ]
+    ]
+  },
+  {
+    "repo": "mailpile/Mailpile",
+    "commit": "5afdcf41965168677ed1db49021e66675cd1d10e",
+    "inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        200
+      ],
+      [
+        999
+      ],
+      [
+        1024
+      ],
+      [
+        10000000
+      ]
+    ]
+  },
+  {
+    "repo": "freqtrade/freqtrade",
+    "commit": "f2b930079b8c7281a163fdc0de5f8ede1950d5ca",
+    "inputs": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        365,
+        -1,
+        10
+      ],
+      [
+        365,
+        100,
+        0
+      ],
+      [
+        180,
+        120,
+        100
+      ],
+      [
+        -5,
+        100,
+        100
+      ],
+      [
+        365,
+        10,
+        -10
+      ]
+    ]
+  }
+]

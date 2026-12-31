@@ -1,0 +1,347 @@
+[
+  {
+    "repo": "WhyNotHugo/python-barcode",
+    "parentTests": 6,
+    "covered": 6,
+    "matched": 0,
+    "changed": [],
+    "targetCount": 3,
+    "historyExamples": 0,
+    "historyHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "9e10aac7c78c-edit0",
+            "input": 263,
+            "model": "glm-5.3-flash",
+            "output": 143,
+            "request": "de4cb9f402cffd222d8db467a913c1ec0a42cc41da619ddb14f5a5351605ef8f",
+            "response": "ef4d0c57137b1e61ebdce7ff8f89c17b697b90c34fcc5190dca959d3dce088ed",
+            "seconds": 5.79755520800245,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "39e530d7b47a582973cff9aaf4a00fb49bb86ef30408a174a49bcf68c0651041",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 3,
+        "passed": false,
+        "tokens": 406,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "9e10aac7c78c-whole0",
+            "input": 242,
+            "model": "glm-5.3-flash",
+            "output": 182,
+            "request": "5795ce3ca55901c46c6642beec7e5568937f35259046d039fa11acb2c65319a8",
+            "response": "3d402d70d2c1ba1e303c1280a8bbdc52ac031d3e6ea758865817da30208bf717",
+            "seconds": 3.097613707999699,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "51d9bf8fcb99def925e4e47c44d7f95a5c25190a8e277923392371ed6c482b57",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 3,
+        "passed": false,
+        "tokens": 424,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "9e10aac7c78c-adaptive0",
+            "input": 242,
+            "model": "glm-5.3-flash",
+            "output": 196,
+            "request": "5795ce3ca55901c46c6642beec7e5568937f35259046d039fa11acb2c65319a8",
+            "response": "22ad885a4c25f8fad600f5caf519a499346f2fb23ba6a14edfef828f55e249b5",
+            "seconds": 4.6490637500101,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "f5cecc782e32d5703244ce301a75e37b7d606156d4b7557de5bf2ba9e1462d00",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 3,
+        "passed": false,
+        "tokens": 438,
+        "strict": false
+      }
+    },
+    "review": {},
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "daviddrysdale/python-phonenumbers",
+    "parentTests": 11,
+    "covered": 7,
+    "matched": 7,
+    "changed": [],
+    "targetCount": 1,
+    "historyExamples": 0,
+    "historyHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "314e40fdaacc-edit0",
+            "input": 509,
+            "model": "glm-5.3-flash",
+            "output": 97,
+            "request": "e4f4838596bd87329761e44b04ea774dd71fc95b4796dc5dba127df682883d20",
+            "response": "a5ecc666b561e463aa29dc1e8392e307a0f90d422a8fe5d8d5c05f7c7875d5c5",
+            "seconds": 2.394899542006897,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "678655c5563d27f8935c18bbc8aae0907ce910e4a3e590c7fd048ab595a4057d",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 606,
+        "strict": true
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "314e40fdaacc-whole0",
+            "input": 488,
+            "model": "glm-5.3-flash",
+            "output": 401,
+            "request": "c4dc5432f7722c917869165035990f103f336db1ebe8b9c3460e487ff7f6521d",
+            "response": "40bdeaa9b6ef9c481024c8d250ace37e8f922b2fbb5a16176d02d2bec3cc21a2",
+            "seconds": 5.248449874998187,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "678655c5563d27f8935c18bbc8aae0907ce910e4a3e590c7fd048ab595a4057d",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 889,
+        "strict": true
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "314e40fdaacc-adaptive0",
+            "input": 488,
+            "model": "glm-5.3-flash",
+            "output": 390,
+            "request": "c4dc5432f7722c917869165035990f103f336db1ebe8b9c3460e487ff7f6521d",
+            "response": "364213f972f78079fe49fed96f0c236c857fcf730590599414b2923ab9e8fa74",
+            "seconds": 5.488495833997149,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "678655c5563d27f8935c18bbc8aae0907ce910e4a3e590c7fd048ab595a4057d",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 878,
+        "strict": true
+      }
+    },
+    "review": {},
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 7
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 7,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 7,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "joke2k/faker",
+    "parentTests": 9,
+    "covered": 1,
+    "matched": 1,
+    "changed": [],
+    "targetCount": 2,
+    "historyExamples": 0,
+    "historyHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "b8e88d3f92a0-edit0",
+            "input": 352,
+            "model": "glm-5.3-flash",
+            "output": 249,
+            "request": "dbeddaebd4b9b4490ae625640b3f5c161d760d15213af425acb54c07d2af8511",
+            "response": "20fb81f48d86f5056649d919ebe645cd014cbe860f7e194b26974ddee0754f54",
+            "seconds": 4.84863445800147,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "ee5ea398c8063685934532217bbdcbbe26d0c14e9bcc52040e3c55b939426f88",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 2,
+        "passed": false,
+        "tokens": 601,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "b8e88d3f92a0-whole0",
+            "input": 331,
+            "model": "glm-5.3-flash",
+            "output": 454,
+            "request": "5bffa2df73485c1a247661299f913f664c896bb83b538349eb045042262106e9",
+            "response": "a00a509221fb378c9355581c13333fb6111a643b54c52f7e87c45ad232c69dbf",
+            "seconds": 10.436817875000997,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "43359946267ff998ee75c93902b77dc323e427d8a63035dd3794bf792ce9e8e5",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 2,
+        "passed": false,
+        "tokens": 785,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "b8e88d3f92a0-adaptive0",
+            "input": 331,
+            "model": "glm-5.3-flash",
+            "output": 1051,
+            "request": "5bffa2df73485c1a247661299f913f664c896bb83b538349eb045042262106e9",
+            "response": "ce8c95125d95c9f06a505bad54f1e5bdbe56a63e4133acc0804caf56c1319bad",
+            "seconds": 12.677340999987791,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "894de0556f58cf1e3724ea05489cd6e7140da22971562e7a4177895abecc5593",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 2,
+        "passed": false,
+        "tokens": 1382,
+        "strict": false
+      }
+    },
+    "review": {},
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 1
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "actual": {
+    "calls": 41,
+    "tokens": 43655,
+    "complete": false,
+    "seconds": 343.65879483299796
+  },
+  "public": {
+    "report.json": "9e06154440d141cf32111d939db11ef5829592da6d9ce0e5960f10ba00a6f53a",
+    "revision.json": "e0ce04a070f57e7e4f29ca9bc1f156ee0d91cdffdab5d52c1220f6f29f10e920"
+  },
+  "archive": {
+    "count": 97,
+    "sha256": "9914733b48319941535cd5352b94d3935a0a83327c36b01a68fa9def08ca958d"
+  }
+}

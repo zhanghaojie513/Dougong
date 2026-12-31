@@ -1,0 +1,396 @@
+[
+  {
+    "repo": "jazzband/tablib",
+    "path": "src/tablib/formats/_rst.py",
+    "name": "_max_word_len",
+    "issue": "Fixes #469 - Prevented rst crash with only-space strings (#470)",
+    "base": "985c3d98b02b8bdb24f4a52a215eb4200912cfb6",
+    "public": [
+      [
+        "  "
+      ],
+      [
+        "red sky"
+      ]
+    ],
+    "expected": [
+      {
+        "value": 0
+      },
+      {
+        "value": 3
+      }
+    ]
+  },
+  {
+    "repo": "invoice-x/invoice2data",
+    "path": "src/invoice2data/extract/parsers/records.py",
+    "name": "apply_static_and_defaults",
+    "issue": "fix: keep printed zero quantities when applying line defaults (#814)",
+    "base": "bba0dcba5ae6c6da2d5751888c0087e106e49175",
+    "public": [
+      [
+        [
+          {
+            "qty": 0
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": 3
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "value": [
+          {
+            "qty": 0
+          }
+        ]
+      },
+      {
+        "value": [
+          {
+            "qty": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "ranaroussi/yfinance",
+    "path": "yfinance/utils.py",
+    "name": "_dts_in_same_interval",
+    "issue": "Fix: _dts_in_same_interval(\"1mo\") ignored year, treating same-month in different years as the same interval",
+    "base": "2d60fc5516870977f0b6328caba1acbb31bcff23",
+    "public": [
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2025-01-12"
+        },
+        "1mo"
+      ],
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2024-01-12"
+        },
+        "1mo"
+      ]
+    ],
+    "expected": [
+      {
+        "value": false
+      },
+      {
+        "value": true
+      }
+    ]
+  },
+  {
+    "repo": "django-oscar/django-oscar",
+    "path": "src/oscar/apps/customer/utils.py",
+    "name": "normalise_email",
+    "issue": "Fix normalise_email to handle email addresses with multiple @ symbols",
+    "base": "ad97e43f3fc479fcf90be214b00d0fe674e23ebe",
+    "public": [
+      [
+        "A@B@C.COM"
+      ],
+      [
+        "Joe@HOST"
+      ]
+    ],
+    "expected": [
+      {
+        "value": "A@B@c.com"
+      },
+      {
+        "value": "Joe@host"
+      }
+    ]
+  },
+  {
+    "repo": "python-amazon-mws/python-amazon-mws",
+    "path": "mws/mws.py",
+    "name": "remove_empty",
+    "issue": "Fixed the typo.",
+    "base": "413ad9c3521ee654b102f3ba2c5375333bf13e41",
+    "public": [
+      [
+        {
+          "sku": "x",
+          "note": ""
+        }
+      ],
+      [
+        {}
+      ]
+    ],
+    "expected": [
+      {
+        "value": {
+          "sku": "x"
+        }
+      },
+      {
+        "value": {}
+      }
+    ]
+  },
+  {
+    "repo": "fitnr/convertdate",
+    "path": "src/convertdate/ordinal.py",
+    "name": "from_gregorian",
+    "issue": "fix end-of-year bug in ordinal",
+    "base": "93898b5ec693d56787b51154a8cc7625ef1d9385",
+    "public": [
+      [
+        2023,
+        12,
+        31
+      ],
+      [
+        2024,
+        1,
+        1
+      ]
+    ],
+    "expected": [
+      {
+        "value": [
+          2023,
+          365
+        ]
+      },
+      {
+        "value": [
+          2024,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "csingley/ofxtools",
+    "path": "ofxtools/Types.py",
+    "name": "format_datetime",
+    "issue": "Handle negative fractional timezone offsets.",
+    "base": "8bee7feddccc31913b88032b0f73ea28d3d2a6d8",
+    "public": [
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00-03:30"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00+01:00"
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "value": "20250101.000[-3.30:UTC-03:30]"
+      },
+      {
+        "value": "20250101.000[+1:UTC+01:00]"
+      }
+    ]
+  },
+  {
+    "repo": "django-import-export/django-import-export",
+    "path": "import_export/widgets.py",
+    "name": "_is_blank",
+    "issue": "Fix numeric zero lookups in ForeignKeyWidget and ManyToManyWidget (#2252)",
+    "base": "23e5727b19e11546480a4c4d4e65699f33bf6c7e",
+    "public": [
+      [
+        {
+          "$decimal": "0"
+        }
+      ],
+      [
+        1
+      ]
+    ],
+    "expected": [
+      {
+        "value": false
+      },
+      {
+        "value": false
+      }
+    ]
+  },
+  {
+    "repo": "beancount/fava",
+    "path": "src/fava/util/excel.py",
+    "name": "_row_to_pyexcel",
+    "issue": "fix: export empty set columns (#2313)",
+    "base": "fc5874d9513847f11f39c8a933a0c2f08b2f9513",
+    "public": [
+      [
+        [
+          {
+            "$set": []
+          }
+        ],
+        [
+          {
+            "$column": "set"
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "$set": [
+              "x"
+            ]
+          }
+        ],
+        [
+          {
+            "$column": "set"
+          }
+        ]
+      ]
+    ],
+    "expected": [
+      {
+        "value": [
+          ""
+        ]
+      },
+      {
+        "value": [
+          "x"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "python-caldav/caldav",
+    "path": "caldav/lib/python_utilities.py",
+    "name": "entity_tag",
+    "issue": "fix: compare a bare If-Match, drop an empty ETag",
+    "base": "e2bcb7c875f1e11ec96f37f1ac1709b5024bb5be",
+    "public": [
+      [
+        "  "
+      ],
+      [
+        "id"
+      ]
+    ],
+    "expected": [
+      {
+        "value": null
+      },
+      {
+        "value": "\"id\""
+      }
+    ]
+  },
+  {
+    "repo": "zulip/zulip",
+    "path": "zerver/lib/markdown/fenced_code.py",
+    "name": "get_unused_fence",
+    "issue": "fenced_code: Fix get_unused_fence missing fences after CR or STX.",
+    "base": "609de78c49ec639a2539f5e8439e911d6b6f1946",
+    "public": [
+      [
+        "a\r```"
+      ],
+      [
+        "hi"
+      ]
+    ],
+    "expected": [
+      {
+        "value": "````"
+      },
+      {
+        "value": "```"
+      }
+    ]
+  },
+  {
+    "repo": "py-moneyed/py-moneyed",
+    "path": "moneyed/classes.py",
+    "name": "get_currencies_of_country",
+    "issue": "Made get_currencies_for_country return empty list for error case.",
+    "base": "483976991c54c741d963c6fb4196cd9341d2d6e0",
+    "public": [
+      [
+        "XX"
+      ],
+      [
+        "US"
+      ]
+    ],
+    "expected": [
+      {
+        "value": []
+      },
+      {
+        "value": [
+          {
+            "country_codes": [
+              "US"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "sdispater/pendulum",
+    "path": "pendulum/parsing/iso8601.py",
+    "name": "_get_iso_8601_week",
+    "issue": "Fix parsing not raising an error for week 53 for ordinary years",
+    "base": "2946bd66c5156a422856262202124a405a76ae2a",
+    "public": [
+      [
+        2021,
+        53,
+        1
+      ],
+      [
+        2020,
+        53,
+        5
+      ]
+    ],
+    "expected": [
+      {
+        "error": "ParserError"
+      },
+      {
+        "value": {
+          "year": 2021,
+          "month": 1,
+          "day": 1
+        }
+      }
+    ]
+  }
+]

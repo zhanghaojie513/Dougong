@@ -70,8 +70,66 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
             contract.Effect.Replace(" ",String.Empty,StringComparison.Ordinal)+"()";
     }
 
+    // A class is the editable site. Bind only a direct constructor assignment,
+    // comparing the stored integer so conversion is performed exactly once.
+    internal static RepositoryStrategy? Constructor(string issue,
+        RepositoryUpstream.Site site,string[] file,IReadOnlyList<(string Path,int Line,string Text)> rows)
+    {
+        if(!file[site.Line-1].StartsWith("class ",StringComparison.Ordinal) ||
+           !site.Path.EndsWith(".py",StringComparison.Ordinal))return null;
+        var request=Regex.Match(issue,
+            @"^(?<subject>[a-z0-9_ ]+?) (?:initialization|construction|constructor) (?:must|should) raise ValueError for (?:a )?negative(?<zero> or zero)? (?<role>[a-z_]\w*(?: [a-z_]\w*)?)\.(?: Preserve (?<controls>[a-z_ ]+)\.)?$",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        static string Compact(string s)=>s.Replace(" ","").Replace("_","").ToLowerInvariant();
+        if(!request.Success || Compact(request.Groups["subject"].Value)!=Compact(site.Name))return null;
+        var zero=request.Groups["zero"].Success;
+        var role=request.Groups["role"].Value.ToLowerInvariant();
+        var controls=request.Groups["controls"].Value.ToLowerInvariant();
+        if(controls.Length>0 && !Regex.IsMatch(controls,
+            "^"+(zero?"":"(?:zero and )?")+"positive "+Regex.Escape(role)+"s?$"))return null;
+
+        var start=site.Line-1;
+        var end=start+1;
+        while(end<file.Length && (string.IsNullOrWhiteSpace(file[end]) || file[end].StartsWith(' ') || file[end].StartsWith('#')))end++;
+        var scope=file[(start+1)..end];
+        var constructors=Enumerable.Range(0,scope.Length).Where(i=>Regex.IsMatch(scope[i],@"^    def __init__\(")).ToArray();
+        if(constructors.Length!=1 || scope.Any(l=>Regex.IsMatch(l,@"^    def __(?:setattr|getattribute)__\(")))return null;
+        var ctor=constructors[0];
+        if(scope.Take(ctor).Any(l=>!string.IsNullOrWhiteSpace(l) && !l.TrimStart().StartsWith('#')) ||
+           !RepositoryInvariant.TryExtractSignature(scope,ctor,out var last,out _,out _,out var raw))return null;
+        var args=RepositoryInvariant.SplitTopLevelParameters(raw);
+        if(args.FirstOrDefault()!="self" || args.Any(p=>Regex.IsMatch(p,@"^\**(?:int|ValueError)\b")))return null;
+        // Count all role matches before checking defaults. An optional parameter
+        // with a matching name is still a competing interpretation.
+        var candidates=args.Skip(1).Select(p=>(Part:p,Name:Regex.Match(p,@"^[a-zA-Z_]\w*").Value))
+            .Where(p=>p.Name.Length>0 && (Compact(p.Name)==Compact(role) || role==p.Name+" width")).ToArray();
+        if(candidates.Length!=1)return null;
+        var (part,name)=candidates[0];
+        if(!Regex.IsMatch(part,@"^\w+(?:\s*:\s*int)?(?:\s*=\s*\d+)?$") ||
+           zero && Regex.IsMatch(part,@"=\s*0+$"))return null;
+        if(scope.Any(l=>Regex.IsMatch(l,$@"^    def {name}\(")))return null;
+        var body=scope.Skip(last+1).TakeWhile(l=>string.IsNullOrWhiteSpace(l) || l.StartsWith("        ",StringComparison.Ordinal)).ToArray();
+        if(body.Any(l=>l.Contains("\"\"\"") || l.Contains("'''") ||
+            Regex.IsMatch(l,@"^\s*(?:int|ValueError|self)\s*[:=]")))return null;
+        var assignment=Array.FindIndex(body,l=>Regex.IsMatch(l,$@"^        self\.{name} = int\({name}\)\s*$"));
+        if(assignment<0)return null;
+        var next=assignment+1;
+        while(next<body.Length && (string.IsNullOrWhiteSpace(body[next]) || body[next].TrimStart().StartsWith('#')))next++;
+        if(next>=body.Length || !Regex.IsMatch(body[next],@"^        [a-zA-Z_]") ||
+           body.Take(assignment).Any(l=>Regex.IsMatch(RepositoryInvariant.StripCodeNoise(l),$@"\b(?:{name}|ValueError)\b")) ||
+           body.Skip(assignment+1).Any(l=>Regex.IsMatch(RepositoryInvariant.StripCodeNoise(l),$@"\b{name}\b")))return null;
+        var firstBodyLine=site.Line+last+2;
+        var anchor=firstBodyLine+next;
+        if(!rows.Any(r=>r.Path==site.Path && r.Line==anchor && r.Text==file[anchor-1].TrimEnd()) ||
+           !rows.Any(r=>r.Path==site.Path && r.Line==firstBodyLine+assignment))return null;
+        var comparison=zero?"<=":"<";
+        return new($"Validate the converted {name} in __init__.","negative",anchor,
+            [$"if self.{name} {comparison} 0:","    raise ValueError()"],
+            $"Verify ValueError for negative {name}, {(zero?"rejection":"preservation")} of zero and unchanged positive inputs.");
+    }
+
     internal static RepositoryStrategy? Bind(RepositoryLesson lesson,string issue,RepositoryUpstream.Site site,
-        IReadOnlyList<(string Path,int Line,string Text)> rows)
+        IReadOnlyList<(string Path,int Line,string Text)> rows,RepositoryStrategy? constructor=null)
     {
         if(!site.Path.EndsWith(".py",StringComparison.Ordinal) ||
            !lesson.Before.Any(x=>x) || !lesson.Before.Any(x=>!x) ||
@@ -82,6 +140,8 @@ internal sealed record RepositoryStrategy(string Advice,string Kind,int Anchor,s
 
         var start=Enumerable.Range(0,rows.Count).FirstOrDefault(i=>rows[i].Path==site.Path && rows[i].Line==site.Line,-1);
         if(start<0)return null;
+        if(rows[start].Text.StartsWith("class ",StringComparison.Ordinal))
+            return contract is {Kind:"negative",Effect:"raise ValueError"} && contract.Requested(issue)?constructor:null;
         var fileRows=rows.Skip(start).TakeWhile(r=>r.Path==site.Path).Select(r=>r.Text).ToArray();
         if(!RepositoryInvariant.TryExtractSignature(fileRows,0,out var sigEnd,out var defName,out var indent,out var rawParams) ||
            defName!=site.Name)return null;

@@ -208,7 +208,20 @@ public sealed class SdkPatchValidatorTests : IDisposable
     }
     public void Dispose() { OwnedTestDirectory.Delete(_root); }
     [Fact]
-    public async Task SymptomRepairUsesBoundedContextForOversizedPythonModule()
+    public void OutputAllowancePreservesSourceBudgetAndOnlyRaisesRetriesAfterTruncation()
+    {
+        Assert.Equal(12288,RepositoryRepair.OutputLimit(12288,8192,16384,false));
+        Assert.Equal(16384,RepositoryRepair.OutputLimit(12288,8192,16384,true));
+        Assert.Equal(8192,RepositoryRepair.OutputLimit(8192,null,null,true));
+        Assert.Throws<InvalidDataException>(()=>RepositoryRepair.OutputLimit(8192,0,null,false));
+        Assert.Throws<InvalidDataException>(()=>RepositoryRepair.OutputLimit(8192,null,3000001,false));
+    }
+
+    [Theory]
+    [InlineData(null,false)]
+    [InlineData(16384,false)]
+    [InlineData(16384,true)]
+    public async Task SymptomRepairUsesBoundedContextForOversizedPythonModule(int? allowance,bool truncate)
     {
         await Setup();
         var body=string.Concat(Enumerable.Repeat("# unrelated details outside the scope\n",5000))+
@@ -222,15 +235,65 @@ public sealed class SdkPatchValidatorTests : IDisposable
         var batch=new RepositoryRepairBatch([new("billing","Rate must triple the amount.",new(),plan){Upstream=true,SymptomOnly=true}],
             [new(new string('b',40),"Other behavior","-other",[true,false],[true,true])]);
         var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(batch);
-        var harness=new RepositoryRepair(raw,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)));
-        using var model=new FixedRate();
+        var harness=new RepositoryRepair(raw,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)))
+            { OutputTokenFloor=allowance,TruncationRetryTokenFloor=32768 };
+        using var model=new FixedRate(allowance??8192,truncate);
+        if(truncate)
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(()=>harness.RunAsync("billing",false,
+                Path.Combine(_root,"result"),model,_=>new(12,null,"PLAN"),firstOnly:true,coordinated:true));
+            var dir=Path.Combine(_root,"result",harness.Digest,"billing","baseline");
+            Assert.False(File.Exists(Path.Combine(dir,"intent-2.json")));
+            Assert.False(File.Exists(Path.Combine(dir,"application-1.json")));
+            foreach(var file in new[]{"intent-1.json","request-1.json"})
+            {
+                using var doc=System.Text.Json.JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(dir,file)));
+                Assert.Equal(16384,doc.RootElement.GetProperty("requestedOutputTokens").GetInt32());
+            }
+            return;
+        }
         var run=await harness.RunAsync("billing",false,Path.Combine(_root,"result"),model,_=>new(12,null,"PLAN"),
             firstOnly:true,coordinated:true);
         Assert.True(run.Validation.Outcome==SdkPatchValidationOutcome.ReviewReady, run.Validation.Outcome+": "+run.Validation.Reason);
         Assert.Equal(body,await File.ReadAllTextAsync(Path.Combine(Source,"billing.py")));
     }
 
-    private sealed class FixedRate : IChatClient
+    [Theory]
+    [InlineData(3,"local")]
+    [InlineData(4,"direct")]
+    public async Task SelectiveRepairValidatesBeforePayingAndFallsBackOnce(int multiplier,string route)
+    {
+        await Setup();
+        const string body="def rate(amount):\n    return amount * 2\n";
+        await File.WriteAllTextAsync(Path.Combine(Source,"billing.py"),body);
+        Assert.Equal(0,(await Run(Source,"add","billing.py")).Code);
+        Assert.Equal(0,(await Run(Source,"-c","commit.gpgsign=false","-c","core.hooksPath=/dev/null","commit","-qm","fixture")).Code);
+        var commit=(await Run(Source,"rev-parse","HEAD")).Text.Trim();
+        var git=Path.Combine((await Run(Source,"--exec-path")).Text.Trim(),OperatingSystem.IsWindows()?"git.exe":"git");
+        var plan=new SdkPatchValidationPlan(Source,commit,[],[
+            new("changed",git,["grep","-F","amount *","--","billing.py"],0),
+            new("regression",git,["grep","-E","amount [*] [34]","--","billing.py"],1),
+            new("independent",git,["grep","-F","amount * 3","--","billing.py"],1)]);
+        var manifest=new RepositoryRepairBatch([new("billing","Rate must triple the amount.",new(),plan)
+            {Upstream=true,SymptomOnly=true}],[]);
+        var bytes=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(manifest);
+        var harness=new RepositoryRepair(bytes,HarnessFiles.Hash(bytes));
+        var selection=new RepositorySelection("fresh",["training"],
+            [new(new string('c',40),body,body.Replace("* 2","* "+multiplier))],[],1,0);
+        using var model=new FixedRate();
+        Task<RepositorySelectionResult> RunOnce()=>harness.RunSelectiveAsync("billing",_root,
+            model,_=>new(12,null,"PLAN"),selection);
+        var result=await RunOnce();
+        Assert.Equal(route,result.Route);
+        Assert.Equal(route=="local"?0:1,result.Run.Bills.Length);
+        Assert.Equal(SdkPatchValidationOutcome.ReviewReady,result.Run.Validation.Outcome);
+        Assert.Equal(route=="local"?SdkPatchValidationOutcome.ReviewReady:SdkPatchValidationOutcome.Rejected,
+            result.Local!.Outcome);
+        Assert.Equal(body,await File.ReadAllTextAsync(Path.Combine(Source,"billing.py")));
+        await Assert.ThrowsAsync<IOException>(RunOnce);
+    }
+
+    private sealed class FixedRate(int limit=8192,bool truncate=false) : IChatClient
     {
         public void Dispose(){}
         public object? GetService(Type serviceType,object? serviceKey=null)=>null;
@@ -241,10 +304,10 @@ public sealed class SdkPatchValidatorTests : IDisposable
             Assert.DoesNotContain("unrelated details",prompt);
             var match=System.Text.RegularExpressions.Regex.Match(prompt,@"(?m)^([0-9A-F]{8})\|    return amount \* 2\r?$");
             Assert.True(match.Success);
-            Assert.Equal(8192,options?.MaxOutputTokens);
+            Assert.Equal(limit,options?.MaxOutputTokens);
             var args=new Dictionary<string,object?> {["edits"]=new[]{new{target=match.Groups[1].Value,op="replace",lines=new[]{new{depth=0,code="return amount * 3"}}}}};
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
-                [new FunctionCallContent("call","submit_fix",args)])){Usage=new UsageDetails{TotalTokenCount=12}});
+                [new FunctionCallContent("call","submit_fix",args)])){FinishReason=truncate?ChatFinishReason.Length:null,Usage=new UsageDetails{TotalTokenCount=12}});
         }
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options=null,CancellationToken cancellationToken=default)=>throw new NotSupportedException();

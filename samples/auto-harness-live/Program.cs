@@ -14,6 +14,125 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["repository-test-history"])
+{
+    var examples = JsonSerializer.Deserialize<RepositoryTestEdit[]>(await Console.In.ReadToEndAsync())!;
+    var predictor = new RepositoryTestHistory(examples);
+    Console.WriteLine(JsonSerializer.Serialize(predictor));
+    return;
+}
+if(args is ["repository-dispatch"])
+{
+    var input = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    Console.WriteLine(RepositoryDispatchLearning.Choose(input.GetProperty("family").GetString()!,
+        input.GetProperty("solvers").Deserialize<string[]>()!,
+        input.GetProperty("history").Deserialize<RepositoryDispatchObservation[]>()!));
+    return;
+}
+if(args is ["repository-behavior"])
+{
+    var input = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var behaviorResult = input.TryGetProperty("runs", out var runs)
+        ? JsonSerializer.Serialize(RepositoryBehavior.Compare(runs.Deserialize<RepositoryTestObservation[][]>()!))
+        : JsonSerializer.Serialize(RepositoryBehavior.PreferAlternative(input.GetProperty("family").GetString()!,
+            input.GetProperty("history").Deserialize<RepositoryDispatchPair[]>()!,
+            input.GetProperty("debt").GetInt64(), input.GetProperty("remaining").GetInt32()));
+    Console.WriteLine(behaviorResult);
+    return;
+}
+if(args is ["repository-choose-solver"])
+{
+    var input = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var history = input.GetProperty("history").Deserialize<RepositorySolverTrial[]>()!;
+    var solvers = input.GetProperty("solvers").Deserialize<string[]>()!;
+    var choices = input.GetProperty("queries").EnumerateArray().Select(q =>
+        RepositorySolverPortfolio.Choose(q.GetProperty("family").GetString()!,
+            q.GetProperty("features").Deserialize<string[]>()!, solvers, history));
+    Console.WriteLine(JsonSerializer.Serialize(choices));
+    return;
+}
+if(args is ["repository-project"])
+{
+    var input = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var model = new RepositoryColumnLearner(input.GetProperty("examples").Deserialize<RepositoryAlignment[]>()!);
+    var queries = input.GetProperty("queries").Deserialize<string[][][]>()!;
+    Console.WriteLine(JsonSerializer.Serialize(queries.Select(q => model.Predict(q[0], q[1]))));
+    return;
+}
+if(args is ["repository-local-transfer"])
+{
+    var input=JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var rules=input.GetProperty("examples").Deserialize<RepositoryExample[]>()!
+        .Select(RepositoryRewrite.Learn).OfType<RepositoryRewrite>().ToArray();
+    var texts=input.GetProperty("texts").Deserialize<string[]>()!;
+    Console.WriteLine(JsonSerializer.Serialize(texts.Select(text=>rules.Select(rule=>rule.Apply(text))
+        .OfType<string>().Distinct().Take(2).ToArray())));
+    return;
+}
+if(args is ["repository-transfer-gate"])
+{
+    var input=JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var trials=input.GetProperty("trials").Deserialize<RepositoryTransferPair[]>()!;
+    var development=input.GetProperty("development").Deserialize<string[]>()!;
+    var comparisons=input.GetProperty("comparisons").GetInt32();
+    Console.WriteLine(JsonSerializer.Serialize(RepositoryTransferGate.Compare(trials,development,comparisons)));
+    return;
+}
+if(args is ["repository-evidence"])
+{
+    var batches = JsonSerializer.Deserialize<RepositoryEvidence[][][]>(await Console.In.ReadToEndAsync())
+        ?? throw new InvalidDataException();
+    var summaries = new List<object>();
+    foreach (var history in batches)
+    {
+        RepositoryEvidenceLedger? prior = null;
+        foreach (var wave in history)
+        {
+            prior = RepositoryEvidenceLedger.Replay(wave.First().RuleHash,wave,prior);
+            summaries.Add(new { prior.RuleHash, prior.Durable, prior.Quarantined, Count = prior.Receipts.Count });
+        }
+    }
+    Console.WriteLine(JsonSerializer.Serialize(summaries));
+    return;
+}
+if(args is ["repository-counterexamples"])
+{
+    await CounterexampleStudy.Run();
+    return;
+}
+if(args is ["repository-autopatch",var patchTrialMode,var patchTrialFile])
+{
+    await AutopatchStudy.Run(patchTrialMode,patchTrialFile);
+    return;
+}
+if(args is ["repository-generation",var generationMode,var generationFile])
+{
+    await GenerationStudy.Run(generationMode,generationFile);
+    return;
+}
+if(args is ["repository-induce",var inductionInputs])
+{
+    var provider=ChatClientFactory.FromEnvironment()??throw new InvalidOperationException("Missing provider.");
+    using var inductionHttp=new HttpClient(new Wire());
+    using var inductionClient=ChatClientFactory.Create(provider,inductionHttp);
+    var data=JsonSerializer.Deserialize<JsonElement>(File.ReadAllBytes(inductionInputs));
+    var induced=await RepositoryPolicy.InduceAsync(inductionClient,Usage.Measure,
+        data.GetProperty("observations").Deserialize<RepositoryObservation[]>()!,
+        data.GetProperty("parent").Deserialize<RepositoryPolicy>());
+    Console.WriteLine(JsonSerializer.Serialize(new {policy=induced.Candidate,usage=induced.Usage,digest=induced.Candidate.Digest()}));
+    return;
+}
+if(args is ["repository-learn",var learnFile,var learnPin,var learnRoot,var learnTask])
+{
+    var repair=new RepositoryRepair(File.ReadAllBytes(learnFile),learnPin.ToUpperInvariant());
+    Console.WriteLine(JsonSerializer.Serialize(repair.LearnFromColdRun(learnTask,learnRoot)));
+    return;
+}
+if(args is ["strategy-probe",var batchFile,var batchPin,var probeRoot,.. var taskIds] && taskIds.Length>0)
+{
+    await ConventionProbe.VerifyStrategies(batchFile,batchPin,probeRoot,taskIds);
+    return;
+}
 if(args is ["convention-probe",var fixtureFile,var fixturePin,var fixtureRoot])
 {
     await ConventionProbe.Run(fixtureFile,fixturePin,fixtureRoot);

@@ -7,7 +7,10 @@ namespace Dougong.Evolution;
 internal sealed class RepositoryDeclarationIndex
 {
     internal sealed record Document(Site Site,string Text,HashSet<string> Name,HashSet<string> Module,HashSet<string> Domain,
-        HashSet<string> Parameters,HashSet<string> Description,HashSet<string> Body,HashSet<string> Calls,string[] Lines);
+        HashSet<string> Parameters,HashSet<string> Description,HashSet<string> Body,HashSet<string> Calls,string[] Lines)
+    {
+        public int EndLine {get;init;}=Site.Line+Lines.Length;
+    }
     internal readonly List<Document> Documents=[];
     internal readonly RepositoryCallGraph Graph=new();
     private readonly Dictionary<string,int> frequency=new(StringComparer.Ordinal);
@@ -58,7 +61,7 @@ internal sealed class RepositoryDeclarationIndex
 
     internal double Weight(string word)=>1+Math.Log((Documents.Count+1d)/(1+frequency.GetValueOrDefault(word)));
 
-    internal RepositoryDeclarationIndex(string index)
+    internal RepositoryDeclarationIndex(string index,bool deep=false)
     {
         foreach(var file in index.Split('\n').Select(line=>Row.Match(line)).Where(m=>m.Success)
             .GroupBy(m=>m.Groups[1].Value).OrderBy(g=>g.Key,StringComparer.Ordinal))
@@ -87,7 +90,7 @@ internal sealed class RepositoryDeclarationIndex
                         if(arg.Contains(')') && arg.TrimEnd().EndsWith(':'))break;
                     }
                 }
-                var body=Enumerable.Range(start,64).TakeWhile(lines.ContainsKey).Select(i=>lines[i])
+                var body=Enumerable.Range(start,deep && python?400:64).TakeWhile(lines.ContainsKey).Select(i=>lines[i])
                     .TakeWhile(l=>l.Length==0 || char.IsWhiteSpace(l[0])).ToArray();
 
                 var docs=python?body.Take(6):Enumerable.Range(1,48).Select(i=>n-i).TakeWhile(lines.ContainsKey)
@@ -97,7 +100,7 @@ internal sealed class RepositoryDeclarationIndex
                 var parameters=declaration.IndexOf('(');
                 var calls=Call.Matches(content).SelectMany(m=>Words(m.Groups[1].Value)).ToHashSet();
                 Documents.Add(new(site,declaration+"\n"+content+"\n"+description,Words(site.Name),module,domain,
-                    parameters<0?[]:Words(declaration[parameters..]),Words(description),Words(content),calls,body));
+                    parameters<0?[]:Words(declaration[parameters..]),Words(description),Words(content),calls,body){EndLine=start+body.Length-1});
             }
         }
         var modules=Documents.Where(d=>d.Site.Path.EndsWith(".js") &&

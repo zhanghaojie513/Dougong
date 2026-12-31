@@ -1,0 +1,14 @@
+{
+  "initial": {
+    "archive": "9d56bff0306c598e3e1a7f948ffe64fe7388d54479366da6ca449fa38104b65c",
+    "files": 710,
+    "seal": "dd3444c17d69912cfeba0b0eaced64333b9f52e12b8354b13505f8592cb07c3c",
+    "batch": "e0ae9896f6ec16c5f8f438feaa55244f5b18bbf6c60038a22218ac999499ef04"
+  },
+  "replication": {
+    "archive": "2ff21401caf0ee30e5c6fee2b5f09c38912a0366707f65be744b6f366636eb3d",
+    "files": 1039,
+    "seal": "62a8d5750e9bb1f686c643d532a7f283bc413efea92fa943e583cce643a323e2",
+    "batch": "7402a54e4642aed0c215528953044b4c33a48bd44de6da88fe36d8b7abaf4571"
+  }
+}

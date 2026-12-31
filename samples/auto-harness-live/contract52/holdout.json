@@ -1,0 +1,48 @@
+[
+  {
+    "base": "9e10aac7c78cd7641c7fdeef0939d65b81b42970",
+    "fix": "73316bf7e485b8aefcf89f3aaab8f76b8f261375",
+    "line": 281,
+    "name": "_build",
+    "path": "barcode/codex.py",
+    "repo": "WhyNotHugo/python-barcode",
+    "suite": [
+      "tests/test_gs1_128.py"
+    ],
+    "tests": [
+      "tests/test_code128.py"
+    ],
+    "title": "Fix Code128 build() producing different output on repeated calls"
+  },
+  {
+    "base": "314e40fdaacc2a6aba3cf4080719a3d518ae438d",
+    "fix": "bf0c2eda900a37c445d253c072221f7680dd015f",
+    "line": 59,
+    "name": "_prefix_description_for_number",
+    "path": "python/phonenumbers/prefix.py",
+    "repo": "daviddrysdale/python-phonenumbers",
+    "suite": [
+      "python/tests/geocodertest.py"
+    ],
+    "tests": [
+      "python/tests/geocodertest.py"
+    ],
+    "title": "Fix geocoder returning empty when longer prefix lacks requested language (#323)"
+  },
+  {
+    "base": "b8e88d3f92a078cac1a40d71ee7ba0860ad4dfe6",
+    "fix": "abc6cd0527201acb9d54aaa311711bb4b2dcdceb",
+    "line": 26,
+    "name": "choices_distribution_unique",
+    "path": "faker/utils/distribution.py",
+    "repo": "joke2k/faker",
+    "suite": [
+      "tests/utils/test_utils.py"
+    ],
+    "tests": [
+      "tests/providers/__init__.py",
+      "tests/utils/test_utils.py"
+    ],
+    "title": "Fix unique random_elements on OrderedDict with zero or unused weights (#2501)"
+  }
+]

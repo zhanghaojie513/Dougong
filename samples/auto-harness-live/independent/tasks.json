@@ -1,0 +1,352 @@
+[
+  {
+    "repo": "jonschlinkert/is-valid-glob",
+    "base": "d48df4d6ec0dd256a36f24e5b0b76b9a5f51ef73",
+    "issue": "Empty strings are accepted as globs.",
+    "call": "f(x)",
+    "inputs": [
+      [],
+      [
+        "*"
+      ],
+      "**",
+      "",
+      null,
+      [
+        "a",
+        1
+      ]
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "unshiftio/requires-port",
+    "base": "0fad9a30766c580c31625be0cd22f6d8e8a63083",
+    "issue": "Default FTP port detection is incorrect.",
+    "call": "f(...x)",
+    "inputs": [
+      [
+        21,
+        "ftp"
+      ],
+      [
+        22,
+        "ftp"
+      ],
+      [
+        80,
+        "http"
+      ],
+      [
+        443,
+        "https"
+      ],
+      [
+        81,
+        "http"
+      ],
+      [
+        0,
+        "ftp"
+      ]
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "wooorm/stemmer",
+    "base": "6fc00606e8f35b919319e3ba46d1164d9ba0ff2d",
+    "issue": "Inconsistent stemming on mixed-case inputs.",
+    "call": "f(x)",
+    "inputs": [
+      "CATS",
+      "cats",
+      "Running",
+      "run",
+      "Birds",
+      "dogs"
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "lukeed/tinydate",
+    "base": "717e26edc7a272b2ddcb5df6bb9b8afa787f1ca4",
+    "issue": "Wrong displayed month and missing padding in short date components.",
+    "call": "f(x)(new Date('2020-02-03T04:05:06Z'))",
+    "inputs": [
+      "{MM}",
+      "{DD}",
+      "{YYYY}",
+      "{HH}:{mm}",
+      "abc",
+      "{ss}"
+    ],
+    "path": "src/index.js"
+  },
+  {
+    "repo": "lukeed/dset",
+    "base": "e56ae651a59384fb1f76281beac84c8e56547691",
+    "issue": "Nested assignment overwrites existing falsy non-null primitive parents.",
+    "call": "(()=>{let a={v:x};f(a,'v.key',1);return a})()",
+    "inputs": [
+      0,
+      "",
+      null,
+      {},
+      1,
+      true
+    ],
+    "path": "src/index.js"
+  },
+  {
+    "repo": "vercel/arg",
+    "base": "49f736dd231bdfcaef67687918cd61be5ca5c103",
+    "issue": "Long string option loses part of a value containing equals.",
+    "call": "f({'--x':String},{argv:['--x='+x]})",
+    "inputs": [
+      "a=b",
+      "hi",
+      "a==b",
+      "=",
+      "a b",
+      "42"
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "wooorm/unist-util-stringify-position",
+    "base": "ee207ab6a7d48d40358de94608363fcdce3444cd",
+    "issue": "Missing or invalid positions give a non-string result.",
+    "call": "f(x)",
+    "inputs": [
+      null,
+      {},
+      "abc",
+      {
+        "line": 1,
+        "column": 2
+      },
+      42,
+      {
+        "line": 3
+      }
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "epoberezkin/fast-json-stable-stringify",
+    "base": "f70d44441a4a4161796e779952312b35ec336442",
+    "issue": "Repeated references are misidentified as circular.",
+    "call": "(()=>{const v={n:x};return f(x?[v,v]:[v])})()",
+    "inputs": [
+      true,
+      false,
+      1,
+      0,
+      "a",
+      ""
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "blakeembrey/pluralize",
+    "base": "2630dd7bd2f612ce4cf18d2ce4211c477da61ff5",
+    "issue": "Incorrect English inflection of passerby.",
+    "call": "m.pluralize(x)",
+    "inputs": [
+      "passerby",
+      "cat",
+      "dog",
+      "Passerby",
+      "boy",
+      "man"
+    ],
+    "path": "pluralize.js"
+  },
+  {
+    "repo": "wooorm/nlcst-to-string",
+    "base": "44e794d2fb9b4edddb279cbfee0d4a5192c1b2a9",
+    "issue": "Void nodes cannot be stringified.",
+    "call": "m.toString(x)",
+    "inputs": [
+      {
+        "type": "a"
+      },
+      {
+        "type": "text",
+        "value": "ok"
+      },
+      [],
+      {
+        "type": "x",
+        "children": []
+      },
+      {
+        "type": "void"
+      },
+      [
+        {
+          "type": "z"
+        }
+      ]
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "unshiftio/querystringify",
+    "base": "020c30fe7691bed7889e6fc7a75b1879c2c58c21",
+    "issue": "Stringifying null, undefined or NaN incorrectly produces their literal names instead of empty values.",
+    "call": "f.stringify(x)",
+    "inputs": [
+      {
+        "a": null
+      },
+      {
+        "x": 1
+      },
+      {
+        "b": false
+      },
+      {
+        "x": "a b"
+      },
+      {
+        "k": ""
+      },
+      {}
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "gre/bezier-easing",
+    "base": "9149dd9be5cc91483f36bb85a5ffd48ba052e7c6",
+    "issue": "Out-of-range x values need clamping to the unit interval.",
+    "call": "f(0,0,1,1)(x)",
+    "inputs": [
+      -1,
+      0,
+      1,
+      0.5,
+      2,
+      0.25
+    ],
+    "path": "src/index.js"
+  },
+  {
+    "repo": "simov/slugify",
+    "base": "29e903d2a0fb4460e2af375aadabcdd3b54777fc",
+    "issue": "Case lost during transliteration of \u0118 \u012a \u0136 \u016a.",
+    "call": "f(x)",
+    "inputs": [
+      "\u0118",
+      "\u012a",
+      "\u0136",
+      "\u016a",
+      "ABC",
+      "hello there"
+    ],
+    "path": "slugify.js"
+  },
+  {
+    "repo": "developit/snarkdown",
+    "base": "741baef71d89cfdd3e11728c66ac7e1313e463aa",
+    "issue": "The language class of a fenced code block is attached to the wrong element.",
+    "call": "f(x)",
+    "inputs": [
+      "```js\nx\n```",
+      "hello",
+      "```py\ny\n```",
+      "**hi**",
+      "plain",
+      "`x`"
+    ],
+    "path": "src/index.js"
+  },
+  {
+    "repo": "mathiasbynens/punycode.js",
+    "base": "a0d1396cbf96912eb44733da48b2645637d73894",
+    "issue": "UCS-2 encoding mutates the argument array.",
+    "call": "f.ucs2.encode(x)",
+    "inputs": [
+      [
+        65
+      ],
+      [
+        66,
+        67
+      ],
+      [],
+      [
+        97,
+        98
+      ],
+      [
+        33
+      ],
+      [
+        48
+      ]
+    ],
+    "path": "punycode.js"
+  },
+  {
+    "repo": "jonschlinkert/kind-of",
+    "base": "ca4aa5589ed9fb9dc77178240a87f2fb04381e95",
+    "issue": "Function detection crashes when constructor name is unavailable.",
+    "call": "(()=>{function g(){};if(x)g.constructor={id:x};return f(g)})()",
+    "inputs": [
+      true,
+      false,
+      1,
+      0,
+      "",
+      "y"
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "sindresorhus/strip-json-comments",
+    "base": "ba1182cbeae33349b8f8d6094d34772d631ac7d4",
+    "issue": "Malformed unclosed block comments are incorrectly stripped.",
+    "call": "f(x,{whitespace:false})",
+    "inputs": [
+      "[] /*",
+      "{}",
+      "a/*ok*/b",
+      "aa/*x",
+      "//hi",
+      "[]"
+    ],
+    "path": "index.js"
+  },
+  {
+    "repo": "sindresorhus/matcher",
+    "base": "eb170157fe6c03e26edbcc60b6cd9fad6bce992d",
+    "issue": "Repeating negated patterns flips isMatch for multiple inputs in allPatterns mode.",
+    "call": "m.isMatch(x,['!bar','!bar'],{allPatterns:true})",
+    "inputs": [
+      [
+        "foo",
+        "bar"
+      ],
+      [
+        "bar"
+      ],
+      [
+        "foo"
+      ],
+      [
+        "abc",
+        "xyz"
+      ],
+      [
+        "bar",
+        "bar"
+      ],
+      [
+        "bar",
+        "z"
+      ]
+    ],
+    "path": "index.js"
+  }
+]

@@ -1,0 +1,15 @@
+immich-app/immich i18n
+jellyfin/jellyfin-web src/strings
+home-assistant/frontend src/translations
+actualbudget/actual packages/desktop-client/locales
+open-webui/open-webui src/lib/i18n/locales
+mattermost/mattermost webapp/channels/src/i18n
+outline/outline shared/i18n/locales
+RocketChat/Rocket.Chat packages/i18n/src/locales
+calcom/cal.com apps/web/public/static/locales
+siyuan-note/siyuan app/appearance/langs
+AppFlowy-IO/AppFlowy frontend/resources/translations
+Grafana/grafana public/locales
+n8n-io/n8n packages/frontend/@n8n/i18n/src/locales
+revoltchat/translations translations
+excalidraw/excalidraw packages/excalidraw/locales

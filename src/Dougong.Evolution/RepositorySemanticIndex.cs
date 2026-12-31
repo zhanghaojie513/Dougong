@@ -97,7 +97,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     // operation and condition together, inside one selected declaration.
     internal Match[] RankSites(string issue,RepositoryLesson[] history,RepositoryUpstream.Site[] sites,
         IReadOnlyList<(string Path,int Line,string Text)> rows,RepositoryUpstream.Site? target,List<Decision>? trace=null,
-        bool symptomVerifiedTarget=false,string? reminder=null)
+        bool symptomVerifiedTarget=false,string? reminder=null,string? constructorAdvice=null,string? presenceAdvice=null)
     {
         var result=new List<Match>();
         var query=RepositoryDeclarationIndex.Words(issue);
@@ -145,7 +145,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
             if(!(symptomVerifiedTarget && site==target) &&
                !subject.Overlaps(query) && RepositoryDeclarationIndex.Words(rows[start].Text+" "+string.Join(" ",body))
                 .Intersect(query).Take(2).Count()<2){Skip("subject");continue;}
-            result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record,site==target?reminder:null).Select(m=>m with {Site=site}));
+            result.AddRange(Rank(issue,history,body.Prepend(rows[start].Text),Record,site==target?reminder:null,site==target?constructorAdvice:null,site==target?presenceAdvice:null).Select(m=>m with {Site=site}));
         }
         // Preserve every site decision for recall audits, but only the shared target
         // participates in the margin check. A second name ranker could veto it.
@@ -168,7 +168,7 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
     }
 
     internal Match[] Rank(string issue,RepositoryLesson[] history,IEnumerable<string> lines,
-        Action<string,string,double?,double?>? record=null,string? reminder=null)
+        Action<string,string,double?,double?>? record=null,string? reminder=null,string? constructorAdvice=null,string? presenceAdvice=null)
     {
         var query=Vectors[Key(issue)];
         var statements=lines.ToArray();
@@ -189,11 +189,22 @@ public sealed record RepositorySemanticIndex(string Model, Dictionary<string,flo
         {
             void Mark(string reason)=>record?.Invoke(h.Commit,reason,similarity,threshold);
             var separated=similarity>=threshold && (candidates.Length<4 || deviation>=1e-6);
+            if(RepositoryPresence.Witness(h.Change))
+            {
+                var applicable=presenceAdvice!=null && RepositoryPresence.Requested(issue);
+                Mark(!applicable?"contract-mismatch":separated?"eligible":"contract-below-threshold");
+                if(applicable && separated)ranked.Add(new(h.Commit,similarity,1,.65*similarity+.35,"presence",presenceAdvice));
+                continue;
+            }
             if(RepositoryInvariant.Extract(h.Change) is {} invariant)
             {
                 // Evaluate the contract even below the vector cut, so misses remain observable.
                 var advisory=reminder!=null && invariant is {Kind:"negative",Effect:"raise ValueError"} && invariant.Requested(issue);
+                // A direct constructor conversion needs no unrelated arithmetic in
+                // another method to corroborate it. Keep the same vector threshold.
                 var advice=advisory?reminder:invariant.Bind(issue,statements);
+                if(advice==null && constructorAdvice!=null && invariant is {Kind:"negative",Effect:"raise ValueError"} &&
+                   invariant.Requested(issue))advice=constructorAdvice;
                 Mark(advice==null?"contract-mismatch":separated?"eligible":"contract-below-threshold");
                 if(advice!=null && separated)
                     ranked.Add(new(h.Commit,similarity,1,.65*similarity+.35,invariant.Kind,advice,AdvisoryOnly:advisory));

@@ -1,0 +1,291 @@
+[
+  {
+    "repo": "jonschlinkert/word-wrap",
+    "fix": "59800542abf0b42e377208405703c68786cd1290",
+    "path": "index.js",
+    "call": "f(x)",
+    "public": [
+      "\r\n",
+      "text"
+    ],
+    "private": [
+      "\n",
+      "hi\nthere",
+      "",
+      "  "
+    ]
+  },
+  {
+    "repo": "lukeed/templite",
+    "fix": "063b8bb341bd8801c44093d3cfc2bb2de4c88651",
+    "path": "src/index.js",
+    "call": "f(x,{a:1,b:{v:2}})",
+    "public": [
+      "{{ a }}",
+      "{{a}}"
+    ],
+    "private": [
+      "{{ b.v }}",
+      "hello",
+      "{{a }}",
+      "{{missing}}"
+    ]
+  },
+  {
+    "repo": "sindresorhus/is-absolute-url",
+    "fix": "5dff338a9aa23360211f07d18d90c4173b004986",
+    "path": "index.js",
+    "call": "f(x)",
+    "public": [
+      "c:\\dev",
+      "https://example.org"
+    ],
+    "private": [
+      "d:\\x",
+      "abc",
+      "z:\\",
+      "mailto:x"
+    ]
+  },
+  {
+    "repo": "jonschlinkert/arr-union",
+    "fix": "89f464e60561e06acdef05cb2e4a086fd8490538",
+    "path": "index.js",
+    "call": "f(['x'],x)",
+    "public": [
+      "ab",
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "private": [
+      "hello",
+      [
+        "x"
+      ],
+      null,
+      4
+    ]
+  },
+  {
+    "repo": "sindresorhus/strip-ansi",
+    "fix": "683be599335d9f9789e7cfad06960173e7d877a0",
+    "path": "index.js",
+    "call": "f(x)",
+    "public": [
+      "\u001b[244mhi",
+      "\u001b[31mfoo"
+    ],
+    "private": [
+      "\u001b[00;38;5;244m",
+      "a",
+      "\u001b[255K",
+      "\u001b[1234m"
+    ]
+  },
+  {
+    "repo": "mathiasbynens/jsesc",
+    "fix": "e4daaadd16b2b3abe9050a41b0f6a7ffec660edd",
+    "path": "string-escape.js",
+    "call": "f(x)",
+    "public": [
+      "a\u0000",
+      "abc"
+    ],
+    "private": [
+      "Hi\u0000X",
+      "\u0000",
+      "x\u0000y",
+      "a\u00001"
+    ]
+  },
+  {
+    "repo": "component/format-parser",
+    "fix": "f246e582bc13dae4c66acab141c70c4d0fdc6d56",
+    "path": "index.js",
+    "call": "f(x)",
+    "public": [
+      "fmt:'abc'",
+      "fmt:\"hi\""
+    ],
+    "private": [
+      "a:'a b',z",
+      "b",
+      "foo:'x'|b:'c'",
+      "z:3"
+    ]
+  },
+  {
+    "repo": "lukeed/resolve.exports",
+    "fix": "af93bdaaf16d2bc7583daeafb453ff0d859cc1d5",
+    "path": "src/index.js",
+    "call": "m.resolve({name:'p',exports:{'./dir*':x}},'dirabc')",
+    "public": [
+      "./*/*.js",
+      "./lib/*.js"
+    ],
+    "private": [
+      "./foo/*/*/*",
+      "./abc",
+      "./*-*",
+      "./*"
+    ]
+  },
+  {
+    "repo": "sindresorhus/quick-lru",
+    "fix": "e964346ae79d1371883dd55a338b74fef2b73d51",
+    "path": "index.js",
+    "call": "(()=>{const a=new f({maxSize:2});const b=a.set('k',x[1]);return x[0]==='set'?b===a:a.get('k')})()",
+    "public": [
+      [
+        "set",
+        "abc"
+      ],
+      [
+        "get",
+        "abc"
+      ]
+    ],
+    "private": [
+      [
+        "set",
+        42
+      ],
+      [
+        "get",
+        0
+      ],
+      [
+        "set",
+        ""
+      ],
+      [
+        "get",
+        null
+      ]
+    ]
+  },
+  {
+    "repo": "component/props",
+    "fix": "34cbfedac058a61fbb6ef95b0c7ef33cb1dc4911",
+    "path": "index.js",
+    "call": "f(x)",
+    "public": [
+      "foo()",
+      "bar"
+    ],
+    "private": [
+      "123",
+      "abc.def",
+      "",
+      "b+c"
+    ]
+  },
+  {
+    "repo": "mathiasbynens/quoted-printable",
+    "fix": "fe1e3a47a26dfb710119b0d41e3fb6538a049f96",
+    "path": "quoted-printable.js",
+    "call": "f.decode(x)",
+    "public": [
+      "a\nb",
+      "a=\nb"
+    ],
+    "private": [
+      "x\r\ny",
+      "=42",
+      "b\rc",
+      "abc=",
+      "a=\r\nb"
+    ]
+  },
+  {
+    "repo": "juliangruber/balanced-match",
+    "fix": "a508f2cb510d0848684caba628355852384d85be",
+    "path": "index.js",
+    "call": "f(...x)",
+    "public": [
+      [
+        "|",
+        "|",
+        "a|b|c"
+      ],
+      [
+        "(",
+        ")",
+        "(a)"
+      ]
+    ],
+    "private": [
+      [
+        "___",
+        "___",
+        "A___B___C"
+      ],
+      [
+        "{",
+        "}",
+        "{}"
+      ],
+      [
+        "#",
+        "#",
+        "##"
+      ],
+      [
+        "a",
+        "b",
+        "none"
+      ]
+    ]
+  },
+  {
+    "repo": "visionmedia/bytes.js",
+    "fix": "581b2b5b96d10fe75bda7ae03ee6afab64b6abcb",
+    "path": "index.js",
+    "call": "f.parse(x)",
+    "public": [
+      "foobar",
+      "2kb"
+    ],
+    "private": [
+      "?",
+      "10",
+      "",
+      "2.1mb",
+      "7x"
+    ]
+  },
+  {
+    "repo": "chalk/ansi-regex",
+    "fix": "9cba40dc3df00ee7316c01db4955d31ef7527012",
+    "path": "index.js",
+    "call": "x.replace(f(),'')",
+    "public": [
+      "\u001b]8;;abc\u009c",
+      "\u001b]8;;abc\u0007"
+    ],
+    "private": [
+      "\u001b]8;;xyz\u001b\\",
+      "foo",
+      "\u001b]8;;\u009c",
+      "\u001b[32m"
+    ]
+  },
+  {
+    "repo": "taylorhakes/fecha",
+    "fix": "1d92576abfd5db2194b4a216d05a920e47258a15",
+    "path": "lib/fecha.js",
+    "call": "(()=>{const d=m.parse(x,'H:mm:ss');return d&&d.getHours()})()",
+    "public": [
+      "0:20:30",
+      "1:20:30"
+    ],
+    "private": [
+      "0:12:10",
+      "23:54:01",
+      "0:00:00",
+      "7:01:02"
+    ]
+  }
+]

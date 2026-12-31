@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "call-bind": "^1.0.8",
+    "es-abstract": "^1.24.0",
+    "es-abstract-old": "npm:es-abstract@^1.17.7",
+    "esbuild": "^0.25.12",
+    "set-function-name": "^2.0.2"
+  }
+}

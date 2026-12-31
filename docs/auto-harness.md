@@ -2,6 +2,60 @@
 
 最初参考 openJiuwen 的 Auto Harness，目标是提供宿主可选的评测驱动进化层：收集反馈与执行证据、识别问题、建立任务、生成候选、隔离评测、比较效果与成本，再按宿主策略激活或保留旧版。应用侧优先；SDK基座改进产出代码变更供测试和审阅。Darwin后来只用于补充Skill行为评测方法，不能替代整个目标。
 
+## 第 52 批测试变更预测与在线派发
+
+[四轮 12 仓库](auto-harness-history/study-52/README.md)中，三组各通过 4/12。累计历史预测在开发集命中 7 项测试行为变化，另有 115 项误报。含冲突复核的自适应用量为局部编辑的 2.47 倍。预测只用于审阅，没有自动豁免失败测试。
+
+## 第 51 批仓库测试与成本
+
+[12 个新仓库的两轮对照](auto-harness-history/study-51/README.md)中，完整函数、局部编辑和自适应各通过 3/12。第二轮从调用关系发现测试，三组均未通过。已有测试可以发现回归，本轮没有获得可用于长期记忆的正向修复证据。自适应组已知成本高于局部编辑，未晋级。
+
+## 第 50 批业务逻辑与自主验证
+
+[12 仓库对照](auto-harness-history/study-50/README.md)中，最终选择与完整、局部基线均通过 5/9，检查引导通过 6/9，用量更高。两份参考计算也可能共享错误假设。SDK 默认增加跨来源稳定性检查，未晋级。
+
+## 第 49 批仓库内契约和跨项目复用
+
+[12 个仓库的实测](auto-harness-history/study-49/README.md)中，本地命中从 13/29 提高到 16/29 后持平。直接模型、学习加回退、无模型对照都通过 22/29。参数检查可自动取得，未证明任意业务泛化或学习净收益，未晋级。
+
+## 第 48 批选择性复用与独立执行检查
+
+[双引擎复验](auto-harness-history/study-48/README.md)中，直接组通过 14/20，第三代复用组通过 15/20。计入开发和修正后请求更多，未晋级。[可选 SDK 接口](../samples/auto-harness-live/selective48/README.md)只在校准与局部证据充分时加入文本建议，允许先验证本地改写。
+
+## 第 47 批业务函数与输出预算
+
+[22 个仓库的实测](auto-harness-history/study-47/README.md)包含 145 次独立派发，无截断。直接组通过 28/32，三代经验组通过 25、28、26 题。第二代仅追平直接组，计入学习后成本更高。SDK 未批准任何一代晋级。见[输出预算与复核命令](../samples/auto-harness-live/business47/README.md)。
+
+## 第 46 批独立执行依据与记忆准入
+
+[16 个新仓库的双模型评测](auto-harness-history/study-46/README.md)使用双引擎独立观察，在选择封存后才运行上游版本。MiMo 通过数维持 6/20，GLM 从 3/20 提高至 4/20。追加变异复验发现十例漏检的错误，按来源分组后没有算子获得长期资格。未达到持续净收益门槛。
+
+## 第 45 批父提交证据与经验保留
+
+[18 个新仓库的两轮盲评](auto-harness-history/study-45/README.md)只用问题描述、父提交和模型推断做修复反馈。所有决策冻结后才运行上游修复版评分。直接生成通过 16/24，契约筛选下无经验通过 9/24，三代分别通过 8、9、10 题。错误共识可导致保留错误补丁，没有达到持续收益门槛。见[运行及 SDK 说明](../samples/auto-harness-live/independent/README.md)。
+
+## 第 44 批反例驱动的算子修正
+
+[15 个新仓库的上游历史修复评测](auto-harness-history/study-44/README.md)中，初版通过 6/18，普通重试 9/18，自动反例重写 8/18，三代经验各 9/18。追加 SDK 对照中，无经验和第三代都通过 5/9。观察到多次修正消除回归，仍无跨代稳定净收益。见[SDK 接入与复核](../samples/auto-harness-live/counterexample/README.md)。
+
+## 第 43 批运行轨迹与新补丁合成
+
+[45 个仓库的实测和反例](auto-harness-history/study-43/README.md)中，直接生成通过 31/36，当题回退通过 32/36，三代均为 32/36。追加 12 题中唯一通过初验的归纳迁移补丁未通过扩大输入复核。未晋级。症状任务可选用宿主采集的 `RepositoryCoverage`，见[采集与回放方法](../samples/auto-harness-live/autopatch/README.md)。
+
+## 第 42 批可执行程序与撤销验证
+
+[三轮选拔与六轮同题评测](auto-harness-history/study-42/README.md)使用 24 个新仓库。真实模型在固定语法内生成补丁搜索程序，宿主隔离执行原始、撤销、合并候选，并逐输入比较撤销效果。第 2 轮只在开发集多过一题，第 3 轮保留旧程序。各组保留成绩均为 14/24，没有观察到持续净收益。见[运行器](../samples/auto-harness-live/generations/run.py)。
+
+## 第 41 批自动策略归纳与修订
+
+[真实模型对照报告](auto-harness-history/study-41/README.md)覆盖 16 个新仓库。SDK 的 `RepositoryPolicy.InduceAsync` 从成功编辑归纳建议，收到上一版本的失败证据后由模型自行修订。宿主把候选固定为不可信文本，保留现有工具与编辑权限。8 个保留仓库各评两次，关闭经验通过 9/16，冻结初版 11/16，修订版 10/16。没有持续净收益，未晋级。见[运行与审计方法](../samples/auto-harness-live/evolve/README.md)。
+
+## 第 40 批真实模型验证
+
+[跨仓迁移评测与复核](auto-harness-history/study-40/README.md)覆盖 2 个冷启动训练仓库和 12 个测试仓库。复验中完整策略首测通过 7/12，关闭经验 7/12，仅摘要 9/12。模型采用的 5 条可执行建议全部通过，整体未达到晋级条件。
+
+症状任务可从空经验启动。宿主用 `RepositoryRepair.LearnFromColdRun` 校验可信运行目录中的首试派发、用量、计划、补丁、行为及保护回执，生成保留原作用域的候选经验。宿主决定是否纳入下一批清单。当前可从真实补丁提取区分假值和 None 的条件判断，遇到歧义保留原代码。
+
 ## SDK 应用层闭环
 
 2026-12-14 已在 `Dougong.Evolution` 主线接通真实应用策略优化。见[真实验收与复核](../samples/auto-harness-live/README.md)。
@@ -467,3 +521,19 @@ dotnet run --project samples/auto-harness-live -c Release -- project-open-audit 
 - [第 21 批](auto-harness-history/study-21/README.md)：20 次调度均有用量记录，无 SSE 中断。关闭经验通过 7/10，开启经验通过 6/10，检索命中 0/10。保留与迁移题未发送。
 
 这批之后接入了中断后的定位调整、独立行为评分、模块复用和 SSE 诊断。这些改动还没有用一批全新冻结题做独立配对，因此还不能认定修复收益已经成立。当前版本是 `0.3.0-alpha.3`。
+
+## 第 39 批之后的离线策略验证
+
+[第 39 批真实模型评测](auto-harness-history/study-39/README.md)中，完整策略组在开发集展示了 3 条经验摘要，生成可执行策略 0 条，首测通过 5/10，关闭组为 6/10。诊断题的 8/8 不能替代开发集结果。
+
+当前代码对 Python 类新增一条受限路径。任务需明确类名、构造操作、参数、负值边界及 `ValueError`。宿主核对直接构造函数中的 `self.x = int(x)`，在下一条可见语句前检查已转换的属性。仅当需求明确包含零时用 `<= 0`。因此判断的是转换后的整数，不能由此推断小数截断前的边界行为。历史证据、向量阈值、声明保护和编辑校验继续生效。方法名与参数同时匹配可以纠正按症状排序选错的类，纠偏只用于提醒。
+
+用 [strategy-probe](../samples/auto-harness-live/ConventionProbe.cs) 对已批准的本地清单逐题验证。清单指定的检查程序会真实执行，运行前应独立核对清单摘要。只选开发题，每次使用新目录。以下命令中的 `BATCH_SHA256` 为已核准的 batch.json 摘要。
+
+```sh
+dotnet run --project samples/auto-harness-live -c Release -- strategy-probe \
+  artifacts/upstream/study-39/batch.json "${BATCH_SHA256:?}" \
+  "$(mktemp -d)" issue-1 issue-7
+```
+
+探针固定提交 `apply_strategy`，没有唯一建议就停止。两题实际展开补丁后分别从 2/4、2/5 提升到 4/4、5/5，声明保护回执分别为 8、10 份，均达到 `ReviewReady`。两题来自同一仓库，原评测中关闭组也均通过。该结果只证明策略可执行，不计入模型采用率、付费用量或晋级成绩。

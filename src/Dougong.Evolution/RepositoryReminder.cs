@@ -44,6 +44,41 @@ internal sealed record RepositoryReminder(Decision Decision,string? Advice=null,
                 .Select((r,i)=>strings.Contains(start+i+1)?"":RepositoryInvariant.StripCodeNoise(r.Text)).ToArray();
         }
 
+        // A method and its named input can disambiguate same-name classes
+        // across modules. This affects only the reminder, never edit permissions.
+        if(current.Reason=="ranked-by-symptoms" && !current.Ranked.Any(c=>c.ExactPath) &&
+           RepositoryEditBoundary.FindExplicitTargets(activeIssue,sites).Length==0)
+        {
+            var methods=new List<(Site Site,string Method,string Parameter)>();
+            foreach(var site in sites.Where(s=>s.Path.EndsWith(".py",StringComparison.Ordinal) && !protectedTokens.Contains(s.Name)))
+            {
+                var lines=Body(site);
+                if(lines.Length==0 || !lines[0].StartsWith("class ",StringComparison.Ordinal))continue;
+                for(int i=1;i<lines.Length;i++)
+                {
+                    if(!RepositoryInvariant.TryExtractSignature(lines,i,out var last,out var method,out var indent,out var args) ||
+                       indent!=4 || method.StartsWith('_') || protectedTokens.Contains(method) ||
+                       !Regex.IsMatch(clause[0],$@"\b{Regex.Escape(method)}\b"))continue;
+                    foreach(var part in RepositoryInvariant.SplitTopLevelParameters(args))
+                    {
+                        var arg=Regex.Match(part,@"^[A-Za-z_]\w*").Value;
+                        if(arg.Length==0 || arg is "self" or "cls" ||
+                           !Regex.IsMatch(clause[0],$@"\bnegative(?: or zero)? {Regex.Escape(arg)}\b"))continue;
+                        if(lines.Skip(last+1).TakeWhile(l=>l.Length==0 || RepositoryInvariant.LeadingIndent(l)>indent)
+                            .Any(l=>Regex.IsMatch(l,$@"\b{Regex.Escape(arg)}\b")))
+                            methods.Add((site,method,arg));
+                    }
+                }
+            }
+            if(methods.Count>1)return new(current with {Site=null,Reason="no-unique-implementation"});
+            if(methods.Count==1)
+            {
+                var (site,method,arg)=methods[0];
+                return new(current with {Site=site,Reason="operation-parameter"},
+                    $"Check {arg} in {method} against the requested negative-input contract. The witnessed outcome was raise ValueError. Preserve other modes.",true);
+            }
+        }
+
         var source=Body(selected);
         if(source.Length==0)return new(current);
         var advice=Inspect(source,terms);

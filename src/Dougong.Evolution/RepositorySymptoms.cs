@@ -36,7 +36,8 @@ public static class RepositorySymptoms
 
     internal sealed record Hit(Site Site,double Identity,double Context,double Operation,double Anchor,int Coverage)
     {
-        internal double Score=>Anchor+Identity+Context+Operation;
+        internal double Spectrum {get;init;}
+        internal double Score=>Spectrum+Anchor+Identity+Context+Operation;
     }
 
     internal static Hit[] Rank(RepositoryDeclarationIndex index,string issue)
@@ -51,6 +52,11 @@ public static class RepositorySymptoms
         // Keep short words inside multi-word identifiers even when they are
         // stopwords on their own. Recognize both joined and separated spellings.
         var phrases=RepositoryTargetPolicy.Phrases(issue);
+        var presence=RepositoryPresence.Requested(issue);
+        var words=Regex.Matches(issue.ToLowerInvariant(),@"[a-z]+").Select(m=>m.Value).ToArray();
+        var initials=words.Select(s=>s[0]).ToArray();
+        var acronyms=Enumerable.Range(0,Math.Max(0,words.Length-2)).Select(i=>new string(initials,i,3)).ToHashSet();
+        var numericRole=Regex.Match(issue,@"(?i)\bnegative (?:or zero )?(\w+)\b").Groups[1].Value;
         var results=new List<Hit>();
         foreach(var d in index.Documents)
         {
@@ -116,6 +122,18 @@ public static class RepositorySymptoms
                 }
             }
             if(compounds.Contains(d.Site.Name.Replace("_","")))anchor+=200;
+            // A rare module name corroborated by the package and implementation
+            // should survive generic matches in unrelated declarations.
+            if(terms.Length>0 && d.Module.Contains(terms[0]) && index.Weight(terms[0])>=3 &&
+               d.Description.Contains(terms[0]) && d.Domain.Overlaps(terms) &&
+               d.Body.Except(d.Module).Except(d.Domain).Intersect(terms).Any())anchor+=150;
+            if(d.Parameters.Overlaps(terms) && d.Description.Intersect(terms).Count()>=2 &&
+               d.Lines.Any(l=>Regex.IsMatch(l,@"^ +yield\s")) && terms.Contains("yield"))anchor+=65;
+            if(numericRole.Length>=3 && d.Parameters.Contains(numericRole) &&
+               d.Lines.Any(l=>Regex.IsMatch(l,$@"\*\s*{Regex.Escape(numericRole)}\b")))anchor+=90;
+            if(d.Name.Intersect(d.Module).Any(w=>acronyms.Contains(w)) &&
+               d.Name.Overlaps(terms) && d.Description.Intersect(terms).Count()>=2)anchor+=100;
+            if(presence && coverage>=2 && d.Lines.Any(l=>RepositoryPresence.Role(issue,l)!=null))anchor+=150;
             if(hashRisk && coverage>=2 && Regex.IsMatch(d.Text,@"\b(set|frozenset|hash|dict\.fromkeys)\("))anchor+=150;
             if(name+context+operation+anchor<=0)continue;
             results.Add(new(d.Site,name,context,operation,anchor,coverage));
@@ -134,10 +152,10 @@ public static class RepositorySymptoms
         => Locate(index,issue,out edges,out direct,out _);
 
     internal static Site[] Locate(string index,string issue,out RepositoryCallGraph.Edge[] edges,
-        out RepositoryCallGraph.Edge[] direct,out Hit[] ranked)
+        out RepositoryCallGraph.Edge[] direct,out Hit[] ranked,RepositoryCoverage? coverage=null)
     {
-        var corpus=new RepositoryDeclarationIndex(index);
-        ranked=Rank(corpus,issue);
+        var corpus=new RepositoryDeclarationIndex(index,coverage!=null || RepositoryPresence.Requested(issue));
+        ranked=coverage?.Rank(corpus)??Rank(corpus,issue);
         if(ranked.Length==0)throw new InvalidDataException("No production evidence for these symptoms.");
         var best=ranked[0];
         var eligible=ranked.Where(h=>h.Score>=best.Score*.32 && (h.Coverage>=2 ||
@@ -149,7 +167,7 @@ public static class RepositorySymptoms
         // own evidence even if generic body matches dominate the score.
         var abbreviations=Abbreviations(issue).ToHashSet(StringComparer.Ordinal);
         var named=abbreviations.Count==0 ? [] : ranked.Where(h=>Words(h.Site.Name).Overlaps(abbreviations)).Take(2).ToArray();
-        var roots=ranked.Take(1).Concat(named.Length==1?named:[]).Concat(identity).Concat(context).Concat(eligible)
+        var roots=coverage!=null ? ranked.Take(4).Select(h=>h.Site).ToArray() : ranked.Take(1).Concat(named.Length==1?named:[]).Concat(identity).Concat(context).Concat(eligible)
             .Select(h=>h.Site).Distinct().Take(3).ToArray();
         edges=corpus.Graph.Expand(roots,out direct,ranked.ToDictionary(h=>h.Site,h=>h.Score));
         var selected=roots.Concat(edges.SelectMany(e=>new[]{e.Caller,e.Callee})).Distinct().ToArray();

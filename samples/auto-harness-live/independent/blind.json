@@ -1,0 +1,326 @@
+[
+  {
+    "repo": "jonschlinkert/is-valid-glob",
+    "fix": "a0ed906fdf004e07a156ddd98642626bf3dd7a2e",
+    "inputs": [
+      [
+        "foo"
+      ],
+      [
+        ""
+      ],
+      [
+        "foo",
+        ""
+      ],
+      [
+        2
+      ],
+      0,
+      false,
+      "abc"
+    ]
+  },
+  {
+    "repo": "unshiftio/requires-port",
+    "fix": "4c52b7b09debc1c38068b6f18ae8bc1004c781c2",
+    "inputs": [
+      [
+        "21",
+        "ftp://"
+      ],
+      [
+        "22",
+        "ftp://host"
+      ],
+      [
+        80,
+        "ftp"
+      ],
+      [
+        443,
+        "http"
+      ],
+      [
+        21,
+        "ftp://x"
+      ],
+      [
+        25,
+        "ftp"
+      ]
+    ]
+  },
+  {
+    "repo": "wooorm/stemmer",
+    "fix": "72b191b69e0436841c1cd9c5b228ad6b48f30bd1",
+    "inputs": [
+      "PlAyInG",
+      "BOATS",
+      "boxes",
+      "Car",
+      "talking",
+      "abcd"
+    ]
+  },
+  {
+    "repo": "lukeed/tinydate",
+    "fix": "8490c6680def02dc0d6eec07c7d00fff2c2204ad",
+    "inputs": [
+      "{YYYY}-{MM}-{DD}",
+      "{HH}",
+      "{mm}",
+      "{YYYY}!",
+      "k",
+      "{DD}/{MM}"
+    ]
+  },
+  {
+    "repo": "lukeed/dset",
+    "fix": "f1b36b888fd41d497d2535be2ace32f28c6e2506",
+    "inputs": [
+      false,
+      "a",
+      [],
+      {
+        "b": 1
+      },
+      -1,
+      2
+    ]
+  },
+  {
+    "repo": "vercel/arg",
+    "fix": "3a3ec3c27d9e1aa7dd802a14b9d7732fe942929b",
+    "inputs": [
+      "foo=hello?q=p",
+      "xx",
+      "1=2=3",
+      "abc=",
+      "q=3&x=5",
+      "z"
+    ]
+  },
+  {
+    "repo": "wooorm/unist-util-stringify-position",
+    "fix": "49d9747ee303b829d28997527dbd3830a4b8a8fc",
+    "inputs": [
+      false,
+      [],
+      {
+        "column": 2
+      },
+      1,
+      {
+        "line": 7,
+        "column": 9
+      },
+      {
+        "a": "y"
+      }
+    ]
+  },
+  {
+    "repo": "epoberezkin/fast-json-stable-stringify",
+    "fix": "c26c700f0b1d078512d2eba0eb16d6e5110a5538",
+    "inputs": [
+      2,
+      null,
+      "z",
+      [],
+      {},
+      -1
+    ]
+  },
+  {
+    "repo": "blakeembrey/pluralize",
+    "fix": "b2b4f12740eba55a0554eae01a60e3129ab633ff",
+    "inputs": [
+      "PASSERBY",
+      "ox",
+      "passersby",
+      "bird",
+      "toy",
+      "car"
+    ]
+  },
+  {
+    "repo": "wooorm/nlcst-to-string",
+    "fix": "37c315ffa7ff4fd2c1a07b1f45cd9a6db5a4a69c",
+    "inputs": [
+      {
+        "type": "empty"
+      },
+      [
+        {
+          "type": "b"
+        },
+        {
+          "type": "c",
+          "value": "C"
+        }
+      ],
+      {
+        "type": "x",
+        "value": "hi"
+      },
+      {
+        "type": "a",
+        "children": [
+          {
+            "type": "b"
+          }
+        ]
+      },
+      [
+        {
+          "type": "text",
+          "value": "Z"
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "unshiftio/querystringify",
+    "fix": "e619535472a7e77312a244402df6dd1f60e365e4",
+    "inputs": [
+      {
+        "foo": null
+      },
+      {
+        "y": 2
+      },
+      {
+        "z": true
+      },
+      {
+        "x": "+"
+      },
+      {
+        "t": null,
+        "a": "x"
+      },
+      {
+        "a": 0
+      }
+    ]
+  },
+  {
+    "repo": "gre/bezier-easing",
+    "fix": "95b6e1c4c719c0c5dbdb7008a679aa76f3d68f8e",
+    "inputs": [
+      -3,
+      0.75,
+      1.25,
+      -0.1,
+      0.125,
+      10
+    ]
+  },
+  {
+    "repo": "simov/slugify",
+    "fix": "8d8c538c53ddf5c1023c8b4769681bb53877746b",
+    "inputs": [
+      "a\u0118",
+      "\u012a\u0136",
+      "\u016an",
+      "XYZ",
+      "abc",
+      "\u0105"
+    ]
+  },
+  {
+    "repo": "developit/snarkdown",
+    "fix": "d83b11642ccd847b5e209f29f28ed9ce00ca3ad2",
+    "inputs": [
+      "```go\nz\n```",
+      "world",
+      "```css\na\n```",
+      "_a_",
+      "`hi`"
+    ]
+  },
+  {
+    "repo": "mathiasbynens/punycode.js",
+    "fix": "bb2041aad7b0d41091d2728126aa21f6d822454a",
+    "inputs": [
+      [
+        88,
+        89
+      ],
+      [
+        100
+      ],
+      [
+        128512
+      ],
+      [
+        65,
+        66,
+        67
+      ],
+      [
+        120
+      ],
+      [
+        90
+      ]
+    ]
+  },
+  {
+    "repo": "jonschlinkert/kind-of",
+    "fix": "e69a4de1763ed4d8b2d60a84e25098a05c5eecda",
+    "inputs": [
+      null,
+      2,
+      "x",
+      {},
+      [],
+      3
+    ]
+  },
+  {
+    "repo": "sindresorhus/strip-json-comments",
+    "fix": "532a6bea666dcb6ef4143a83b27265ec15b3e9c4",
+    "inputs": [
+      "x/*unclosed",
+      "a//xx",
+      "foo/*",
+      "/*abc*/ok",
+      "false",
+      "/*a"
+    ]
+  },
+  {
+    "repo": "sindresorhus/matcher",
+    "fix": "c238228419483e25e5464340b7f8fff868b4e568",
+    "inputs": [
+      [
+        "bar",
+        "qux"
+      ],
+      [
+        "test"
+      ],
+      [
+        "bar",
+        "x",
+        "y"
+      ],
+      [
+        "foo",
+        "foo"
+      ],
+      [
+        "bar",
+        "bar",
+        "bar"
+      ],
+      [
+        "a",
+        "bar",
+        "b"
+      ]
+    ]
+  }
+]

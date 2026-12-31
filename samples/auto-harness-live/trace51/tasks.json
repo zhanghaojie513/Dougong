@@ -1,0 +1,100 @@
+[
+  {
+    "base": "eae65e6c8e03108e9250e89a1baf14e60112a4f2",
+    "fix": "7151e77237b638ce656d2bc4ceb64a01a12238f5",
+    "name": "_expand_iterable",
+    "path": "tabulate/__init__.py",
+    "repo": "astanin/python-tabulate",
+    "suite": [
+      "test/test_regression.py"
+    ],
+    "tests": [
+      "test/test_regression.py"
+    ],
+    "title": "Fix TypeError with tuple rowalign/maxcolwidths (issue #434)"
+  },
+  {
+    "base": "04b42e1cb32526b8f0fd34f46529344d424fac7a",
+    "fix": "35f6f2b2bb08f1991650a823b0855c7987e9da6d",
+    "name": "apply_overwrites_to_context",
+    "path": "cookiecutter/generate.py",
+    "repo": "cookiecutter/cookiecutter",
+    "suite": [
+      "tests/test_generate_context.py"
+    ],
+    "tests": [
+      "tests/test_generate_context.py"
+    ],
+    "title": "Fix regression #2009: Adding value to nested dicts broken (#2010)"
+  },
+  {
+    "base": "f3855494f20724f1ae844631d08e34367e977661",
+    "fix": "fbb5ae7a2bd1043b15068b901037fb3b14607910",
+    "name": "requires_to_requires_dist",
+    "path": "wheel/metadata.py",
+    "repo": "pypa/wheel",
+    "suite": [
+      "tests/test_metadata.py"
+    ],
+    "tests": [
+      "tests/test_metadata.py"
+    ],
+    "title": "Fixed handling of direct URL specifiers in requirements (#250)"
+  },
+  {
+    "base": "b29a5b6de169b8f331c37c392f58b5183f728e0e",
+    "fix": "5e335ef7e7be8ff6692363c56d1352e71b8ef279",
+    "name": "strip_tags",
+    "path": "markdown/extensions/toc.py",
+    "repo": "python-markdown/markdown",
+    "suite": [
+      "tests/test_syntax/extensions/test_toc.py"
+    ],
+    "tests": [
+      "tests/test_syntax/extensions/test_toc.py"
+    ],
+    "title": "Fix TOC labels for quoted HTML angle brackets"
+  },
+  {
+    "base": "17cfd1b824e8afbb334dace3f09bb9022a5a4af1",
+    "fix": "21f87f6403b10bc262ece0f540be043ceef51c23",
+    "name": "_to_dict",
+    "path": "semver.py",
+    "repo": "python-semver/python-semver",
+    "suite": [
+      "test_semver.py"
+    ],
+    "tests": [
+      "test_semver.py"
+    ],
+    "title": "Fix comparison (#132)"
+  },
+  {
+    "base": "12b33709813ade8826dd7edb01af989c845bb226",
+    "fix": "c5d8a72eecc24062b7f199ef24445711087cd1d5",
+    "name": "_meta_scan_source",
+    "path": "w3lib/html.py",
+    "repo": "scrapy/w3lib",
+    "suite": [
+      "tests/test_html.py"
+    ],
+    "tests": [
+      "tests/test_html.py"
+    ],
+    "title": "Fix handling custom elements named script-* or noscript-*. (#388)"
+  },
+  {
+    "base": "c442cd4cb61763c85b078d6ea83b5959c3ff364a",
+    "fix": "8f9a550a906701412c8fc93e731582098f2caee2",
+    "name": "_modern_truncate",
+    "path": "slugify/slugify.py",
+    "repo": "un33k/python-slugify",
+    "suite": [
+      "tests/test_release.py"
+    ],
+    "tests": [
+      "tests/test_release.py"
+    ],
+    "title": "Avoid trailing post-replacement delimiters in modern hard cuts (#200)"
+  }
+]

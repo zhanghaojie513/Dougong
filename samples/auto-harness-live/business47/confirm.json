@@ -1,0 +1,275 @@
+[
+  {
+    "repo": "apache/superset",
+    "path": "superset/commands/dashboard/importers/v1/utils.py",
+    "name": "find_native_filter_datasets",
+    "issue": "fix(dashboard): treat null native filter and target lists as empty (#47619)",
+    "base": "70dfb1fbc2793fbc865ab44d2b5119fc20fd4abb",
+    "public": [
+      [
+        {
+          "native_filter_configuration": [
+            {
+              "targets": null
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "native_filter_configuration": [
+            {
+              "targets": [
+                {
+                  "datasetUuid": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "value": {
+          "$set": []
+        }
+      },
+      {
+        "value": {
+          "$set": [
+            "x"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "repo": "paperless-ngx/paperless-ngx",
+    "path": "src/documents/templating/filepath.py",
+    "name": "get_cf_value",
+    "issue": "Fix: Handling of Nones when using custom fields in filepath templating (#7933)",
+    "base": "62922968766ff611a2e36229c701157c522d297b",
+    "public": [
+      [
+        {
+          "a": {
+            "value": null
+          }
+        },
+        "a",
+        "alt"
+      ],
+      [
+        {
+          "a": {
+            "value": "id"
+          }
+        },
+        "a",
+        "alt"
+      ]
+    ],
+    "expected": [
+      {
+        "value": "alt"
+      },
+      {
+        "value": "id"
+      }
+    ]
+  },
+  {
+    "repo": "gpodder/gpodder",
+    "path": "src/gpodder/util.py",
+    "name": "format_time",
+    "issue": "Fix the format_time() function to display times greater than 24 hours.",
+    "base": "5c01b6b0366eedac59d6ee0adc673591d82f9a06",
+    "public": [
+      [
+        90000
+      ],
+      [
+        60
+      ]
+    ],
+    "expected": [
+      {
+        "value": "25:00:00"
+      },
+      {
+        "value": "01:00"
+      }
+    ]
+  },
+  {
+    "repo": "pypa/warehouse",
+    "path": "warehouse/observations/utils.py",
+    "name": "classify_observation",
+    "issue": "fix(admin): count remove_release as a true positive in observer stats (#20225)",
+    "base": "aa0e0acea06ae74c3698269d287e3bc375b93ffc",
+    "public": [
+      [
+        {
+          "a": {
+            "action": "remove_release"
+          }
+        },
+        1
+      ],
+      [
+        {
+          "a": {
+            "action": "other"
+          }
+        },
+        1
+      ]
+    ],
+    "expected": [
+      {
+        "value": "true_positive"
+      },
+      {
+        "value": "pending"
+      }
+    ]
+  },
+  {
+    "repo": "openfoodfacts/openfoodfacts-python",
+    "path": "openfoodfacts/images.py",
+    "name": "split_barcode",
+    "issue": "fix: strip leading 0 before splitting barcodes (#378)",
+    "base": "1084e05aa91450be6c0e82e4fc3e909d3f2f4091",
+    "public": [
+      [
+        "01234567890123"
+      ],
+      [
+        "1234567890123"
+      ]
+    ],
+    "expected": [
+      {
+        "value": [
+          "123",
+          "456",
+          "789",
+          "0123"
+        ]
+      },
+      {
+        "value": [
+          "123",
+          "456",
+          "789",
+          "0123"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "ActivityWatch/aw-server",
+    "path": "aw_server/surrogates.py",
+    "name": "may_hold_surrogate",
+    "issue": "fix(surrogates): skip repair slow path for valid surrogate pairs (#272)",
+    "base": "52db404d55403a7af8a66bf92e55d4cd8b6317db",
+    "public": [
+      [
+        "\\ud83d\\ude00"
+      ],
+      [
+        "abc"
+      ]
+    ],
+    "expected": [
+      {
+        "value": false
+      },
+      {
+        "value": false
+      }
+    ]
+  },
+  {
+    "repo": "beetbox/beets",
+    "path": "beetsplug/musicbrainz.py",
+    "name": "_get_date",
+    "issue": "fix(MusicBrainz): date parsing fix",
+    "base": "2aa7031bccfcc865af377ddd436ca83b582a589f",
+    "public": [
+      [
+        "2008-??-02"
+      ],
+      [
+        "2010-05"
+      ]
+    ],
+    "expected": [
+      {
+        "value": [
+          2008,
+          null,
+          2
+        ]
+      },
+      {
+        "value": [
+          2010,
+          5,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "mailpile/Mailpile",
+    "path": "mailpile/util.py",
+    "name": "friendly_number",
+    "issue": "Silly buglet in friendly_number",
+    "base": "8f5de0d04b50c07eea348c1f32ee902b065ec69a",
+    "public": [
+      [
+        10
+      ],
+      [
+        10000
+      ]
+    ],
+    "expected": [
+      {
+        "value": "10"
+      },
+      {
+        "value": "10k"
+      }
+    ]
+  },
+  {
+    "repo": "freqtrade/freqtrade",
+    "path": "freqtrade/data/metrics.py",
+    "name": "calculate_cagr",
+    "issue": "fix cagr on zero or negative values",
+    "base": "05ffc2dba0c624a7f712aefa8eb893dac2ac1492",
+    "public": [
+      [
+        0,
+        100,
+        105
+      ],
+      [
+        365,
+        100,
+        150
+      ]
+    ],
+    "expected": [
+      {
+        "value": 0
+      },
+      {
+        "value": 0.5
+      }
+    ]
+  }
+]

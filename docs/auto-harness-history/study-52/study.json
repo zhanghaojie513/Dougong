@@ -1,0 +1,1496 @@
+[
+  {
+    "repo": "savoirfairelinux/num2words",
+    "parentTests": 35,
+    "covered": 6,
+    "matched": 6,
+    "changed": [
+      "tests/test_am.py::Num2WordsAMTest::test_to_currency",
+      "tests/test_en.py::Num2WordsENTest::test_to_currency",
+      "tests/test_en_ng.py::Num2WordsENNGTest::test_to_currency",
+      "tests/test_hu.py::Num2WordsHUTest::test_to_currency",
+      "tests/test_nl.py::Num2WordsNLTest::test_to_currency_eur",
+      "tests/test_nl.py::Num2WordsNLTest::test_to_currency_usd"
+    ],
+    "targetCount": 6,
+    "historyExamples": 91,
+    "historyHash": "779ede5b34021e6e4f7cb57f0d2a9fe7518aecd13385e39e506451b2b33d2989",
+    "split": [
+      4,
+      30
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "5267ce1cec70-edit0",
+            "input": 422,
+            "model": "glm-5.3-flash",
+            "output": 400,
+            "request": "7343eb706977a9bf0f496b189cfa4928412d374795746e0cd6de13e016e9708c",
+            "response": "7e739ea5d0d94aef3f29f6df9129fdeaf048964c41a630a03f47093f81148f23",
+            "seconds": 10.671771292007179,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "regressed": [],
+        "retained": false,
+        "valid": false,
+        "passed": false,
+        "tokens": 822,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "5267ce1cec70-whole0",
+            "input": 401,
+            "model": "glm-5.3-flash",
+            "output": 570,
+            "request": "fb06b2ea26b87bc0602294390dbf9752820ee671aa6937a56407a78b1d94f6d9",
+            "response": "a631f88ac9d12024e9a731ea785735f8c5fc722e6f93eabbe9d41e49e4139633",
+            "seconds": 9.236578459007433,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "regressed": [],
+        "retained": false,
+        "valid": false,
+        "passed": false,
+        "tokens": 971,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "5267ce1cec70-adaptive0",
+            "input": 422,
+            "model": "glm-5.3-flash",
+            "output": 407,
+            "request": "7343eb706977a9bf0f496b189cfa4928412d374795746e0cd6de13e016e9708c",
+            "response": "f86874e338b7a0d140b555fa391e7bed1fdf0ddecfc0d9ca5fbf5444cdf901c2",
+            "seconds": 10.92421645799186,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "regressed": [],
+        "retained": false,
+        "valid": false,
+        "passed": false,
+        "tokens": 829,
+        "strict": false
+      }
+    },
+    "review": {
+      "forecast": {
+        "tokens": 1115,
+        "bills": [
+          {
+            "id": "5267ce1cec70-forecast0",
+            "input": 822,
+            "model": "glm-5.3-flash",
+            "output": 293,
+            "request": "e1abd789dc75cfa786ac92ec7b870ae0350901cfcfd0b48cd627c03e6507363e",
+            "response": "a99b9afb65e9350b49c747f3048b9bc9196b06af5e1414486610750d39448958",
+            "seconds": 5.673650833006832,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 6
+      },
+      "estimates": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "python-validators/validators",
+    "parentTests": 29,
+    "covered": 25,
+    "matched": 25,
+    "changed": [],
+    "targetCount": 3,
+    "historyExamples": 2,
+    "historyHash": "44cdf32227173d4fa1417acdab9064f9ae65be80bb5391b8723b5d2501838ad8",
+    "split": [
+      1,
+      2
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "b93327e53dfd-edit0",
+            "input": 433,
+            "model": "glm-5.3-flash",
+            "output": 204,
+            "request": "a975d9494deaad911d22ca8119e1e866029807140d586021356fbec70d574233",
+            "response": "d7d1a7d719aecf7096414f1b36b17b040121911c9212e86a9c763b4828db31e5",
+            "seconds": 5.299400375006371,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "914d76854c657ffdc9a3ebae2b0492d806a81549cccfc9b9bab1c950afa04952",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 637,
+        "strict": true
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "b93327e53dfd-whole0",
+            "input": 412,
+            "model": "glm-5.3-flash",
+            "output": 360,
+            "request": "8e518160216018de03c48ed9579eec992e7420d99b4eaa18f29591facd3eec1d",
+            "response": "4a8dfc3a5d43eb741c57891ca2521b7484d19e2609f490a64c95ccceb02bccb3",
+            "seconds": 5.746769417004543,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "2775e3dbe79a8d78b54edebf573a15d305d8367b66101b16b5d025171b3ee56d",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 772,
+        "strict": true
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "b93327e53dfd-adaptive0",
+            "input": 412,
+            "model": "glm-5.3-flash",
+            "output": 364,
+            "request": "8e518160216018de03c48ed9579eec992e7420d99b4eaa18f29591facd3eec1d",
+            "response": "9737198fb48158410e40a3364b68070f9625bf1b4dbf42f2e3f6a7a2ef4f33f2",
+            "seconds": 3.8857917079876643,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "2775e3dbe79a8d78b54edebf573a15d305d8367b66101b16b5d025171b3ee56d",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 776,
+        "strict": true
+      }
+    },
+    "review": {
+      "forecast": {
+        "tokens": 1123,
+        "bills": [
+          {
+            "id": "b93327e53dfd-forecast0",
+            "input": 973,
+            "model": "glm-5.3-flash",
+            "output": 150,
+            "request": "7f933dab2edc30354790ff88c0df500bd7381c8e7d93ed4b495e10fec7c4406b",
+            "response": "0479a6d889926e9d763dc0307781977d72fedc4ceecf373ccb9fe9e17647a943",
+            "seconds": 3.708572750008898,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 25,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 9,
+        "fn": 0,
+        "tn": 16,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 25,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 24,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "andialbrecht/sqlparse",
+    "parentTests": 63,
+    "covered": 19,
+    "matched": 19,
+    "changed": [],
+    "targetCount": 1,
+    "historyExamples": 57,
+    "historyHash": "06e8b3dbad217a04b6d97fe2bc6d27093a96818a0fa897a730c79de954e207d7",
+    "split": [
+      1,
+      2
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "a8de06e16d3b-edit0",
+            "input": 160,
+            "model": "glm-5.3-flash",
+            "output": 81,
+            "request": "1b1880fbe9e1bb215a622b65968dada5de65d41e6eb1a12427634015dce9d4fe",
+            "response": "b27de929b28f3d957ca583a8bf5f0f37eb0eca7e4230160b687f65d278b3bf40",
+            "seconds": 2.7875419589981902,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "regressed": [],
+        "retained": false,
+        "valid": false,
+        "passed": false,
+        "tokens": 241,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "a8de06e16d3b-whole0",
+            "input": 139,
+            "model": "glm-5.3-flash",
+            "output": 105,
+            "request": "b2825bffaeaf371f36bf21a460f8371a9bf7eafbbe93f2b1924a3f9787c2c921",
+            "response": "0c9e7fab9886bd3148a0808438524ce4375cfdbc552e9a45e3a810cbd4ef473e",
+            "seconds": 6.115673542008153,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "4fb12e4fcc24fb1b3be59f3b111fcfbb6dbe595d9057f1ae0252c98d0a0a4955",
+        "regressed": [
+          "tests/test_format.py::TestFormat::test_strip_ws",
+          "tests/test_format.py::TestFormatReindent::test_case2",
+          "tests/test_format.py::TestFormatReindent::test_duplicate_linebreaks",
+          "tests/test_format.py::TestFormatReindent::test_identifier_list_with_functions",
+          "tests/test_format.py::TestFormatReindent::test_insert_values",
+          "tests/test_format.py::TestFormatReindent::test_keywordfunctions",
+          "tests/test_format.py::TestFormatReindent::test_long_identifier_list_with_functions",
+          "tests/test_format.py::TestFormatReindent::test_nested_identifier_list",
+          "tests/test_format.py::TestFormatReindent::test_parenthesis",
+          "tests/test_format.py::TestFormatReindent::test_where",
+          "tests/test_format.py::TestFormatReindentAligned::test_basic",
+          "tests/test_format.py::TestFormatReindentAligned::test_group_by",
+          "tests/test_format.py::TestFormatReindentAligned::test_group_by_subquery",
+          "tests/test_format.py::TestFormatReindentAligned::test_joins",
+          "tests/test_format.py::TestFormatReindentAligned::test_window_functions"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 15,
+        "missed": 1,
+        "passed": false,
+        "tokens": 244,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "a8de06e16d3b-adaptive0",
+            "input": 139,
+            "model": "glm-5.3-flash",
+            "output": 182,
+            "request": "b2825bffaeaf371f36bf21a460f8371a9bf7eafbbe93f2b1924a3f9787c2c921",
+            "response": "638d679deff45bbbfa95df8c9e79f5f089de92b5a874cc61e46a5323b6453953",
+            "seconds": 9.077506665998953,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "efc8ed4fac6eae3b3a3fd106ad2c9426779f5bb460d8314301d24720ef2b2f89",
+        "regressed": [
+          "tests/test_format.py::TestFormat::test_strip_comments_multi",
+          "tests/test_format.py::TestFormat::test_strip_ws",
+          "tests/test_format.py::TestFormatReindent::test_parenthesis"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 3,
+        "missed": 1,
+        "passed": false,
+        "tokens": 321,
+        "strict": false
+      }
+    },
+    "review": {
+      "review": {
+        "tokens": 1243,
+        "bills": [
+          {
+            "id": "a8de06e16d3b-review0",
+            "input": 979,
+            "model": "glm-5.3-flash",
+            "output": 264,
+            "request": "32085e9876f69630da2d9066810514f67f6f757c5f13f52ec48b74b6065dda96",
+            "response": "d9f8c57dc51c05f84114537e9dd924e95afcc99f65547762ebebeb23b259ea10",
+            "seconds": 7.261350375003531,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "control": {
+        "tokens": 2897,
+        "bills": [
+          {
+            "id": "a8de06e16d3b-control0",
+            "input": 2484,
+            "model": "glm-5.3-flash",
+            "output": 413,
+            "request": "5d7e0b86970b40c63d53e5fe61aef9cbd02077da68955c993abedd3deb1d8997",
+            "response": "6966eefcd64705b48d9d133bdcefefcd68b15145c66432d262e3a205a8a6a52d",
+            "seconds": 9.269077292003203,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "forecast": {
+        "tokens": 1834,
+        "bills": [
+          {
+            "id": "a8de06e16d3b-forecast0",
+            "input": 1656,
+            "model": "glm-5.3-flash",
+            "output": 178,
+            "request": "c5cb6376e465ac85ab2753e792387a20a45064da6217a97fd0b73c8ed5815d07",
+            "response": "5f3975741640d0deb31120155c22876ff9be538eb755f7a578fd1d40af427fcf",
+            "seconds": 6.468902541004354,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 19,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 19,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 19,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 18,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "jaraco/inflect",
+    "parentTests": 187,
+    "covered": 51,
+    "matched": 43,
+    "changed": [],
+    "targetCount": 1,
+    "historyExamples": 887,
+    "historyHash": "4d1e82b3ddd3eb45bb57e444b2c26be1ce2da6aaaa80ebb0cf181ce6ebd8df41",
+    "split": [
+      3,
+      1.7047480922384253
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "262a247d2d99-edit0",
+            "input": 326,
+            "model": "glm-5.3-flash",
+            "output": 437,
+            "request": "d33056378f84b0100b3946e0496d02abed5645294d4d513d079fdbc14446a552",
+            "response": "1b4883230fbee033c13d3a7090b839b544a76eb062f3b568f1e949b3389ecd64",
+            "seconds": 8.942136540994397,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "0fc2ebd8d54aacf037b341a1948d42e3cc33ae51a1f9f82e56f8b11fca19ec55",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 763,
+        "strict": true
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "262a247d2d99-whole0",
+            "input": 305,
+            "model": "glm-5.3-flash",
+            "output": 230,
+            "request": "8c095857717f61ccd5f86d5a6878f187ca4176ea2c3d276f0772644457edb218",
+            "response": "8247c62f35e27aa70027157a4744cd59b8b9f8160c3778d33787a28c1945e692",
+            "seconds": 7.544873249993543,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "4ba1b7555e3e4de2fb6ed9366b0d633ee877eafe29fe22e19adbef7313246180",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 535,
+        "strict": true
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "262a247d2d99-adaptive0",
+            "input": 305,
+            "model": "glm-5.3-flash",
+            "output": 266,
+            "request": "8c095857717f61ccd5f86d5a6878f187ca4176ea2c3d276f0772644457edb218",
+            "response": "2bb19bce0b64e2dad28bbfc78670387cfcaa5b0974719d16bed16890281186c6",
+            "seconds": 6.402501292002853,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "87505fc114df3ac2b491654c8e0fcaad5d9941deb5b33f0059b086ddc7cfbe58",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 571,
+        "strict": true
+      }
+    },
+    "review": {
+      "forecast": {
+        "tokens": 1335,
+        "bills": [
+          {
+            "id": "262a247d2d99-forecast0",
+            "input": 1033,
+            "model": "glm-5.3-flash",
+            "output": 302,
+            "request": "3c18b6a19a787ca9aee99beee5139455f457bda6800c0001571732140f46413c",
+            "response": "43c75685c5b763378c0608d522ae90703db12836be1c0cb0246d7e38153c0b6a",
+            "seconds": 10.442434166005114,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 43,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 43,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 43,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 43,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "prettytable/prettytable",
+    "parentTests": 162,
+    "covered": 112,
+    "matched": 111,
+    "changed": [],
+    "targetCount": 0,
+    "historyExamples": 1628,
+    "historyHash": "1379aca8453890d69e97d303eac94303fe3df2c524f01234939d76fb8debdb3b",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "65f3a753e0aa-edit0",
+            "input": 833,
+            "model": "glm-5.3-flash",
+            "output": 215,
+            "request": "c470638fadac8a467f58f15db6ad9232138ce3c01c35a7c9f7d30fd8742541e6",
+            "response": "41678f440c9746a26624e040accbfc4cab51ed9a389405fe059630e92cf4615e",
+            "seconds": 6.703539166992414,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "705b7ebbc0f712a4bc96b53c20d058fec0b944b0432a86a1c4951f79666f6c2c",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": false,
+        "tokens": 1048,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "65f3a753e0aa-whole0",
+            "input": 812,
+            "model": "glm-5.3-flash",
+            "output": 814,
+            "request": "2d7339e8c5f6a6b708ab6cf0cb14737d9f382233c53e03e6fac20f038b77e5ce",
+            "response": "38976ef0b0ee9585dff44110af7c1336d47926e6172084b0e2ff3ee63f9ee5ce",
+            "seconds": 11.231467042001896,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "d8ced0d5f30a1825be51364f7890ef8b298f3dd27c885b2ec068266f15d56f26",
+        "regressed": [
+          "tests/test_prettytable.py::TestStyle::test_style[MARKDOWN]"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 1,
+        "missed": 0,
+        "passed": false,
+        "tokens": 1626,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "65f3a753e0aa-adaptive0",
+            "input": 812,
+            "model": "glm-5.3-flash",
+            "output": 977,
+            "request": "2d7339e8c5f6a6b708ab6cf0cb14737d9f382233c53e03e6fac20f038b77e5ce",
+            "response": "018c27876d98b93014c1e42a57edb745e5df19d64fe8f663345a35011b241ca4",
+            "seconds": 9.281215166993206,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "20a0747764a0319fe493a7314a7a47a12d026dffed04de381f75d132fef7e955",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": false,
+        "tokens": 1789,
+        "strict": false
+      }
+    },
+    "review": {
+      "control": {
+        "tokens": 822,
+        "bills": [
+          {
+            "id": "65f3a753e0aa-control0",
+            "input": 604,
+            "model": "glm-5.3-flash",
+            "output": 218,
+            "request": "1e0f9d9938bd321c5f93b259cf4cb622e73d6c9ce6a7e4e241d6d19bb615a684",
+            "response": "84d0d2611856353622db768ecf3b3da0a2582b5864a03f27343e120d2cda39a5",
+            "seconds": 6.015480207992368,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "forecast": {
+        "tokens": 7396,
+        "bills": [
+          {
+            "id": "65f3a753e0aa-forecast0",
+            "input": 7227,
+            "model": "glm-5.3-flash",
+            "output": 169,
+            "request": "b05827f1d17500881af16557ece3ee74ae41903468c66d943ce6ddd4e0d0c9ca",
+            "response": "df355552c95f6cc83e85213bb488e3113ad90508bfddb87bd31b30caa16adbe0",
+            "seconds": 4.497036875007325,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 32,
+        "fn": 0,
+        "tn": 79,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 32,
+        "fn": 0,
+        "tn": 79,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 32,
+        "fn": 0,
+        "tn": 79,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 111,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "pypa/distlib",
+    "parentTests": 25,
+    "covered": 14,
+    "matched": 14,
+    "changed": [
+      "tests/test_version.py::VersionTestCase::test_comparison_pep440"
+    ],
+    "targetCount": 12,
+    "historyExamples": 74,
+    "historyHash": "b105e9c438cb651517be27c58c8615662e8a3f3aafd3a54e14fb1eca3cf5e519",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "5b3092bae41b-edit0",
+            "input": 687,
+            "model": "glm-5.3-flash",
+            "output": 940,
+            "request": "c8815037bb75c4e8ac084b06405eca41ce512f644d46bf18c295c4f100229425",
+            "response": "571612b19134227afd3e82df4a7b5bb49125b05c4fad3a94b4514a19873e29ff",
+            "seconds": 14.632538833990111,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "d5fe8e9ed9aae83a4e75a8e4072f86272d78c1718ab0d214e4dd7b5859dfc0f5",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 12,
+        "passed": false,
+        "tokens": 1627,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "5b3092bae41b-whole0",
+            "input": 666,
+            "model": "glm-5.3-flash",
+            "output": 3000,
+            "request": "aee1ed594d876cd2c7c9e1cd9ec49bb881b42bb25a1110e6faa01ad8e73c6344",
+            "response": "a784e6ee96962c34e569062753ff8ee3e68c9ce1f227115474caf37f2b4d8943",
+            "seconds": 40.295420207999996,
+            "stop": "max_tokens"
+          }
+        ],
+        "mode": "whole",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "regressed": [],
+        "retained": false,
+        "valid": false,
+        "passed": false,
+        "tokens": 3666,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "5b3092bae41b-adaptive0",
+            "input": 687,
+            "model": "glm-5.3-flash",
+            "output": 2425,
+            "request": "c8815037bb75c4e8ac084b06405eca41ce512f644d46bf18c295c4f100229425",
+            "response": "b6e04e0936afca34df213f14eb0c1ff02e480f8c5f23debfefce9c3236729aed",
+            "seconds": 28.377923042004113,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "a755f1368e16ee95b97b621dca2350430fea7a43654cf79b40a7bd8eb3d486c6",
+        "regressed": [
+          "tests/test_version.py::VersionTestCase::test_440",
+          "tests/test_version.py::VersionTestCase::test_comparison_pep440",
+          "tests/test_version.py::VersionTestCase::test_prereleases"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 3,
+        "missed": 12,
+        "passed": false,
+        "tokens": 3112,
+        "strict": false
+      }
+    },
+    "review": {
+      "review": {
+        "tokens": 1473,
+        "bills": [
+          {
+            "id": "5b3092bae41b-review0",
+            "input": 1203,
+            "model": "glm-5.3-flash",
+            "output": 270,
+            "request": "edb339057e290c325ee080c2553e85f1ce27484ea894ad8b4e6621970d637909",
+            "response": "f65ed5da801e02bd0328be13e13612fa3161be1909f372dd1c134beb6cf58a33",
+            "seconds": 10.383165375009412,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "forecast": {
+        "tokens": 1169,
+        "bills": [
+          {
+            "id": "5b3092bae41b-forecast0",
+            "input": 1151,
+            "model": "glm-5.3-flash",
+            "output": 18,
+            "request": "918c52c805e45fc3b636a6290a4cb6eafbd9badd3b1341c0e29d1003719f1e44",
+            "response": "518169f8b7121510576a4065daf81bf60f92e184060f0270b75daf2ce10286d5",
+            "seconds": 3.031766875006724,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "tn": 11,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 1,
+        "fp": 5,
+        "fn": 0,
+        "tn": 8,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 1,
+        "fp": 5,
+        "fn": 0,
+        "tn": 8,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 13,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "martinblech/xmltodict",
+    "parentTests": 55,
+    "covered": 47,
+    "matched": 46,
+    "changed": [],
+    "targetCount": 10,
+    "historyExamples": 457,
+    "historyHash": "e111220dea8f00377ee1fd295fbe340a75b1f07727a25983e3749e376261c3eb",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "6e29fba282e6-edit0",
+            "input": 121,
+            "model": "glm-5.3-flash",
+            "output": 216,
+            "request": "65d2f62a26e42a83ae7b055333be83f61c3d812317792c279e6357c329ba9f83",
+            "response": "2001fbd995401164f6ee8339b3f0f4f24b34f020e03d790b2164c571206a38d7",
+            "seconds": 7.0588866249891,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "48d43eea28f4479f5058f8079aacd562d9febfd7ce266c8b8001a8bf16107a26",
+        "regressed": [
+          "tests/test_xmltodict.py::test_nested_semi_structured",
+          "tests/test_xmltodict.py::test_semi_structured"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 2,
+        "missed": 8,
+        "passed": false,
+        "tokens": 337,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "6e29fba282e6-whole0",
+            "input": 100,
+            "model": "glm-5.3-flash",
+            "output": 124,
+            "request": "194e81b8b4ac95b7cb2c7853a32d92e00f89480fccfac4b97597427e5854bc87",
+            "response": "45efe9c1f49927bc9cc6ae6e988398ed5049c736efdd6c8957eb64dd0a8cb7e2",
+            "seconds": 4.898655416996917,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "48d43eea28f4479f5058f8079aacd562d9febfd7ce266c8b8001a8bf16107a26",
+        "regressed": [
+          "tests/test_xmltodict.py::test_nested_semi_structured",
+          "tests/test_xmltodict.py::test_semi_structured"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 2,
+        "missed": 8,
+        "passed": false,
+        "tokens": 224,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "6e29fba282e6-adaptive0",
+            "input": 100,
+            "model": "glm-5.3-flash",
+            "output": 82,
+            "request": "194e81b8b4ac95b7cb2c7853a32d92e00f89480fccfac4b97597427e5854bc87",
+            "response": "4c8c1795afa2fe07276518eb961e322c1689bb5cf671f791bbcad464e7d21441",
+            "seconds": 4.314194791993941,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "175a984b5738936f670613a052e84ddaad4762a763c7facedc2eccf30e94984c",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 10,
+        "passed": false,
+        "tokens": 182,
+        "strict": false
+      }
+    },
+    "review": {
+      "control": {
+        "tokens": 552,
+        "bills": [
+          {
+            "id": "6e29fba282e6-control0",
+            "input": 498,
+            "model": "glm-5.3-flash",
+            "output": 54,
+            "request": "dab8ef4f5c33e866ef18d99c582dddeb7898b742967800a42cb561887571c2c8",
+            "response": "8f0dc371cea5480fb4a7c1001402b0fcd3966da42983760294e9faa8193b9b70",
+            "seconds": 2.9505716249987017,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "forecast": {
+        "tokens": 3569,
+        "bills": [
+          {
+            "id": "6e29fba282e6-forecast0",
+            "input": 3287,
+            "model": "glm-5.3-flash",
+            "output": 282,
+            "request": "6b795facfd24bacc16c7d236f7d3049abf3e4fc832adfa4b10980818c8a98421",
+            "response": "8c1fd9987af515d171c5ccde5b1ec3ce0701dd4f6685e14ba6a5845da07e0168",
+            "seconds": 5.905066834005993,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "tn": 41,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "tn": 41,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "tn": 41,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "tn": 43,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "workalendar/workalendar",
+    "parentTests": 98,
+    "covered": 12,
+    "matched": 12,
+    "changed": [
+      "workalendar/tests/test_asia.py::JapanTest::test_year_2020",
+      "workalendar/tests/test_asia.py::JapanTest::test_year_2021"
+    ],
+    "targetCount": 2,
+    "historyExamples": 342,
+    "historyHash": "6159c3aff505f3721cec189787198e4078a6b860fbbde4d652df29cfd419fc7c",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "9d7fac1d04ee-edit0",
+            "input": 532,
+            "model": "glm-5.3-flash",
+            "output": 99,
+            "request": "c8a5d8f8be8cad5d2197b0a45f5cb20ce9d21bbc5f8d89d28607bb548e60e0a8",
+            "response": "4432b4b1ef0562eb42384d0a9b5c60d8fc7fb82d505774a2d64926582eef3b04",
+            "seconds": 6.731537416999345,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "d2d3d249a16d14b924e2771b15ba39933d9e1655428c784ac54e35418de61c7f",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 631,
+        "strict": true
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "9d7fac1d04ee-whole0",
+            "input": 511,
+            "model": "glm-5.3-flash",
+            "output": 478,
+            "request": "1d7a18d40e370374a6971481c12728a2866eebdcc5e30eda8f25112761972782",
+            "response": "27acd627b116e6841e9241215b9d9638a1a441d471a8b1497ce75598973b5d19",
+            "seconds": 6.706265665998217,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "3ea523a060858af2e57c270d27e4ae6bcbc7f38961fe8839eee1aafdf573e8e7",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 989,
+        "strict": true
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "9d7fac1d04ee-adaptive0",
+            "input": 511,
+            "model": "glm-5.3-flash",
+            "output": 481,
+            "request": "1d7a18d40e370374a6971481c12728a2866eebdcc5e30eda8f25112761972782",
+            "response": "4e1bbe9c488c33c31415b4ce027b2da34d4b0d13b1ab1696db776edf6d63cbef",
+            "seconds": 5.905541542000719,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "68239c9cb0893c2a44bcee54a7d474aa12dbf5d54c190207b695501c99c3fe90",
+        "regressed": [],
+        "retained": true,
+        "valid": true,
+        "lost": 0,
+        "missed": 0,
+        "passed": true,
+        "tokens": 992,
+        "strict": true
+      }
+    },
+    "review": {
+      "forecast": {
+        "tokens": 729,
+        "bills": [
+          {
+            "id": "9d7fac1d04ee-forecast0",
+            "input": 693,
+            "model": "glm-5.3-flash",
+            "output": 36,
+            "request": "61027963b7b7409cc3521a81dcdb4b2f4bc436925f0aec62247d2b01bfc65b47",
+            "response": "9cde0d5bfa1097e970454d68d649b0fd7a56ba69bc0d2df01a78c28a8067d7c8",
+            "seconds": 2.321122416004073,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 0,
+        "tn": 1,
+        "unknown": 4
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "tn": 5,
+        "unknown": 4
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "tn": 5,
+        "unknown": 4
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 10,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "repo": "collective/icalendar",
+    "parentTests": 209,
+    "covered": 156,
+    "matched": 120,
+    "changed": [
+      "src/icalendar/tests/test_issue_1633.py::test_an_end_date_before_the_start_is_rejected"
+    ],
+    "targetCount": 10,
+    "historyExamples": 21,
+    "historyHash": "dedd286c892576a605e04c5370bef5bb83a1bae0990de93969926639289a434d",
+    "split": [
+      3,
+      1.6174060820832772
+    ],
+    "arms": {
+      "edit": {
+        "arm": "edit",
+        "bills": [
+          {
+            "id": "629df40312cb-edit0",
+            "input": 397,
+            "model": "glm-5.3-flash",
+            "output": 90,
+            "request": "ef458d5b6d56420c10519932c90ddac97444bfa84650613d2df99d92e56decde",
+            "response": "91687c8c6ee7939f919177f2f8b34df095aa4ee25af3cd2d5d0f0092ed464aa6",
+            "seconds": 3.541144707996864,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "edit",
+        "patch": "e843c40d64856a788fe49b3438779914fbddb7fac8e3d97bc134fd589f7cf06e",
+        "regressed": [
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 0,
+        "missed": 8,
+        "passed": false,
+        "tokens": 487,
+        "strict": false
+      },
+      "whole": {
+        "arm": "whole",
+        "bills": [
+          {
+            "id": "629df40312cb-whole0",
+            "input": 376,
+            "model": "glm-5.3-flash",
+            "output": 297,
+            "request": "5a29c084b2f33faefb4c00265279028a95f8dc1eb0c8489703d8482ebff296f8",
+            "response": "df5f959184d38563482507e86e512382b35758dd1934a13fe3e2634578596310",
+            "seconds": 6.1853753329924075,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "dbdd01c18baa5a4a5e7f8e383bb696bd92260433e87c0e6b3f5b673b7a081f08",
+        "regressed": [
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 0,
+        "missed": 8,
+        "passed": false,
+        "tokens": 673,
+        "strict": false
+      },
+      "adaptive": {
+        "arm": "adaptive",
+        "bills": [
+          {
+            "id": "629df40312cb-adaptive0",
+            "input": 376,
+            "model": "glm-5.3-flash",
+            "output": 318,
+            "request": "5a29c084b2f33faefb4c00265279028a95f8dc1eb0c8489703d8482ebff296f8",
+            "response": "0f0ad1b2846dc59e12e6bdd060cea3f14d9c5d994af104ddda68aace38d4dc73",
+            "seconds": 4.377354666998144,
+            "stop": "end_turn"
+          }
+        ],
+        "mode": "whole",
+        "patch": "bd31a4a751ea6c45862f1ed0ddeab97f7a2c488a0ef49052979ca51c7bf1dad0",
+        "regressed": [
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDLists-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vDDDTypes-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml[vPeriod-spec4]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_from_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDLists-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vDDDTypes-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml[vPeriod-spec3]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDLists-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vDDDTypes-Europe/Berlin-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Asia/Tokyo-zoneinfo-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-pytz-spec1]",
+          "src/icalendar/tests/rfc_6321_xcal/prop/test_period.py::test_to_xml_with_timezone[vPeriod-Europe/Berlin-zoneinfo-spec1]"
+        ],
+        "retained": false,
+        "valid": true,
+        "lost": 0,
+        "missed": 8,
+        "passed": false,
+        "tokens": 694,
+        "strict": false
+      }
+    },
+    "review": {
+      "review": {
+        "tokens": 5588,
+        "bills": [
+          {
+            "id": "629df40312cb-review0",
+            "input": 4444,
+            "model": "glm-5.3-flash",
+            "output": 1144,
+            "request": "9311f5c54e7bad2a15805f2a9d75321798e5e4ae0fd1b7c86ce14f66b689698a",
+            "response": "a751a231d22de3b46bde54bebfbc7e6309c907d32fd7cc01b64063fad949cf46",
+            "seconds": 10.819157915990218,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": 0
+      },
+      "forecast": {
+        "tokens": 5132,
+        "bills": [
+          {
+            "id": "629df40312cb-forecast0",
+            "input": 4938,
+            "model": "glm-5.3-flash",
+            "output": 194,
+            "request": "8f544308523f370ba8fedf5918ae2a2608b5bdd48da13780a63c70c212c05d1e",
+            "response": "176fe1d6b5792d92e18e0d2891189bfa76ec0cfbf107d495d6c515d911de9ed5",
+            "seconds": 4.9283008339989465,
+            "stop": "end_turn"
+          }
+        ],
+        "parsed": true
+      }
+    },
+    "metrics": {
+      "localOnly": {
+        "tp": 1,
+        "fp": 84,
+        "fn": 0,
+        "tn": 35,
+        "unknown": 0
+      },
+      "priorOnly": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 1,
+        "tn": 115,
+        "unknown": 0
+      },
+      "estimates": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 1,
+        "tn": 115,
+        "unknown": 0
+      },
+      "forecast": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 119,
+        "unknown": 0
+      }
+    }
+  }
+]

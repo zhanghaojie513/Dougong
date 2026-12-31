@@ -1,0 +1,503 @@
+[
+  {
+    "repo": "jazzband/tablib",
+    "commit": "ce79e44d14f151e37316144f66dedb2ace2f37dc",
+    "inputs": [
+      [
+        "\t"
+      ],
+      [
+        " \n "
+      ],
+      [
+        ""
+      ],
+      [
+        "a"
+      ],
+      [
+        "hello world!"
+      ],
+      [
+        "one  two"
+      ]
+    ]
+  },
+  {
+    "repo": "invoice-x/invoice2data",
+    "commit": "81c9d45f3cde31bb1ce93646accc731199372eed",
+    "inputs": [
+      [
+        [
+          {
+            "qty": null
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": ""
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": 0.0
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": 1
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": "0"
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "qty": -5
+          }
+        ],
+        {
+          "qty_default": 7
+        }
+      ],
+      [
+        [
+          {
+            "a": 0
+          }
+        ],
+        {
+          "defaults": {
+            "a": 1
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "ranaroussi/yfinance",
+    "commit": "040e617041e0e176ac01ff4bb0a685c754401fd7",
+    "inputs": [
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2023-01-12"
+        },
+        "1mo"
+      ],
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2024-02-12"
+        },
+        "1mo"
+      ],
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2026-01-12"
+        },
+        "1mo"
+      ],
+      [
+        {
+          "$dt": "2024-01-02"
+        },
+        {
+          "$dt": "2022-06-12"
+        },
+        "1mo"
+      ],
+      [
+        {
+          "$dt": "2023-01-01"
+        },
+        {
+          "$dt": "2023-01-01"
+        },
+        "1d"
+      ]
+    ]
+  },
+  {
+    "repo": "django-oscar/django-oscar",
+    "commit": "1081d73c1a45762f43bd4f979bae431dc50c4054",
+    "inputs": [
+      [
+        "x@Y@Z"
+      ],
+      [
+        " A@A@A.ORG "
+      ],
+      [
+        "Abc"
+      ],
+      [
+        "@"
+      ],
+      [
+        "a@B.c"
+      ],
+      [
+        "aa@@B"
+      ]
+    ]
+  },
+  {
+    "repo": "python-amazon-mws/python-amazon-mws",
+    "commit": "edb0ea7d1ce5d7182e27b611ad555bbcb0ee851d",
+    "inputs": [
+      [
+        {
+          "a": null
+        }
+      ],
+      [
+        {
+          "a": 1
+        }
+      ],
+      [
+        {
+          "b": "q",
+          "c": []
+        }
+      ],
+      [
+        {
+          "x": 0
+        }
+      ],
+      [
+        {
+          "x": false,
+          "y": 3
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "fitnr/convertdate",
+    "commit": "362076a2550a28f4ccfcc84f6c30923851171d7e",
+    "inputs": [
+      [
+        2024,
+        12,
+        31
+      ],
+      [
+        2001,
+        12,
+        31
+      ],
+      [
+        2000,
+        12,
+        31
+      ],
+      [
+        2022,
+        2,
+        28
+      ],
+      [
+        2020,
+        2,
+        29
+      ],
+      [
+        2021,
+        12,
+        30
+      ]
+    ]
+  },
+  {
+    "repo": "csingley/ofxtools",
+    "commit": "abd58dfd629fc907c517c7699a78c21ab5d9c142",
+    "inputs": [
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00-09:30"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00-03:45"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00-00:30"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00+05:30"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00-03:00"
+        }
+      ],
+      [
+        "%Y%m%d",
+        {
+          "$dt": "2025-01-01T12:00:00+00:00"
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "django-import-export/django-import-export",
+    "commit": "d6a2c23dfcb59bef52b44248ae7dcccc933ec095",
+    "inputs": [
+      [
+        false
+      ],
+      [
+        null
+      ],
+      [
+        ""
+      ],
+      [
+        0
+      ],
+      [
+        0.0
+      ],
+      [
+        {
+          "$decimal": "0.00"
+        }
+      ],
+      [
+        {
+          "$decimal": "1.2"
+        }
+      ]
+    ]
+  },
+  {
+    "repo": "beancount/fava",
+    "commit": "dfea501a0f0b44e8a0bc577e9f6f230438aec395",
+    "inputs": [
+      [
+        [
+          {
+            "$set": [
+              "aa"
+            ]
+          }
+        ],
+        [
+          {
+            "$column": "set"
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "$set": []
+          },
+          2
+        ],
+        [
+          {
+            "$column": "set"
+          },
+          {
+            "$column": "int"
+          }
+        ]
+      ],
+      [
+        [
+          0
+        ],
+        [
+          {
+            "$column": "int"
+          }
+        ]
+      ],
+      [
+        [
+          null
+        ],
+        [
+          {
+            "$column": "set"
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "$decimal": "0"
+          }
+        ],
+        [
+          {
+            "$column": "Decimal"
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "repo": "python-caldav/caldav",
+    "commit": "4347484765e2d9c94d7aad2a3e91ff47be544809",
+    "inputs": [
+      [
+        ""
+      ],
+      [
+        "\t"
+      ],
+      [
+        " \n "
+      ],
+      [
+        null
+      ],
+      [
+        "  abc "
+      ],
+      [
+        "W/foo"
+      ],
+      [
+        "\"x\""
+      ]
+    ]
+  },
+  {
+    "repo": "zulip/zulip",
+    "commit": "e7ed1401a19a61a2d85f5c7f1fbf2dd97de595c9",
+    "inputs": [
+      [
+        "a\u0002````"
+      ],
+      [
+        "a\r ```"
+      ],
+      [
+        "\r\n````"
+      ],
+      [
+        "`````"
+      ],
+      [
+        "    ```"
+      ],
+      [
+        "x```"
+      ]
+    ]
+  },
+  {
+    "repo": "py-moneyed/py-moneyed",
+    "commit": "35056725e052ea24ff6b2654e7bd310e56ceed54",
+    "inputs": [
+      [
+        "ZZ"
+      ],
+      [
+        "gb"
+      ],
+      [
+        "xx"
+      ],
+      [
+        "GB"
+      ],
+      [
+        "FR"
+      ],
+      [
+        "us"
+      ],
+      [
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "sdispater/pendulum",
+    "commit": "13ff4a0250177f77e4ff2e7bd1f442d954e66b22",
+    "inputs": [
+      [
+        2017,
+        53,
+        4
+      ],
+      [
+        2015,
+        53,
+        1
+      ],
+      [
+        2018,
+        53,
+        3
+      ],
+      [
+        2021,
+        1,
+        1
+      ],
+      [
+        2022,
+        52,
+        7
+      ],
+      [
+        2019,
+        53,
+        3
+      ]
+    ]
+  }
+]

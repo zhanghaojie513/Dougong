@@ -1,10 +1,10 @@
-# Dougong CLI 0.3.0-alpha.3
+# Dougong CLI 0.3.0-alpha.4
 
 从 NuGet 安装当前版本，无需构建源码。
 
 Install the current CLI from NuGet without building the repository.
 
 ```bash
-dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.3
+dotnet tool install --global Dougong.Cli --version 0.3.0-alpha.4
 dougong --doctor
 ```

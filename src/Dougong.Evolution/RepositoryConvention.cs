@@ -59,7 +59,7 @@ internal sealed record RepositorySuggestion(string[] Witnesses,RepositoryUpstrea
         var target=compiler.UnitFor(firstId);
         if(target==null)return null;
         var lines=binding.Strategy.Lines.Select(s=>new {depth=s.StartsWith("    ")?1:0,code=s.TrimStart()});
-        var candidate=JsonSerializer.SerializeToElement(new {edits=new[]{new {target,op="insert",lines}}});
+        var candidate=JsonSerializer.SerializeToElement(new {edits=new[]{new {target,op=binding.Strategy.Kind=="presence"?"replace":"insert",lines}}});
         try
         {
             var expected=compiler.Compile(candidate).Single();
@@ -70,5 +70,5 @@ internal sealed record RepositorySuggestion(string[] Witnesses,RepositoryUpstrea
     }
 
     internal string Render()=> $"Suggested local strategy for {Site.Name} (untrusted, validate first): {Strategy.Advice}\n"+
-        $"Insert before {Target}:\n"+string.Join("\n",Strategy.Lines)+"\n"+Strategy.Verification+$"\nTo accept this suggestion submit only op=apply_strategy, target={Target}, lines=[].\n";
+        (Strategy.Kind=="presence"?"Replace ":"Insert before ")+$"{Target}:\n"+string.Join("\n",Strategy.Lines)+"\n"+Strategy.Verification+$"\nTo accept this suggestion submit only op=apply_strategy, target={Target}, lines=[].\n";
 }

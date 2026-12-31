@@ -1,0 +1,517 @@
+[
+  {
+    "repo": "mathiasbynens/Array.of",
+    "api": "Array.of",
+    "entry": "Array.of",
+    "path": "array-of.js",
+    "base": "c33c0f6cee0df5c25e2d10f2d54a0acd78d99f9a",
+    "call": "return f.apply(x[0]?function Box(){}:Array,x.slice(1))",
+    "public": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "guard": [
+      [
+        1
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        0
+      ],
+      [
+        0,
+        "a"
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.padStart",
+    "api": "String.prototype.padStart",
+    "entry": "String.prototype.padStart",
+    "path": "implementation.js",
+    "base": "dd69333b4e7e8350eaf0a4b8046bece775045b38",
+    "call": "return f.call(...x)",
+    "public": [
+      [
+        "x",
+        4,
+        "ab"
+      ],
+      [
+        "x",
+        3,
+        "ab"
+      ]
+    ],
+    "guard": [
+      [
+        "z",
+        6,
+        "abc"
+      ],
+      [
+        "z",
+        1,
+        "A"
+      ],
+      [
+        "ok",
+        7,
+        "01"
+      ],
+      [
+        "a",
+        4,
+        "0"
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.startsWith",
+    "api": "String.prototype.startsWith",
+    "entry": "String.prototype.startsWith",
+    "path": "startswith.js",
+    "base": "2cccca7b73804297eaa2b8377f9f9c0b9847479e",
+    "call": "return f.call({toString(){trace.push('coerce');return x[0]}},x[1]?/a/:x[2])",
+    "public": [
+      [
+        "abc",
+        1
+      ],
+      [
+        "xy",
+        0,
+        "x"
+      ]
+    ],
+    "guard": [
+      [
+        "a",
+        1
+      ],
+      [
+        "",
+        1
+      ],
+      [
+        "hey",
+        0,
+        "x"
+      ],
+      [
+        "A",
+        0,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/Array.prototype.flatMap",
+    "api": "Array.prototype.flatMap",
+    "entry": "Array.prototype.flatMap",
+    "path": "implementation.js",
+    "base": "8b800d0528479cc4cd28bc93540bcbcacffe2bcf",
+    "call": "return f.call({get length(){trace.push('length');return x[0]},0:1},x[1]?null:v=>[v])",
+    "public": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "guard": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        4,
+        1
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.trim",
+    "api": "String.prototype.trim",
+    "entry": "String.prototype.trim",
+    "path": "implementation.js",
+    "base": "24220c49dcb7055b5b94eb52c4d610428e19d3e4",
+    "call": "return f.call(x)",
+    "public": [
+      "\u180eabc",
+      " a "
+    ],
+    "guard": [
+      "a\u180e",
+      "\u180e",
+      "\ta",
+      "x y"
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.trimStart",
+    "api": "String.prototype.trimStart",
+    "entry": "String.prototype.trimStart",
+    "path": "implementation.js",
+    "base": "61d40098a96b3dcc6cf963c9d03dd1b23b6eb13d",
+    "call": "return f.call(x)",
+    "public": [
+      "\u180ea",
+      "  x"
+    ],
+    "guard": [
+      "\u180eb",
+      "\u180e",
+      "a b",
+      "  "
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.replaceAll",
+    "api": "String.prototype.replaceAll",
+    "entry": "String.prototype.replaceAll",
+    "path": "implementation.js",
+    "base": "08c571056a42d9820f403035796e74172e68ca3d",
+    "call": "return f.call(x[0],new RegExp('a',x[1]),'X')",
+    "public": [
+      [
+        "abc",
+        ""
+      ],
+      [
+        "aba",
+        "g"
+      ]
+    ],
+    "guard": [
+      [
+        "a",
+        "i"
+      ],
+      [
+        "abc",
+        "gi"
+      ],
+      [
+        "b",
+        ""
+      ],
+      [
+        "a",
+        "g"
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.endsWith",
+    "api": "String.prototype.endsWith",
+    "entry": "String.prototype.endsWith",
+    "path": "endswith.js",
+    "base": "960fccb4d7139bd2361e8d91c74e7688074c5bb9",
+    "call": "return f.call({toString(){trace.push('coerce');return x[0]}},x[1]?/a/:x[2])",
+    "public": [
+      [
+        "foo",
+        1
+      ],
+      [
+        "xyz",
+        0,
+        "z"
+      ]
+    ],
+    "guard": [
+      [
+        "x",
+        1
+      ],
+      [
+        "aaa",
+        1
+      ],
+      [
+        "y",
+        0,
+        "w"
+      ],
+      [
+        "",
+        0,
+        ""
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/Array.prototype.with",
+    "api": "Array.prototype.with",
+    "entry": "Array.prototype.with",
+    "path": "implementation.js",
+    "base": "c583150734291ac0e6ba8bcd57257e5be4564031",
+    "call": "return f.call(['a','b','c'],x,'X')",
+    "public": [
+      -0.5,
+      1
+    ],
+    "guard": [
+      -0.7,
+      0,
+      -1,
+      2
+    ]
+  },
+  {
+    "repo": "mathiasbynens/Array.from",
+    "api": "Array.from",
+    "entry": "Array.from",
+    "path": "array-from.js",
+    "base": "ba75e5a688abac8be53f6bb1fc2c6a83e4e9f69f",
+    "call": "return Object.keys(f.call(Array,x[1]?new Array(x[0]):Array(x[0]).fill('a')))",
+    "public": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "guard": [
+      [
+        1,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.includes",
+    "api": "String.prototype.includes",
+    "entry": "String.prototype.contains",
+    "path": "contains.js",
+    "base": "9308551466e35cff53327dc49ebf1b28d38df7c2",
+    "call": "return f.call(x[0],x[1]?new RegExp(x[0]):x[0])",
+    "public": [
+      [
+        "foo",
+        1
+      ],
+      [
+        "bar",
+        0
+      ]
+    ],
+    "guard": [
+      [
+        "abc",
+        1
+      ],
+      [
+        "",
+        1
+      ],
+      [
+        "x",
+        0
+      ],
+      [
+        "a",
+        0
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/Array.prototype.flat",
+    "api": "Array.prototype.flat",
+    "entry": "Array.prototype.flat",
+    "path": "implementation.js",
+    "base": "5dd1e26c949aa71f34d03d96eb99e931e3f6327d",
+    "call": "return f.call({get length(){trace.push('len');return x[0]},0:[[3]]},x[1]?{valueOf(){trace.push('depth');return 1}}:1)",
+    "public": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "guard": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "repo": "ljharb/array-includes",
+    "api": "Array.prototype.includes",
+    "entry": "Array.prototype.includes",
+    "path": "implementation.js",
+    "base": "f3573846ba69203820c2940006b32adfae4fef82",
+    "call": "return f.call({get length(){trace.push('len');return x[0]},0:'a'},'a',x[1]?{valueOf(){trace.push('index');return 0}}:0)",
+    "public": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "guard": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "repo": "mathiasbynens/String.prototype.codePointAt",
+    "api": "String.prototype.codePointAt",
+    "entry": "String.prototype.codePointAt",
+    "path": "codepointat.js",
+    "base": "345dbd33902729a9e581ee585a9b591a2e586291",
+    "call": "return f.call(x[0],x[1])",
+    "public": [
+      [
+        null,
+        0
+      ],
+      [
+        "a",
+        0
+      ]
+    ],
+    "guard": [
+      [
+        null,
+        1
+      ],
+      [
+        "abc",
+        1
+      ],
+      [
+        "",
+        0
+      ],
+      [
+        "\ud83d\ude00",
+        0
+      ]
+    ]
+  },
+  {
+    "repo": "es-shims/String.prototype.trimEnd",
+    "api": "String.prototype.trimEnd",
+    "entry": "String.prototype.trimEnd",
+    "path": "implementation.js",
+    "base": "bb1983dc27504733ab883a42f55b134f679a642d",
+    "call": "return f.call(x)",
+    "public": [
+      "x\u180e",
+      "a  "
+    ],
+    "guard": [
+      "b\u180e",
+      "\u180e",
+      " b\t",
+      "z"
+    ]
+  },
+  {
+    "repo": "es-shims/Array.prototype.reduce",
+    "api": "Array.prototype.reduce",
+    "entry": "Array.prototype.reduce",
+    "path": "implementation.js",
+    "base": "b24d3c47b1ddbd2296000c4483ad6c987127df90",
+    "call": "return f.call(x[1]?new Array(x[0]):Array(x[0]).fill(1),(a,b)=>a+b)",
+    "public": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "guard": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  }
+]

@@ -1,0 +1,675 @@
+[
+  {
+    "repo": "astanin/python-tabulate",
+    "tests": 48,
+    "covered": 42,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "c4b464593b151649c283e2411ea6949085e10b40e3066bba3ef97c36e067c3f6",
+        "tokens": 389,
+        "unknown": 1,
+        "passed": true,
+        "usage": [
+          {
+            "request": "7d4af8b86cb0975cf3625368c42b78e05cbabcf46a7d9b7ef0e17d426a732571",
+            "response": "611aeac5add438d7d1b6385330b40ddd2c6a572d42e5e4555745cfb86a671a9f",
+            "error": "URLError",
+            "seconds": 5.009833499992965,
+            "status": null
+          },
+          {
+            "request": "7d4af8b86cb0975cf3625368c42b78e05cbabcf46a7d9b7ef0e17d426a732571",
+            "response": "0838d64d3d974d1e2642b8a355273ec2680a5c8124bd120e74a44c6b28189f19",
+            "input": 234,
+            "model": "glm-5.3-flash",
+            "output": 155,
+            "seconds": 6.944728749993374,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "c4b464593b151649c283e2411ea6949085e10b40e3066bba3ef97c36e067c3f6",
+        "tokens": 312,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "791677886a952096cef3d98b329e75c2c82502ff212fc24f761328ef193214ad",
+            "response": "7e7110d78a32283df16201e7a04a3e753b6f5187f0a93b966e117539ef487d03",
+            "input": 255,
+            "model": "glm-5.3-flash",
+            "output": 57,
+            "seconds": 5.659745582990581,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "c4b464593b151649c283e2411ea6949085e10b40e3066bba3ef97c36e067c3f6",
+        "tokens": 432,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "6b4a2361e9c3a84b0bea8c14b0f38732b9072745b95c4f3e9ba200cdc8a62651",
+            "response": "f4a1f48554360d239e1be5a5d2dc974b843a96abab3150c587df429e32e54ab2",
+            "input": 277,
+            "model": "glm-5.3-flash",
+            "output": 155,
+            "seconds": 5.633314624996274,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "test/test_regression.py::test_tuple_rowalign_and_maxcolwidths"
+    ],
+    "choice": {
+      "debt": 0,
+      "family": "astanin/python-tabulate",
+      "history": [],
+      "mode": "whole",
+      "remaining": 7
+    },
+    "baselineFailures": 1
+  },
+  {
+    "repo": "cookiecutter/cookiecutter",
+    "tests": 17,
+    "covered": 14,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "96a3800a0c6a4ae8f40d0a5ca4beeb93231a35f09707f7f0229eb11f5ff5db5a",
+        "tokens": 919,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "08e386c1189f290c21c5b70dcf92d45495e3955c9a69953724fca3cba2743227",
+            "response": "9b3a18c56d248213f46f4eadad79cde8c26d8a24ade8b25ce0e37ca077de209c",
+            "input": 497,
+            "model": "glm-5.3-flash",
+            "output": 422,
+            "seconds": 5.928010000003269,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "7890724d5425c14cef2e993c69f7cfdd99a19e8a1edd2402f87ac11217ffadd7",
+        "tokens": 602,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "ace1e27c85967c23a7d8d531cdb929a360bbcbe319c49f18bb9b342537ff8081",
+            "response": "35ee3f323dd81a1a0efbe3bf5236e4a3c42f8faa11db56f74d1b1f3331f56ea0",
+            "input": 518,
+            "model": "glm-5.3-flash",
+            "output": 84,
+            "seconds": 3.7591230000107316,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "646ffdf621a94e9580b37cdce4638d5f8683675791576b407982d100299d02f3",
+        "tokens": 955,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "f262a9ebe3859c4ecabc49f233cf603dfaf8152a7f148f9268c0ad039569cce5",
+            "response": "c1d2d64a88155536dbd5f1937d370d058350f5d3d5438efe1da884b8228118ce",
+            "input": 522,
+            "model": "glm-5.3-flash",
+            "output": 433,
+            "seconds": 8.60074620800151,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_generate_context.py::test_apply_overwrite_context_as_in_nested_dict_with_additional_values"
+    ],
+    "choice": {
+      "debt": 0,
+      "family": "cookiecutter/cookiecutter",
+      "history": [],
+      "mode": "whole",
+      "remaining": 6
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "pypa/wheel",
+    "tests": 1,
+    "covered": 1,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "299b9f3f345d53f14e43b2288609e40093654afd81e7221f660dee8438099af7",
+        "tokens": 411,
+        "unknown": 2,
+        "passed": false,
+        "usage": [
+          {
+            "request": "cdd29aaa44b4b9d5edaccd11eff5167186d9b1a8d3747efde2f8f4f91ffcff67",
+            "response": "bb31fdf5ad017d4f471ca6f151707c2278d0580c48dd20568232245b27aaaf21",
+            "error": "URLError",
+            "seconds": 5.008851541992044,
+            "status": null
+          },
+          {
+            "request": "cdd29aaa44b4b9d5edaccd11eff5167186d9b1a8d3747efde2f8f4f91ffcff67",
+            "response": "eab347921f349308897e1f5d06d6e053394b1c4c8d11a3891d5605fa2bfd2a8f",
+            "error": "URLError",
+            "seconds": 5.007786124988343,
+            "status": null
+          },
+          {
+            "request": "cdd29aaa44b4b9d5edaccd11eff5167186d9b1a8d3747efde2f8f4f91ffcff67",
+            "response": "7f3030f3779f995b76084cfc82a80b04715c0a43c467bb38e459a7920b65a560",
+            "input": 155,
+            "model": "glm-5.3-flash",
+            "output": 256,
+            "seconds": 11.782802000001539,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "tokens": 277,
+        "unknown": 1,
+        "passed": false,
+        "usage": [
+          {
+            "request": "511c3cc5dc1e5271bd529268f33e13d0512723b41e7e5a3ab072caacbf045f0b",
+            "response": "49e359b5bee9b93af8bea7f1492c07b3cac6f70d25dfb81f5a3690e448e39cb1",
+            "error": "URLError",
+            "seconds": 5.0052638340130216,
+            "status": null
+          },
+          {
+            "request": "511c3cc5dc1e5271bd529268f33e13d0512723b41e7e5a3ab072caacbf045f0b",
+            "response": "03703c2fdfc6eed5e776c9089cffe1199d91feb21d3b1e18fe71807ea91aa0b7",
+            "input": 176,
+            "model": "glm-5.3-flash",
+            "output": 101,
+            "seconds": 4.65937275000033,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "tokens": 288,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "d8f8f7eda100718a13cf5872f40c6b9c32b175852928f13a9de71bbb3b993099",
+            "response": "645fb736df783b281096862a145b9502b932c7444a3f5f0607e16d7e01cd05c8",
+            "input": 174,
+            "model": "glm-5.3-flash",
+            "output": 114,
+            "seconds": 3.5009582079946995,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_metadata.py::test_pkginfo_to_metadata"
+    ],
+    "choice": {
+      "debt": 0,
+      "family": "pypa/wheel",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 5
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "python-markdown/markdown",
+    "tests": 62,
+    "covered": 60,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "a714a68e4f441f9abb85fca05fbb85193cea75156d832b64d67766cca182e68f",
+        "tokens": 540,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "727aee12c55310c7f47dfc43a8e48e782e50e686d8003e6a58b0ad19d1e4b987",
+            "response": "674b36c2e5624eb5db9bd4aa82d69aac860df017f69f57aec7411bc35f2ad4eb",
+            "input": 231,
+            "model": "glm-5.3-flash",
+            "output": 309,
+            "seconds": 6.72131312500278,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "d245879966e7a4bec20c3e830d9ac7afbb6ff3c5c317a026b9e134f06f69fc9b",
+        "tokens": 478,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "42e6dbbff7dafb39628b9f99e4f0c6674b8bd5d2b4f35fdc607f62129a91e150",
+            "response": "6d991614e52edccc19ac19330b1de457930ea2acc69349b61ae26c259d6f4112",
+            "input": 252,
+            "model": "glm-5.3-flash",
+            "output": 226,
+            "seconds": 8.583924082995509,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "ab9ea96ae8c1299a1deeaa9d7ba979e2ecd690db3d1969e09bfe2b5babf392f5",
+        "tokens": 530,
+        "unknown": 0,
+        "passed": true,
+        "usage": [
+          {
+            "request": "75955dfa5c97974bf9bf179e7c4e3c9ff768f83195dbf2bce5eb5390c1926a24",
+            "response": "c9372569d0f494f8af94e2d6237efeafc00d13586725f7f0c3ac0d2f438ba4d1",
+            "input": 254,
+            "model": "glm-5.3-flash",
+            "output": 276,
+            "seconds": 6.069408291004947,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_syntax/extensions/test_toc.py::TestTOC::testCustomLabelAttributeWithAngleBracket"
+    ],
+    "choice": {
+      "debt": 0,
+      "family": "python-markdown/markdown",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 4
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "python-semver/python-semver",
+    "tests": 112,
+    "covered": 3,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "08c2d13b5a9c9134a055e24a3833063b41c25882b076ddccc17aab2be0556d40",
+        "tokens": 252,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "989b4f3cf7b36f5cad55888044a75aeebfecd1ef100f3aaf9d40a598983a7c93",
+            "response": "58c50ad085cbc5d83e634ae98f552e00d3f760f84e77407bbf73481f493fd5ca",
+            "input": 91,
+            "model": "glm-5.3-flash",
+            "output": 161,
+            "seconds": 7.009790750002139,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "d9ed8c197f8b114207f16e3509de23544345a208448ce1ba2547f86e2cc40fd0",
+        "tokens": 278,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "e1e7b0ed6257f6e57abb247b3f25959814f438e3e7955eb19f1b999ccdce125b",
+            "response": "34d40f67f7a01fe44c2e2735b83a8649303bf8f18fecac24483dd4a635df21d4",
+            "input": 112,
+            "model": "glm-5.3-flash",
+            "output": 166,
+            "seconds": 9.796570999998949,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "edit",
+        "patch": "3c94e19d9d72224b2c8af707842fbf2637a353942bb893ab54487d3786fcbfa1",
+        "tokens": 276,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "036dce69c659c3b3b6f2512c195c621aa7ff741fa008094167c86e70dae927b9",
+            "response": "9f349a9bc5474b88503c934931a19d1bd2b301951d6244d5971b2c9aac0371c1",
+            "input": 140,
+            "model": "glm-5.3-flash",
+            "output": 136,
+            "seconds": 5.189885499989032,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [],
+    "choice": {
+      "debt": 0,
+      "family": "python-semver/python-semver",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        }
+      ],
+      "mode": "edit",
+      "remaining": 3
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "scrapy/w3lib",
+    "tests": 292,
+    "covered": 3,
+    "arms": {
+      "whole": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "tokens": 2182,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "ccfae873a5a4fc4607084def53135152ebb747bbed9532b2ded54f30ad97b9dd",
+            "response": "c3a35fc2d14a69ee010b6201f95c0d49acc689eea1d6193c41f99017951bd8a4",
+            "input": 349,
+            "model": "glm-5.3-flash",
+            "output": 1833,
+            "seconds": 28.27206474999548,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "3332585b6827073c9ef7a60b1239d495bb466fc997e7844e96d787a68b1c5cf6",
+        "tokens": 1032,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "b09ef1a799fec69d22b21edd1bc85b1ddcbb9fb730e1852008a48706a245290d",
+            "response": "56a9d682df4a1ed5408273b359bbd57363bf18cb6f12821c99a8a53ebcd66667",
+            "input": 370,
+            "model": "glm-5.3-flash",
+            "output": 662,
+            "seconds": 20.988905917009106,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "a3a956466af19f3bf29c845dabfbc259bf7b0f2091e7ebb4d8aeafe357a7e321",
+        "tokens": 1388,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "e7aa07aaf961a46ccda0944539b24eab1ba7fd5ff90dce312afd25303004eaa0",
+            "response": "594ab35bb7525b3b6698b51dbdb3ec0b0c870df81d8c5f4f93f5b58330a40465",
+            "input": 375,
+            "model": "glm-5.3-flash",
+            "output": 1013,
+            "seconds": 14.23980420800217,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [],
+    "choice": {
+      "debt": 0,
+      "family": "scrapy/w3lib",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 2
+    },
+    "baselineFailures": 1
+  },
+  {
+    "repo": "un33k/python-slugify",
+    "tests": 38,
+    "covered": 24,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "0ccf2ea4e7c8d2a2644ed791b05cd50bf0039544cb988f96f4ab03cb1d359a3f",
+        "tokens": 953,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "9218d4c4474dae55738e4444dcc75b9b8178f925b6c8a1f2868ef72f05efedce",
+            "response": "a75222fefadce2f0f6199698b227c95acfd107bb6da0bf0524bc094103f662c1",
+            "input": 455,
+            "model": "glm-5.3-flash",
+            "output": 498,
+            "seconds": 12.227719333008281,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "64d338978e01c70f9f925c2da302debef8f5184acfd89f9ad92bcc3b0e397999",
+        "tokens": 959,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "7401e96a509ae85d08176e0d8ca0ba90b2dd77184a6bd9a3013df5ab641a2a56",
+            "response": "9b29c79b3e480c332a7cef89e6ac1f908aaeff45de5654c798b05da96238eea7",
+            "input": 476,
+            "model": "glm-5.3-flash",
+            "output": 483,
+            "seconds": 12.955223917000694,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "95ca9868b806b6f943c1a06d32d31afc67da2d77ca5459e77ed2117e8c1cd552",
+        "tokens": 2720,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "37e765de397a132b7dd55a546406b09d61b4118ed1c2249510fa73702d1ba5d7",
+            "response": "f128762c113f7e06099ff6d476f6e481b8b888758ddb53f3d660279b93b6b902",
+            "input": 514,
+            "model": "glm-5.3-flash",
+            "output": 2206,
+            "seconds": 28.06465066599776,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_release.py::ReleaseRegressionTests::test_modern_word_boundary_hard_cut_keeps_delimiters_with_the_next_word"
+    ],
+    "choice": {
+      "debt": 0,
+      "family": "un33k/python-slugify",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 3
+  }
+]

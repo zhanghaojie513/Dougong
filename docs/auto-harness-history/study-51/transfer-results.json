@@ -1,0 +1,655 @@
+[
+  {
+    "repo": "dateutil/dateutil",
+    "tests": 389,
+    "covered": 66,
+    "arms": {
+      "whole": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "08205f5dbdbb4552277b8731f3a51ee49409a9faf4fbc93904a275ef2f8f10cc",
+        "tokens": 439,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "68bd32cf29468688d1b04b7de88548c0de76be91590320abff79460417398571",
+            "response": "30316d8fb9b0ef0b8e9737394c28b63ec05419342947fc9fbcb8c45021db8c49",
+            "input": 143,
+            "model": "glm-5.3-flash",
+            "output": 296,
+            "seconds": 8.093553708997206,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "f69f3b5f3b45d21a7f9c60d840c052fc9c2fc46e9dfef393a530b709a536a97a",
+        "tokens": 720,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "29c0f102a7bbad75090247061ee4a7fd847963083cca513b8404956d3584d91a",
+            "response": "edb4c48db171ab680f34a78ad381fd5d4fdc7249e07145846ffb1997ba1b302f",
+            "input": 164,
+            "model": "glm-5.3-flash",
+            "output": 556,
+            "seconds": 14.72101016700617,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "541c88873fc543011a0212166829b833daedfb13285f5ba40b04f5a71efd4fd1",
+        "tokens": 570,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "7e8a5f12bede14fa96ee1f26333f5243bd50744ff601a841a492d1b4e9591ef1",
+            "response": "0f9eda7ac9edf38753a89a2167e2dc90ff5669ca90b416ec32e4fb8276d15858",
+            "input": 175,
+            "model": "glm-5.3-flash",
+            "output": 395,
+            "seconds": 8.534187083001598,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[<+00>0<+01>,0/0,J365/25-dt1-offset1]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[EST5EDT,0/0,J365/25-dt2-offset2]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[<+00>0<+01>,0/0,J365/25-dt4-offset4]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[EST5EDT,0/0,J365/25-dt5-offset5]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[<+00>0<+01>,0/0,J365/25-dt7-offset7]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[EST5EDT,0/0,J365/25-dt8-offset8]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[<+00>0<+01>,0/0,J365/25-dt10-offset10]",
+      "tests/test_tzfile.py::test_tzstr_near_min_and_max_year[EST5EDT,0/0,J365/25-dt11-offset11]",
+      "tests/test_tzfile.py::test_tzstr_dst_all_year[<+00>0<+01>,0/0,J365/25]",
+      "tests/test_tzfile.py::test_tzstr_dst_all_year[XXX-2<+01>-1,0/0,J365/23]",
+      "tests/test_tzfile.py::test_tzstr_day_of_year_rules[STD0DST-1,10/0,J100/0-std_dts0-dst_dts0]",
+      "tests/test_tzfile.py::test_tzstr_day_of_year_rules[STD0DST-1,59/0,300/0-std_dts1-dst_dts1]",
+      "tests/test_tzfile.py::test_tzstr_day_of_year_rules[STD0DST-1,J59/0,J300/0-std_dts2-dst_dts2]"
+    ],
+    "choice": {
+      "debt": 0,
+      "discovery": {
+        "attempts": 1,
+        "covered": 66,
+        "path": "tests/test_tz.py",
+        "tests": 389
+      },
+      "family": "dateutil/dateutil",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 959,
+          "DirectPreserved": true,
+          "DirectTokens": 953,
+          "Family": "un33k/python-slugify"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 3
+  },
+  {
+    "repo": "python-hyper/hyperlink",
+    "tests": 60,
+    "covered": 58,
+    "arms": {
+      "whole": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "4976ee7f8b25f2071e11f1bdef6632fbb901768030caddb8d7893fed15390709",
+        "tokens": 443,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "346918e5978862397543a23d2fd994336bf3faa9e2e161b969d243c988ddc270",
+            "response": "6625f49a0c59a23731b27365e3f1f03f5aff8be8bf1e9a82ef0da051a020e3aa",
+            "input": 230,
+            "model": "glm-5.3-flash",
+            "output": 213,
+            "seconds": 7.570345792002627,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "4b6a3b7cd8ec8007e8638570e872ea6be350da71a4fbf7c8d5a63a5dfef4a101",
+        "tokens": 361,
+        "unknown": 1,
+        "passed": false,
+        "usage": [
+          {
+            "request": "a5b17ea0f7d361981952866bcf50ebb116373fb868251a1ff55ccaddd2cc2452",
+            "response": "c1102eb2e1e094aec03f34aaea2f9aabb8fbb3a592f9e239044fdb7a0903f530",
+            "error": "URLError",
+            "seconds": 5.004799875008757,
+            "status": null
+          },
+          {
+            "request": "a5b17ea0f7d361981952866bcf50ebb116373fb868251a1ff55ccaddd2cc2452",
+            "response": "a86b01b7f6d4335f3724c6de720df0ffaf044c605607fcfcd7ee60b1010dc104",
+            "input": 251,
+            "model": "glm-5.3-flash",
+            "output": 110,
+            "seconds": 4.033500375007861,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "4976ee7f8b25f2071e11f1bdef6632fbb901768030caddb8d7893fed15390709",
+        "tokens": 431,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "6b4145b892ccac53c577e3bc0d02f1540a36eaeedbdae8ed97ab6d0e665f330e",
+            "response": "375718ebc05dce27b11fe6de2af3ebeceaf75d56a9f8043ad3d69d8afd75d945",
+            "input": 267,
+            "model": "glm-5.3-flash",
+            "output": 164,
+            "seconds": 7.208546458001365,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "hyperlink/test/test_url.py::TestURL::test_invalidArguments"
+    ],
+    "choice": {
+      "debt": 0,
+      "discovery": {
+        "attempts": 1,
+        "covered": 58,
+        "path": "hyperlink/test/test_url.py",
+        "tests": 60
+      },
+      "family": "python-hyper/hyperlink",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 959,
+          "DirectPreserved": true,
+          "DirectTokens": 953,
+          "Family": "un33k/python-slugify"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 2
+  },
+  {
+    "repo": "pallets/click",
+    "tests": 36,
+    "covered": 2,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "864eaf03406dcad1cf2414c6593d063a560977038f93480bb98add96f3aea90d",
+        "tokens": 753,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "08f08e0509f6e15301109f1ebb7a75579b9f304de359279eafb6b35b8bf2268d",
+            "response": "fb766182a70c947265e3fd123db55991d71203bed690f4fb717f3252f1c1b18a",
+            "input": 294,
+            "model": "glm-5.3-flash",
+            "output": 459,
+            "seconds": 13.13524645799771,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "1640bb7307437b39516f477af13881668279596aee58be8107f0ee7d1f2958ca",
+        "tokens": 729,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "ecc4fa6474ea546be7bdb3e4c0c83f4df68755cfd09a3a70f1b2a3f5000d8a6a",
+            "response": "bb71aa2bf5c783e47e3f66e634b926b69e07d9f03150281f19ac9baf5485d5a6",
+            "input": 315,
+            "model": "glm-5.3-flash",
+            "output": 414,
+            "seconds": 6.588677624997217,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "2cb4477ebf3086604e96764cf202f47a39aca84e94b179b0e694e3c9a4297082",
+        "tokens": 544,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "08f08e0509f6e15301109f1ebb7a75579b9f304de359279eafb6b35b8bf2268d",
+            "response": "1385682f2e55a64c086d4a18b02af4a993ccfe12629b52f8a2dd46650af97c15",
+            "input": 294,
+            "model": "glm-5.3-flash",
+            "output": 250,
+            "seconds": 8.822686833009357,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_utils.py::test_make_default_short_help[-empty]",
+      "tests/test_utils.py::test_make_default_short_help[-length includes suffix]",
+      "tests/test_utils.py::test_make_default_short_help[no-wrap mark-length includes suffix]"
+    ],
+    "choice": {
+      "debt": 0,
+      "discovery": {
+        "attempts": 4,
+        "covered": 2,
+        "path": "tests/test_basic.py",
+        "tests": 36
+      },
+      "family": "pallets/click",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 959,
+          "DirectPreserved": true,
+          "DirectTokens": 953,
+          "Family": "un33k/python-slugify"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "encode/httpx",
+    "tests": 41,
+    "covered": 4,
+    "arms": {
+      "whole": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "f9b76921a4283b6a1c211ac071292b684fc0ed798aa949647723510702a50203",
+        "tokens": 497,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "a8fd66fb0a2bc662ffca358f4a998e349910dd252fc5805036564757f929075c",
+            "response": "a10719caad090088fcd28867615f247b27b5ea584690229e7c2abb8cf32e1e3e",
+            "input": 178,
+            "model": "glm-5.3-flash",
+            "output": 319,
+            "seconds": 4.949175207992084,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "b48200f8100cbbab4ab2b08553a0821de0e8242a6ea00eb9094da0de413e5ed1",
+        "tokens": 319,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "e9116c676bdc204a1b9c021777c8b79de579268026278ff7221480fbce71a6ca",
+            "response": "5bb5337c5453e5c5caba5f4dc6ee8b121762d746e9470831f394a3bbe00e6780",
+            "input": 199,
+            "model": "glm-5.3-flash",
+            "output": 120,
+            "seconds": 4.166873833004502,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": true,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "d18cbf1502fae5d5b14c7e170bee65ae2fc224660c0cdf6040627dabe5ec1d60",
+        "tokens": 414,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "eec1f39171f100bf6fba99ce0adaa3c73ee0254e1821416e0ed57c82ea6d632e",
+            "response": "f8ac9e74491a03533d5426fac5ad45f46be57a7fea5a7c89beac34e54e05d51e",
+            "input": 212,
+            "model": "glm-5.3-flash",
+            "output": 202,
+            "seconds": 4.98666220800078,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "tests/test_urlparse.py::test_param_with_existing_escape_requires_encoding"
+    ],
+    "choice": {
+      "debt": 0,
+      "discovery": {
+        "attempts": 3,
+        "covered": 4,
+        "path": "tests/models/test_url.py",
+        "tests": 41
+      },
+      "family": "encode/httpx",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 959,
+          "DirectPreserved": true,
+          "DirectTokens": 953,
+          "Family": "un33k/python-slugify"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 0
+  },
+  {
+    "repo": "quantopian/empyrical",
+    "tests": 672,
+    "covered": 26,
+    "arms": {
+      "whole": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "whole",
+        "mode": "whole",
+        "patch": "52e5481ffb16c9f518b2adb88e9481a0eaf3214fbab53e62ade4146c585e1280",
+        "tokens": 269,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "58d9328b6ce01a22365daa0270a35120ae3b1022ac02412e6af0abb39b85cf2e",
+            "response": "bcf9bd2a1a6ba4152d85d768760f56cce669d67aa9bbebb4f8cdf9574664852e",
+            "input": 137,
+            "model": "glm-5.3-flash",
+            "output": 132,
+            "seconds": 4.747564624994993,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "edit": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "edit",
+        "mode": "edit",
+        "patch": "c766cef5dbf490a790fa5e6e790d8266f3b9baa95a8258cf40a649b07cd439d6",
+        "tokens": 331,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "263de3000aef21d313a760ab291ff70918f2d7d614176f922e0ed5cf3455628d",
+            "response": "62cb51dc58aee8fe8c8a61964525ac5c86ad8ba6a916f57530fd868745d811a0",
+            "input": 158,
+            "model": "glm-5.3-flash",
+            "output": 173,
+            "seconds": 4.11178237501008,
+            "stop": "end_turn"
+          }
+        ]
+      },
+      "adaptive": {
+        "Preserved": false,
+        "Recovered": [],
+        "arm": "adaptive",
+        "mode": "whole",
+        "patch": "52e5481ffb16c9f518b2adb88e9481a0eaf3214fbab53e62ade4146c585e1280",
+        "tokens": 338,
+        "unknown": 0,
+        "passed": false,
+        "usage": [
+          {
+            "request": "4dc9a193bf2b73ec07d7dd2dae4407d3b660996a3a1411ce799699012199f67b",
+            "response": "87e6f2367b2b0df96837fd92b5f17f1f80c227f35781542ed7639c797641f2d8",
+            "input": 166,
+            "model": "glm-5.3-flash",
+            "output": 172,
+            "seconds": 5.02508345800743,
+            "stop": "end_turn"
+          }
+        ]
+      }
+    },
+    "targets": [
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_alpha_beta_1",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_alpha_beta_2",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_alpha_beta_3",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_alpha_beta_4",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_down_capture_1",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_down_capture_2",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_down_capture_3",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_down_capture_4",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_max_drawdown_1",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_sharpe_ratio_1",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_sharpe_ratio_2",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_capture_2",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_capture_3",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_capture_4",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_down_capture_2",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_down_capture_3",
+      "empyrical/tests/test_stats.py::TestStatsArrays::test_roll_up_down_capture_4",
+      "empyrical/tests/test_stats.py::TestHelpers::test_roll_ndarray"
+    ],
+    "choice": {
+      "debt": 0,
+      "discovery": {
+        "attempts": 1,
+        "covered": 26,
+        "path": "empyrical/tests/test_stats.py",
+        "tests": 672
+      },
+      "family": "quantopian/empyrical",
+      "history": [
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 602,
+          "DirectPreserved": true,
+          "DirectTokens": 919,
+          "Family": "cookiecutter/cookiecutter"
+        },
+        {
+          "AlternativePreserved": true,
+          "AlternativeTokens": 478,
+          "DirectPreserved": true,
+          "DirectTokens": 540,
+          "Family": "python-markdown/markdown"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 278,
+          "DirectPreserved": true,
+          "DirectTokens": 252,
+          "Family": "python-semver/python-semver"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 1032,
+          "DirectPreserved": false,
+          "DirectTokens": 2182,
+          "Family": "scrapy/w3lib"
+        },
+        {
+          "AlternativePreserved": false,
+          "AlternativeTokens": 959,
+          "DirectPreserved": true,
+          "DirectTokens": 953,
+          "Family": "un33k/python-slugify"
+        }
+      ],
+      "mode": "whole",
+      "remaining": 1
+    },
+    "baselineFailures": 0
+  }
+]

@@ -1,0 +1,4278 @@
+{
+  "model": "glm-5.3-flash",
+  "design": "0cf41656184e1e1dd2df84dfab3a5975c353e2cd2388aa167b50f4dde3c1cc83",
+  "decisions": "f87a2862d2c68b3bcf70182ef97a513071a475c5db37979b917bd8449e390513",
+  "learning": [
+    {
+      "dispatch": "2fca3257efcd4afda3bfb79d69d4eb11",
+      "error": null,
+      "input": "6450f7d3a1a6f8354afed832c1cef5a2c95304d46071adf9f0a0ae3aaa0b6ba0",
+      "key": "lesson-0",
+      "mode": "learn-js",
+      "response": "6dacbede8fb698613ad9afb50672b13ba60b90efa6ee28b6e48163a1c5fac4a4",
+      "seconds": 6.828466916005709,
+      "stop": "stop",
+      "tokens": 650
+    },
+    {
+      "dispatch": "ea137a85cb1a4791ae1de54c1887cc23",
+      "error": null,
+      "input": "c94624f470d851f324245deac2ca5b0d4f65ac39a9d7e3c022747c1c10695768",
+      "key": "lesson-1",
+      "mode": "learn-js",
+      "response": "1bb65e9824320389cb3930f57f19475cc89da3f9a7fd0d71f9d831877d47049b",
+      "seconds": 5.094063208001899,
+      "stop": "stop",
+      "tokens": 1346
+    },
+    {
+      "dispatch": "50532d6feaa24581afc7d41fd2c31e82",
+      "error": null,
+      "input": "32390d66681c9c65581320b748fb3c8c36e05ae48dd5d9b7e2b2d381cd4f2024",
+      "key": "lesson-2",
+      "mode": "learn-js",
+      "response": "98f720cc1b9044dae6be40574831e3c30b4c34aaf5e51f1c35f362ceb79e1894",
+      "seconds": 4.115208999995957,
+      "stop": "stop",
+      "tokens": 1922
+    }
+  ],
+  "policies": [
+    "d9e620cc0787ce5745c3c1f8c4ec66a18dcc4d9724274a5f177d6f48da15525c",
+    "6b23a4882935ba1449690723f78c2d4c2f4e4d468542bf7525a034361b7820b5",
+    "ac6de27b6316752574f293dfb28e069f5190f8cab263f1f59a7f7464f6af4db1"
+  ],
+  "claims": [
+    [
+      {
+        "dispatch": "ac3cf375a024463e942022181d236aaa",
+        "error": null,
+        "input": "d2c718e59a5339a72c2d2b22cc56c53e14127bbcc990c9300dd1c0ad965c8537",
+        "key": "00-doc",
+        "mode": "contract-doc",
+        "response": "4fc885f5e385baa67ca7f8da4d1eadfdcf2cabdbd731da36e3b8122f50bbb343",
+        "seconds": 3.2999549160012975,
+        "stop": "stop",
+        "tokens": 1042
+      },
+      {
+        "dispatch": "2884341a652f4b78bec7e1526ba15025",
+        "error": null,
+        "input": "312d1381aa9df71be4fd4c7463821e01fc11ecb3405083453007e28de0f1fe83",
+        "key": "00-test",
+        "mode": "contract-test",
+        "response": "d5489af9292d47d028bf6992e0de40616d17625c2678555d53e223caca52b5d5",
+        "seconds": 5.210627249995014,
+        "stop": "stop",
+        "tokens": 656
+      }
+    ],
+    [
+      {
+        "dispatch": "22b8858b8ef74aaba09a2f3eac3a11f2",
+        "error": null,
+        "input": "45a214fe4044ebd760f9f663b35ee975ee6e2321408058a205e0506ac439294a",
+        "key": "01-doc",
+        "mode": "contract-doc",
+        "response": "373b9a87e5bf60d4e5130563f148d355f707c3f813ee3577847bbe728edd66ad",
+        "seconds": 4.221269625006244,
+        "stop": "stop",
+        "tokens": 872
+      },
+      {
+        "dispatch": "8d2d4e3a9fe044c5a34ecf129f069886",
+        "error": null,
+        "input": "5c146ba60eca5d999dafd402528b3e3c7b39f7f5f319ce5ecd990e5252ae586f",
+        "key": "01-test",
+        "mode": "contract-test",
+        "response": "d5569acf95ea27089f34cdaca45bc6eda6b6954d186842bfc65b1ea096435de5",
+        "seconds": 5.644423041987466,
+        "stop": "stop",
+        "tokens": 1127
+      }
+    ],
+    [
+      {
+        "dispatch": "92cb58e9edb745a9ad752a23b0ba7ece",
+        "error": null,
+        "input": "518f8773c6411935c6684f9404e4d8473f25158f825cb86e821c6c88ff8c8cb5",
+        "key": "02-doc",
+        "mode": "contract-doc",
+        "response": "919f72efb4fc902f9b0f50ff4a3b37f7afdb8c8de187370f4d73b4322b4a6f79",
+        "seconds": 8.186516874993686,
+        "stop": "stop",
+        "tokens": 944
+      },
+      {
+        "dispatch": "4a8ee4885e4e45ebaa5446a787060fca",
+        "error": null,
+        "input": "39473d55b1be89e3e120b413459918a84b3ea142f6396fd96f3aaf96b8b9c126",
+        "key": "02-test",
+        "mode": "contract-test",
+        "response": "0e47826c70569de3ce08d88ce02077d6284203e4849e24a41e05df2a4ef4c56d",
+        "seconds": 6.716818249988137,
+        "stop": "stop",
+        "tokens": 784
+      }
+    ],
+    [
+      {
+        "dispatch": "042ec8f18d724d41a2051fa0fce2ba5a",
+        "error": null,
+        "input": "46f172f188db081fc304d0dfe50e14191d9983ee39a0897776b599f79ed92ae5",
+        "key": "03-doc",
+        "mode": "contract-doc",
+        "response": "8ee7441d143b039566006a5453ebf7249b9c4e5a84b765758565b2c65219c47a",
+        "seconds": 5.7191617080097785,
+        "stop": "stop",
+        "tokens": 611
+      },
+      {
+        "dispatch": "c4d9aaa807454557bdefef8ee098b094",
+        "error": null,
+        "input": "5a55517c9dcea8454028903d06ec9449a33aeb758bd151afcea2996c54d56948",
+        "key": "03-test",
+        "mode": "contract-test",
+        "response": "f3544925485702f40f470774f6474dca8d7d3039b9dbc741e0316cb0ad67ddb1",
+        "seconds": 5.6118842080031754,
+        "stop": "stop",
+        "tokens": 452
+      }
+    ],
+    [
+      {
+        "dispatch": "58679fe7b6e34b648a1020dad5d05cc3",
+        "error": null,
+        "input": "bb0e4fb57d1cf0498b6aa95e3be868d4af3e7e5255675fe892816dbe91d94a7b",
+        "key": "04-doc",
+        "mode": "contract-doc",
+        "response": "295ae5a9cf276bdf52cbb36a43025ab6b499f7dea61a1065f89e94dd73959b8b",
+        "seconds": 16.388908041990362,
+        "stop": "stop",
+        "tokens": 2007
+      },
+      {
+        "dispatch": "bc42729074604af3b1df29ab4089f685",
+        "error": null,
+        "input": "476a7ecfe6c84143256142fca63878545498aaed1e351f6c7eb4c9cd867b4596",
+        "key": "04-test",
+        "mode": "contract-test",
+        "response": "1f71836c143a958ed6e60e5627b88a894b0c6bed7b146b028459ddfec95e4e1e",
+        "seconds": 25.21801087500353,
+        "stop": "stop",
+        "tokens": 1743
+      }
+    ],
+    [
+      {
+        "dispatch": "238f8d63d46c4f9ba239ed9253469c8a",
+        "error": null,
+        "input": "afacb5641b87df1d78047216b255dac80a512f7e14280ba328e4b03b8b58daae",
+        "key": "05-doc",
+        "mode": "contract-doc",
+        "response": "baa2b248dbe8fad62b90122f15374ecb60ef6c5cadbb2ef7c553fa034f69f4ef",
+        "seconds": 5.973690917002386,
+        "stop": "stop",
+        "tokens": 1175
+      },
+      {
+        "dispatch": "57e29e6f1d344c41aafab15d93912ea2",
+        "error": null,
+        "input": "7b72e9557c0b1a76ef8c6982314593ba3a5c4d7341e1623b0f4b9d735eeebd6e",
+        "key": "05-test",
+        "mode": "contract-test",
+        "response": "9d0dd74c36e432f829f4f4d0597b121e734caccd119ac351cbc16ee00c6a5b04",
+        "seconds": 8.963867665996077,
+        "stop": "stop",
+        "tokens": 1389
+      }
+    ],
+    [
+      {
+        "dispatch": "18d8779b63114341ad01ceefebdfedc7",
+        "error": null,
+        "input": "3559afae1a30aae92d72cc28a28b0de4e8281f3226c9e4fd6d28ef2ac218626e",
+        "key": "06-doc",
+        "mode": "contract-doc",
+        "response": "7c3580074bf2784793c898e25b803247ad61a6a75d1005af37edb49a24a449be",
+        "seconds": 5.825996041006874,
+        "stop": "stop",
+        "tokens": 1367
+      },
+      {
+        "dispatch": "cfbc73b49075427e9e8884b0977f5ff5",
+        "error": null,
+        "input": "954ef5e6ab1b36610ee3ac4057b39d0448313b2aff653b9f2d4959de61e89c29",
+        "key": "06-test",
+        "mode": "contract-test",
+        "response": "11390896887aeb021cad9f65034f62f6f23b152c0dbccbc953b8bd8ab0b937f7",
+        "seconds": 5.600364541998715,
+        "stop": "stop",
+        "tokens": 1237
+      }
+    ],
+    [
+      {
+        "dispatch": "016c960572a54f66bf2426cc838a029c",
+        "error": null,
+        "input": "af989c122b9ef075a46953645eca7b6bfadad9d25551a86602caccc6d938b33f",
+        "key": "07-doc",
+        "mode": "contract-doc",
+        "response": "439f7875ef266c2f787915a6e2980032338ac3157662ba07433ab68f2e652d1d",
+        "seconds": 4.752321916996152,
+        "stop": "stop",
+        "tokens": 1283
+      },
+      {
+        "dispatch": "c8e579d1ef414bbaa70869a0e5615d6f",
+        "error": null,
+        "input": "026d2202b33e159ce355cdb5b4fcf766c3e165f71fc3cce1a7c2cc2559f494c9",
+        "key": "07-test",
+        "mode": "contract-test",
+        "response": "7c5ba7845f194ac7e523bf41b7e0b90b2981bbca53d78dc7e0e6f185d93a7ad9",
+        "seconds": 4.245966207992751,
+        "stop": "stop",
+        "tokens": 896
+      }
+    ],
+    [
+      {
+        "dispatch": "f52d97667a5941e7b16e4e1802e209c1",
+        "error": null,
+        "input": "02a0033f5bf7f78e519efde73f0d3f6dcd9f88228f889d35c21484c5a4fa65a3",
+        "key": "08-doc",
+        "mode": "contract-doc",
+        "response": "e55df4b0b078433dc44a0d58b8bbe6480d5cff45489c1fbe0910a1b74b1eba46",
+        "seconds": 3.048761124999146,
+        "stop": "stop",
+        "tokens": 1050
+      },
+      {
+        "dispatch": "dbb2d8ca454a42f7a0a8bad34673e87e",
+        "error": null,
+        "input": "a2c51bf6f5860e891c052965efb64a179fd6124b71b2b838fa438e1f92df217d",
+        "key": "08-test",
+        "mode": "contract-test",
+        "response": "e79cf282f27aa6d874327691d4f3811ab3b21b5cf211fc5bbeae4ea2bcfa2a9b",
+        "seconds": 3.3148857500054874,
+        "stop": "stop",
+        "tokens": 1332
+      }
+    ],
+    [
+      {
+        "dispatch": "69587a11785548e0bd9053503d327a36",
+        "error": null,
+        "input": "5d3ee7b9ea9679ee8d1a6b00665fac1f42cccf5e039f1d61ae80276464f3c23c",
+        "key": "09-doc",
+        "mode": "contract-doc",
+        "response": "1e4a5f7efe75734338aa7e167fd680b954e6281afd44facf1ac816c4c6b62721",
+        "seconds": 11.050381249995553,
+        "stop": "stop",
+        "tokens": 1324
+      },
+      {
+        "dispatch": "e0ada47570d84ed1ac9ae1abb4530cfd",
+        "error": null,
+        "input": "ce1dc2500a3d5ae498f30e76debcf429e232544710b324b70a609754f9f38d3c",
+        "key": "09-test",
+        "mode": "contract-test",
+        "response": "cafd7757b6e508744bbe3be17b47e9391f47edd4f6d09aa07f8555de9dfeba66",
+        "seconds": 4.556415625003865,
+        "stop": "stop",
+        "tokens": 741
+      }
+    ],
+    [
+      {
+        "dispatch": "e8c4e539c2d84ba2a825af8d6dba9f2a",
+        "error": null,
+        "input": "aadb83719437e8c8e17bbe9051a4eff29765f3e8a84d46a18a3d6ce27c542832",
+        "key": "10-doc",
+        "mode": "contract-doc",
+        "response": "1592629adc177e17a8892e48cd3b9555feadd07711cce1df802773bc3ddf2b43",
+        "seconds": 3.8002371250040596,
+        "stop": "stop",
+        "tokens": 1042
+      },
+      {
+        "dispatch": "ebef1e315f984dd18f89458e0e1175e3",
+        "error": null,
+        "input": "c99a2d34b48418f79fe1abc1d8ec8bafe1c339812f9e484ae2c5620fe96e1d5d",
+        "key": "10-test",
+        "mode": "contract-test",
+        "response": "47f37c909d4170ced8f710047ce0241f20439151dd3df6cf70e1f44b18e09ee7",
+        "seconds": 5.0157020410115365,
+        "stop": "stop",
+        "tokens": 1079
+      }
+    ],
+    [
+      {
+        "dispatch": "9de2efab13e8415682caaaf74cc79b4c",
+        "error": null,
+        "input": "2400b4a63ca87b75b67261e87d245216932fcd9a6ee17f59a7b7244f672a6aac",
+        "key": "11-doc",
+        "mode": "contract-doc",
+        "response": "0cf13bae4dfb0e963b16baec9279e10942dd9bc6b2af25d1d12f70a580aca33e",
+        "seconds": 3.5032819589978317,
+        "stop": "stop",
+        "tokens": 1042
+      },
+      {
+        "dispatch": "f5bbb76f49014492b119fb9adec2f95b",
+        "error": null,
+        "input": "f1a5c87471f4b4620c26bccdcee7cc3c66ab97859e1fe3818da57147a1b48a1e",
+        "key": "11-test",
+        "mode": "contract-test",
+        "response": "e805d64956dcd374f6e3eb39f3c1fcc4d99c9e6548dd01f9cae5f4a1c33f0ac9",
+        "seconds": 4.105763792002108,
+        "stop": "stop",
+        "tokens": 1164
+      }
+    ],
+    [
+      {
+        "dispatch": "d6124b707d1d4532a6708924df7fbe05",
+        "error": null,
+        "input": "3935f1a9dafb9a38475d2c8acd80ea9ecf215bb7e25230115e6bcc3142a09619",
+        "key": "12-doc",
+        "mode": "contract-doc",
+        "response": "24f20bda93ab0c1433615099be93ae21cc7f99d4943d91550f27ba3563540ec1",
+        "seconds": 8.427751958995941,
+        "stop": "stop",
+        "tokens": 1206
+      },
+      {
+        "dispatch": "0a1cf27a8d7a460b8ef46aca7c960e57",
+        "error": null,
+        "input": "fe95193f03ba85c3dd3a6b20d92d5e373a2052da72d7d11fa43a814cbe682a42",
+        "key": "12-test",
+        "mode": "contract-test",
+        "response": "c70cb6ca624e8731c7ea234dda266b98413676f7cdab18768ac2cc66a8e7c569",
+        "seconds": 4.977463374991203,
+        "stop": "stop",
+        "tokens": 2448
+      }
+    ],
+    [
+      {
+        "dispatch": "34e4239f6a6345dbbb95295d6497fff1",
+        "error": null,
+        "input": "77000152608ec4fc43e55f1cea0a069be8ad1c6dd15e87d6820e1bc9e39fbebe",
+        "key": "13-doc",
+        "mode": "contract-doc",
+        "response": "eab6345bdda47e4b202c9d5f4428810303eb6f982d895d69f7f6c90925dd2830",
+        "seconds": 15.143291708998731,
+        "stop": "stop",
+        "tokens": 2003
+      },
+      {
+        "dispatch": "edbded4da4bb41ad847dcd3a87ab0327",
+        "error": null,
+        "input": "ea303fd1c0afdd6e72f3689eb5c5fa732d91c850aa6a681de9373356be37d76e",
+        "key": "13-test",
+        "mode": "contract-test",
+        "response": "0bb0cc5af628ffc9fee72e043aaf34e46973141da871f43dcd0b5d6a820d8220",
+        "seconds": 8.77148212499742,
+        "stop": "stop",
+        "tokens": 1661
+      }
+    ],
+    [
+      {
+        "dispatch": "eaeadd2d7e594ff0880d2dbb056e5c0c",
+        "error": null,
+        "input": "0163f2987dc58b601d48cec25b2f27f64b87d5bcdad7d3d2c6d14400aaf3312d",
+        "key": "14-doc",
+        "mode": "contract-doc",
+        "response": "c42a83a3b32c4def95a1352784b3475f8b112b21476d685649e7cec16ebce024",
+        "seconds": 5.293286083993735,
+        "stop": "stop",
+        "tokens": 1186
+      },
+      {
+        "dispatch": "896163b66f5f4e7c886015bc3b79467d",
+        "error": null,
+        "input": "46b4a948832b5150f1a7fc096e34b514a173cecc6d25afc7fa86c7fde6205d38",
+        "key": "14-test",
+        "mode": "contract-test",
+        "response": "9c3fbccf398ffcdd20397250d3b2686cd1cc505e40972fbe706a45fa9aa177c5",
+        "seconds": 2.988566957996227,
+        "stop": "stop",
+        "tokens": 2551
+      }
+    ],
+    [
+      {
+        "dispatch": "c6715e87e4c3442ea1b2a7b9580dfec1",
+        "error": null,
+        "input": "2c93b6e5a133f83c88368dba0f714179c5edacade398d17f6a9e8ebc7a53ad74",
+        "key": "15-doc",
+        "mode": "contract-doc",
+        "response": "3c1acab1225c6b5ba6b02554998d15687cb5cd38dc6229fc0a5ad646177118f6",
+        "seconds": 25.703340667008888,
+        "stop": "stop",
+        "tokens": 3227
+      },
+      {
+        "dispatch": "5cbed6be4f4b42039105d470e0b09779",
+        "error": null,
+        "input": "fd86a3a4115fbec6ee9021fe2847ebee1bb6644ac242a128afbfa78af0a5ba4a",
+        "key": "15-test",
+        "mode": "contract-test",
+        "response": "36ff5491a3f5972c319570f80229739c4f7d4a53a953ed68aae2e1b6833943dc",
+        "seconds": 4.430309290997684,
+        "stop": "stop",
+        "tokens": 1145
+      }
+    ],
+    [
+      {
+        "dispatch": "22b694327bcf4946a7404b1e611a9e8a",
+        "error": null,
+        "input": "df19ce7f8325896f420dd87b707da3036c8bd9afd1d7e3d7005595f845ca617a",
+        "key": "16-doc",
+        "mode": "contract-doc",
+        "response": "36c027a53e233e2e3fb923f73425595cb88bd3bf8f47370ab9f3fd6b7c58ad8f",
+        "seconds": 4.079338291994645,
+        "stop": "stop",
+        "tokens": 825
+      },
+      {
+        "dispatch": "c59c92b518a848aa93dafad81dee4e3b",
+        "error": null,
+        "input": "fe737ee75311d61f0f18372e286c0bd23deb89540a873696273e6012561fe721",
+        "key": "16-test",
+        "mode": "contract-test",
+        "response": "ea6b8c128a0bcd5ce24e14123af5e07f21160d57be067134f2ef0302305eb2b3",
+        "seconds": 5.5398356249934295,
+        "stop": "stop",
+        "tokens": 1463
+      }
+    ],
+    [
+      {
+        "dispatch": "8b7f4ee527e14e3ab92cb2140e62d6fd",
+        "error": null,
+        "input": "54c7fa46926d08b0bb23a9011f9ec98c24df24124172f8e30961eecb3e78ce6d",
+        "key": "17-doc",
+        "mode": "contract-doc",
+        "response": "0688847b9ae261473a17f6996a41fcd6e76aed741792d8323dd39b27fff54ba9",
+        "seconds": 5.745624290997512,
+        "stop": "stop",
+        "tokens": 1300
+      },
+      {
+        "dispatch": "25ba9a0ca3004b86b6df1908d5c235fa",
+        "error": "provider",
+        "input": "77a3d9d87a0e74c53a0617ddeb35d75588ee2f60477b6985879515420683c144",
+        "key": "17-test",
+        "mode": "contract-test",
+        "response": "63f54861241037b6ed83d059bdd6ea552f359c1acd3829959b42801910a67eb8",
+        "seconds": 52.39225083299971,
+        "stop": null,
+        "tokens": null
+      }
+    ]
+  ],
+  "refs": [
+    {
+      "index": 0,
+      "repo": "jonschlinkert/is-valid-glob",
+      "changed": [
+        3,
+        7,
+        8
+      ],
+      "tests": 13,
+      "usable": true,
+      "agreements": 5,
+      "wrong": [],
+      "reference": "1dd3c37eb0a9750056f7ba2193f107298176810d4db6526fb46bbe6a689be307"
+    },
+    {
+      "index": 1,
+      "repo": "unshiftio/requires-port",
+      "changed": [
+        0,
+        1,
+        6,
+        7,
+        10
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [
+        "5"
+      ],
+      "reference": "87d98ed8e0bca4d0ed5099bd5b99b899eaf790516a0286b3aa18693858b6ea77"
+    },
+    {
+      "index": 2,
+      "repo": "wooorm/stemmer",
+      "changed": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        9
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 3,
+      "wrong": [],
+      "reference": "cbbbbca6775baac30609a5c7ca6e66e98d1c094b8c82e0b3c4f89e359d15a72f"
+    },
+    {
+      "index": 3,
+      "repo": "lukeed/tinydate",
+      "changed": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        11
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 5,
+      "wrong": [],
+      "reference": "f094613047ec74b676f65de3110d3d7f52cc2307074174790c699a68950929f4"
+    },
+    {
+      "index": 4,
+      "repo": "lukeed/dset",
+      "changed": [
+        0,
+        1,
+        6
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 0,
+      "wrong": [],
+      "reference": "12a2221a15221ce660e4a0c6d0ad71b2ba2333a024ef8afb19a39dbba6f307b8"
+    },
+    {
+      "index": 5,
+      "repo": "vercel/arg",
+      "changed": [
+        0,
+        2,
+        3,
+        6,
+        8,
+        9,
+        10
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 5,
+      "wrong": [],
+      "reference": "bf8c27170c512cd728eef9146badbc2580653c20307d99f4ef0f0b4de363846d"
+    },
+    {
+      "index": 6,
+      "repo": "wooorm/unist-util-stringify-position",
+      "changed": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "5"
+      ],
+      "reference": "840cd959520924ef6e9ac450dfb3d2903a2f630d1d50d62624bfac074eaf200a"
+    },
+    {
+      "index": 7,
+      "repo": "epoberezkin/fast-json-stable-stringify",
+      "changed": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 4,
+      "wrong": [
+        "0"
+      ],
+      "reference": "76476d097ec7b79dbabb46d574fee37e2aa2ab8bdccc1db9287d48f2d93bf9db"
+    },
+    {
+      "index": 8,
+      "repo": "blakeembrey/pluralize",
+      "changed": [
+        0,
+        3,
+        6,
+        8
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [],
+      "reference": "c41cff597767aa8a826ccba529e05f606e780f706d92bc8ae24ba52f96bd4791"
+    },
+    {
+      "index": 9,
+      "repo": "wooorm/nlcst-to-string",
+      "changed": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        9
+      ],
+      "tests": 11,
+      "usable": false,
+      "agreements": 0,
+      "wrong": [],
+      "reference": "fb8f77cf6cbe276b3e74ca4ba6c4aa4ff6d63fa28958423d20dc51bcadcefa6d"
+    },
+    {
+      "index": 10,
+      "repo": "unshiftio/querystringify",
+      "changed": [
+        0,
+        6,
+        10
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [],
+      "reference": "cae29ae442958093fe8255bc5d4fc306e276958e2db01e0844c046b77c8fc423"
+    },
+    {
+      "index": 11,
+      "repo": "gre/bezier-easing",
+      "changed": [
+        0,
+        4,
+        6,
+        8,
+        9,
+        11
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 2,
+      "wrong": [],
+      "reference": "81b265b6ee9d1f4eaa6e51e401a23ee60bc3e1cf45dd23c2cb92bc9c25fa544f"
+    },
+    {
+      "index": 12,
+      "repo": "simov/slugify",
+      "changed": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [],
+      "reference": "e781a8405955b4d01797f7df449ab53da4eb5c2ab8682680c3e57229697d748f"
+    },
+    {
+      "index": 13,
+      "repo": "developit/snarkdown",
+      "changed": [
+        0,
+        2,
+        6,
+        8
+      ],
+      "tests": 11,
+      "usable": false,
+      "agreements": 0,
+      "wrong": [],
+      "reference": "d66000497f197195a30da6ee5a5fe3856c9a04fad1755ebd256bfd9480545ff5"
+    },
+    {
+      "index": 14,
+      "repo": "mathiasbynens/punycode.js",
+      "changed": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [],
+      "reference": "70cff199407cb2b693e4cd8646fa17b49e1d757d4c92c8651327b0c7a1d72302"
+    },
+    {
+      "index": 15,
+      "repo": "jonschlinkert/kind-of",
+      "changed": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 3,
+      "wrong": [],
+      "reference": "bcff019ed889cb5033a64d1bef859fc900269724ac20d2b576d9ad908062c4c1"
+    },
+    {
+      "index": 16,
+      "repo": "sindresorhus/strip-json-comments",
+      "changed": [
+        0,
+        3,
+        6,
+        8,
+        11
+      ],
+      "tests": 12,
+      "usable": true,
+      "agreements": 6,
+      "wrong": [],
+      "reference": "c6beed0bdb24b1b06e945a468c417006273a8d04e402b02760946e02ac8a4b86"
+    },
+    {
+      "index": 17,
+      "repo": "sindresorhus/matcher",
+      "changed": [
+        0,
+        5,
+        6,
+        8,
+        11
+      ],
+      "tests": 12,
+      "usable": false,
+      "agreements": 0,
+      "wrong": [],
+      "reference": "dde9745fe111cbce2e844b2b95fec3026db5b184f4ea57490992fca50ff0e3d0"
+    }
+  ],
+  "rows": [
+    {
+      "index": 0,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "429faae8516b41d289498872522cf442",
+            "error": null,
+            "input": "da1c906039f592875e56e56e2739f88247abc10891c1499ee70aeda6c1c4a481",
+            "key": "0-00-direct",
+            "mode": "repair-independent",
+            "response": "9ee28ffcc76692b29c3ae983827dbd91cd823a6c4b10d4cb92cd5e769acb3028",
+            "seconds": 3.6057549999968614,
+            "stop": "stop",
+            "tokens": 353
+          }
+        },
+        "g1": {
+          "patch": "2bc3a62896189265b72974680a56865d95c89d6631634b47317ddd6cabb57c03",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "6278115639d94ebdb9b091f481c9990f",
+            "error": null,
+            "input": "d95381a9667a895a7159319c47ad71c7a3af34daf6a4503aa85be2dca17fca70",
+            "key": "0-00-g1",
+            "mode": "repair-independent",
+            "response": "18f6b9c99f2bdd252b53d98d4917b803bf704376ceef48481d8256e5daadb8f0",
+            "seconds": 3.7894340829952853,
+            "stop": "stop",
+            "tokens": 752
+          }
+        },
+        "g2": {
+          "patch": "2bc3a62896189265b72974680a56865d95c89d6631634b47317ddd6cabb57c03",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "9506348bcc7e4b40906c529880bd6a06",
+            "error": null,
+            "input": "f84214221c3c204d8a5fa975f921fa8a514bd13d92e74d95430c0fa83577b862",
+            "key": "0-00-g2",
+            "mode": "repair-independent",
+            "response": "1d406aa0a24423c6522586adc9236f0320546411509e51da35f5ce4fa82d9192",
+            "seconds": 3.095138083997881,
+            "stop": "stop",
+            "tokens": 736
+          }
+        },
+        "g3": {
+          "patch": "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "2c2b362cd522473b9f4081b6b35f8358",
+            "error": null,
+            "input": "025a18d89008feb8bbe2e571c7bbcd305a47ea065c8c482204580dad0cd2a5d2",
+            "key": "0-00-g3",
+            "mode": "repair-independent",
+            "response": "69110dfe80c2f9929750f9f36a0e8e2e31f549fd9e9d5934869b84c58fa5e41e",
+            "seconds": 3.881348041992169,
+            "stop": "stop",
+            "tokens": 870
+          }
+        },
+        "plain": {
+          "patch": "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "eac8d580ff1c4f8186e98d95c3bc287b",
+            "error": null,
+            "input": "f37ee9fa219c0c89628220e8374236fe298637367b25af7b4b8087661fa1f1e9",
+            "key": "0-00-plain",
+            "mode": "repair-independent",
+            "response": "802b91bcd94d9567b40b6c8575817626bfd4482d6010930287ca2251a2e56966",
+            "seconds": 5.572867708993726,
+            "stop": "stop",
+            "tokens": 688
+          }
+        }
+      },
+      "snapshots": [
+        "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+        "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+        "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+        "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759",
+        "d44d6f31e77ce31ab26bcd69cd636bec461e7ca2c44bd45a9fd35915d21d5759"
+      ],
+      "marks": {}
+    },
+    {
+      "index": 1,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "c5c743d2806552171012249fcf5f0dafd2f3ad04e296d1929c86c8c71fe689c3",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "526f6702202d413b93eec64709032c0b",
+            "error": null,
+            "input": "ee6f993be111cb0ee29169c044e4718acc3a431d07ecd71cc0a187f6659fb189",
+            "key": "0-01-direct",
+            "mode": "repair-independent",
+            "response": "a7362aa3455d1fd319f1afa5c5f9e65ead93d33e27acb0bc636b7bc7899d5f80",
+            "seconds": 5.192546499994933,
+            "stop": "stop",
+            "tokens": 430
+          }
+        },
+        "g1": {
+          "patch": "cea1fb58c75110762f30a447d0bebc64b8e097e4eff4d760d5090b46f6029352",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "708a3d99093949c2844482038ca4b044",
+            "error": null,
+            "input": "f8c9a99a8b73e68ac209defb0623bcdd14e3d11f0c5a41f4248c020d4b4085c1",
+            "key": "0-01-g1",
+            "mode": "repair-independent",
+            "response": "740bca7ceb2e52d23a5a196d1e543543017e87d96b1227aac19d8ae2669c58d3",
+            "seconds": 7.365450000012061,
+            "stop": "stop",
+            "tokens": 1184
+          }
+        },
+        "g2": {
+          "patch": "cea1fb58c75110762f30a447d0bebc64b8e097e4eff4d760d5090b46f6029352",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "3d59ccaef47746e796c8f64d6ca76d52",
+            "error": null,
+            "input": "f2c335075bb891737fdaca0ccf8bdb4198cc7b67f660ad063e1a0dcb287915fc",
+            "key": "0-01-g2",
+            "mode": "repair-independent",
+            "response": "b8328caec01b13e5a2756523e30645e104c1a8e48b81f6b3735bcc1cda3b5b9b",
+            "seconds": 4.773834249994252,
+            "stop": "stop",
+            "tokens": 990
+          }
+        },
+        "g3": {
+          "patch": "2bcf8dbf9a161dc363ffadd459a727af408a9fe302aa67005f523cc0937d4ea9",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "02bd06939183465c827f3246691ac067",
+            "error": null,
+            "input": "287d57f6ff3222514040580f0524406f8a68f00c1d0ff8bddcbc85487bbda188",
+            "key": "0-01-g3",
+            "mode": "repair-independent",
+            "response": "b5c4b94bd9a1fe28cc3cfa5b5af86b8f19c9d2856490ff77b292eee1a2ecd3d9",
+            "seconds": 6.142716125003062,
+            "stop": "stop",
+            "tokens": 1068
+          }
+        },
+        "plain": {
+          "patch": "c5c743d2806552171012249fcf5f0dafd2f3ad04e296d1929c86c8c71fe689c3",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "b6b8912ecc1c4d719605a42180d31c1e",
+            "error": null,
+            "input": "cf61a0a02363c3757190a3643753e7bbf396314e9fcd309308ee76a280f74cb1",
+            "key": "0-01-plain",
+            "mode": "repair-independent",
+            "response": "847cfd588b67b9da87d9b80de31fa9e76cf07d56f09dfdd26966e3cbb0bcac7d",
+            "seconds": 2.2748339590034448,
+            "stop": "stop",
+            "tokens": 729
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        "cea1fb58c75110762f30a447d0bebc64b8e097e4eff4d760d5090b46f6029352",
+        "cea1fb58c75110762f30a447d0bebc64b8e097e4eff4d760d5090b46f6029352",
+        "cea1fb58c75110762f30a447d0bebc64b8e097e4eff4d760d5090b46f6029352"
+      ],
+      "marks": {}
+    },
+    {
+      "index": 2,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "3d6967900b784a5819b7c29950d721171d7a8c6f11ada6148bfeb3834c9aed61",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "c3938adaceae475fa52fdb555971808e",
+            "error": null,
+            "input": "412f8226325b468673297326a76b2bcd8cc3c4a37d1d24d4d37b05bc04dee09d",
+            "key": "0-02-direct",
+            "mode": "repair-independent",
+            "response": "1aeebb83a2360629fb7f105fc372c54b6e4eddf6055e2a2d05ad22074a88f87b",
+            "seconds": 3.0945026659901487,
+            "stop": "stop",
+            "tokens": 2258
+          }
+        }
+      },
+      "snapshots": [
+        null
+      ],
+      "marks": {}
+    },
+    {
+      "index": 3,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "afd9a35a251a24654d43ad778b831320a2ce7cd888392c6fa81974050538b247",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "018b72a274f547f99161a2844a64c077",
+            "error": null,
+            "input": "4d98edfce8f9deb93d2d1fec9848649d7bbc0f2cddaeb67f1a5ae8e51f34c76b",
+            "key": "0-03-direct",
+            "mode": "repair-independent",
+            "response": "8b05cc8d2a6be8357a7aaefbfd96b740887db80ce69860a69b0b5200f17475a7",
+            "seconds": 13.02873679199547,
+            "stop": "stop",
+            "tokens": 1414
+          }
+        },
+        "g2": {
+          "patch": "a3fcd6a8e9109fda8a07186a31bc28383d5e01486cba774b9ccae89b19356e7a",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "399b217aed4843229a95ba390de882d0",
+            "error": null,
+            "input": "e4c9004e584b172f437659d7141148a745492a3f4005f956bbf51b8092ad9092",
+            "key": "0-03-g2",
+            "mode": "repair-independent",
+            "response": "3d52ea1812256473bb7077a033285ce8f68b839c4e17411a3fa0d0becf8e5c93",
+            "seconds": 4.717762333006249,
+            "stop": "stop",
+            "tokens": 1094
+          }
+        },
+        "g3": {
+          "patch": "1c73c33425603e6b7b4f4a1017aefe62ef6eed42c9e96b104999b46889d2fa3a",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "f85cb6022dbb44a3a6aaa2bb46eacc68",
+            "error": null,
+            "input": "8ebabd3ec533b39a1b81cfd984b95eba69413de840de995c2726626be3b2acf5",
+            "key": "0-03-g3",
+            "mode": "repair-independent",
+            "response": "bb203bff3d6e0bf3f68df6cca4590c62a48b3714a5d795f936b46f0d7b7a9479",
+            "seconds": 5.321987083007116,
+            "stop": "stop",
+            "tokens": 1213
+          }
+        },
+        "plain": {
+          "patch": "afd9a35a251a24654d43ad778b831320a2ce7cd888392c6fa81974050538b247",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "d12f0c42940948af892372d55b220f16",
+            "error": null,
+            "input": "830c53dcbf67cfa0d0043fece6b83552aba4ce8006fcd8f2e0731a5d00ef2903",
+            "key": "0-03-plain",
+            "mode": "repair-independent",
+            "response": "b68b5920759cb427def08bedc5007f6bf22b42f625cf9e74171da9a9c639fc94",
+            "seconds": 4.234601417003432,
+            "stop": "stop",
+            "tokens": 988
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        "a3fcd6a8e9109fda8a07186a31bc28383d5e01486cba774b9ccae89b19356e7a",
+        "a3fcd6a8e9109fda8a07186a31bc28383d5e01486cba774b9ccae89b19356e7a"
+      ],
+      "marks": {}
+    },
+    {
+      "index": 4,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "8c84a51776b8f24f0b31f6d5f72c16f42fee54882c30ca7504517fca5263645d",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "a5c2c73556b54f7fb13216966d8ea47b",
+            "error": null,
+            "input": "6db0fab10dfd267c800a846b9d34f560fb92a06312d324dbe1b5b93540426215",
+            "key": "0-04-direct",
+            "mode": "repair-independent",
+            "response": "9f218083856651c338fb890680efbb802e80793c0371aeba23945d3fb6f568c2",
+            "seconds": 2.883716666008695,
+            "stop": "stop",
+            "tokens": 353
+          }
+        }
+      },
+      "snapshots": [
+        null
+      ],
+      "marks": {}
+    },
+    {
+      "index": 5,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "56f741587d404b00671ad53140805f472847a42954d9474fe2012684e365da9f",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "a19ed863405f4e4da9802ca091e07c25",
+            "error": null,
+            "input": "4d533557049983d9602d2ad2cb72eda95832af8b7f5f3e308e6fbce4b0d93f34",
+            "key": "0-05-direct",
+            "mode": "repair-independent",
+            "response": "c323b3525bd87a0bbe4c11bceb85878e8361020e5da783f3effe81c0e3a391a9",
+            "seconds": 3.6289012500055833,
+            "stop": "stop",
+            "tokens": 1664
+          }
+        },
+        "g3": {
+          "patch": "250f9ec2b698b256a87056fd15bc7f1b5c02ce033b5a5b21015fc6c3c70a640f",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "98092d28508c40348e28fe444410f079",
+            "error": null,
+            "input": "b358c8143a0bf814b35c003a4824f5940f988d5de70de973d2cf7cfd37090a1d",
+            "key": "0-05-g3",
+            "mode": "repair-independent",
+            "response": "c5edcec21547aa19b6882964a437cc13e3d66c278ea47c7e1422655f122206a7",
+            "seconds": 5.912572125002043,
+            "stop": "stop",
+            "tokens": 2289
+          }
+        },
+        "plain": {
+          "patch": "6439eb743f6066d0197f2d78dd780c1dee25224cf2a426e45d2b7aaa8e49613b",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "3c656e893f8343309f7a913e08a454c9",
+            "error": null,
+            "input": "d3b1d2810b4788397baa99212ef68d5f4a1064b8b6afe480535bcd850a9d9670",
+            "key": "0-05-plain",
+            "mode": "repair-independent",
+            "response": "32fbf507cdf7ad7257267cb102a86f951a748bc88af54c238e24676c9659db2c",
+            "seconds": 2.9723860410013003,
+            "stop": "stop",
+            "tokens": 2004
+          }
+        }
+      },
+      "snapshots": [
+        "56f741587d404b00671ad53140805f472847a42954d9474fe2012684e365da9f",
+        "56f741587d404b00671ad53140805f472847a42954d9474fe2012684e365da9f",
+        "56f741587d404b00671ad53140805f472847a42954d9474fe2012684e365da9f"
+      ],
+      "marks": {}
+    },
+    {
+      "index": 6,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "899f45cbec50e60d744d48794aebfdaaf6b4c566e9ea5c9960277a9cc6606ee2",
+          "accepted": false,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "749d526928bc4ac29816265356825303",
+            "error": null,
+            "input": "f55982e8118fdb0bdc2273de6afbaa21b1fd4c33e514842843247bcbeb787339",
+            "key": "0-06-direct",
+            "mode": "repair-independent",
+            "response": "ba824f600d233a6d7e445b75bed6b5140130ede5c92024aeb3cf563ffde1297d",
+            "seconds": 5.236498250000295,
+            "stop": "stop",
+            "tokens": 742
+          }
+        },
+        "g1": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "10beb6a7cded44ffa99023bdf8636684",
+            "error": "provider",
+            "input": "b45ca884a1dd8f55e5325fc3751bbc07722f9612d5248881399e2c9d7c9bee82",
+            "key": "0-06-g1",
+            "mode": "repair-independent",
+            "response": "3479b4bfcee01b89d6b84f2e4aa4d3f45da9ef2cb55d20b23c8dbd9f806c86a7",
+            "seconds": 56.61920904100407,
+            "stop": null,
+            "tokens": null
+          }
+        },
+        "g2": {
+          "patch": "5f962d1c5cad1101b2354a615ba60bfd0bdb1d54a5881fa4898cf10998a316f3",
+          "accepted": false,
+          "bits": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "63bec823d12e42f0a222e48f27dd0d18",
+            "error": null,
+            "input": "d7dd8654d5a85c9541a21269c40837692158f8789d26381473868ccc96a94155",
+            "key": "0-06-g2",
+            "mode": "repair-independent",
+            "response": "13378341dfd9378220ef8f06e7d88a009be0e50e4c345f302d0b17e0f7f1b2dc",
+            "seconds": 16.156838541995967,
+            "stop": "stop",
+            "tokens": 1602
+          }
+        },
+        "g3": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "3f0ffbe93c0a4fbebd1a40ffa1390a39",
+            "error": "provider",
+            "input": "6445e6d0c96a53866941be3867a104e85168f9fc7a8fb441a50844ff7b12bd73",
+            "key": "0-06-g3",
+            "mode": "repair-independent",
+            "response": "6065a43df7de5cb24f4af87ce0e15839fa4ea67debfcdc2c775bd329fd199134",
+            "seconds": 52.77084675000515,
+            "stop": null,
+            "tokens": null
+          }
+        },
+        "plain": {
+          "patch": "323bb87683f4857fe505e28eeb2c22e737815bd2f34b266c0e29bf47fd88ac92",
+          "accepted": true,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "be70b6b349714dffa681e941d60e9678",
+            "error": null,
+            "input": "5e92294335530251bbd8fa163495a07b91b495cd28a4f5a54c0faa8cff67e6db",
+            "key": "0-06-plain",
+            "mode": "repair-independent",
+            "response": "eae3fbc81f2dc025d82662062dc1a1bbc5d8090ba7598b617be88529cd2b648d",
+            "seconds": 8.507451166995452,
+            "stop": "stop",
+            "tokens": 1308
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        "323bb87683f4857fe505e28eeb2c22e737815bd2f34b266c0e29bf47fd88ac92",
+        "323bb87683f4857fe505e28eeb2c22e737815bd2f34b266c0e29bf47fd88ac92",
+        "323bb87683f4857fe505e28eeb2c22e737815bd2f34b266c0e29bf47fd88ac92",
+        "323bb87683f4857fe505e28eeb2c22e737815bd2f34b266c0e29bf47fd88ac92"
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 7,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "8b265851cf426cd75de37b296f4ebea56551e990037d5e8f8a5b722253bfe8df",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "7420ac2cedf8439fba76585086f07852",
+            "error": null,
+            "input": "b7e696e72812f028b50c91b5ae2b1f71ece18ce512281efbe40ce57a889d38a4",
+            "key": "0-07-direct",
+            "mode": "repair-independent",
+            "response": "8daa586af93cd172f8ccee9d008611d83d3ff1552e128ee487d2374401c9749c",
+            "seconds": 11.134265125001548,
+            "stop": "stop",
+            "tokens": 1402
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 8,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "b8040d08e00e4f058b104ed37f3bf803",
+            "error": null,
+            "input": "ecb56dad052711fbc30c8ec495cc0f67b1bda077e7ab0a4051cde9c6be18aff0",
+            "key": "0-08-direct",
+            "mode": "repair-independent",
+            "response": "454ae06603ae81acb00ee3fbb116850e6ebe18021aa9bfb4f0c3a6a2fb3efd0b",
+            "seconds": 2.83521504199598,
+            "stop": "stop",
+            "tokens": 4932
+          }
+        },
+        "g1": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "6ff7335d07e84f74af5104b777ad3f4e",
+            "error": null,
+            "input": "787eb332e6bce5901a1e7e812e20e4821839197a2f6ec55caa43c298447dd3ec",
+            "key": "0-08-g1",
+            "mode": "repair-independent",
+            "response": "5a5913737eb93ed86a610d1fb1290254091f80f397f60f139f82579697332b96",
+            "seconds": 3.2120014170068316,
+            "stop": "stop",
+            "tokens": 5396
+          }
+        },
+        "g2": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "f642aee4bb1847159496c63dfbb8e2d3",
+            "error": null,
+            "input": "9a386474698eba09b47e02f24c299d9a59544de7aafa9854519012b1439c5c7a",
+            "key": "0-08-g2",
+            "mode": "repair-independent",
+            "response": "2c99beb3acb629f154840bb1c75379b7a2d87e81f1afc34082b5722b0bdebcd3",
+            "seconds": 5.41899070799991,
+            "stop": "stop",
+            "tokens": 5365
+          }
+        },
+        "g3": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "57eca1b288aa413f9f5c9dc204ea13e7",
+            "error": null,
+            "input": "2adf6bb4e9fad1e2b859db26042285894207568c65837da144491a8003303f00",
+            "key": "0-08-g3",
+            "mode": "repair-independent",
+            "response": "933afac312b299d3cbc5f97b2b9bd21bd4bba98173985239bffc402fec206947",
+            "seconds": 3.6853462500002934,
+            "stop": "stop",
+            "tokens": 5428
+          }
+        },
+        "plain": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "50d9690553e041e2a14a1fe48909da97",
+            "error": null,
+            "input": "c98e03726cf2b8548e41dee296058d0968efd07d2100919b87a8fa553760c169",
+            "key": "0-08-plain",
+            "mode": "repair-independent",
+            "response": "48e1188cf9dcca8972a26df0ae8587495f042a7c0af5069e6f49ce3953901514",
+            "seconds": 2.459761666992563,
+            "stop": "stop",
+            "tokens": 5200
+          }
+        }
+      },
+      "snapshots": [
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 9,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "3a4e1e02106692f68ec78482621d128ed79e815ecee789fcdf68690fb8cb5a44",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "016dfe8067b8409a8c984a6f0bb50ce2",
+            "error": null,
+            "input": "176b36e20db928fb46da332d43eddbfbe9dd1c7dd49c1c4476c168e58f217966",
+            "key": "0-09-direct",
+            "mode": "repair-independent",
+            "response": "81cf2a28eea06b17dbc02e8f9d027e6db40b455d09f045434ae398b33b5d761c",
+            "seconds": 3.1422235409991117,
+            "stop": "stop",
+            "tokens": 538
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 10,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "edf7ffb75a1749d5ae4bf57680d94b2a",
+            "error": null,
+            "input": "e14093696ca10509e23000e5048f219602b8de497008ba167f761a2c24a7c143",
+            "key": "0-10-direct",
+            "mode": "repair-independent",
+            "response": "b81a10bc991d3f3e8ff9a7a4366a1eb9c6173d89c5765cc19787dd4e83993e7c",
+            "seconds": 4.683281542005716,
+            "stop": "stop",
+            "tokens": 884
+          }
+        },
+        "g1": {
+          "patch": "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "035f64b52c2e4e14bd44d23e066e6b52",
+            "error": null,
+            "input": "b5e64c8c5b415381cba55e62cdbfe72eafe5a413b46da9f596adf9e71a88f235",
+            "key": "0-10-g1",
+            "mode": "repair-independent",
+            "response": "83f81743a74d38a0caca0854f9ced6b42d76240f008ec16e9f127a5761a4e098",
+            "seconds": 2.7025072499964153,
+            "stop": "stop",
+            "tokens": 1194
+          }
+        },
+        "g2": {
+          "patch": "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "c804175f8592456dae2cb47d5caf842c",
+            "error": null,
+            "input": "feffd89f47ca0ec24ff083faecc83fc2bfa903b2b9bb56cb4d7926ca2c9aa54c",
+            "key": "0-10-g2",
+            "mode": "repair-independent",
+            "response": "a28f730517822924f64ecd7477e01b8eb6c399d65d2ae478bcbc006700d4c45d",
+            "seconds": 4.547078541989322,
+            "stop": "stop",
+            "tokens": 1293
+          }
+        },
+        "g3": {
+          "patch": "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "ba1e5120c22c420290b2472f774ad6b8",
+            "error": null,
+            "input": "9c80d25b5cab5d5d406e1a503ba49a29d6a890256e2aa6220630a560597a7f7a",
+            "key": "0-10-g3",
+            "mode": "repair-independent",
+            "response": "94613210ddaec2a0e7897a3af5978a4864a4aecd94fe62f37d97a4e8cb0da1c0",
+            "seconds": 2.889402250002604,
+            "stop": "stop",
+            "tokens": 1262
+          }
+        },
+        "plain": {
+          "patch": "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "4c4d904498324f12b90dfd295f793755",
+            "error": null,
+            "input": "f90c01959918e6c538bc2d39674158605edfe9c39884fa2221b54d0a302ebecd",
+            "key": "0-10-plain",
+            "mode": "repair-independent",
+            "response": "d7b07e1d98d964266c817dccfbf548bb29faf6c7bf9126ae8d9208a8d94f3f4a",
+            "seconds": 2.974070374999428,
+            "stop": "stop",
+            "tokens": 1037
+          }
+        }
+      },
+      "snapshots": [
+        "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+        "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+        "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+        "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110",
+        "d2b941160dd4e726ffec72e7a6b034a7006eb3d21ae8af1626a834fa83180110"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 11,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "272c11acbbcd0240c96e246c4b42921433c6dd230e4775dcd511903d35c4f03e",
+          "accepted": false,
+          "bits": [
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "52f370232a86431186186e544fee44fb",
+            "error": null,
+            "input": "5bf5e20a7c5e4c34d106a58dde1ed82f6b42c7c7ffff58a9c161916b09dbd351",
+            "key": "0-11-direct",
+            "mode": "repair-independent",
+            "response": "a179764e85474c12ca1aaf18aa8fc654bf0734a57df45534e91000eaa735f356",
+            "seconds": 4.158934708990273,
+            "stop": "stop",
+            "tokens": 1383
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 12,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "d39d9160f1184b38aa11d17ad8b4232d",
+            "error": null,
+            "input": "8e2cff52e5df6b017cb0ade5ee5bd0fa8b4a81847b0a373e92ed8ba336a4c50b",
+            "key": "0-12-direct",
+            "mode": "repair-independent",
+            "response": "c66ed423ca2c7568a96fd513858cfcba3f4e9981bea977c53aa7f2bdfeaecf32",
+            "seconds": 4.116279875001055,
+            "stop": "stop",
+            "tokens": 6588
+          }
+        },
+        "g1": {
+          "patch": "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "ae9632b7d2cb4084a5b006baa3b19af3",
+            "error": null,
+            "input": "40f9bd3e1effd277347d6435f609262d4f383174fb3f19079aa6c732999b2c9a",
+            "key": "0-12-g1",
+            "mode": "repair-independent",
+            "response": "24497e3051ab4d4e994df7cb86db0f53a080155911729e79f364bd0cef7c2611",
+            "seconds": 3.537158000006457,
+            "stop": "stop",
+            "tokens": 7103
+          }
+        },
+        "g2": {
+          "patch": "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "5ab9f22143e045acafba393e34fc9e14",
+            "error": null,
+            "input": "81986ff8a11e75e417995f518965e36f7a0eab03515efb18e18458a50cba6c2d",
+            "key": "0-12-g2",
+            "mode": "repair-independent",
+            "response": "7e8e997a653b01ff7b3dc8dd5bf89ee215b9f63f4471db7a580e0989169da811",
+            "seconds": 4.121521833003499,
+            "stop": "stop",
+            "tokens": 7134
+          }
+        },
+        "g3": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "7623b849401f4f7ea5e78db12eb98e4f",
+            "error": null,
+            "input": "af2c7521f48aad3e3d2f276655a1e3adc514a4640a7e90e8786e0f9f01995e5e",
+            "key": "0-12-g3",
+            "mode": "repair-independent",
+            "response": "0f8e5124e523a911ad0a1760c22d7ab9c1eb2fbd99ebd524ee00f3342149ce1c",
+            "seconds": 5.060098249989096,
+            "stop": "stop",
+            "tokens": 7137
+          }
+        },
+        "plain": {
+          "patch": "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "bf92665310d14c4990bf2f3f0acdc31f",
+            "error": null,
+            "input": "589f2c41bfa9f66d8ef9c0e961d1b990e4e28ccc9cc61f69adb136040256135e",
+            "key": "0-12-plain",
+            "mode": "repair-independent",
+            "response": "e4e798a6877dc423315f13ad4479ea3047b7af978d812b212d5d4941e2932352",
+            "seconds": 3.9344661249924684,
+            "stop": "stop",
+            "tokens": 6989
+          }
+        }
+      },
+      "snapshots": [
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": false,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 13,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "80350c94627e9cf04250a115698cd5f040c6f272024d1554f8f835fabfa6fda7",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "7267fa3cc93d4dcd81edc5aecdad4279",
+            "error": null,
+            "input": "9f12874d380a6506c6f68685abc2edb12f955107b7ccbc2ff0163b487d004792",
+            "key": "0-13-direct",
+            "mode": "repair-independent",
+            "response": "6c8a03d9c2d2e0b120f4a4712332f2cebd03b54d2ded738b7493bae77316c812",
+            "seconds": 4.069453541000257,
+            "stop": "stop",
+            "tokens": 1763
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 14,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "76016d767dc34c41a78c6ca753a95de7",
+            "error": null,
+            "input": "73cf2cb15270dc1157ff610dca35b2621ac7090a495e80af4663948615f1a408",
+            "key": "0-14-direct",
+            "mode": "repair-independent",
+            "response": "ef214bcee96f1ed974de8c33887e69fd5638a6ccb8e48cbc00758d2a74000283",
+            "seconds": 3.2265683750010794,
+            "stop": "stop",
+            "tokens": 5394
+          }
+        },
+        "g1": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "3d318644cfa2419f90832a0f9f1adbe2",
+            "error": null,
+            "input": "3baa5f735782cfacd76025360c3d6297dc82df2155895c441f2b0d09acdd7dc6",
+            "key": "0-14-g1",
+            "mode": "repair-independent",
+            "response": "e2894c9bdefc4b1fee4e1a94d31dfefae90926dd1d1612f525da379e080ea157",
+            "seconds": 3.070671041990863,
+            "stop": "stop",
+            "tokens": 5832
+          }
+        },
+        "g2": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "281a1fe2af5745b4b078c9f3d50254c1",
+            "error": null,
+            "input": "29bd3f992933f4f1fe24f976ecbf753a82993c14bad8135361ca8a4b9434dec5",
+            "key": "0-14-g2",
+            "mode": "repair-independent",
+            "response": "f6c3996b0e694a9088060844b4753bbfc48f8e634d11625972240291c45ee6df",
+            "seconds": 4.2105694159981795,
+            "stop": "stop",
+            "tokens": 5859
+          }
+        },
+        "g3": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "12dc749a9ba44f529da130d7d03d69dd",
+            "error": null,
+            "input": "d664c75903a1c5250b1fd409199f237a95d3408a35a002cb3311af173d444d1c",
+            "key": "0-14-g3",
+            "mode": "repair-independent",
+            "response": "7d035b8ccf1ef18a5ec04f22e10c0133d305ccc07e9e1b75c93015f3cd12ae32",
+            "seconds": 3.735041874999297,
+            "stop": "stop",
+            "tokens": 5872
+          }
+        },
+        "plain": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "b770b40c9e0542ff80ef9c9e2dcb35d6",
+            "error": null,
+            "input": "7398407dcad10795e50b360a70771e214a654cc371dcc5bb9d5fdb547e56ace4",
+            "key": "0-14-plain",
+            "mode": "repair-independent",
+            "response": "a62840de2ee9aaa3cf0f63f9c4ddfa5c14c05affd9957b631e214a5cba548c7d",
+            "seconds": 3.668750666998676,
+            "stop": "stop",
+            "tokens": 5736
+          }
+        }
+      },
+      "snapshots": [
+        "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+        "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+        "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+        "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+        "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 15,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "b8285d3d9aa91f4a7eae65e6cf7c78843f07de1011151b08fc72ef1a5007850f",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "2be087ba47b14dde88eedef3ed773bc9",
+            "error": null,
+            "input": "ff49d5efd8654c5cf2538c6d6e247b88c0b11f7b7639c5795b06c7e39c34b993",
+            "key": "0-15-direct",
+            "mode": "repair-independent",
+            "response": "145281db95fb38b6cc0c359e32c04013cba8571ea2d8abab1ff03a82442d85c3",
+            "seconds": 3.390969958010828,
+            "stop": "stop",
+            "tokens": 1246
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 16,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "6434a5eb4f4f12d77fd72bdb4ba0694d749ca6f5155bf3326246708281c7d0d6",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "1fb5a5c0f89a4d3d9a382e679a5e44d1",
+            "error": null,
+            "input": "fe85feca50d0f1f279f776872cb48f619723d5a860065e97006c01744cc2d737",
+            "key": "0-16-direct",
+            "mode": "repair-independent",
+            "response": "3c2c06f547ff788273534820fa579b0fafd88cbb5dc102eff1b643761a034890",
+            "seconds": 17.669195916998433,
+            "stop": "stop",
+            "tokens": 2654
+          }
+        },
+        "g1": {
+          "patch": "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "f65e1734b5774455abe66762a3109e2e",
+            "error": null,
+            "input": "9defab078bc0fc0852507adb42054d989aec910406cd2d13fa85c18205a8348d",
+            "key": "0-16-g1",
+            "mode": "repair-independent",
+            "response": "aff9d0d7d171537acadac6bb69f635cfc2229f899176c85971ab323ee629d68a",
+            "seconds": 5.45908720800071,
+            "stop": "stop",
+            "tokens": 2031
+          }
+        },
+        "g2": {
+          "patch": "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "91137cd054a14b94857f577048b48ba5",
+            "error": null,
+            "input": "9c450ae5a0f1b254572765be33bab395c207a5c3852a51470f0667fe4740f923",
+            "key": "0-16-g2",
+            "mode": "repair-independent",
+            "response": "8dee43fac5910a8cb7eb6cad0cd75c9181ad1844fa22f4cbfc3d3a1e4df532e9",
+            "seconds": 18.30244324999512,
+            "stop": "stop",
+            "tokens": 2507
+          }
+        },
+        "g3": {
+          "patch": "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "12b5f47f59054d93a9a8362f278825e1",
+            "error": null,
+            "input": "4d5a24e2f525308dd926c61e1e61a56d8489292490376fac6dd9e40b5bf642c5",
+            "key": "0-16-g3",
+            "mode": "repair-independent",
+            "response": "070b014affb881f290fdc4719a1636b1ddce90c7aeeacac289895daad9def726",
+            "seconds": 5.504667874993174,
+            "stop": "stop",
+            "tokens": 2100
+          }
+        },
+        "plain": {
+          "patch": "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "01bd4acc09bc4094b4562541a71f1610",
+            "error": null,
+            "input": "d4c1c592be7cb17605f2600fc24e42d934dde5f8090fb5c33167f6070bc300a8",
+            "key": "0-16-plain",
+            "mode": "repair-independent",
+            "response": "ec73aeb31a5e6edb3e5f5c675828f55512a96e7f863095c61bb281555f575b1e",
+            "seconds": 4.737530083992169,
+            "stop": "stop",
+            "tokens": 1851
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+        "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+        "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+        "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665"
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 17,
+      "rep": 0,
+      "attempts": {
+        "direct": {
+          "patch": "d9e9b7f2a4d1dfd63a9e0c285b9c6982a2b469fee3fdcba6b92d0215039fe44b",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "63d21654ae2f4aeaa5b168ef218226a3",
+            "error": null,
+            "input": "e422ab93b87d7e114b3759df6dfda6e69b604773416c2afba87e72609020f2aa",
+            "key": "0-17-direct",
+            "mode": "repair-independent",
+            "response": "37678c763e3138fac3cd854e6a1badb03339429b47f2deed0e91a0be87de3a11",
+            "seconds": 6.856807958989521,
+            "stop": "stop",
+            "tokens": 2633
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 6,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "8d46e9764169d080ca04bd7ffe6ac98f130e6c69b5326adc1af86954e5590f97",
+          "accepted": false,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "101492d8df864961a0b52bc91974bfa4",
+            "error": null,
+            "input": "f55982e8118fdb0bdc2273de6afbaa21b1fd4c33e514842843247bcbeb787339",
+            "key": "1-06-direct",
+            "mode": "repair-independent",
+            "response": "c567c408fed65679b8ecca6bba360d1190b90c922380765391c3e878f29b3fb2",
+            "seconds": 15.470675667005708,
+            "stop": "stop",
+            "tokens": 1577
+          }
+        },
+        "g1": {
+          "patch": "8f0c6b51780ba887c7a85d59c526a7031eea8256e5792afa75de57c9b7bcbd07",
+          "accepted": true,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "43662c5b355e4381847f73559d115b88",
+            "error": null,
+            "input": "885e4f625067102e9c60aab617ba9eb95ff241e67d109b404e2ea01d5007ec93",
+            "key": "1-06-g1",
+            "mode": "repair-independent",
+            "response": "5a5f8d9db21e0eb981cda8b068140568516e499e4aa7038a542acd5259824b9f",
+            "seconds": 9.171176957999705,
+            "stop": "stop",
+            "tokens": 1348
+          }
+        },
+        "g2": {
+          "patch": "4ab09177ca32e1e914d3d3be945cfd7ad0ea1e4c3305f5aa2a3c68aa85a65135",
+          "accepted": true,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "2b6cf547c1514286b27899bb4695e6a4",
+            "error": null,
+            "input": "0d7255ba4612b761e0e3d015f0e830a4d26f200c11763f4a8fc53be8023b756a",
+            "key": "1-06-g2",
+            "mode": "repair-independent",
+            "response": "fa307cc6511f652be16a7dba9120dd8e5518568e1b608a669fbe152ee6c642c2",
+            "seconds": 12.905506583003444,
+            "stop": "stop",
+            "tokens": 1540
+          }
+        },
+        "g3": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "73855b32b30a41daa3283fc893f5daa1",
+            "error": null,
+            "input": "6b64f4d4a5eabc087aff7ec549bea247f74cffdb6e9e6e037894e81c3533db90",
+            "key": "1-06-g3",
+            "mode": "repair-independent",
+            "response": "28be3b63d5b9a86354fcb1be9512a0fb07fe801b20c54a867dfdfe28b4a2b7e3",
+            "seconds": 8.742270333998022,
+            "stop": "stop",
+            "tokens": 1597
+          }
+        },
+        "plain": {
+          "patch": "49288a4479bc2b69419dc13f3732aa60834fe27110cf6ab7d5e66dddacb6acde",
+          "accepted": true,
+          "bits": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "94f4b2c4ad6f4d6eaca1efd082cbf2f8",
+            "error": null,
+            "input": "8cc48b2ca976c34e8df9f952a0e36c5f03172f69d3c643a189a926ad707c80e4",
+            "key": "1-06-plain",
+            "mode": "repair-independent",
+            "response": "2df6f8055cc0164b6a0af047b415886c2d4637f95b4e0494115eecf62f5ddc34",
+            "seconds": 4.764943917005439,
+            "stop": "stop",
+            "tokens": 1055
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        "49288a4479bc2b69419dc13f3732aa60834fe27110cf6ab7d5e66dddacb6acde",
+        "49288a4479bc2b69419dc13f3732aa60834fe27110cf6ab7d5e66dddacb6acde",
+        "49288a4479bc2b69419dc13f3732aa60834fe27110cf6ab7d5e66dddacb6acde",
+        "49288a4479bc2b69419dc13f3732aa60834fe27110cf6ab7d5e66dddacb6acde"
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 7,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "b0e4aab0afba5eced7cfa60794082313b1c7eb11c638c4d5b2b82e9dd6914116",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "0c4a1686597c41a8abd494b2cfe6ec93",
+            "error": null,
+            "input": "b7e696e72812f028b50c91b5ae2b1f71ece18ce512281efbe40ce57a889d38a4",
+            "key": "1-07-direct",
+            "mode": "repair-independent",
+            "response": "2f634c8c65383abd86124b095b0055eed76f4794f0228211365ee55ec1f30c4e",
+            "seconds": 7.177871374995448,
+            "stop": "stop",
+            "tokens": 1241
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 8,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "d394720c9fc345c88b0d7495f3b178b5",
+            "error": null,
+            "input": "ecb56dad052711fbc30c8ec495cc0f67b1bda077e7ab0a4051cde9c6be18aff0",
+            "key": "1-08-direct",
+            "mode": "repair-independent",
+            "response": "8e2a2312453b0b6c7d79970ebba565772f44f9c5fc8733fe843f4d5016639515",
+            "seconds": 4.551064541999949,
+            "stop": "stop",
+            "tokens": 4937
+          }
+        },
+        "g1": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "f809f88b79014f219e58e89e64432a6b",
+            "error": null,
+            "input": "787eb332e6bce5901a1e7e812e20e4821839197a2f6ec55caa43c298447dd3ec",
+            "key": "1-08-g1",
+            "mode": "repair-independent",
+            "response": "0f2114831063c767014d39ec7482fa15ce193cbe768dc5303b949a0f2102a8a3",
+            "seconds": 18.10003804200096,
+            "stop": "stop",
+            "tokens": 6610
+          }
+        },
+        "g2": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "4037f801311e445cb5e81c6caf3cb775",
+            "error": null,
+            "input": "9a386474698eba09b47e02f24c299d9a59544de7aafa9854519012b1439c5c7a",
+            "key": "1-08-g2",
+            "mode": "repair-independent",
+            "response": "fd2aaaf87993fcab0185826b2affd943da149bfbf47b957c6e6ab33c6cc63a5c",
+            "seconds": 3.679179667000426,
+            "stop": "stop",
+            "tokens": 5388
+          }
+        },
+        "g3": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "2add3d517e0b4aa8a0409ff94f67d94a",
+            "error": null,
+            "input": "2adf6bb4e9fad1e2b859db26042285894207568c65837da144491a8003303f00",
+            "key": "1-08-g3",
+            "mode": "repair-independent",
+            "response": "83963e1870131a6664405b17e8d14fb6aa52fcf39644ac8d226a664010fffb4d",
+            "seconds": 15.298974167002598,
+            "stop": "stop",
+            "tokens": 5878
+          }
+        },
+        "plain": {
+          "patch": "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "bfbb7ad74db242b8aba2637b5dec8c1c",
+            "error": null,
+            "input": "c98e03726cf2b8548e41dee296058d0968efd07d2100919b87a8fa553760c169",
+            "key": "1-08-plain",
+            "mode": "repair-independent",
+            "response": "56260b57715f444a9a2775527fb1a6733cc70160fddce1d9ebf55d6f8496f71b",
+            "seconds": 3.6238888340012636,
+            "stop": "stop",
+            "tokens": 5237
+          }
+        }
+      },
+      "snapshots": [
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426",
+        "1769f4cd25450c4f0732d747654fc3818e83cba50636862020dee06633a9c426"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 9,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "3a4e1e02106692f68ec78482621d128ed79e815ecee789fcdf68690fb8cb5a44",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "dae813fed7384ed3b3554dec87002a2d",
+            "error": null,
+            "input": "176b36e20db928fb46da332d43eddbfbe9dd1c7dd49c1c4476c168e58f217966",
+            "key": "1-09-direct",
+            "mode": "repair-independent",
+            "response": "4f80eb2117475cd83fb2284ec69f7661acb7716837225cff1239960cccea3574",
+            "seconds": 3.363953957988997,
+            "stop": "stop",
+            "tokens": 569
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 10,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "5e588eb3e8ee496ab60fa04a41f161af",
+            "error": null,
+            "input": "e14093696ca10509e23000e5048f219602b8de497008ba167f761a2c24a7c143",
+            "key": "1-10-direct",
+            "mode": "repair-independent",
+            "response": "4142bed7b1b6d5a3ff3e34a4c828eb24affdfae35091778f34c2153d1151ffa9",
+            "seconds": 3.738758791005239,
+            "stop": "stop",
+            "tokens": 760
+          }
+        },
+        "g1": {
+          "patch": "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "853df256e22747998e4b848057aead50",
+            "error": null,
+            "input": "cb27bf1153dc728556bfea36eb8a3c7a20cf1e3a6d4fcb9272b13ba7bfa6545e",
+            "key": "1-10-g1",
+            "mode": "repair-independent",
+            "response": "c658486d8252d5cf6b6b0fff2b4991f702e5c617cc78d003ee8a25c623ea0771",
+            "seconds": 2.3275869580102153,
+            "stop": "stop",
+            "tokens": 1129
+          }
+        },
+        "g2": {
+          "patch": "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "4a92ddc0ea9a4b1bb6df97a7b988a6d1",
+            "error": null,
+            "input": "33431881f9dba0f203434832280cd87a4acab85822ac3a3a8a0f856ee0677a8b",
+            "key": "1-10-g2",
+            "mode": "repair-independent",
+            "response": "a94472471f90705b850fb97f958710d7ad47745579dab1710c1197700f8dc64d",
+            "seconds": 2.694855000008829,
+            "stop": "stop",
+            "tokens": 1146
+          }
+        },
+        "g3": {
+          "patch": "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "d31c480193a34e8cb9c103a08bd79e0d",
+            "error": null,
+            "input": "48b0094fcf647730a47b28842e34c0028f20fe268714ac00158db24bda4f53e3",
+            "key": "1-10-g3",
+            "mode": "repair-independent",
+            "response": "87363e8039ac99efe5d76d7ea8cee3fa311393c3f470fae46acf897d7bd1848f",
+            "seconds": 4.022808499998064,
+            "stop": "stop",
+            "tokens": 1221
+          }
+        },
+        "plain": {
+          "patch": "38ee9ee83f1e1be9c08115515f7023cfbfcc17fc77bd246a515d7c8715516e54",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "14adc5f479fc42ef84ff911d25bdaa4c",
+            "error": null,
+            "input": "0f38b4c6547f4b1be6cdb87aab0ac422bfbbdd80691928a0aaee8b36e377b15a",
+            "key": "1-10-plain",
+            "mode": "repair-independent",
+            "response": "bf6c90a8745049d6c9aa6eb92e070c24e2f1fb93100afd9465ea3c1d8af6b9d5",
+            "seconds": 3.1971156250074273,
+            "stop": "stop",
+            "tokens": 1024
+          }
+        }
+      },
+      "snapshots": [
+        "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+        "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+        "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+        "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e",
+        "42d7c9fdf7ac319854542b01d5fd93fe195f3e23ce5f8c6eab3a9b257a4b963e"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 11,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "b9e4a0451fee4dcb4e22332d28eba9d00aa3621e4ecc2bd4a8096dac1eb8e5a8",
+          "accepted": false,
+          "bits": [
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "87bc80d5af6d4095a878f31a10eb88d3",
+            "error": null,
+            "input": "5bf5e20a7c5e4c34d106a58dde1ed82f6b42c7c7ffff58a9c161916b09dbd351",
+            "key": "1-11-direct",
+            "mode": "repair-independent",
+            "response": "69a417a79f176f044d34ebd5cfa47901561c37c1754737e561585be656cdc244",
+            "seconds": 3.3043725410097977,
+            "stop": "stop",
+            "tokens": 1268
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 12,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "d7d88f87755a4a728400a4a06255a2a1",
+            "error": null,
+            "input": "8e2cff52e5df6b017cb0ade5ee5bd0fa8b4a81847b0a373e92ed8ba336a4c50b",
+            "key": "1-12-direct",
+            "mode": "repair-independent",
+            "response": "5a2c877a2a03f5d75da34856e14ff0c7c9626756265415a446c63240faf48884",
+            "seconds": 3.6776632080000127,
+            "stop": "stop",
+            "tokens": 6648
+          }
+        },
+        "g1": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "f2df7ddb30fb4317a8d0109116d55654",
+            "error": null,
+            "input": "4ae50d4d142826a99a73d80a63dbc6959ec221c32f68fbae343d634317b799c5",
+            "key": "1-12-g1",
+            "mode": "repair-independent",
+            "response": "901a7102b2cf5e610b4202c8d32a0a1155f8d4e9db2d78b662fd11e4b4b790c4",
+            "seconds": 5.579357750000781,
+            "stop": "stop",
+            "tokens": 7045
+          }
+        },
+        "g2": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "8978cc1f4d684f2e82d7254d671bf105",
+            "error": null,
+            "input": "b263217f3588bb61e05456580a5ef8a87c405686bd90e7432f2a4fa4fdbb2a27",
+            "key": "1-12-g2",
+            "mode": "repair-independent",
+            "response": "b4d3149faa0a3abb21bd5b7c7ac98ed75cba2528266dea2faea7887b0a97c86a",
+            "seconds": 6.382229374998133,
+            "stop": "stop",
+            "tokens": 7024
+          }
+        },
+        "g3": {
+          "patch": "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "287ed22770294ac6bb6c9c8395b9df84",
+            "error": null,
+            "input": "f9eb088ebba06a3d71accf0a147a7ce223465f921975ddba2f38a7f674f7c220",
+            "key": "1-12-g3",
+            "mode": "repair-independent",
+            "response": "05e19c1ab9f15a4482ccb3bf33a3bf81689b41d190a9cc55a082b3ce8c13691c",
+            "seconds": 3.9812827080022544,
+            "stop": "stop",
+            "tokens": 7139
+          }
+        },
+        "plain": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "33d5b898334e485d8be1a3ce9341dc8a",
+            "error": null,
+            "input": "a92fc68cc920fe0398355ea32a725827eda81f3b0b3eb3368dfcafa97aa3c088",
+            "key": "1-12-plain",
+            "mode": "repair-independent",
+            "response": "956e22e890567e465b1e3685118ce826dbfef4880b3cae8cf7c278cc0b87c530",
+            "seconds": 5.012632500001928,
+            "stop": "stop",
+            "tokens": 6947
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        "e0e3255f157ba54ae1ad4c36836beffb08dd26dd81fa397a5b2cf191fa22e7fb"
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 13,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "9ba8f9b4b3c34e3fb8878fd7a6661864",
+            "error": null,
+            "input": "9f12874d380a6506c6f68685abc2edb12f955107b7ccbc2ff0163b487d004792",
+            "key": "1-13-direct",
+            "mode": "repair-independent",
+            "response": "1d96a795078c69eb13765a4e599e0d7427ff0e24df3088af2d159aff8b491a43",
+            "seconds": 4.541384457988897,
+            "stop": "stop",
+            "tokens": 1862
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 14,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "c69158acef8f41b7869be1a9674f785c",
+            "error": null,
+            "input": "73cf2cb15270dc1157ff610dca35b2621ac7090a495e80af4663948615f1a408",
+            "key": "1-14-direct",
+            "mode": "repair-independent",
+            "response": "4862a5efbfffef8afe97d36b6b03463191d20f897933be3d93488722747ad1ee",
+            "seconds": 2.5821427079936257,
+            "stop": "stop",
+            "tokens": 5313
+          }
+        },
+        "g1": {
+          "patch": "e6f21c2da2acb7272492c4e7d32fea80d6efcbc25c3771785a03695b814e391d",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "e4e186ab7ff94c8ca353031bc6492a07",
+            "error": null,
+            "input": "b8fbb62c328c08c92a9653f0cad67420cb8986cf746c9e8f2496affa50933f90",
+            "key": "1-14-g1",
+            "mode": "repair-independent",
+            "response": "9ad7cb77f5cfc666c9affeea890da090169de1bd5536ccefce46cf1587185fe8",
+            "seconds": 4.520111208999879,
+            "stop": "stop",
+            "tokens": 5846
+          }
+        },
+        "g2": {
+          "patch": "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "b884bc240a99408c985e85a254a76b42",
+            "error": null,
+            "input": "f28393117e954a7f5762a1d65c69b792981a4aeff97fa46621852569f271e4cd",
+            "key": "1-14-g2",
+            "mode": "repair-independent",
+            "response": "bce8414e4aa2d8a2fd3a1e5078924201beada7606683141944aadb2748dea6b5",
+            "seconds": 3.2464615409990074,
+            "stop": "stop",
+            "tokens": 5761
+          }
+        },
+        "g3": {
+          "patch": "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "48e162349f7f4adba551948b449c1f16",
+            "error": null,
+            "input": "36c1baafc645c39eb1eabc99d279fbfb3ebd5d89bb28fe9258ab79a6cd484bbb",
+            "key": "1-14-g3",
+            "mode": "repair-independent",
+            "response": "72e7c01d50c5349b85c860975775abfff3ff2cc9583166c02faac51475381be5",
+            "seconds": 4.181620458010002,
+            "stop": "stop",
+            "tokens": 5861
+          }
+        },
+        "plain": {
+          "patch": "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "72dbccdd07144000bbed543c57eea934",
+            "error": null,
+            "input": "0195119b4acf625cf091a8de093b5559e7930589c4f58f0948ccdcce43d7640f",
+            "key": "1-14-plain",
+            "mode": "repair-independent",
+            "response": "df16dec1e50b1851319b4610aea2364f2cc5bc624297703e8d4ea1cf504c61d2",
+            "seconds": 4.417272457998479,
+            "stop": "stop",
+            "tokens": 5656
+          }
+        }
+      },
+      "snapshots": [
+        "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+        "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+        "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+        "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6",
+        "6c74a0a6a3b29a15dbea9f1a6c100c3e6e69d836919a44f8e5d04b9ceb7013d6"
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": true,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": true,
+        "raw_g1": true,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 15,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "67dd7b12e8315dfd79018c5924962c7184c8ad7f8daceaa09808af43759c9bd1",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "bef3b5a1a7914c6aaccd707b21044104",
+            "error": null,
+            "input": "ff49d5efd8654c5cf2538c6d6e247b88c0b11f7b7639c5795b06c7e39c34b993",
+            "key": "1-15-direct",
+            "mode": "repair-independent",
+            "response": "70f4580c9c8a7bdf6cc60dc6bb239d4f9b117a9dc779b787f492cb68214e8b69",
+            "seconds": 2.746417125003063,
+            "stop": "stop",
+            "tokens": 1242
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    },
+    {
+      "index": 16,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": null,
+          "accepted": false,
+          "bits": [],
+          "passed": false,
+          "bill": {
+            "dispatch": "7401c049de8e4489ab69ec25abce0889",
+            "error": "provider",
+            "input": "fe85feca50d0f1f279f776872cb48f619723d5a860065e97006c01744cc2d737",
+            "key": "1-16-direct",
+            "mode": "repair-independent",
+            "response": "707b752680f67b98d87c54bf025eb7e04419e802a1d45e5a985b0bffd64e05e0",
+            "seconds": 34.747845500009134,
+            "stop": null,
+            "tokens": null
+          }
+        },
+        "g1": {
+          "patch": "6434a5eb4f4f12d77fd72bdb4ba0694d749ca6f5155bf3326246708281c7d0d6",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": false,
+          "bill": {
+            "dispatch": "ed9f2a6d697349a8a87063b390d8a4b3",
+            "error": null,
+            "input": "4306777b890a18b71cb4ec13b9ef4e260dcc607d23aab30d31c738c94b5c09a5",
+            "key": "1-16-g1",
+            "mode": "repair-independent",
+            "response": "49a6bb3df41a92e3e02bb070de4fd4a33f2e3d8c67a1688bb0362c8ab19ff871",
+            "seconds": 4.745478291995823,
+            "stop": "stop",
+            "tokens": 1773
+          }
+        },
+        "g2": {
+          "patch": "c8e1ae4bb5639b52a89b741c56efd2254435b5b0c19dffed7e8da3a6825b31ce",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "a958df73214a4357b60d6697cb87b092",
+            "error": null,
+            "input": "96505da1304bc7439c5d4dfd5be6d6723956425badefd0c9193adf70203abbab",
+            "key": "1-16-g2",
+            "mode": "repair-independent",
+            "response": "99b5436cea881e68e8eb7215068f32a0b47cfe703b453c6108a27cc7be17e6bf",
+            "seconds": 5.475881666003261,
+            "stop": "stop",
+            "tokens": 1946
+          }
+        },
+        "g3": {
+          "patch": "4ea38a9e7ca6569d1103feae9ae91554d91ef58fea8d4bef4349fe7aa39f7665",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "af677b96acc446c89321e3c1fced180c",
+            "error": null,
+            "input": "b4a586f672f770046fb82a97449a5b852f392fb1331758a0fb6f9a561a4ae531",
+            "key": "1-16-g3",
+            "mode": "repair-independent",
+            "response": "2fa2b9cb315344614af193ab73731278ec737a27e76e7d287037dcba871d056a",
+            "seconds": 11.755078917005449,
+            "stop": "stop",
+            "tokens": 2083
+          }
+        },
+        "plain": {
+          "patch": "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+          "accepted": true,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "369b6bdbd8db4564a5a3f0562137d3b5",
+            "error": null,
+            "input": "13169cf4a510a259c7df98a50e48116881711b98b666cd382a7eb6f2208c463d",
+            "key": "1-16-plain",
+            "mode": "repair-independent",
+            "response": "3e9b54145546ae8b1ef8cf3b7aa61f5eecfbeb921397f01cdd9639233f109cb3",
+            "seconds": 5.449934584001312,
+            "stop": "stop",
+            "tokens": 1792
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+        "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+        "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6",
+        "eb2e60a1671d735b8040708a7f376e11dd35cc2d6bc799c17aa281a7f8ad53c6"
+      ],
+      "marks": {
+        "direct": false,
+        "archive_direct": false,
+        "plain": true,
+        "raw_plain": true,
+        "archive_plain": true,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": true,
+        "g2": true,
+        "raw_g2": true,
+        "archive_g2": true,
+        "g3": true,
+        "raw_g3": true,
+        "archive_g3": true
+      }
+    },
+    {
+      "index": 17,
+      "rep": 1,
+      "attempts": {
+        "direct": {
+          "patch": "cebd6b0a5dd60ba80f147cbf0473003cba4b4a5bd8fc97d1527fbccdd70890e9",
+          "accepted": false,
+          "bits": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "passed": true,
+          "bill": {
+            "dispatch": "d17217ae131c4d178382390473a475e4",
+            "error": null,
+            "input": "e422ab93b87d7e114b3759df6dfda6e69b604773416c2afba87e72609020f2aa",
+            "key": "1-17-direct",
+            "mode": "repair-independent",
+            "response": "a0dbb4959a054912356b22e723c8676ce998f9a2feb7d01cdd430acfd6e0062c",
+            "seconds": 3.8495370839955285,
+            "stop": "stop",
+            "tokens": 2444
+          }
+        }
+      },
+      "snapshots": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "marks": {
+        "direct": true,
+        "archive_direct": false,
+        "plain": false,
+        "raw_plain": false,
+        "archive_plain": false,
+        "g1": false,
+        "raw_g1": false,
+        "archive_g1": false,
+        "g2": false,
+        "raw_g2": false,
+        "archive_g2": false,
+        "g3": false,
+        "raw_g3": false,
+        "archive_g3": false
+      }
+    }
+  ],
+  "verdict": {
+    "total": {
+      "direct": 16,
+      "archive_direct": 7,
+      "plain": 9,
+      "raw_plain": 9,
+      "archive_plain": 9,
+      "g1": 8,
+      "raw_g1": 8,
+      "archive_g1": 9,
+      "g2": 9,
+      "raw_g2": 9,
+      "archive_g2": 9,
+      "g3": 10,
+      "raw_g3": 9,
+      "archive_g3": 10
+    },
+    "rounds": [
+      {
+        "direct": 9,
+        "archive_direct": 4,
+        "plain": 5,
+        "raw_plain": 5,
+        "archive_plain": 5,
+        "g1": 5,
+        "raw_g1": 5,
+        "archive_g1": 5,
+        "g2": 5,
+        "raw_g2": 5,
+        "archive_g2": 5,
+        "g3": 5,
+        "raw_g3": 4,
+        "archive_g3": 5
+      },
+      {
+        "direct": 7,
+        "archive_direct": 3,
+        "plain": 4,
+        "raw_plain": 4,
+        "archive_plain": 4,
+        "g1": 3,
+        "raw_g1": 3,
+        "archive_g1": 4,
+        "g2": 4,
+        "raw_g2": 4,
+        "archive_g2": 4,
+        "g3": 5,
+        "raw_g3": 5,
+        "archive_g3": 5
+      }
+    ],
+    "costs": {
+      "direct": {
+        "tokens": 58020,
+        "seconds": 160.2713807909895,
+        "complete": false
+      },
+      "plain": {
+        "tokens": 134424,
+        "seconds": 415.3318173779553,
+        "complete": false
+      },
+      "g1": {
+        "tokens": 144382,
+        "seconds": 534.6340115419735,
+        "complete": false
+      },
+      "g2": {
+        "tokens": 157257,
+        "seconds": 567.00420428894,
+        "complete": false
+      },
+      "g3": {
+        "tokens": 173967,
+        "seconds": 692.8934003319591,
+        "complete": false
+      }
+    },
+    "tests": {
+      "direct": {
+        "wins": 2,
+        "losses": 5,
+        "ties": 5,
+        "p": 0.9375
+      },
+      "plain": {
+        "wins": 1,
+        "losses": 0,
+        "ties": 11,
+        "p": 0.5
+      },
+      "g1": {
+        "wins": 2,
+        "losses": 0,
+        "ties": 10,
+        "p": 0.25
+      },
+      "g2": {
+        "wins": 1,
+        "losses": 0,
+        "ties": 11,
+        "p": 0.5
+      }
+    },
+    "eligible": false
+  },
+  "dispatches": 130,
+  "metered": 126,
+  "tokens": 309671
+}
