@@ -11,6 +11,13 @@ public sealed record AutoHarnessResult(HarnessEvolutionResult Evaluation, IReadO
 public sealed class AutoHarness(HarnessBundleStore store, IChatClient optimizer, IHarnessBundleEvaluator evaluator,
     Func<UsageDetails,HarnessResourceUsage> meter, string deliveryDirectory)
 {
+    /// <summary>Use repository replay as the evaluator for the normal optimization and delivery path.
+    /// The host supplies isolated execution and generation, without scoring the change.</summary>
+    public static AutoHarness ForRepository(HarnessBundleStore store, IChatClient optimizer,
+        IRepositorySandbox sandbox, Func<UsageDetails,HarnessResourceUsage> meter,
+        string deliveryDirectory, string currency = "USD") =>
+        new(store, optimizer, new RepositoryEvidenceEvaluator(sandbox, currency), meter, deliveryDirectory);
+
     internal HarnessBundleStore Store => store;
     internal static string ActivationReason(string claim) => "Validated monitor campaign " + claim;
 

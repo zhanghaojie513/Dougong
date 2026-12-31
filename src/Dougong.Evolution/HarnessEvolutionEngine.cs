@@ -360,6 +360,10 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             var a = tasks.OrderBy(t => t.Repeat).Select(t => t.Result).ToArray();
             var b = candidate.Where(t => t.TaskId == tasks.Key).OrderBy(t => t.Repeat).Select(t => t.Result).ToArray();
             if (a.Length != b.Length) return (false,HarnessEvidenceState.Unknown);
+            if (a.Concat(b).Any(t => t.RepositoryContract != a[0].RepositoryContract))
+                return (false,HarnessEvidenceState.Unknown);
+            if (b.Any(t => t.RepositoryContract != null && t.Feedback == "regression"))
+                return (false,HarnessEvidenceState.Regressed);
             foreach (var (old,next) in a.Zip(b))
                 if (LostProbe(old,next) || old.Passed && !next.Passed ||
                     old.Checks.Any(c => c.Passed && !next.Checks.Any(n => n.Name == c.Name && n.Passed)))

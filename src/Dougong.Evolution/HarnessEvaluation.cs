@@ -7,6 +7,10 @@ public sealed record HarnessTaskMetrics(decimal Quality, decimal ElapsedSeconds,
 public sealed record HarnessTaskEvaluation(bool Completed, bool Passed, IReadOnlyList<HarnessCheckResult> Checks,
     HarnessTaskMetrics? Metrics, string Feedback, string EvidenceId)
 {
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    internal string? RepositoryContract { get; init; }
+
     /// <summary>Optional host-frozen independent probes, never passed to the optimizer.
     /// When supplied, both versions must replay the same contract at least twice.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

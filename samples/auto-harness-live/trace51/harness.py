@@ -33,7 +33,7 @@ def src(t):
     return textwrap.dedent(" " * indent + segment) if indent else segment
 
 
-def run(t, patch=None, blind=False, *, origins=False):
+def run(t, patch=None, blind=False, *, origins=False, extra_tests=None):
     for path in [t["path"], *(t["tests"] if blind else t["suite"])]:
         check(
             not Path(path).is_absolute()
@@ -91,6 +91,10 @@ def run(t, patch=None, blind=False, *, origins=False):
                 textwrap.indent(patch, " " * indent).lstrip() if indent else patch
             )
             file.write_text(file.read_text().replace(old, replacement))
+        if extra_tests is not None:
+            check(not blind and len(t["suite"]) == 1 and t["suite"][0] != t["path"], "probe suite")
+            with (directory / t["suite"][0]).open("a", encoding="utf8") as stream:
+                stream.write("\n\n" + extra_tests + "\n")
         (directory / "trace51.ini").write_text("[pytest]\n")
         exe = Path(sys.executable).resolve()
         worker = home / "worker.py"

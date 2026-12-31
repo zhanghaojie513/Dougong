@@ -2,6 +2,14 @@
 
 从 Dougong.Evolution 0.2.0-alpha.7 起，宿主可以用 HarnessService 统一管理目标、评分、真实请求、开发集回放、验证、交付与回滚。需要 .NET 11。示例代码见 [Git 变更分类](../samples/auto-harness-live/ChangelogAcceptance.cs) 和 [工具导出](../samples/auto-harness-live/ServiceAcceptance.cs)。
 
+## 仓库回放入口（源码版）
+
+使用 `AutoHarness.ForRepository(store, optimizer, sandbox, meter, deliveryDirectory)` 创建实例，照常调用 `OptimizeAsync(plan)`。完成检查须包含 behavior，仓库评测器仅返回这一项。宿主实现 `IRepositorySandbox`，负责隔离执行、固定快照及测试树、追踪目标覆盖和生成编辑。模型只应接触允许公开的任务上下文。SDK 不自动执行工作目录里的任意代码。
+
+`ReplayAsync` 收到 null 时从干净快照开始，收到变更标识时仅应用该变更。原始事件中的 Changed 表示当前输入提交改过的测试。由旧通过调用组合的检查设置 Relation，保持 Changed 为 false，同一关系下不同输入使用不同 Id。每组失败派生检查至少要有两个覆盖目标的通过输入，另须存在覆盖目标的未改原始通过测试。测试不够时跳过生成。完整复现和撤销验证通过仅支持本次条件修复判断，不能单独产生跨仓正奖励。执行沙箱、事件身份和覆盖跟踪是信任边界。
+
+[样例](../samples/auto-harness-live/Discovery55.cs)提供 Python 仓库桥接。[第 55 批](auto-harness-history/study-55/README.md)的旧调用配对在样例侧执行，SDK 核验回放事件，未内置通用跨语言定位器。
+
 ## 默认评测与经验记录（源码版）
 
 通过 HarnessService.AdvanceAsync、AutoHarness.OptimizeAsync 或 HarnessEvolutionEngine.RunAsync 发起的优化都会进入同一个评测引擎。普通请求不会因此额外调用优化模型。项目服务有私有和派生测试时，会在新的 JS 解释器中逆序复跑已提交代码，执行时间计入原有预算。两组不重叠的检查都从失败恢复且没有回归，才记录为 Corroborated。它表示两组检查都改善，仍可能共享错误假设。

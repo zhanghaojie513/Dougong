@@ -14,6 +14,8 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["discovery55","audit"]) { await Transcript55.Audit(repo.FullName); return; }
+if(args is ["discovery55",var phase55]) { await Discovery55.Start(repo.FullName,phase55); return; }
 if(args is ["runtime54",var memory54])
 {
     var request54 = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
