@@ -49,11 +49,18 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
         var best = source?.Candidate ?? active.Version;
         var bestBundle = source==null ? original : await store.ReadAsync(best,cancellationToken);
         var attempts = new List<HarnessOptimizationAttempt>();
+        var scope = HarnessFiles.Hash(JsonSerializer.SerializeToUtf8Bytes(new { plan.EvaluatorId, plan.Objective, plan.Currency }));
+        var runtime = new HarnessLearningRuntime(Path.Combine(store.MonitorDirectory(plan.BundleName), "learning", scope));
+        var domains = plan.DevelopmentTasks.Select(t => plan.TaskDomains?[t.Id] ?? "unclassified").Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        // Never represent a mixture of domains as an independent family.
+        var family = domains.Length == 1 ? domains[0] : "unclassified";
+        var learning = new List<HarnessExperience>();
+        var judgments = new List<object>();
         var id = store.NewRun(); var trials = new List<Trial>(); var rounds = new List<Round>();
         int executions = 0; long tokens = 0; decimal cost = 0;
         object? diagnostic = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(plan.Timeout); var ct = deadline.Token;
-        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, parentRun=source?.RunId, id, stage, diagnostic, plan, active, executions, tokens, cost, trials, rounds, result });
+        Task Journal(string stage, HarnessEvolutionResult? result = null) => store.Journal(id, new { schema = 1, parentRun=source?.RunId, id, stage, diagnostic, plan, active, executions, tokens, cost, trials, rounds, learning, judgments, result });
         async Task<HarnessEvolutionResult> Finish(HarnessEvolutionOutcome outcome, string reason)
         {
             var result = new HarnessEvolutionResult(id, outcome, baselineVersion, best == baselineVersion ? null : best, executions, rounds.Count, tokens, cost, reason);
@@ -84,7 +91,8 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
                 if (excerpt is { ValueKind: not System.Text.Json.JsonValueKind.Null } jsonEvidence
                     && (jsonEvidence.ValueKind is not (System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array) || jsonEvidence.GetRawText().Length > 16384))
                     throw new InvalidDataException("Execution evidence must be a bounded JSON object/array.");
-                var result = response with { ExecutionEvidence = excerpt is { ValueKind: not System.Text.Json.JsonValueKind.Null } value ? value.Clone() : null, Checks = Array.AsReadOnly(response.Checks.ToArray()), Feedback = response.Feedback is null ? "" : response.Feedback[..Math.Min(response.Feedback.Length, 4096)] };
+                var result = response with { BehaviorProbes = response.BehaviorProbes is null ? null :
+                    HarnessCorrectness.Freeze(response.BehaviorProbes), ExecutionEvidence = excerpt is { ValueKind: not System.Text.Json.JsonValueKind.Null } value ? value.Clone() : null, Checks = Array.AsReadOnly(response.Checks.ToArray()), Feedback = response.Feedback is null ? "" : response.Feedback[..Math.Min(response.Feedback.Length, 4096)] };
                 if (string.IsNullOrWhiteSpace(result.EvidenceId) || result.EvidenceId.Length > 2048 || result.Checks.Any(c => c is null || string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.EvidenceId))
                     || result.Checks.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != result.Checks.Count) throw new InvalidDataException("Invalid host evidence/checks.");
                 var trial = new Trial(trialId, task.Id, repeat, version, result); trials.Add(trial); batch.Add(trial);
@@ -150,6 +158,12 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             if (source!=null) return await ValidateBest();
             var baseline = await Repeated(plan.DevelopmentTasks, best, bestBundle, "original-development");
             if (baseline.Any(t => !t.Result.Completed)) return await Finish(HarnessEvolutionOutcome.IncompleteEvaluation, "Baseline incomplete; no optimization.");
+            async Task RecordUnassigned(int round,HarnessResourceUsage bill)
+            {
+                var debit = new HarnessExperience(id + "-" + round,family,"Unassigned",HarnessEvidenceState.Unknown,0,0,bill.Tokens);
+                learning.Add(debit);
+                await runtime.RecordAsync(debit,ct);
+            }
             var seen = new HashSet<string>(StringComparer.Ordinal) { best.ContentHash }; int rejected = 0, invalid = 0;
             for (int n = 1; n <= plan.MaximumRounds; n++)
             {
@@ -159,8 +173,10 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
                     t.Result.Feedback, t.Result.Checks, t.Result.EvidenceId, t.Result.Passed, t.Result.Metrics) { ExecutionEvidence = t.Result.ExecutionEvidence }).ToArray();
                 HarnessDevelopmentObservation Observation(Trial t) => new(t.TaskId, plan.DevelopmentTasks.Single(x => x.Id == t.TaskId).Prompt,
                     t.Result.Feedback, t.Result.Checks, t.Result.EvidenceId, t.Result.Passed, t.Result.Metrics) { ExecutionEvidence = t.Result.ExecutionEvidence };
+                var advice = await Advice(runtime,family,ct);
                 var proposal = await optimizer.ProposeAsync(new(bestBundle, Array.AsReadOnly(failures), plan.Objective)
                 {
+                    Experience = advice.Length == 0 ? null : Array.AsReadOnly(advice),
                     ProtectedObservations = Array.AsReadOnly(baseline.Where(t => t.Result.Checks.Any(c => c.Passed)).Select(Observation).ToArray()),
                     PreviousAttempts = Array.AsReadOnly(attempts.ToArray()),
                 }, ct).WaitAsync(ct);
@@ -196,15 +212,57 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
                 {
                     // Stable host-owned rule IDs retain the failure location without logging model text.
                     var reason = "Invalid candidate [" + candidateRule + "]: " + ex.GetType().Name;
+                    await RecordUnassigned(n,proposal.Usage);
                     rounds.Add(new(n, null, false, "", reason));
                     attempts.Add(new(n, null, false, reason, [])); await Journal("candidate-rejected");
                     if (++invalid >= 2) break; continue;
                 }
                 invalid = 0;
+                var intervention = HarnessFiles.Hash(JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    from = best.ContentHash, to = candidate.ContentHash, tasks = plan.DevelopmentTasks,
+                    plan.Repeats, failures = failures.Select(f => new { f.TaskId, checks = f.Checks.Select(c => new { c.Name,c.Passed }) })
+                }));
+                if (await runtime.IsRetiredAsync(intervention,ct))
+                {
+                    const string retired = "retired-development-regression";
+                    await RecordUnassigned(n,proposal.Usage);
+                    rounds.Add(new(n,candidate,false,proposal.Hypothesis,retired));
+                    attempts.Add(new(n,candidateBundle,false,retired,[]));
+                    await Journal(retired);
+                    continue;
+                }
                 var candidateResults = await Repeated(plan.DevelopmentTasks, candidate, candidateBundle, "candidate-development:" + n);
+                var evidence = Assess(baseline,candidateResults);
+                foreach (var task in baseline.GroupBy(t => t.TaskId))
+                {
+                    var before = task.OrderBy(t => t.Repeat).ToArray();
+                    var after = candidateResults.Where(t => t.TaskId == task.Key).OrderBy(t => t.Repeat).ToArray();
+                    foreach (var probe in before[0].Result.BehaviorProbes ?? [])
+                    {
+                        HarnessBehaviorProbe[] Match(Trial[] batch) => batch.SelectMany(t =>
+                            (t.Result.BehaviorProbes ?? []).Where(p => p.Input == probe.Input)).ToArray();
+                        var left = Match(before); var right = Match(after);
+                        var decision = left.Length == before.Length && right.Length == after.Length
+                            ? HarnessCorrectness.Compare(left,right)
+                            : new HarnessVerdict(HarnessEvidenceState.Unknown,HarnessOldExpectation.Unknown);
+                        judgments.Add(new { round=n, task=task.Key, input=HarnessFiles.Hash(JsonSerializer.SerializeToUtf8Bytes(probe.Input)),
+                            outcome=decision.State.ToString(), expectation=decision.OldExpectation.ToString() });
+                    }
+                }
                 var kept = Gate(baseline, candidateResults, plan.Gates, plan.Currency, plan.Objective == HarnessOptimizationObjective.Quality ? plan.Gates.MinimumDevelopmentQualityGain : 0, plan.Objective == HarnessOptimizationObjective.ResourceEfficiency);
                 var detail = GateDetail(baseline, candidateResults, plan.Gates, plan.Currency,
                     plan.Objective == HarnessOptimizationObjective.Quality ? plan.Gates.MinimumDevelopmentQualityGain : 0);
+                if (!evidence.Allowed) detail = "independent-evidence:" + evidence.State;
+                var changes = bestBundle.Assets.Except(candidateBundle.Assets).Concat(candidateBundle.Assets.Except(bestBundle.Assets));
+                var strategy = string.Join("+",changes.Select(a => a.Kind.ToString()).Distinct().Order(StringComparer.Ordinal));
+                static long? Meter(List<Trial> batch) => batch.Any(t => t.Result.Metrics?.Usage.Tokens is null)
+                    ? null : batch.Sum(t => t.Result.Metrics!.Usage.Tokens!.Value);
+                var state = !kept && evidence.State is (HarnessEvidenceState.Repaired or HarnessEvidenceState.Corroborated) ? HarnessEvidenceState.Unknown : evidence.State;
+                var receipt = new HarnessExperience(id + "-" + n, family, strategy.Length == 0 ? "Reorder" : strategy,
+                    state, Meter(baseline), Meter(candidateResults), proposal.Usage.Tokens, Intervention: intervention);
+                learning.Add(receipt);
+                await runtime.RecordAsync(receipt,ct);
                 rounds.Add(new(n, candidate, kept, proposal.Hypothesis, kept ? "Quality gain with behavioral/cost/time/token gates passed" : detail));
                 attempts.Add(new(n, candidateBundle, kept, detail, Array.AsReadOnly(candidateResults.Select(Observation).ToArray())));
                 if (kept) { best = candidate; bestBundle = candidateBundle; baseline = candidateResults; rejected = 0; }
@@ -267,9 +325,78 @@ public sealed class HarnessEvolutionEngine(HarnessBundleStore store, IHarnessBun
             candidate.Count(Correct) >= original.Count(Correct) + gain * original.Count;
     }
 
+    private static async Task<HarnessAdvice[]> Advice(HarnessLearningRuntime runtime,string family,CancellationToken ct)
+    {
+        var advice = await runtime.AdviseAsync(family,ct);
+        if (family != "unclassified") return advice.Take(8).ToArray();
+        // The service's default plan has no domain labels. Keep evidence local to the same
+        // bundle and evaluator. Different interventions are not independent domains.
+        var rows = await runtime.ReadAsync(ct);
+        var local = advice.Where(a => a.Retired).ToList();
+        var costs = rows.Where(r => r.Strategy == "Unassigned").ToArray();
+        if (costs.Any(r => r.LearningTokens == null)) return local.Take(8).ToArray();
+        var debt = costs.Sum(r => (decimal)r.LearningTokens!.Value);
+        foreach (var group in rows.Where(r => r.Family == family).GroupBy(r => r.Strategy))
+        {
+            if (local.Any(a => a.Strategy == group.Key) || group.Any(r => r.Intervention == null ||
+                r.OriginalTokens == null || r.CandidateTokens == null || r.LearningTokens == null ||
+                r.State is not (HarnessEvidenceState.Corroborated or HarnessEvidenceState.Repaired))) continue;
+            var gains = group.GroupBy(r => r.Intervention).Select(g => g.Min(r =>
+                (decimal)r.OriginalTokens!.Value - r.CandidateTokens!.Value - r.LearningTokens!.Value)).ToArray();
+            if (gains.Length >= 2 && gains.Min() > 0 && gains.Sum() - gains.Max() > debt)
+                local.Add(new(group.Key,1,gains.Sum()-debt,false));
+        }
+        return local.Take(8).ToArray();
+    }
+
+    private static (bool Allowed, HarnessEvidenceState State) Assess(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate)
+    {
+        if (candidate.Count != original.Count || candidate.Any(t => !t.Result.Completed))
+            return (false,HarnessEvidenceState.Unknown);
+        var repaired = false;
+        var corroborated = false;
+        foreach (var tasks in original.GroupBy(t => t.TaskId))
+        {
+            var a = tasks.OrderBy(t => t.Repeat).Select(t => t.Result).ToArray();
+            var b = candidate.Where(t => t.TaskId == tasks.Key).OrderBy(t => t.Repeat).Select(t => t.Result).ToArray();
+            if (a.Length != b.Length) return (false,HarnessEvidenceState.Unknown);
+            foreach (var (old,next) in a.Zip(b))
+                if (LostProbe(old,next) || old.Passed && !next.Passed ||
+                    old.Checks.Any(c => c.Passed && !next.Checks.Any(n => n.Name == c.Name && n.Passed)))
+                    return (false,HarnessEvidenceState.Regressed);
+            // Existing project sessions already execute frozen private tests and disjoint
+            // generated cases. Never count a single channel or two repeats as corroboration.
+            if ((a.Length >= 2 || a.Concat(b).All(t => t.ProbesReplayed)) && a[0].PrivateCases is > 0 && a[0].ProbePasses is { } initial &&
+                b[0].ProbePasses is { } final && final.Length == initial.Length &&
+                a.All(t => t.PrivateCases == a[0].PrivateCases && t.ProbePasses == initial) &&
+                b.All(t => t.PrivateCases == a[0].PrivateCases && t.ProbePasses == final && t.Passed))
+            {
+                int split = a[0].PrivateCases!.Value;
+                bool Fixed(int i) => initial[i] == '0' && final[i] == '1';
+                corroborated |= split < initial.Length && Enumerable.Range(0,split).Any(Fixed) &&
+                    Enumerable.Range(split,initial.Length-split).Any(Fixed);
+            }
+            if (a.Concat(b).All(t => t.BehaviorProbes == null)) continue;
+            var keys = a[0].BehaviorProbes?.Select(p => p.Input).ToHashSet();
+            if (keys is not { Count: > 0 } || a.Concat(b).Any(t => t.BehaviorProbes == null ||
+                !keys.SetEquals(t.BehaviorProbes.Select(p => p.Input)))) return (false,HarnessEvidenceState.Unknown);
+            foreach (var key in keys)
+            {
+                HarnessBehaviorProbe[] For(HarnessTaskEvaluation[] batch) =>
+                    batch.Select(t => t.BehaviorProbes!.Single(p => p.Input == key)).ToArray();
+                var verdict = HarnessCorrectness.Compare(For(a),For(b));
+                if (verdict.State is not (HarnessEvidenceState.Preserved or HarnessEvidenceState.Repaired))
+                    return (false,verdict.State);
+                repaired |= verdict.State == HarnessEvidenceState.Repaired;
+            }
+        }
+        return (true,repaired ? HarnessEvidenceState.Repaired :
+            corroborated ? HarnessEvidenceState.Corroborated : HarnessEvidenceState.Preserved);
+    }
+
     private static bool Gate(IReadOnlyList<Trial> original, IReadOnlyList<Trial> candidate, HarnessPromotionPolicy policy, string currency, decimal gain, bool requireResourceGain = false)
     {
-        if (candidate.Count != original.Count || candidate.Any(t => !t.Result.Completed || t.Result.Metrics is null)) return false;
+        if (!Assess(original,candidate).Allowed || candidate.Any(t => t.Result.Metrics is null)) return false;
         foreach (var old in original)
         {
             var next = candidate.Single(t => t.TaskId == old.TaskId && t.Repeat == old.Repeat);

@@ -7,10 +7,23 @@ public sealed record HarnessTaskMetrics(decimal Quality, decimal ElapsedSeconds,
 public sealed record HarnessTaskEvaluation(bool Completed, bool Passed, IReadOnlyList<HarnessCheckResult> Checks,
     HarnessTaskMetrics? Metrics, string Feedback, string EvidenceId)
 {
+    /// <summary>Optional host-frozen independent probes, never passed to the optimizer.
+    /// When supplied, both versions must replay the same contract at least twice.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HarnessBehaviorProbe>? BehaviorProbes { get; init; }
+
     // Kept out of optimizer observations. One bit per private and derived probe, in frozen order.
     [System.Text.Json.Serialization.JsonInclude]
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     internal string? ProbePasses { get; init; }
+
+    // Only the project evaluator knows the boundary between private and derived cases.
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    internal int? PrivateCases { get; init; }
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    internal bool ProbesReplayed { get; init; }
 
     /// <summary>Bounded host-supplied execution excerpts. Model assertions remain untrusted; never replace checks.</summary>
     public JsonElement? ExecutionEvidence { get; init; }
@@ -34,6 +47,9 @@ public sealed record HarnessOptimizationAttempt(int Round, HarnessBundle? Bundle
 public sealed record HarnessOptimizationRequest(HarnessBundle CurrentBundle, IReadOnlyList<HarnessDevelopmentObservation> Observations, HarnessOptimizationObjective Objective = HarnessOptimizationObjective.Quality)
 {
     public IReadOnlyList<HarnessDevelopmentObservation> ProtectedObservations { get; init; } = [];
+    /// <summary>Development-only cost and negative-transfer advice, never authorization to skip evaluation.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HarnessAdvice>? Experience { get; init; }
     public IReadOnlyList<HarnessOptimizationAttempt> PreviousAttempts { get; init; } = [];
 }
 public sealed record HarnessOptimizationProposal(HarnessBundle Bundle, string Hypothesis, IReadOnlyList<string> SourceTaskIds, HarnessResourceUsage Usage)

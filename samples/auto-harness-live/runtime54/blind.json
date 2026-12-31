@@ -1,0 +1,108 @@
+[
+  {
+    "base": "6ba6885957e7017363f396933cd39eecd9d501f8",
+    "fix": "2d0505a9094da6c4ba8590dfd40992876ed72abb",
+    "tests": [
+      "tests/test_datetime_utils.py"
+    ]
+  },
+  {
+    "base": "9b60cba6f963d58bc33743334796f6540bc1feae",
+    "fix": "da662393a30fef6de8615f624a9330c0ac8b08ba",
+    "tests": [
+      "src/pycountry/tests/test_general.py"
+    ]
+  },
+  {
+    "base": "f56f28e4bdc266ea2dd9de093e3bcf6e872a4d17",
+    "fix": "e600196553ccfd601894443734c737022399b473",
+    "tests": [
+      "tests/test_coords.py"
+    ]
+  },
+  {
+    "base": "98ef1f82b83302eb34d67f034e9f688f411e5b4c",
+    "fix": "63ff35ec3e81d110317dab1f38e503f259155188",
+    "tests": [
+      "xlsxwriter/test/worksheet/test_parse_filter_expression.py"
+    ]
+  },
+  {
+    "base": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+    "fix": "af9c510912ce604a94896cc35c27368d5baf6ae6",
+    "tests": [
+      "tests/test_validators.py"
+    ]
+  },
+  {
+    "base": "573915b6b450c23eaf818370ac2e339dd9aee262",
+    "fix": "304e3700198311c78a5c6993c0ac6f3307a2e28a",
+    "tests": [
+      "tests/test_tuples.py"
+    ]
+  },
+  {
+    "base": "b1da815c4ab2d260cddd5a4a80d0f7b4d9da3405",
+    "fix": "0245829481c2f42bce79a83fdbbe86d8c1ab66e4",
+    "tests": [
+      "test/test_browser.py"
+    ]
+  },
+  {
+    "base": "c72e80138445ad0f336175b3568e5ddf4fef5ec8",
+    "fix": "99d69d2f2875a8feeb704cc52fbf4e6d690e0137",
+    "tests": [
+      "tests/test_async.py",
+      "tests/test_nesting.py"
+    ]
+  },
+  {
+    "base": "c3f52bed3d479cbe9300d411593023cfecbdcaf7",
+    "fix": "286823823883d2caf56155410798a9fe854a9981",
+    "tests": [
+      "tests/test_hebrewcal.py"
+    ]
+  },
+  {
+    "base": "1ffe8d4d4ef8d2bf15efdb364bf1e1d7fb932235",
+    "fix": "524b00d63672c3e42a5f5e1172889f55d748508b",
+    "tests": [
+      "tests/countries/test_azerbaijan.py"
+    ]
+  },
+  {
+    "base": "b58bb9cb6442644c67b23ae1834e9b9a2271ea83",
+    "fix": "f265d033b6abf1fd0bcadc1670ee788fb3aee1d8",
+    "tests": [
+      "tests/test_table/test_from_fixed.py"
+    ]
+  },
+  {
+    "base": "43d09bf1f39382bc2d66c4f892c9814901179ff8",
+    "fix": "ebffb3f52614a76b8f0a93e57093433ee4f2a8c4",
+    "tests": [
+      "tests/test_utilities/test_csvclean.py"
+    ]
+  },
+  {
+    "base": "93024894f4bb373d7760364bb307bee93f763c5f",
+    "fix": "cefe47c52c33c684a06ba43a8245ba118ca52408",
+    "tests": [
+      "tests/test_lexer.py"
+    ]
+  },
+  {
+    "base": "0d3f5f93c98ae55707f0958366900275d1ce094f",
+    "fix": "7d67c8231becca2f957bc32e2603f7ee930394df",
+    "tests": [
+      "parsimonious/tests/test_grammar.py"
+    ]
+  },
+  {
+    "base": "6ff32c20c694a9a8d05c97a90d11ad9f5d427a65",
+    "fix": "5395377b529fbedef0a906fe37fd66788dbb1bef",
+    "tests": [
+      "tests/test_basic.py"
+    ]
+  }
+]

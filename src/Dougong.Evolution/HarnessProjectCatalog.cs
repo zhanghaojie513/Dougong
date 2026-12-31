@@ -448,11 +448,24 @@ public sealed partial class HarnessProjectCatalog
         });
         private readonly bool[] derivedPassed = new bool[probes.Count];
         internal string? ProbePasses { get; private set; }
+        internal bool ProbesReplayed { get; private set; }
         public int Check(CancellationToken ct)
         {
             if (Submitted == null) return 0;
             var passed = project.Tests.Select(t => Pass(Submitted,t,ct)).ToArray();
             ProbePasses = new string(passed.Concat(derivedPassed).Select(x => x ? '1' : '0').ToArray());
+            // Re-execute the *same* submission in fresh interpreters, without another model request.
+            // Project suites already reject overlap of generated inputs with private tests.
+            if (passed.Length > 0 && Generated.Count > 0)
+            {
+                ProbesReplayed = true;
+                foreach (var (probe,bit) in project.Tests.Concat(Generated).Zip(ProbePasses).Reverse())
+                    if (Pass(Submitted,probe,ct) != (bit == '1'))
+                    {
+                        ProbesReplayed = false;
+                        break;
+                    }
+            }
             return passed.Count(x=>x);
         }
         public int Count => project.Tests.Length;

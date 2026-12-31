@@ -1,0 +1,182 @@
+[
+  {
+    "base": "6ba6885957e7017363f396933cd39eecd9d501f8",
+    "line": 232,
+    "name": "serialize_cookie_date",
+    "path": "src/webob/cookies.py",
+    "repo": "Pylons/webob",
+    "score": 24.7667,
+    "suite": [
+      "tests/test_cookies.py"
+    ],
+    "title": "Fix timedelta date headers to be UTC-based (fixes #430)"
+  },
+  {
+    "base": "9b60cba6f963d58bc33743334796f6540bc1feae",
+    "line": 39,
+    "name": "add_result",
+    "path": "src/pycountry/__init__.py",
+    "repo": "flyingcircusio/pycountry",
+    "score": 9.1759,
+    "suite": [
+      "src/pycountry/tests/test_general.py"
+    ],
+    "title": "add (auto-generated) __version__ (fixes issue #4)"
+  },
+  {
+    "base": "f56f28e4bdc266ea2dd9de093e3bcf6e872a4d17",
+    "line": 4,
+    "name": "coords",
+    "path": "geojson/utils.py",
+    "repo": "jazzband/geojson",
+    "score": 13.3935,
+    "suite": [
+      "tests/test_coords.py"
+    ],
+    "title": "Fixed utils.coords() to process GeometryCollection properly (#146)"
+  },
+  {
+    "base": "98ef1f82b83302eb34d67f034e9f688f411e5b4c",
+    "line": 7643,
+    "name": "_write_filter_column",
+    "path": "xlsxwriter/worksheet.py",
+    "repo": "jmcnamara/XlsxWriter",
+    "score": 31.2837,
+    "suite": [
+      "xlsxwriter/test/worksheet/test_write_filter_column.py"
+    ],
+    "title": "worksheet: fix Blanks prefix match in filter_column()"
+  },
+  {
+    "base": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+    "line": 60,
+    "name": "get_disabled",
+    "path": "src/attr/validators.py",
+    "repo": "python-attrs/attrs",
+    "score": 21.3502,
+    "suite": [
+      "tests/test_validators.py"
+    ],
+    "title": "Fix validators.disabled() to save/restore state on nesting (#1513)"
+  },
+  {
+    "base": "573915b6b450c23eaf818370ac2e339dd9aee262",
+    "line": 246,
+    "name": "namedtuple_dict_structure_factory",
+    "path": "src/cattrs/cols.py",
+    "repo": "python-attrs/cattrs",
+    "score": 31.3595,
+    "suite": [
+      "tests/test_tuples.py"
+    ],
+    "title": "Fix wrong parameter name in namedtuple_dict_structure_factory (#723)"
+  },
+  {
+    "base": "b1da815c4ab2d260cddd5a4a80d0f7b4d9da3405",
+    "line": 151,
+    "name": "create_gzip_decompressor",
+    "path": "mechanize/_gzip.py",
+    "repo": "python-mechanize/mechanize",
+    "score": 21.0873,
+    "suite": [
+      "test/test_browser.py"
+    ],
+    "title": "Fix file-like reads on gzip responses"
+  },
+  {
+    "base": "c72e80138445ad0f336175b3568e5ddf4fef5ec8",
+    "line": 898,
+    "name": "_add_may_transition_func_for_trigger",
+    "path": "transitions/core.py",
+    "repo": "pytransitions/transitions",
+    "score": 25.8645,
+    "suite": [
+      "tests/test_add_remove.py"
+    ],
+    "title": "fix may_trigger for nested and async see #594"
+  },
+  {
+    "base": "c3f52bed3d479cbe9300d411593023cfecbdcaf7",
+    "line": 263,
+    "name": "_festival_string",
+    "path": "pyluach/utils.py",
+    "repo": "simlist/pyluach",
+    "score": 15.7486,
+    "suite": [
+      "tests/test_dates.py"
+    ],
+    "title": "Fixed bug festival would return Shavuos on 7 of other months."
+  },
+  {
+    "base": "1ffe8d4d4ef8d2bf15efdb364bf1e1d7fb932235",
+    "line": 1423,
+    "name": "update",
+    "path": "holidays/holiday_base.py",
+    "repo": "vacanza/holidays",
+    "score": 18.9235,
+    "suite": [
+      "tests/countries/test_australia.py"
+    ],
+    "title": "Update Azerbaijan holidays: fix holiday names spelling (#5030)"
+  },
+  {
+    "base": "b58bb9cb6442644c67b23ae1834e9b9a2271ea83",
+    "line": 4,
+    "name": "to_csv",
+    "path": "agate/table/to_csv.py",
+    "repo": "wireservice/agate",
+    "score": 11.0778,
+    "suite": [
+      "tests/test_table/test_to_csv.py"
+    ],
+    "title": "Fix Table.from_fixed reading data as schema for file-like schema_path"
+  },
+  {
+    "base": "43d09bf1f39382bc2d66c4f892c9814901179ff8",
+    "line": 12,
+    "name": "join_rows",
+    "path": "csvkit/cleanup.py",
+    "repo": "wireservice/csvkit",
+    "score": 20.7022,
+    "suite": [
+      "tests/test_cleanup.py"
+    ],
+    "title": "fix: csvclean no longer raises ValueError with --join-short-rows and --length-mismatch"
+  },
+  {
+    "base": "93024894f4bb373d7760364bb307bee93f763c5f",
+    "line": 106,
+    "name": "_consume_until",
+    "path": "jmespath/lexer.py",
+    "repo": "boto/jmespath",
+    "score": 7.2966,
+    "suite": [
+      "tests/test_lexer.py"
+    ],
+    "title": "Raise LexerError on invalid numbers"
+  },
+  {
+    "base": "0d3f5f93c98ae55707f0958366900275d1ce094f",
+    "line": 89,
+    "name": "_expressions_from_rules",
+    "path": "parsimonious/grammar.py",
+    "repo": "erikrose/parsimonious",
+    "score": 14.7428,
+    "suite": [
+      "parsimonious/tests/test_grammar.py"
+    ],
+    "title": "Fix multiple terms as part of `/` expressions (#250)"
+  },
+  {
+    "base": "6ff32c20c694a9a8d05c97a90d11ad9f5d427a65",
+    "line": 408,
+    "name": "_expect_reference_link",
+    "path": "marko/inline_parser.py",
+    "repo": "frostming/marko",
+    "score": 30.3158,
+    "suite": [
+      "tests/test_basic.py"
+    ],
+    "title": "Keep link reference definitions when the next line starts an invalid title (#285)"
+  }
+]

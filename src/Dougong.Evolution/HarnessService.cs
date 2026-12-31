@@ -308,6 +308,8 @@ public sealed class HarnessService
             }
             checks.Add(new("source",valid,id));
             checks.Add(new("behavior",valid && behaviorPassed==project.Count,id));
+            if (valid && project.Count > 0 && project.Generated.Count > 0)
+                checks.Add(new("stable-probes",project.ProbesReplayed,id));
             if(options.Projects?.Protocol is {} protocol)
             {
                 bool verified=valid && protocol.Verify(trace,Hash(project.Receipt!),project.Rejections);
@@ -365,7 +367,7 @@ public sealed class HarnessService
             contract.Rubric.Grade(task.Reference, body, id).All(c => c.Passed);
         var score = new HarnessTaskEvaluation(complete, pass, checks, new(pass ? 1 : 0, (decimal)watch.Elapsed.TotalSeconds,
             new(measured ? usage.Bills.Sum() : null, null, "PLAN")), string.Join(", ", checks.Where(c => !c.Passed).Select(c => c.Name + " failed")) + (pass ? "" : " Goal: " + options.Goal), id)
-        { ProbePasses = project?.ProbePasses, ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated, verifiedJsonFence = fenced, verifiedDeliveryMismatch, isolatedEdit = edit != null, rejectedEdits = edit?.Rejections ?? project?.Rejections, projectTask = project != null, openVerifier = project?.IsOpen == true, behaviorPassed, behaviorTotal = project?.Count, boundaryTotal=project?.Generated.Count, boundaryPassed=project?.BoundaryPassed }, Json) };
+        { ProbePasses = project?.ProbePasses, PrivateCases = project?.Count, ProbesReplayed = project?.ProbesReplayed == true, ExecutionEvidence = JsonSerializer.SerializeToElement(new { trace, usage.Bills, usage.Truncated, verifiedJsonFence = fenced, verifiedDeliveryMismatch, isolatedEdit = edit != null, rejectedEdits = edit?.Rejections ?? project?.Rejections, projectTask = project != null, openVerifier = project?.IsOpen == true, behaviorPassed, behaviorTotal = project?.Count, boundaryTotal=project?.Generated.Count, boundaryPassed=project?.BoundaryPassed }, Json) };
         await HarnessFiles.Publish(Path.Combine(Root, "executions", id + ".json"), new { run.Output, run.NativeText, session.Binding, score }, ct);
         return new(run.Output, score, session.Binding, false);
     }

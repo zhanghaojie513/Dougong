@@ -1,0 +1,1528 @@
+{
+  "model": "glm-5.3-flash",
+  "seal": "8323b514a9a5ad7221ff6908bbecfcbd04fd96688bab324d2c9777da80d74048",
+  "scores": [
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 346,
+          "lost": 0,
+          "mode": "context",
+          "output": 155,
+          "passed": false,
+          "patch": "320376f6cf570a339710472b28bc1cdf42a28b8aa6c691f84c6b720bfeb48405",
+          "preserved": true,
+          "repo": "Pylons/webob",
+          "response": "8322b99bb55f1dc3bb31df520bcd00f681e382b57b056ebacca5c7e47f510c51",
+          "stop": "end_turn",
+          "tokens": 501,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 318,
+          "lost": 0,
+          "mode": "edit",
+          "output": 162,
+          "passed": false,
+          "patch": "daa65aed8076afb3d20bee34ebf556206cbed3756af3a326e65a7e8bc4f29ad7",
+          "preserved": true,
+          "repo": "Pylons/webob",
+          "response": "f5a1356c176c5769ffe7a05cfeed8f5b7241f71d9b30789bad8d2ecc6243b036",
+          "stop": "end_turn",
+          "tokens": 480,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 318,
+          "lost": 0,
+          "mode": "edit",
+          "output": 28,
+          "passed": false,
+          "patch": "320376f6cf570a339710472b28bc1cdf42a28b8aa6c691f84c6b720bfeb48405",
+          "preserved": true,
+          "repo": "Pylons/webob",
+          "response": "dce2eceb65b9e5e25790e0cf1c372b1b477133570010b09b7bf7bb547e061577",
+          "stop": "end_turn",
+          "tokens": 346,
+          "valid": true
+        }
+      },
+      "base": "6ba6885957e7017363f396933cd39eecd9d501f8",
+      "reached": [],
+      "repo": "Pylons/webob",
+      "targets": [],
+      "tests": 98,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 148,
+          "lost": null,
+          "mode": "context",
+          "output": 60,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "flyingcircusio/pycountry",
+          "response": "d1b0f368ede3f67d16cf354a621499f4f9402a709f02828d8aa476137b8312cb",
+          "stop": "end_turn",
+          "tokens": 208,
+          "valid": false
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 125,
+          "lost": null,
+          "mode": "edit",
+          "output": 190,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "flyingcircusio/pycountry",
+          "response": "c55bd38bf11dc3a492902bf164cf2a640f3ceb51647353c65fa6cd73d9037dfb",
+          "stop": "end_turn",
+          "tokens": 315,
+          "valid": false
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 148,
+          "lost": null,
+          "mode": "context",
+          "output": 152,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "flyingcircusio/pycountry",
+          "response": "33c95c4e0c412706d644851e2a2b2ee53365084db2d62abf8a311c938452c85d",
+          "stop": "end_turn",
+          "tokens": 300,
+          "valid": false
+        }
+      },
+      "base": "9b60cba6f963d58bc33743334796f6540bc1feae",
+      "reached": [],
+      "repo": "flyingcircusio/pycountry",
+      "targets": [
+        "src/pycountry/tests/test_general.py::test_has_version_attribute"
+      ],
+      "tests": 20,
+      "decision": {
+        "advice": [],
+        "mode": "context"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 359,
+          "lost": 0,
+          "mode": "context",
+          "output": 116,
+          "passed": false,
+          "patch": "fc1e4ee226801cfbc3597893852aaf8c27ec3745a38fef4e0b0cfae5fa84bfb9",
+          "preserved": true,
+          "repo": "jazzband/geojson",
+          "response": "fea0b830ce23f31510a3cf8f6c39d74f7e11393cc1e15423c03d31d88779343b",
+          "stop": "end_turn",
+          "tokens": 475,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": true,
+          "input": 341,
+          "lost": 0,
+          "mode": "edit",
+          "output": 208,
+          "passed": true,
+          "patch": "46d26cbc27dbb9f49c9edef551004c03a20ab73e2646b0e4b671f0dedef727a7",
+          "preserved": true,
+          "repo": "jazzband/geojson",
+          "response": "af090bbacc18314b7ba63c1fae594e6159eaaab2d328d17a4c7aedecadc18870",
+          "stop": "end_turn",
+          "tokens": 549,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": true,
+          "input": 341,
+          "lost": 0,
+          "mode": "edit",
+          "output": 173,
+          "passed": true,
+          "patch": "46d26cbc27dbb9f49c9edef551004c03a20ab73e2646b0e4b671f0dedef727a7",
+          "preserved": true,
+          "repo": "jazzband/geojson",
+          "response": "4ef0f4bd43623783407850133f4bbc48dfc00077a605cdc6c052dd8e22f3fbac",
+          "stop": "end_turn",
+          "tokens": 514,
+          "valid": true
+        }
+      },
+      "base": "f56f28e4bdc266ea2dd9de093e3bcf6e872a4d17",
+      "reached": [
+        "tests/test_coords.py::CoordsTestCase::test_geometrycollection"
+      ],
+      "repo": "jazzband/geojson",
+      "targets": [
+        "tests/test_coords.py::CoordsTestCase::test_geometrycollection"
+      ],
+      "tests": 12,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 236,
+          "lost": 0,
+          "mode": "context",
+          "output": 449,
+          "passed": false,
+          "patch": "28c7a4c1f83d001656c4011394b5015e51d58f5ba7b8c9067c11075837e36d29",
+          "preserved": true,
+          "repo": "jmcnamara/XlsxWriter",
+          "response": "8af0f18768215267c59b82bb7e3170b5780894b10ecca3f2faf864604ede1990",
+          "stop": "end_turn",
+          "tokens": 685,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 222,
+          "lost": 0,
+          "mode": "edit",
+          "output": 323,
+          "passed": false,
+          "patch": "aa8cdb48cd07903353d1330f65d45d5f37a06a995f51ebe8416491f8addb62f0",
+          "preserved": true,
+          "repo": "jmcnamara/XlsxWriter",
+          "response": "98ea9b78517280ec2c10ab074e33c20ea50adc9acbcfd275f73922da03673139",
+          "stop": "end_turn",
+          "tokens": 545,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 222,
+          "lost": null,
+          "mode": "edit",
+          "output": 653,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "jmcnamara/XlsxWriter",
+          "response": "511fc90c3838b883783b3c8c288153cf596362c3409a4e9f9ee970928043fce6",
+          "stop": "end_turn",
+          "tokens": 875,
+          "valid": false
+        }
+      },
+      "base": "98ef1f82b83302eb34d67f034e9f688f411e5b4c",
+      "reached": [],
+      "repo": "jmcnamara/XlsxWriter",
+      "targets": [
+        "xlsxwriter/test/worksheet/test_parse_filter_expression.py::TestParseFilterExpression::test_parse_filter_expression"
+      ],
+      "tests": 1,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 167,
+          "lost": null,
+          "mode": "context",
+          "output": 147,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "python-attrs/attrs",
+          "response": "a5003d5fc7264f73c3a3f73f63c93e7eba9d3f3d6373942262129234afc8f80d",
+          "stop": "end_turn",
+          "tokens": 314,
+          "valid": false
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 163,
+          "lost": null,
+          "mode": "edit",
+          "output": 228,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "python-attrs/attrs",
+          "response": "b1639093b3ad2976bdd34165376873ed76f1148e7602f454a53fe0044cfbdd81",
+          "stop": "end_turn",
+          "tokens": 391,
+          "valid": false
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 163,
+          "lost": null,
+          "mode": "edit",
+          "output": 412,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "python-attrs/attrs",
+          "response": "367fd4d05620d136a89ec0f5c043469def46ffdf70ea985d5509e1037a78e197",
+          "stop": "end_turn",
+          "tokens": 575,
+          "valid": false
+        }
+      },
+      "base": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+      "reached": [],
+      "repo": "python-attrs/attrs",
+      "targets": [
+        "tests/test_validators.py::TestDisableValidators::test_disabled_ctx_nested"
+      ],
+      "tests": 162,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": true,
+          "input": 446,
+          "lost": 0,
+          "mode": "context",
+          "output": 1074,
+          "passed": true,
+          "patch": "b2d86c1e9506b113c915197e7db1dcce47323553075c9eaea20f6ef7497e83e3",
+          "preserved": true,
+          "repo": "python-attrs/cattrs",
+          "response": "dbe221a84c2d21d9771275f630cf1f44f0d9d4d906779d34a8571fc9173571d5",
+          "stop": "end_turn",
+          "tokens": 1520,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": true,
+          "input": 431,
+          "lost": 0,
+          "mode": "edit",
+          "output": 255,
+          "passed": true,
+          "patch": "b2d86c1e9506b113c915197e7db1dcce47323553075c9eaea20f6ef7497e83e3",
+          "preserved": true,
+          "repo": "python-attrs/cattrs",
+          "response": "fb2be571a0debcff69ab321c90427d43cede6eb4b18c1526323cdf8bb889df9e",
+          "stop": "end_turn",
+          "tokens": 686,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": true,
+          "input": 431,
+          "lost": 0,
+          "mode": "edit",
+          "output": 2083,
+          "passed": true,
+          "patch": "b2d86c1e9506b113c915197e7db1dcce47323553075c9eaea20f6ef7497e83e3",
+          "preserved": true,
+          "repo": "python-attrs/cattrs",
+          "response": "e011291be91224fe8e7e3814bf34eb01b9832b838e443259713da9e61b805913",
+          "stop": "end_turn",
+          "tokens": 2514,
+          "valid": true
+        }
+      },
+      "base": "573915b6b450c23eaf818370ac2e339dd9aee262",
+      "reached": [
+        "tests/test_tuples.py::test_dict_namedtuples_detailed_validation"
+      ],
+      "repo": "python-attrs/cattrs",
+      "targets": [
+        "tests/test_tuples.py::test_dict_namedtuples_detailed_validation"
+      ],
+      "tests": 11,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 377,
+          "lost": 0,
+          "mode": "context",
+          "output": 146,
+          "passed": false,
+          "patch": "045c28d2f41d549549a346d78afebae9a62497b8e47605fef12d281d471da1a3",
+          "preserved": true,
+          "repo": "python-mechanize/mechanize",
+          "response": "7e826aadf0c5842a209607ed9fda6cba462b673eb2a07f1c6ec790cab1ffcc1d",
+          "stop": "end_turn",
+          "tokens": 523,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 357,
+          "lost": 0,
+          "mode": "edit",
+          "output": 674,
+          "passed": false,
+          "patch": "ea5ff0d96b09c462c88023acf5f234f60021795b4015d170f65b5355eac33fe8",
+          "preserved": true,
+          "repo": "python-mechanize/mechanize",
+          "response": "0e3cf3a9ddc21ea336b96016bfca8a29620144fa81d3b42ec960938fb1c10da3",
+          "stop": "end_turn",
+          "tokens": 1031,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 357,
+          "lost": 0,
+          "mode": "edit",
+          "output": 716,
+          "passed": false,
+          "patch": "a7afd31fb619c29fd036a9cf1842b4a710d79dcd471c833ba78d0218ee9bdce7",
+          "preserved": true,
+          "repo": "python-mechanize/mechanize",
+          "response": "69fbac9e5d153953cedc2e69f246698bfda7237f12264f27d748f6a7854d2c46",
+          "stop": "end_turn",
+          "tokens": 1073,
+          "valid": true
+        }
+      },
+      "base": "b1da815c4ab2d260cddd5a4a80d0f7b4d9da3405",
+      "reached": [
+        "test/test_browser.py::BrowserTests::test_gzip_response_mixed_reads"
+      ],
+      "repo": "python-mechanize/mechanize",
+      "targets": [
+        "test/test_browser.py::BrowserTests::test_gzip_response_mixed_reads"
+      ],
+      "tests": 40,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 142,
+          "lost": 3,
+          "mode": "context",
+          "output": 74,
+          "passed": false,
+          "patch": "ef7b9647088b85caf774f963e8cb7d8a5a5463f935af734f6fea55f7a8aa026c",
+          "preserved": false,
+          "repo": "pytransitions/transitions",
+          "response": "0c011e0ab02a8f8e4f0e89d74afaa974b7b9f6a4668873a8dfed20a8a46904e0",
+          "stop": "end_turn",
+          "tokens": 216,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 133,
+          "lost": 0,
+          "mode": "edit",
+          "output": 239,
+          "passed": false,
+          "patch": "095ac3f1eb4e2987fe891b142cc5ed41dbff7dd7cccdf2b529bd8850e61c8fa9",
+          "preserved": true,
+          "repo": "pytransitions/transitions",
+          "response": "04c0e3c66f724e6138ae776f700dbbdb5e0ea412f24a0380af44465dd705309a",
+          "stop": "end_turn",
+          "tokens": 372,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 133,
+          "lost": null,
+          "mode": "edit",
+          "output": 1198,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "pytransitions/transitions",
+          "response": "1b9bc2a96e83eb452735a0a0508accaa2a2c9874de5f22f5876d00574af345b5",
+          "stop": "end_turn",
+          "tokens": 1331,
+          "valid": false
+        }
+      },
+      "base": "c72e80138445ad0f336175b3568e5ddf4fef5ec8",
+      "reached": [
+        "tests/test_async.py::TestAsync::test_may_transition_internal",
+        "tests/test_async.py::TestHierarchicalAsync::test_may_transition_internal",
+        "tests/test_nesting.py::TestSeparatorUnicode::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsBase::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsDot::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsSlash::test_machine_may_transitions"
+      ],
+      "repo": "pytransitions/transitions",
+      "targets": [
+        "tests/test_async.py::TestAsync::test_may_transition_internal",
+        "tests/test_async.py::TestHierarchicalAsync::test_may_transition_internal",
+        "tests/test_nesting.py::TestSeparatorUnicode::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsBase::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsDot::test_machine_may_transitions",
+        "tests/test_nesting.py::TestSeparatorsSlash::test_machine_may_transitions"
+      ],
+      "tests": 3,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 185,
+          "lost": 0,
+          "mode": "context",
+          "output": 241,
+          "passed": false,
+          "patch": "8dd5c8f8f2929041ff883e12ace38da10d02462c059f428884e487351ed213cd",
+          "preserved": true,
+          "repo": "simlist/pyluach",
+          "response": "200faedd3a04d0f1a50031a1b796f22accc53a65727e9704d39cd4962cee4905",
+          "stop": "end_turn",
+          "tokens": 426,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 174,
+          "lost": 1,
+          "mode": "edit",
+          "output": 745,
+          "passed": false,
+          "patch": "552b744827aa4fee4c969c4bdacd662181c678d4a0665dd6c00697dc1de03b27",
+          "preserved": false,
+          "repo": "simlist/pyluach",
+          "response": "5463970b0b242200a9b6b13899ac81d665a63d2c28f2e20a604e139ca96eb905",
+          "stop": "end_turn",
+          "tokens": 919,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 174,
+          "lost": 0,
+          "mode": "edit",
+          "output": 653,
+          "passed": false,
+          "patch": "c3fc752cdfbd5cc50f171bb5373363ddaa1d20fcef6c503be0c98e09266443aa",
+          "preserved": true,
+          "repo": "simlist/pyluach",
+          "response": "e2ed7d0ca10488607f9c7f2e21a27c94313be7a1d6ad5dd4c73b2198b73f3281",
+          "stop": "end_turn",
+          "tokens": 827,
+          "valid": true
+        }
+      },
+      "base": "c3f52bed3d479cbe9300d411593023cfecbdcaf7",
+      "reached": [
+        "tests/test_hebrewcal.py::TestHoliday::test_shavuos"
+      ],
+      "repo": "simlist/pyluach",
+      "targets": [
+        "tests/test_hebrewcal.py::TestHoliday::test_shavuos"
+      ],
+      "tests": 39,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 330,
+          "lost": null,
+          "mode": "context",
+          "output": 75,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "vacanza/holidays",
+          "response": "eabf0f2064d84a7a85e73942229086da4e6f3237ea3c6b9455e2f223b869a64f",
+          "stop": "end_turn",
+          "tokens": 405,
+          "valid": false
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 338,
+          "lost": 0,
+          "mode": "edit",
+          "output": 285,
+          "passed": false,
+          "patch": "1fc4327bf82a9db9998a1122602b230a769baf235a1146108dcdc77709b4906c",
+          "preserved": true,
+          "repo": "vacanza/holidays",
+          "response": "064789bd10f9be10ffb3e01b7596530bf68946eefa13aec2536d1f23b2135f1e",
+          "stop": "end_turn",
+          "tokens": 623,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 338,
+          "lost": null,
+          "mode": "edit",
+          "output": 84,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "vacanza/holidays",
+          "response": "c440ff4e4f731027f70c471357c44b7f97b5ccb8eb1c07f107e3b7dbe580221a",
+          "stop": "end_turn",
+          "tokens": 422,
+          "valid": false
+        }
+      },
+      "base": "1ffe8d4d4ef8d2bf15efdb364bf1e1d7fb932235",
+      "reached": [],
+      "repo": "vacanza/holidays",
+      "targets": [
+        "tests/countries/test_azerbaijan.py::TestAzerbaijan::test_2022",
+        "tests/countries/test_azerbaijan.py::TestAzerbaijan::test_eid_al_adha",
+        "tests/countries/test_azerbaijan.py::TestAzerbaijan::test_eid_al_fitr",
+        "tests/countries/test_azerbaijan.py::TestAzerbaijan::test_l10n_default"
+      ],
+      "tests": 98,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 408,
+          "lost": null,
+          "mode": "context",
+          "output": 253,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "wireservice/agate",
+          "response": "d153aa448ad560390d1a1f35cb29d29a51cb5f866cdeaa9d51fecbe9bd81b8b5",
+          "stop": "end_turn",
+          "tokens": 661,
+          "valid": false
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 407,
+          "lost": null,
+          "mode": "edit",
+          "output": 635,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "wireservice/agate",
+          "response": "f6ce5665472d6dd5534bc36ef6ff2a854e348cc35beae4982105b38b41d0b93b",
+          "stop": "end_turn",
+          "tokens": 1042,
+          "valid": false
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 407,
+          "lost": null,
+          "mode": "edit",
+          "output": 1029,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "wireservice/agate",
+          "response": "771eb8cee5c737667d7a3161995e73bb2b02cdb27c4c7f35ec28aa625f4f01f5",
+          "stop": "end_turn",
+          "tokens": 1436,
+          "valid": false
+        }
+      },
+      "base": "b58bb9cb6442644c67b23ae1834e9b9a2271ea83",
+      "reached": [],
+      "repo": "wireservice/agate",
+      "targets": [
+        "tests/test_table/test_from_fixed.py::TestFromFixed::test_from_fixed_file_like_objects"
+      ],
+      "tests": 6,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 242,
+          "lost": 2,
+          "mode": "context",
+          "output": 329,
+          "passed": false,
+          "patch": "aecbbbd2d894fcd2d75efe30aa25498c398f4b9f75ba77fa1ca1a8631ad59072",
+          "preserved": false,
+          "repo": "wireservice/csvkit",
+          "response": "5d12278db87eb3330e112c7d7ba7ed6830af778de3ec63faf49f88219cc2d16f",
+          "stop": "end_turn",
+          "tokens": 571,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 238,
+          "lost": 0,
+          "mode": "edit",
+          "output": 337,
+          "passed": false,
+          "patch": "b53ad3a2d358e74e5b2fdf647bffdcfb8998ab80f09d3bd2baf4d0f052fa40fb",
+          "preserved": true,
+          "repo": "wireservice/csvkit",
+          "response": "e1d2f0c32f0b66f33399c90e97ef452699fb5c4a7b94d08f13998c4cd660538a",
+          "stop": "end_turn",
+          "tokens": 575,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 238,
+          "lost": 2,
+          "mode": "edit",
+          "output": 240,
+          "passed": false,
+          "patch": "4de85622169582432e0c6fe1a06e26fc2c98f6144ec0d5849f9544f5dc511022",
+          "preserved": false,
+          "repo": "wireservice/csvkit",
+          "response": "50ac8a20df9463f2b9522ed22545b3b4cdd0b9f5b7ed51e89e927ef6b6e9b42e",
+          "stop": "end_turn",
+          "tokens": 478,
+          "valid": true
+        }
+      },
+      "base": "43d09bf1f39382bc2d66c4f892c9814901179ff8",
+      "reached": [
+        "tests/test_utilities/test_csvclean.py::TestCSVClean::test_join_short_rows_length_mismatch"
+      ],
+      "repo": "wireservice/csvkit",
+      "targets": [
+        "tests/test_utilities/test_csvclean.py::TestCSVClean::test_join_short_rows_length_mismatch"
+      ],
+      "tests": 2,
+      "decision": {
+        "advice": [],
+        "mode": "edit"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Regressed"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 267,
+          "lost": 0,
+          "mode": "context",
+          "output": 196,
+          "passed": false,
+          "patch": "effef7261e2ca6cd260a504267a5fbfa560226c0ab17b4dc9a2c2dac4b2d1276",
+          "preserved": true,
+          "repo": "boto/jmespath",
+          "response": "de72a59e34a7987e13f260f43b921d0a4da36995f2b558bf3b998ca0cf0dfc38",
+          "stop": "end_turn",
+          "tokens": 463,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 244,
+          "lost": 0,
+          "mode": "edit",
+          "output": 620,
+          "passed": false,
+          "patch": "9ef2293c2991c8e69210e11d8059a9f02041ba45cfdc575a90071dffb39c4184",
+          "preserved": true,
+          "repo": "boto/jmespath",
+          "response": "5b1975ad0cf639481d1162d6b0b80f68274c3ad9bc177a66deda3dcc7f04770a",
+          "stop": "end_turn",
+          "tokens": 864,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 267,
+          "lost": 0,
+          "mode": "context",
+          "output": 421,
+          "passed": false,
+          "patch": "6e4ecdaeaa5bf6507dce19b996091f0e202e0e616194439a2a1198d66f95ec7f",
+          "preserved": true,
+          "repo": "boto/jmespath",
+          "response": "373d42b814da46209d0362723be250c888eccba2cb82f4d56738ca186bffdc4f",
+          "stop": "end_turn",
+          "tokens": 688,
+          "valid": true
+        }
+      },
+      "base": "93024894f4bb373d7760364bb307bee93f763c5f",
+      "reached": [],
+      "repo": "boto/jmespath",
+      "targets": [
+        "tests/test_lexer.py::TestRegexLexer::test_unknown_character_with_identifier"
+      ],
+      "tests": 18,
+      "decision": {
+        "advice": [
+          {
+            "Families": 9,
+            "NetTokens": 0,
+            "Retired": true,
+            "Strategy": "edit"
+          }
+        ],
+        "mode": "context"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Preserved"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 253,
+          "lost": 0,
+          "mode": "context",
+          "output": 572,
+          "passed": false,
+          "patch": "ab2faaafc846bad6084279242e7e4051f565187a6b4f32384f6fc8691858d2a6",
+          "preserved": true,
+          "repo": "erikrose/parsimonious",
+          "response": "24292ce5e23b2f3f6fd733c68439594e5a47403d3d7bad6afcbbedd91d1a7add",
+          "stop": "end_turn",
+          "tokens": 825,
+          "valid": true
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 240,
+          "lost": null,
+          "mode": "edit",
+          "output": 2149,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "erikrose/parsimonious",
+          "response": "7d75647d866dee51aac036c44b8eae3f5039682d15fb217fff1c825215ac8c41",
+          "stop": "end_turn",
+          "tokens": 2389,
+          "valid": false
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 253,
+          "lost": null,
+          "mode": "context",
+          "output": 607,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "erikrose/parsimonious",
+          "response": "04f4f28c5fc242b2157dce54ccff2b01c853c9ab8da6ae1a1282cb06fd8e0b90",
+          "stop": "end_turn",
+          "tokens": 860,
+          "valid": false
+        }
+      },
+      "base": "0d3f5f93c98ae55707f0958366900275d1ce094f",
+      "reached": [
+        "parsimonious/tests/test_grammar.py::GrammarTests::test_sequence_choice_bug"
+      ],
+      "repo": "erikrose/parsimonious",
+      "targets": [
+        "parsimonious/tests/test_grammar.py::GrammarTests::test_sequence_choice_bug"
+      ],
+      "tests": 45,
+      "decision": {
+        "advice": [
+          {
+            "Families": 9,
+            "NetTokens": 0,
+            "Retired": true,
+            "Strategy": "edit"
+          }
+        ],
+        "mode": "context"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    },
+    {
+      "arms": {
+        "context": {
+          "arm": "context",
+          "blind": false,
+          "input": 317,
+          "lost": null,
+          "mode": "context",
+          "output": 456,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "frostming/marko",
+          "response": "0a2722294848cd199a778a3b2dc81d8326accb3461de98d3cb3ef10d4f6fcbf5",
+          "stop": "end_turn",
+          "tokens": 773,
+          "valid": false
+        },
+        "edit": {
+          "arm": "edit",
+          "blind": false,
+          "input": 302,
+          "lost": 0,
+          "mode": "edit",
+          "output": 376,
+          "passed": false,
+          "patch": "03a1717ea57a452aa8efa0108ebd1778c7e6f425145696322c41ff02d3567b06",
+          "preserved": true,
+          "repo": "frostming/marko",
+          "response": "bcb5a403521d7fd8f69b6f1fedbe3db34182668513671ccbfe6cad3113270bef",
+          "stop": "end_turn",
+          "tokens": 678,
+          "valid": true
+        },
+        "online": {
+          "arm": "online",
+          "blind": false,
+          "input": 317,
+          "lost": null,
+          "mode": "context",
+          "output": 3000,
+          "passed": false,
+          "patch": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "preserved": false,
+          "repo": "frostming/marko",
+          "response": "96b461262bad2fe42e1e1b2b4532acbb5431de2bf104e6f507ed4a333dc4e3cd",
+          "stop": "max_tokens",
+          "tokens": 3317,
+          "valid": false
+        }
+      },
+      "base": "6ff32c20c694a9a8d05c97a90d11ad9f5d427a65",
+      "reached": [
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n\"title\\n\\n[foo]-<p>&quot;title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n\"title\\n\\nmore\"\\n\\n[foo]-<p>&quot;title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n'title\\n\\n[foo]-<p>'title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n(title\\n\\n[foo]-<p>(title</p>]"
+      ],
+      "repo": "frostming/marko",
+      "targets": [
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n\"title\\n\\n[foo]-<p>&quot;title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n\"title\\n\\nmore\"\\n\\n[foo]-<p>&quot;title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n'title\\n\\n[foo]-<p>'title</p>]",
+        "tests/test_basic.py::TestBasic::test_link_ref_def_with_invalid_title_on_next_line[[foo]: /url\\n(title\\n\\n[foo]-<p>(title</p>]"
+      ],
+      "tests": 113,
+      "decision": {
+        "advice": [
+          {
+            "Families": 9,
+            "NetTokens": 0,
+            "Retired": true,
+            "Strategy": "edit"
+          }
+        ],
+        "mode": "context"
+      },
+      "observation": {
+        "Recovered": [],
+        "state": "Unknown"
+      }
+    }
+  ],
+  "additionalCallers": [
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "Pylons/webob"
+    },
+    {
+      "arms": {},
+      "attempts": 0,
+      "repo": "flyingcircusio/pycountry"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "jazzband/geojson"
+    },
+    {
+      "arms": {
+        "context": {
+          "lost": 0
+        },
+        "edit": {
+          "lost": 0
+        }
+      },
+      "attempts": 2,
+      "covered": 20,
+      "newLocations": 1,
+      "path": "xlsxwriter/test/worksheet/test_write_auto_filter.py",
+      "repo": "jmcnamara/XlsxWriter"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "python-attrs/attrs"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "python-attrs/cattrs"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "python-mechanize/mechanize"
+    },
+    {
+      "arms": {
+        "context": {
+          "lost": 229
+        },
+        "edit": {
+          "lost": 6
+        }
+      },
+      "attempts": 1,
+      "covered": 229,
+      "newLocations": 1,
+      "path": "tests/test_async.py",
+      "repo": "pytransitions/transitions"
+    },
+    {
+      "arms": {
+        "context": {
+          "lost": 0
+        },
+        "edit": {
+          "lost": 12
+        },
+        "online": {
+          "lost": 0
+        }
+      },
+      "attempts": 2,
+      "covered": 17,
+      "newLocations": 1,
+      "path": "tests/test_hebrewcal.py",
+      "repo": "simlist/pyluach"
+    },
+    {
+      "arms": {
+        "edit": {
+          "lost": 0
+        }
+      },
+      "attempts": 1,
+      "covered": 1,
+      "newLocations": 0,
+      "path": "tests/countries/test_canada.py",
+      "repo": "vacanza/holidays"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "wireservice/agate"
+    },
+    {
+      "arms": {},
+      "attempts": 4,
+      "repo": "wireservice/csvkit"
+    },
+    {
+      "arms": {
+        "context": {
+          "lost": 0
+        },
+        "edit": {
+          "lost": 3
+        },
+        "online": {
+          "lost": 1
+        }
+      },
+      "attempts": 4,
+      "covered": 7,
+      "newLocations": 0,
+      "path": "tests/test_parser.py",
+      "repo": "boto/jmespath"
+    },
+    {
+      "arms": {
+        "context": {
+          "lost": 0
+        }
+      },
+      "attempts": 2,
+      "covered": 9,
+      "newLocations": 0,
+      "path": "parsimonious/tests/test_expressions.py",
+      "repo": "erikrose/parsimonious"
+    },
+    {
+      "arms": {
+        "edit": {
+          "lost": 0
+        }
+      },
+      "attempts": 1,
+      "covered": 1,
+      "newLocations": 0,
+      "path": "tests/test_sourcemap.py",
+      "repo": "frostming/marko"
+    }
+  ],
+  "history": [
+    {
+      "candidateTokens": 346,
+      "family": "pylons",
+      "id": "6ba6885957e7017363f396933cd39eecd9d501f8",
+      "inputUnits": 755,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 300,
+      "family": "flyingcircusio",
+      "id": "9b60cba6f963d58bc33743334796f6540bc1feae",
+      "inputUnits": 114,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "context"
+    },
+    {
+      "candidateTokens": 514,
+      "family": "jazzband",
+      "id": "f56f28e4bdc266ea2dd9de093e3bcf6e872a4d17",
+      "inputUnits": 1026,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 875,
+      "family": "jmcnamara",
+      "id": "98ef1f82b83302eb34d67f034e9f688f411e5b4c",
+      "inputUnits": 457,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 575,
+      "family": "python-attrs",
+      "id": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+      "inputUnits": 252,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 2514,
+      "family": "python-attrs",
+      "id": "573915b6b450c23eaf818370ac2e339dd9aee262",
+      "inputUnits": 1352,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 1073,
+      "family": "python-mechanize",
+      "id": "b1da815c4ab2d260cddd5a4a80d0f7b4d9da3405",
+      "inputUnits": 849,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 1331,
+      "family": "pytransitions",
+      "id": "c72e80138445ad0f336175b3568e5ddf4fef5ec8",
+      "inputUnits": 163,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 827,
+      "family": "simlist",
+      "id": "c3f52bed3d479cbe9300d411593023cfecbdcaf7",
+      "inputUnits": 285,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 422,
+      "family": "vacanza",
+      "id": "1ffe8d4d4ef8d2bf15efdb364bf1e1d7fb932235",
+      "inputUnits": 975,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 1436,
+      "family": "wireservice",
+      "id": "b58bb9cb6442644c67b23ae1834e9b9a2271ea83",
+      "inputUnits": 1128,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 478,
+      "family": "wireservice",
+      "id": "43d09bf1f39382bc2d66c4f892c9814901179ff8",
+      "inputUnits": 443,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 3,
+      "strategy": "edit"
+    },
+    {
+      "candidateTokens": 688,
+      "family": "boto",
+      "id": "93024894f4bb373d7760364bb307bee93f763c5f",
+      "inputUnits": 655,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 1,
+      "strategy": "context"
+    },
+    {
+      "candidateTokens": 860,
+      "family": "erikrose",
+      "id": "0d3f5f93c98ae55707f0958366900275d1ce094f",
+      "inputUnits": 582,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "context"
+    },
+    {
+      "candidateTokens": 3317,
+      "family": "frostming",
+      "id": "6ff32c20c694a9a8d05c97a90d11ad9f5d427a65",
+      "inputUnits": 703,
+      "learningTokens": 0,
+      "originalTokens": null,
+      "state": 0,
+      "strategy": "context"
+    }
+  ],
+  "sensitivity": [
+    {
+      "covered": 10,
+      "detected": [
+        "tests/test_cookies.py::TestCookieMakeCookie::test_make_cookie_max_age",
+        "tests/test_cookies.py::TestCookieMakeCookie::test_make_cookie_max_age_str_valid_int",
+        "tests/test_cookies.py::TestCookieMakeCookie::test_make_cookie_max_age_timedelta",
+        "tests/test_cookies.py::TestSignedCookieProfile::test_cookie_max_age",
+        "tests/test_cookies.py::test_serialize_cookie_date",
+        "tests/test_cookies.py::test_serialize_cookie_date_aware_datetime",
+        "tests/test_cookies.py::test_serialize_cookie_date_date",
+        "tests/test_cookies.py::test_serialize_cookie_date_naive_datetime_is_utc"
+      ],
+      "mutant": "69d606f02fa088589d2a1b8c34c63a4b9259f0c0dee99f8832755e171a79d442",
+      "paths": 9,
+      "repo": "Pylons/webob"
+    },
+    {
+      "covered": 2,
+      "detected": [
+        "src/pycountry/tests/test_general.py::test_country_fuzzy_search",
+        "src/pycountry/tests/test_general.py::test_historic_country_fuzzy_search"
+      ],
+      "mutant": "d1173a2cde79705a9426fb6c24c70451644b29cdf7b2f3e4ce2d0f1ea4d900d9",
+      "paths": 4,
+      "repo": "flyingcircusio/pycountry"
+    },
+    {
+      "covered": 6,
+      "detected": [
+        "tests/test_coords.py::CoordsTestCase::test_dict",
+        "tests/test_coords.py::CoordsTestCase::test_featurecollection",
+        "tests/test_coords.py::CoordsTestCase::test_multipolygon",
+        "tests/test_coords.py::CoordsTestCase::test_point",
+        "tests/test_coords.py::CoordsTestCase::test_point_feature",
+        "tests/test_coords.py::CoordsTestCase::test_point_rounding"
+      ],
+      "mutant": "dbb054fe88fcb274ca4d2d2da52396ec8dc2529be9d13defa98e436818d26fdb",
+      "paths": 9,
+      "repo": "jazzband/geojson"
+    },
+    {
+      "covered": 1,
+      "detected": [
+        "xlsxwriter/test/worksheet/test_write_filter_column.py::TestWriteFilterColumn::test_write_filter_column"
+      ],
+      "mutant": "c9467f97fb9b98b68128944a46f2d0e583b568716f43d917631efc1935b8a7a1",
+      "paths": 1,
+      "repo": "jmcnamara/XlsxWriter"
+    },
+    {
+      "covered": 2,
+      "detected": [
+        "tests/test_validators.py::TestDisableValidators::test_disabled[False-True]",
+        "tests/test_validators.py::TestDisableValidators::test_disabled[True-False]"
+      ],
+      "mutant": "b73bbb0191eb5b44647762befa06d95a5de9ee990aa0b0aba9b9d19effc30383",
+      "paths": 1,
+      "repo": "python-attrs/attrs"
+    },
+    {
+      "covered": 6,
+      "detected": [
+        "tests/test_tuples.py::test_dict_nametuples_forbid_extra_keys[False]",
+        "tests/test_tuples.py::test_dict_nametuples_forbid_extra_keys[True]",
+        "tests/test_tuples.py::test_recursive_dict_nametuples[False]",
+        "tests/test_tuples.py::test_recursive_dict_nametuples[True]",
+        "tests/test_tuples.py::test_simple_dict_nametuples[False]",
+        "tests/test_tuples.py::test_simple_dict_nametuples[True]"
+      ],
+      "mutant": "fba58fd014c9f3d95da15c651bec4753ad72154b5a521158d3becb715464f83e",
+      "paths": 2,
+      "repo": "python-attrs/cattrs"
+    },
+    {
+      "covered": 9,
+      "detected": [
+        "test/test_browser.py::BrowserTests::test_gzip",
+        "test/test_browser.py::BrowserTests::test_gzip_content_encoding_case",
+        "test/test_browser.py::BrowserTests::test_gzip_extra_field",
+        "test/test_browser.py::BrowserTests::test_gzip_nonzero_trailing_data",
+        "test/test_browser.py::BrowserTests::test_gzip_padding_does_not_hide_bad_crc",
+        "test/test_browser.py::BrowserTests::test_gzip_readline",
+        "test/test_browser.py::BrowserTests::test_gzip_readline_decompresses_only_what_it_needs",
+        "test/test_browser.py::BrowserTests::test_gzip_truncated_trailer",
+        "test/test_browser.py::BrowserTests::test_gzip_zero_padding"
+      ],
+      "mutant": "c345518a37268b054f25752ce771428767848e0cbc856d37b77d0faa0d2e62dc",
+      "paths": 3,
+      "repo": "python-mechanize/mechanize"
+    },
+    {
+      "covered": 3,
+      "detected": [],
+      "mutant": "43ab4899fcd931b8649e42c31239825c635b694f6c2d925fc120bba2e5c15fba",
+      "paths": 1,
+      "repo": "pytransitions/transitions"
+    },
+    {
+      "covered": 2,
+      "detected": [
+        "tests/test_dates.py::TestHolidayMethods::test_festival"
+      ],
+      "mutant": "9907ce5735134dbd6f04d01fae6c7ddb800195388bbd8ea5ba675f934c993c97",
+      "paths": 2,
+      "repo": "simlist/pyluach"
+    },
+    {
+      "covered": 1,
+      "detected": [
+        "tests/countries/test_australia.py::TestAustralia::test_l10n_default"
+      ],
+      "mutant": "495a9e04e4231cd62988f603473996421411a73badf9b74305376754c49ef8dd",
+      "paths": 1,
+      "repo": "vacanza/holidays"
+    },
+    {
+      "covered": 2,
+      "detected": [
+        "tests/test_table/test_to_csv.py::TestToCSV::test_print_csv",
+        "tests/test_table/test_to_csv.py::TestToCSV::test_to_csv_to_stdout"
+      ],
+      "mutant": "cc9ad6685fae8041514684eeaffc82e52e506ae4041ae87c4fb83198c8d08aa5",
+      "paths": 2,
+      "repo": "wireservice/agate"
+    },
+    {
+      "covered": 2,
+      "detected": [
+        "tests/test_cleanup.py::TestCleanup::test_fix_rows",
+        "tests/test_cleanup.py::TestCleanup::test_real_world_join_fail"
+      ],
+      "mutant": "92ad1a5a3dff8138d49a7d64bec490a7ac38db26443a9cb87a504ba0cdf8d1ff",
+      "paths": 2,
+      "repo": "wireservice/csvkit"
+    },
+    {
+      "covered": 8,
+      "detected": [
+        "tests/test_lexer.py::TestRegexLexer::test_adds_quotes_when_invalid_json",
+        "tests/test_lexer.py::TestRegexLexer::test_json_escaped_value",
+        "tests/test_lexer.py::TestRegexLexer::test_literal",
+        "tests/test_lexer.py::TestRegexLexer::test_literal_number",
+        "tests/test_lexer.py::TestRegexLexer::test_literal_string",
+        "tests/test_lexer.py::TestRegexLexer::test_literal_with_empty_string",
+        "tests/test_lexer.py::TestRegexLexer::test_literal_with_invalid_json",
+        "tests/test_lexer.py::TestRegexLexer::test_quoted_identifier"
+      ],
+      "mutant": "37b766f8816b423eca6af498a4d9b2aae9781785ee07a5475363264c792b03a2",
+      "paths": 2,
+      "repo": "boto/jmespath"
+    },
+    {
+      "covered": 35,
+      "detected": null,
+      "mutant": "8a408b4c73264aee1ece58a55970d20a14434af5af35f669ccb2831ffe1c1fe3",
+      "paths": 1,
+      "repo": "erikrose/parsimonious"
+    },
+    {
+      "covered": 3,
+      "detected": [],
+      "mutant": "8f55e82c897ee2e5169372a41099eecd80089ff85080291892614231f1a0db45",
+      "paths": 1,
+      "repo": "frostming/marko"
+    }
+  ]
+}

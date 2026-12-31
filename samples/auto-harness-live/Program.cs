@@ -14,6 +14,30 @@ using Microsoft.Extensions.AI;
 var repo = new DirectoryInfo(AppContext.BaseDirectory);
 while (repo!=null && !File.Exists(Path.Combine(repo.FullName,"Dougong.slnx"))) repo=repo.Parent;
 if(repo==null) throw new DirectoryNotFoundException();
+if(args is ["runtime54",var memory54])
+{
+    var request54 = JsonSerializer.Deserialize<JsonElement>(await Console.In.ReadToEndAsync());
+    var runtime54 = new HarnessLearningRuntime(memory54);
+    var family54 = request54.GetProperty("family").GetString()!;
+    if (request54.TryGetProperty("observations",out var observations54))
+    {
+        var runs54 = observations54.Deserialize<RepositoryTestObservation[][]>()!;
+        var comparison = RepositoryBehavior.Compare(runs54);
+        var state54 = runs54.Length == 0 ? HarnessEvidenceState.Unknown :
+            comparison.Preserved ? HarnessEvidenceState.Preserved : HarnessEvidenceState.Regressed;
+        var record54 = new HarnessExperience(request54.GetProperty("id").GetString()!,family54,
+            request54.GetProperty("mode").GetString()!,state54,null,request54.GetProperty("tokens").GetInt64(),
+            0, request54.GetProperty("size").GetInt64());
+        await runtime54.RecordAsync(record54);
+        Console.WriteLine(JsonSerializer.Serialize(new {state=state54.ToString(),comparison.Recovered}));
+    }
+    else
+    {
+        var choice54 = await runtime54.SelectExperimentAsync(family54,["edit","context"]);
+        Console.WriteLine(JsonSerializer.Serialize(new {mode=choice54,advice=await runtime54.AdviseAsync(family54)}));
+    }
+    return;
+}
 if(args is ["repository-test-history"])
 {
     var examples = JsonSerializer.Deserialize<RepositoryTestEdit[]>(await Console.In.ReadToEndAsync())!;

@@ -167,7 +167,10 @@ public sealed class AutonomousHarnessPlanner(IChatClient client, Func<UsageDetai
             If evidence does not support an intervention return an empty evidenceIds array. No markdown.
             """;
         var input = JsonSerializer.Serialize(new { findings, exportableTools=exports, request },HarnessBundleRules.Json);
-        var response = await client.GetResponseAsync([new(ChatRole.System,instructions),new(ChatRole.User,input)],
+        var guidance = request.Experience is { Count: > 0 }
+            ? " Experience summarizes measured development attempts by changed asset kinds. Avoid retired combinations. Use savings only to break ties between supported interventions."
+            : "";
+        var response = await client.GetResponseAsync([new(ChatRole.System,instructions + guidance),new(ChatRole.User,input)],
             new ChatOptions{MaxOutputTokens=8192},ct);
         var usage = response.Usage == null ? new HarnessResourceUsage(null,null,currency) : meter(response.Usage);
         HarnessOptimizationProposal Reject(string reason)
